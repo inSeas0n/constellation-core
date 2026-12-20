@@ -7,6 +7,7 @@
   "dateModified": "2026-12-20",
   "description": "50-Repo Pure-Init Lean 4.37.0 Shared Proof Canon, Offline Amalgamation & Binder-Modulo Proof Hypergraph (0 Mathlib, 0 Classical.choice, 5/5 Palomar kernels).",
   "codeRepository": "https://github.com/inSeas0n/constellation-core",
+  "identifier": "https://doi.org/10.5281/zenodo.25448873",
   "url": "https://jordanendres.com",
   "license": "https://spdx.org/licenses/MIT",
   "programmingLanguage": [

@@ -14,6 +14,13 @@ authors:
     country: "US"
 url: "https://jordanendres.com"
 repository-code: "https://github.com/inSeas0n/constellation-core"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25448873"
+    description: "Zenodo v1.0.0 version archive"
+  - type: doi
+    value: "10.5281/zenodo.25448872"
+    description: "Zenodo concept DOI (all versions)"
 license: MIT
 abstract: >-
   ConstellationCore v1.0.0 is a 5-pillar Pure-Init Lean 4.37.0 shared proof canon (RatQ,

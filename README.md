@@ -12,6 +12,8 @@
 
 # ConstellationCore (`v1.0.0`)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25448873.svg)](https://doi.org/10.5281/zenodo.25448873) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 **50-Repo Pure-`Init` Lean 4.37.0 Shared Proof Canon, Deterministic Offline Single-File Amalgamation, and Binder-Modulo Proof Hypergraph.**
 
 ## Architecture & Trust Boundary
