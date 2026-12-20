@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 412" width="900" height="412" role="img" aria-label="ConstellationCore v1.0.0: 50-Repo Pure-Init Lean 4.37.0 Shared Proof Canon, Offline Amalgamation, and Proof Hypergraph">
+  <defs>
+    <linearGradient id="cc-l-top" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1A73E8"/>
+      <stop offset="33%" stop-color="#EA4335"/>
+      <stop offset="66%" stop-color="#FABB05"/>
+      <stop offset="100%" stop-color="#00C86B"/>
+    </linearGradient>
+    <linearGradient id="cc-l-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F4F7FC"/>
+    </linearGradient>
+    <clipPath id="cc-l-clip">
+      <rect x="2" y="2" width="896" height="408" rx="18"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#cc-l-clip)">
+    <rect x="2" y="2" width="896" height="408" rx="18" fill="url(#cc-l-bg)" stroke="#DCE3EE" stroke-width="1.5"/>
+    <rect x="2" y="2" width="896" height="5" fill="url(#cc-l-top)"/>
+    <text x="34" y="54" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="36" font-weight="700" fill="#18202C">ConstellationCore</text>
+    <rect x="384" y="29" width="84" height="28" rx="14" fill="#E8F0FE" stroke="#C5DAFC" stroke-width="1"/>
+    <text x="426" y="48" text-anchor="middle" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="700" fill="#1A73E8">v1.0.0</text>
+    <rect x="480" y="29" width="176" height="28" rx="14" fill="#E6F8EF" stroke="#B6ECD0" stroke-width="1"/>
+    <text x="568" y="48" text-anchor="middle" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="700" fill="#0D7A44">Pure-Init · 0 Choice</text>
+    <rect x="668" y="29" width="164" height="28" rx="14" fill="#F3E8FF" stroke="#D8B4FE" stroke-width="1"/>
+    <text x="750" y="48" text-anchor="middle" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="700" fill="#6D28D9">5 Pillars · 0 B GPU</text>
+    <text x="34" y="88" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="15.5" font-weight="500" fill="#465366">50-Repo Pure-Init Lean 4.37.0 Shared Proof Canon, Offline Amalgamation &amp; Proof Hypergraph</text>
+
+    <g transform="translate(34,116)">
+      <rect width="406" height="120" rx="14" fill="#FFFFFF" stroke="#DCE3EE" stroke-width="1.2"/>
+      <text x="20" y="32" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="700" fill="#1A73E8">PALOMAR 5-KERNEL LEAN 4.37.0</text>
+      <text x="20" y="72" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="28" font-weight="700" fill="#18202C">5 / 5 Kernels · 83 Thms</text>
+      <text x="20" y="100" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="500" fill="#505D70">0 Mathlib · 0 Choice · 8/8 neg fail</text>
+    </g>
+
+    <g transform="translate(460,116)">
+      <rect width="406" height="120" rx="14" fill="#FFFFFF" stroke="#DCE3EE" stroke-width="1.2"/>
+      <text x="20" y="32" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="700" fill="#0D7A44">OFFLINE AMALGAMATION</text>
+      <text x="20" y="72" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="28" font-weight="700" fill="#18202C">1,984 LOC · Single File</text>
+      <text x="20" y="100" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="500" fill="#505D70">Zero-network drop-in · SHA-256 guard</text>
+    </g>
+
+    <g transform="translate(34,252)">
+      <rect width="406" height="120" rx="14" fill="#FFFFFF" stroke="#DCE3EE" stroke-width="1.2"/>
+      <text x="20" y="32" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="700" fill="#7C3AED">REPLAYBENCH COMPRESSION</text>
+      <text x="20" y="72" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="28" font-weight="700" fill="#18202C">87.84% LOC Reduction</text>
+      <text x="20" y="100" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="500" fill="#505D70">54 vs 444 LOC · 5/5 tasks &gt;= 60% gate</text>
+    </g>
+
+    <g transform="translate(460,252)">
+      <rect width="406" height="120" rx="14" fill="#FFFFFF" stroke="#DCE3EE" stroke-width="1.2"/>
+      <text x="20" y="32" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="700" fill="#C5221F">50-REPO PROOF HYPERGRAPH</text>
+      <text x="20" y="72" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="28" font-weight="700" fill="#18202C">165,360 Decls · 254 Eq</text>
+      <text x="20" y="100" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="500" fill="#505D70">120 canon maps · 0 taint · 4 Parquet</text>
+    </g>
+  </g>
+</svg>

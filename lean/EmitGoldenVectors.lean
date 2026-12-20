@@ -1,0 +1,168 @@
+/-
+  ConstellationCore — Differential Refinement Golden Vector Emitter.
+  Run strictly from the `lean/` directory via:
+    lake env lean -D warningAsError=true -D warn.sorry=true --run EmitGoldenVectors.lean
+  Emits deterministic LF JSON to `../artifacts/golden_vectors.json` verified bit-for-bit
+  against independent Python `fractions.Fraction` and NIST FIPS 180-4 `hashlib.sha256` oracles.
+-/
+import ConstellationCore
+
+open ConstellationCore
+open ConstellationCore.RatQ
+open ConstellationCore.LinAlg
+open ConstellationCore.CertComb
+open ConstellationCore.Protocol
+open ConstellationCore.CryptoPrim
+
+private def jsonBool (b : Bool) : String :=
+  if b then "true" else "false"
+
+private def jsonRat (r : RatQ) : String :=
+  "{\"num\": " ++ toString r.num ++ ", \"den\": " ++ toString r.den ++ "}"
+
+private def jsonIntList (xs : List Int) : String :=
+  "[" ++ String.intercalate ", " (xs.map toString) ++ "]"
+
+private def asciiBytes (s : String) : List Nat :=
+  s.toUTF8.toList.map (fun b => b.toNat)
+
+private def jsonRatCase (name : String) (a b : RatQ) : String :=
+  let sumR := RatQ.add a b
+  let diffR := RatQ.sub a b
+  let prodR := RatQ.mul a b
+  let sqA := RatQ.sq a
+  let absA := RatQ.abs a
+  let leAB := RatQ.bleRat a b
+  let ltAB := RatQ.bltRat a b
+  let eqvAB := RatQ.beqRat a b
+  "    {\n" ++
+  "      \"name\": \"" ++ name ++ "\",\n" ++
+  "      \"a\": " ++ jsonRat a ++ ",\n" ++
+  "      \"b\": " ++ jsonRat b ++ ",\n" ++
+  "      \"add\": " ++ jsonRat sumR ++ ",\n" ++
+  "      \"sub\": " ++ jsonRat diffR ++ ",\n" ++
+  "      \"mul\": " ++ jsonRat prodR ++ ",\n" ++
+  "      \"sq_a\": " ++ jsonRat sqA ++ ",\n" ++
+  "      \"abs_a\": " ++ jsonRat absA ++ ",\n" ++
+  "      \"le\": " ++ jsonBool leAB ++ ",\n" ++
+  "      \"lt\": " ++ jsonBool ltAB ++ ",\n" ++
+  "      \"eqv\": " ++ jsonBool eqvAB ++ "\n" ++
+  "    }"
+
+private def jsonLinAlgCase (name : String) (u v : List Int) : String :=
+  let d := dotIntList u v
+  let nu := normSqIntList u
+  let nv := normSqIntList v
+  let va := vecAddList u v
+  let csMargin := nu * nv - d * d
+  "    {\n" ++
+  "      \"name\": \"" ++ name ++ "\",\n" ++
+  "      \"u\": " ++ jsonIntList u ++ ",\n" ++
+  "      \"v\": " ++ jsonIntList v ++ ",\n" ++
+  "      \"vec_add\": " ++ jsonIntList va ++ ",\n" ++
+  "      \"dot\": " ++ toString d ++ ",\n" ++
+  "      \"norm_sq_u\": " ++ toString nu ++ ",\n" ++
+  "      \"norm_sq_v\": " ++ toString nv ++ ",\n" ++
+  "      \"cauchy_margin\": " ++ toString csMargin ++ "\n" ++
+  "    }"
+
+private def jsonShaCase (name msg : String) : String :=
+  let dig := sha256Bytes (asciiBytes msg)
+  let hex := digestToHex dig
+  "    {\n" ++
+  "      \"name\": \"" ++ name ++ "\",\n" ++
+  "      \"message\": \"" ++ msg ++ "\",\n" ++
+  "      \"digest_hex\": \"" ++ hex ++ "\",\n" ++
+  "      \"words\": [" ++
+    toString dig.h0 ++ ", " ++ toString dig.h1 ++ ", " ++
+    toString dig.h2 ++ ", " ++ toString dig.h3 ++ ", " ++
+    toString dig.h4 ++ ", " ++ toString dig.h5 ++ ", " ++
+    toString dig.h6 ++ ", " ++ toString dig.h7 ++ "]\n" ++
+  "    }"
+
+private def jsonProtocolCase (name : String) (x : RatQ) : String :=
+  let lo := logLowerNonneg x
+  let pade := padeLogNonneg x
+  "    {\n" ++
+  "      \"name\": \"" ++ name ++ "\",\n" ++
+  "      \"x\": " ++ jsonRat x ++ ",\n" ++
+  "      \"log_lower\": " ++ jsonRat lo ++ ",\n" ++
+  "      \"pade_log\": " ++ jsonRat pade ++ ",\n" ++
+  "      \"bracket_ok\": " ++ jsonBool (RatQ.bleRat lo pade && RatQ.bleRat pade x) ++ "\n" ++
+  "    }"
+
+private def buildPayload : String :=
+  let r1 : RatQ := ⟨3, 7, by decide⟩
+  let r2 : RatQ := ⟨-5, 11, by decide⟩
+  let r3 : RatQ := ⟨6, 14, by decide⟩
+  let r4 : RatQ := ⟨13, 4, by decide⟩
+  let r5 : RatQ := ⟨0, 5, by decide⟩
+  let r6 : RatQ := ⟨-19, 8, by decide⟩
+  let ratCases := String.intercalate ",\n" [
+    jsonRatCase "pos_neg_primes" r1 r2,
+    jsonRatCase "equiv_fractions" r1 r3,
+    jsonRatCase "improper_vs_zero" r4 r5,
+    jsonRatCase "neg_vs_pos" r6 r4,
+    jsonRatCase "zero_vs_neg" r5 r2
+  ]
+  let linalgCases := String.intercalate ",\n" [
+    jsonLinAlgCase "ortho_2d" [3, 4] [-4, 3],
+    jsonLinAlgCase "collinear_3d" [2, -6, 4] [-3, 9, -6],
+    jsonLinAlgCase "general_4d" [5, -2, 7, -11] [3, 8, -4, 6],
+    jsonLinAlgCase "mixed_5d" [1, 2, 3, 4, 5] [5, -4, 3, -2, 1]
+  ]
+  let marginGap : RatQ := ⟨1, 4, by decide⟩
+  let marginOk := checkMargin r1 r4 marginGap
+  let marginFail := checkMargin r4 r1 marginGap
+  let nonzeroOk := witnessAllNonzero [3, -7, 42, -1]
+  let nonzeroFail := witnessAllNonzero [3, 0, -1]
+  let protoCases := String.intercalate ",\n" [
+    jsonProtocolCase "zero" RatQ.zero,
+    jsonProtocolCase "half" ⟨1, 2, by decide⟩,
+    jsonProtocolCase "unity" RatQ.one,
+    jsonProtocolCase "seven_thirds" ⟨7, 3, by decide⟩
+  ]
+  let shaCases := String.intercalate ",\n" [
+    jsonShaCase "nist_empty" "",
+    jsonShaCase "nist_abc" "abc",
+    jsonShaCase "nist_448bit" "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq",
+    jsonShaCase "constellation_core" "ConstellationCore",
+    jsonShaCase "fox_sentence" "The quick brown fox jumps over the lazy dog"
+  ]
+  let limbRes := limbAdd2 POW32 4294967290 7 20 13
+  let u64NoOv := addNoOverflowU64 1000000 2000000
+  let u64Ov := addNoOverflowU64 18446744073709551610 10
+  "{\n" ++
+  "  \"schema\": \"constellation_core.golden_vectors.v1\",\n" ++
+  "  \"lean_toolchain\": \"leanprover/lean4:v4.37.0\",\n" ++
+  "  \"ratq_cases\": [\n" ++ ratCases ++ "\n  ],\n" ++
+  "  \"linalg_cases\": [\n" ++ linalgCases ++ "\n  ],\n" ++
+  "  \"certcomb_cases\": {\n" ++
+  "    \"check_margin_ok\": " ++ jsonBool marginOk ++ ",\n" ++
+  "    \"check_margin_fail\": " ++ jsonBool marginFail ++ ",\n" ++
+  "    \"witness_nonzero_ok\": " ++ jsonBool nonzeroOk ++ ",\n" ++
+  "    \"witness_nonzero_fail\": " ++ jsonBool nonzeroFail ++ "\n" ++
+  "  },\n" ++
+  "  \"protocol_cases\": [\n" ++ protoCases ++ "\n  ],\n" ++
+  "  \"crypto_cases\": {\n" ++
+  "    \"sha256_k_length\": " ++ toString sha256K.length ++ ",\n" ++
+  "    \"limb_u32_add\": {\"lo\": " ++ toString limbRes.1 ++ ", \"hi\": " ++ toString limbRes.2 ++
+      ", \"val\": " ++ toString (limbVal2 POW32 limbRes.1 limbRes.2) ++ "},\n" ++
+  "    \"u64_no_overflow_small\": " ++ jsonBool u64NoOv ++ ",\n" ++
+  "    \"u64_no_overflow_wrap\": " ++ jsonBool u64Ov ++ ",\n" ++
+  "    \"sha256_vectors\": [\n" ++ shaCases ++ "\n    ]\n" ++
+  "  }\n" ++
+  "}\n"
+
+def main : IO Unit := do
+  let hasLakeHere ← System.FilePath.pathExists "lakefile.toml"
+  let hasNestedLake ← System.FilePath.pathExists "lean/lakefile.toml"
+  if !hasLakeHere || hasNestedLake then
+    IO.eprintln "ERROR: EmitGoldenVectors.lean must be run with CWD inside lean/ (containing lakefile.toml)."
+    IO.Process.exit 2
+  let artDir : System.FilePath := "../artifacts"
+  IO.FS.createDirAll artDir
+  let outPath : System.FilePath := "../artifacts/golden_vectors.json"
+  let payload := buildPayload
+  IO.FS.writeFile outPath payload
+  IO.println ("Wrote " ++ outPath.toString ++ " (" ++ toString payload.utf8ByteSize ++ " bytes)")

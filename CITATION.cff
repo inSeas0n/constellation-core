@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use ConstellationCore or its Pure-Init Lean 4.37.0 proof canon, single-file amalgamation, or binder-modulo proof hypergraph, please cite this work."
+title: "ConstellationCore: 50-Repo Pure-Init Lean 4.37.0 Shared Proof Canon, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
+version: "1.0.0"
+date-released: "2026-12-20"
+type: software
+authors:
+  - family-names: "Endres"
+    given-names: "Jordan D."
+    orcid: "https://orcid.org/0009-0007-1081-324X"
+    email: "jdendres93@gmail.com"
+    city: "Madison"
+    region: "WI"
+    country: "US"
+url: "https://jordanendres.com"
+repository-code: "https://github.com/inSeas0n/constellation-core"
+license: MIT
+abstract: >-
+  ConstellationCore v1.0.0 is a 5-pillar Pure-Init Lean 4.37.0 shared proof canon (RatQ,
+  LinAlg, CertComb, Protocol, CryptoPrim) with zero Mathlib and zero Classical.choice
+  (axioms strictly subset of {propext, Quot.sound}), paired with a deterministic zero-network
+  single-file amalgamation (dist/ConstellationCoreSingle.lean), bit-exact differential golden
+  vectors (fractions.Fraction and NIST FIPS 180-4 SHA-256), and an allowlisted 50-repo
+  binder-modulo proof hypergraph miner. Independent Researcher, Madison, WI (company: null).
+  Affiliation Disclaimer: This work is independent research by Jordan D. Endres and is not
+  affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google
+  DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio. Preprints are self-published
+  independent technical reports; any references to Gemini or Google products denote third-party
+  tools used or evaluated, and all trademarks belong to their respective owners.
+keywords:
+  - lean4
+  - pure-init
+  - formal-verification
+  - proof-canon
+  - proof-hypergraph
+  - binder-modulo-hashing
+  - sha256
+  - rational-arithmetic
+  - palomar

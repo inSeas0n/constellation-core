@@ -1,0 +1,241 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "ConstellationCore: 50-Repo Pure-Init Lean 4.37.0 Shared Proof Canon, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
+  description: >-
+    Pure Init-only Lean 4 (v4.37.0, 0 Mathlib, 0 Classical.choice) shared proof library across
+    five curated pillars (RatQ, LinAlg, CertComb, Protocol, CryptoPrim; 83 audited public
+    theorems in lean/VerifyAxioms.lean, 30 flagship theorems restated and axiom-pinned in
+    lean/Challenge.lean, 0 sorryAx, 0 native_decide, 0 Lean.ofReduceBool, 0 grind). Axioms are
+    strictly within {propext} (subset of {propext, Quot.sound}; 13 of 30 flagship theorems are
+    literally zero-axiom). Paired with a deterministic zero-network single-file amalgamation
+    (dist/ConstellationCoreSingle.lean), bit-exact differential golden vectors checked against
+    fractions.Fraction and NIST FIPS 180-4 hashlib.sha256, 5 ReplayBench consumer proofs
+    achieving 87.84% LOC reduction, 8 failing kernel negative controls (lean/neg/), and a
+    50-repo SHIPPED_ZENODO-allowlisted binder-modulo proof hypergraph miner (arXiv:2611.29603).
+  authors:
+    - "Jordan D. Endres"
+  responsible_maintainers:
+    - "Jordan D. Endres"
+  license: "MIT"
+
+classification:
+  arxiv:
+    - "cs.LO"
+    - "cs.PL"
+    - "cs.CR"
+    - "cs.DC"
+  msc2020:
+    - "68V15"
+    - "68V20"
+    - "68Q60"
+    - "94A60"
+
+sources:
+  - title: "Hashing Theorems Modulo Rewrites and Binder Permutation Enables Equivalence Search over 200k Mathlib Theorems"
+    authors:
+      - "Samuel Leßmann"
+      - "Simon Henniger"
+      - "Gabriel Poesia"
+      - "Nada Amin"
+    id: "https://arxiv.org/abs/2611.29603"
+    type: "preprint"
+    location: "Binder-modulo equivalence hashing architecture adapted to 50-repo Pure-Init canon mining"
+    relationship: "background"
+    note: "Grounding for scripts/mine_constellation_canon.py canonical signature hashing."
+
+related_formalizations:
+  - id: "https://github.com/pmhayden/passive-quantum-memory"
+    relationship: "other"
+    note: >-
+      Structural alignment with the Palomar minimal-import Challenge.lean, formalization.yaml
+      (v0.4), and comparator.json verification convention (arXiv:2611.21749); mathematically
+      independent 5-pillar Pure-Init Lean 4.37.0 shared proof library with zero Mathlib and
+      zero Classical.choice.
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini 4 Neon xHigh"
+      framework: "Antigravity"
+      tool_setup: "Pure-Init Lean 4.37.0 Lake build, #guard_msgs exact axiom pinning (0 Classical.choice), 8/8 kernel negative controls, standalone amalgamation compile, differential golden vectors, and agy-verify 5-kernel replay"
+      cost:
+        hardware: "CPU-only Lean 4.37.0 verification (0 B GPU)"
+  notes: >-
+    Research direction, proof architecture, and verification gates were directed and reviewed by
+    Jordan D. Endres with AI assistance from Gemini 4 Neon xHigh; all Lean 4.37.0 theorems,
+    negative controls, single-file amalgamation, differential golden vectors, and independent
+    external kernel replays (leanchecker-paranoid, nanoda_bin, con-leche, con-ron) were
+    independently machine-checked. Affiliation Disclaimer: This work is independent research by
+    Jordan D. Endres and is not affiliated with, endorsed by, sponsored by, or officially
+    connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature
+    Portfolio.
+
+status:
+  scope: >-
+    Covers 5 core Pure-Init Lean 4.37.0 modules (RatQ, LinAlg, CertComb, Protocol, CryptoPrim),
+    umbrella ConstellationCore.lean, Challenge.lean (30 curated flagship theorems with exact
+    #guard_msgs axiom pinning strictly <= {propext}, zero Classical.choice), VerifyAxioms.lean
+    (all 83 public theorems), EmitGoldenVectors.lean, 5 ReplayBench consumer proofs + 5 inline
+    baselines (87.84% LOC reduction), standalone dist/ConstellationCoreSingle.lean, and 8
+    failing negative controls (lean/neg/).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+  challenge_file: "lean/Challenge.lean"
+  verification_command: "cd lean && lake build && lake env lean -D warningAsError=true -D warn.sorry=true VerifyAxioms.lean && agy-verify publish-audit --repo constellation-core --site-root \"\" --paranoid --palomar-ready --pretty"
+  main_results:
+    - declaration: "ConstellationCore.RatQ.int_sq_nonneg"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.int_am_gm"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.le_trans"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.add_le_add"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.mul_le_mul_of_nonneg_left"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.ratq_am_gm"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.LinAlg.sumFin_add"
+      file: "lean/ConstellationCore/LinAlg.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.LinAlg.sumFin_swap"
+      file: "lean/ConstellationCore/LinAlg.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.LinAlg.dotInt_comm"
+      file: "lean/ConstellationCore/LinAlg.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.LinAlg.normSqInt_nonneg"
+      file: "lean/ConstellationCore/LinAlg.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.LinAlg.lagrange_identity"
+      file: "lean/ConstellationCore/LinAlg.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.LinAlg.cauchy_schwarz_int"
+      file: "lean/ConstellationCore/LinAlg.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CertComb.checkAll_sound"
+      file: "lean/ConstellationCore/CertComb.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CertComb.checkAll_iff"
+      file: "lean/ConstellationCore/CertComb.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CertComb.checkAllPairs_sound"
+      file: "lean/ConstellationCore/CertComb.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CertComb.witnessAllNonzero_sound"
+      file: "lean/ConstellationCore/CertComb.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CertComb.checkMargin_sound"
+      file: "lean/ConstellationCore/CertComb.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CertComb.checkMargin_strict"
+      file: "lean/ConstellationCore/CertComb.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.Protocol.inv_holds_all_reachable"
+      file: "lean/ConstellationCore/Protocol.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.Protocol.epoch_mono_reachable"
+      file: "lean/ConstellationCore/Protocol.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.Protocol.epoch_no_rollback"
+      file: "lean/ConstellationCore/Protocol.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.Protocol.quorum_intersection"
+      file: "lean/ConstellationCore/Protocol.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.Protocol.log_tangent_sandwich"
+      file: "lean/ConstellationCore/Protocol.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.Protocol.chiSqFin_nonneg"
+      file: "lean/ConstellationCore/Protocol.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CryptoPrim.addNoOverflowU64_sound"
+      file: "lean/ConstellationCore/CryptoPrim.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CryptoPrim.limbVal2_add"
+      file: "lean/ConstellationCore/CryptoPrim.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CryptoPrim.sha256K_length"
+      file: "lean/ConstellationCore/CryptoPrim.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CryptoPrim.sha256_empty_nist"
+      file: "lean/ConstellationCore/CryptoPrim.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CryptoPrim.sha256_abc_nist"
+      file: "lean/ConstellationCore/CryptoPrim.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CryptoPrim.sha256_448bit_nist"
+      file: "lean/ConstellationCore/CryptoPrim.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"

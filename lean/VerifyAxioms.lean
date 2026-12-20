@@ -1,0 +1,100 @@
+/-
+  ConstellationCore — Exhaustive `#print axioms` Audit Gate (100% of Public Theorems).
+  Verifies all 83 public theorems across all 5 core modules depend STRICTLY on
+  axioms <= {propext, Quot.sound} (ZERO Classical.choice, ZERO sorryAx,
+  ZERO Lean.ofReduceBool, ZERO Lean.trustCompiler, ZERO Mathlib).
+-/
+import ConstellationCore
+
+-- Pillar 1: ConstellationCore.RatQ (36 theorems)
+#print axioms ConstellationCore.RatQ.int_mul4
+#print axioms ConstellationCore.RatQ.int_mul_mul_mul_comm
+#print axioms ConstellationCore.RatQ.int_sq_nonneg
+#print axioms ConstellationCore.RatQ.int_add_le_add
+#print axioms ConstellationCore.RatQ.int_mul_nonneg
+#print axioms ConstellationCore.RatQ.int_mul_le_mul_of_nonneg_left
+#print axioms ConstellationCore.RatQ.int_mul_le_mul_of_nonneg_right
+#print axioms ConstellationCore.RatQ.int_le_of_mul_le_mul_right
+#print axioms ConstellationCore.RatQ.int_lt_of_mul_lt_mul_right
+#print axioms ConstellationCore.RatQ.int_sub_sq_expand
+#print axioms ConstellationCore.RatQ.int_am_gm
+#print axioms ConstellationCore.RatQ.int_toNat_pos_of_pos
+#print axioms ConstellationCore.RatQ.int_mul_pos
+#print axioms ConstellationCore.RatQ.den_int_pos
+#print axioms ConstellationCore.RatQ.den_int_nonneg
+#print axioms ConstellationCore.RatQ.pos_num_of_zero_lt
+#print axioms ConstellationCore.RatQ.eqv_refl
+#print axioms ConstellationCore.RatQ.eqv_symm
+#print axioms ConstellationCore.RatQ.eqv_trans
+#print axioms ConstellationCore.RatQ.le_refl
+#print axioms ConstellationCore.RatQ.le_of_eqv
+#print axioms ConstellationCore.RatQ.le_antisymm_eqv
+#print axioms ConstellationCore.RatQ.le_trans
+#print axioms ConstellationCore.RatQ.lt_of_lt_of_le
+#print axioms ConstellationCore.RatQ.lt_of_le_of_lt
+#print axioms ConstellationCore.RatQ.zero_le_iff
+#print axioms ConstellationCore.RatQ.add_comm_eqv
+#print axioms ConstellationCore.RatQ.mul_comm_eqv
+#print axioms ConstellationCore.RatQ.add_le_add
+#print axioms ConstellationCore.RatQ.mul_nonneg
+#print axioms ConstellationCore.RatQ.mul_le_mul_of_nonneg_left
+#print axioms ConstellationCore.RatQ.mul_le_mul_of_nonneg_right
+#print axioms ConstellationCore.RatQ.ratq_sq_nonneg
+#print axioms ConstellationCore.RatQ.abs_nonneg
+#print axioms ConstellationCore.RatQ.ratq_am_gm
+#print axioms ConstellationCore.RatQ.lt_add_of_pos_right
+
+-- Pillar 2: ConstellationCore.LinAlg (17 theorems)
+#print axioms ConstellationCore.LinAlg.sumInt_append
+#print axioms ConstellationCore.LinAlg.sumFin_congr
+#print axioms ConstellationCore.LinAlg.sumFin_add
+#print axioms ConstellationCore.LinAlg.sumFin_sub
+#print axioms ConstellationCore.LinAlg.sumFin_mul_left
+#print axioms ConstellationCore.LinAlg.sumFin_mul_right
+#print axioms ConstellationCore.LinAlg.sumFin_nonneg
+#print axioms ConstellationCore.LinAlg.sumFin_le_sum
+#print axioms ConstellationCore.LinAlg.sumFin_swap
+#print axioms ConstellationCore.LinAlg.sumFinRatQ_nonneg
+#print axioms ConstellationCore.LinAlg.dotInt_comm
+#print axioms ConstellationCore.LinAlg.dotInt_add_left
+#print axioms ConstellationCore.LinAlg.dotInt_scale_left
+#print axioms ConstellationCore.LinAlg.normSqInt_nonneg
+#print axioms ConstellationCore.LinAlg.lagrange_identity
+#print axioms ConstellationCore.LinAlg.cauchy_schwarz_int
+#print axioms ConstellationCore.LinAlg.matMul_scale_left
+
+-- Pillar 3: ConstellationCore.CertComb (9 theorems)
+#print axioms ConstellationCore.CertComb.checkAll_sound
+#print axioms ConstellationCore.CertComb.checkAll_complete
+#print axioms ConstellationCore.CertComb.checkAll_iff
+#print axioms ConstellationCore.CertComb.checkAllPairs_sound
+#print axioms ConstellationCore.CertComb.checkAllDistinctPairs_sound
+#print axioms ConstellationCore.CertComb.witnessAllNonzero_sound
+#print axioms ConstellationCore.CertComb.checkMargin_sound
+#print axioms ConstellationCore.CertComb.checkMargin_strict
+#print axioms ConstellationCore.CertComb.checkAllMargins_sound
+
+-- Pillar 4: ConstellationCore.Protocol (10 theorems)
+#print axioms ConstellationCore.Protocol.inv_holds_all_reachable
+#print axioms ConstellationCore.Protocol.epoch_mono_reachable
+#print axioms ConstellationCore.Protocol.epoch_no_rollback
+#print axioms ConstellationCore.Protocol.countFin_le
+#print axioms ConstellationCore.Protocol.countFin_union_inter
+#print axioms ConstellationCore.Protocol.exists_of_countFin_pos
+#print axioms ConstellationCore.Protocol.quorum_intersection
+#print axioms ConstellationCore.Protocol.log_tangent_sandwich
+#print axioms ConstellationCore.Protocol.chiSqTerm_nonneg
+#print axioms ConstellationCore.Protocol.chiSqFin_nonneg
+
+-- Pillar 5: ConstellationCore.CryptoPrim (11 theorems)
+#print axioms ConstellationCore.CryptoPrim.addNoOverflowU32_sound
+#print axioms ConstellationCore.CryptoPrim.addNoOverflowU64_sound
+#print axioms ConstellationCore.CryptoPrim.limbVal2_add
+#print axioms ConstellationCore.CryptoPrim.limbVal2_u32_add
+#print axioms ConstellationCore.CryptoPrim.limbVal2_u64_add
+#print axioms ConstellationCore.CryptoPrim.compressBlock_of_trace
+#print axioms ConstellationCore.CryptoPrim.sha256K_length
+#print axioms ConstellationCore.CryptoPrim.add32_lt_mod32
+#print axioms ConstellationCore.CryptoPrim.sha256_empty_nist
+#print axioms ConstellationCore.CryptoPrim.sha256_abc_nist
+#print axioms ConstellationCore.CryptoPrim.sha256_448bit_nist

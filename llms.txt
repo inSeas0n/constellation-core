@@ -1,0 +1,19 @@
+# ConstellationCore — 50-Repo Pure-Init Lean 4.37.0 Shared Proof Canon
+> Zero-Mathlib, zero-Classical.choice Lean 4.37.0 proof library, deterministic single-file amalgamation, and binder-modulo proof hypergraph (arXiv:2611.29603).
+> Author: Jordan D. Endres (Independent Researcher, ORCID 0009-0007-1081-324X, https://jordanendres.com). AI assistance: Gemini 4 Neon xHigh. Independent research; not affiliated with Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.
+
+## Verified Metrics
+- Lean 4.37.0 (`lake_dir = "lean"`): 5 pillars (`RatQ`, `LinAlg`, `CertComb`, `Protocol`, `CryptoPrim`), 83 audited public theorems, axioms <= {propext} (25 zero-axiom, 58 `[propext]`, 0 `Classical.choice`, 0 `Quot.sound`, 0 `sorryAx`, 0 `native_decide`, 0 `grind`)
+- Palomar 5-kernel replay (`lean/Challenge.lean`): 30 curated theorems + all 83 standalone amalgamation theorems pass 5/5 kernels (`lean-kernel-challenge`, `leanchecker-paranoid`, `nanoda_bin`, `con-leche`, `con-ron`)
+- Single-file amalgamation (`dist/ConstellationCoreSingle.lean`): 1,984 LOC deterministic zero-network Lean drop-in with SHA-256 drift guard (`scripts/build_amalgamation.py --check`)
+- ReplayBench compression: 87.84% overall proof-LOC reduction across 5 consumer tasks (54 vs. 444 LOC; 77.78%-94.85%)
+- Differential refinement: `lean/EmitGoldenVectors.lean` verified bit-for-bit against `fractions.Fraction` & NIST FIPS 180-4 SHA-256 (`scripts/verify_golden_vectors.py`)
+- 50-repo binder-modulo proof hypergraph: 48/50 Lean-bearing `SHIPPED_ZENODO` repos, 1,110 files, 165,360 declarations, 58,581 dependency edges, 254 equivalence classes, 120 canon mappings, 0 taint leaks, PyArrow == DuckDB verified across 4 Parquet splits
+- Negative controls: 8/8 `lean/neg/` kernel refutations (`rc = 1`) + `HN1-HN8` offline pytest suite
+
+## Key Files
+- `lean/ConstellationCore/*.lean` & `lean/Challenge.lean`: 5-pillar Pure-Init canon & Palomar restatement
+- `dist/ConstellationCoreSingle.lean`: Air-gapped single-file amalgamation
+- `scripts/mine_constellation_canon.py`: Dynamic ledger-allowlisted hypergraph miner & Parquet emitter
+- `scripts/build_amalgamation.py` & `scripts/verify_golden_vectors.py`: Drift guard & differential verifier
+- `tests/test_constellation_core.py`: Offline `HN1-HN8` hard-negative verification suite

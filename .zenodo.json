@@ -1,0 +1,38 @@
+{
+  "title": "ConstellationCore: 50-Repo Pure-Init Lean 4.37.0 Shared Proof Canon, Offline Amalgamation & Binder-Modulo Proof Hypergraph",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "publication_date": "2026-12-20",
+  "license": "MIT",
+  "access_right": "open",
+  "description": "ConstellationCore v1.0.0 is a 5-pillar Pure-Init Lean 4.37.0 shared proof library (RatQ, LinAlg, CertComb, Protocol, CryptoPrim; 83 audited public theorems, 30 flagship Challenge.lean theorems, zero Mathlib, zero Classical.choice, zero sorryAx, axioms strictly <= {propext, Quot.sound}) certified across all 5/5 Palomar kernels (lean-kernel-challenge, leanchecker-paranoid, nanoda_bin, con-leche, con-ron). Ships a deterministic zero-network single-file amalgamation (dist/ConstellationCoreSingle.lean), bit-exact differential golden vectors verified against fractions.Fraction and NIST FIPS 180-4 hashlib.sha256, 5 ReplayBench consumer proofs achieving 87.84% LOC reduction, 8 failing Lean kernel negative controls, and a 50-repo SHIPPED_ZENODO-allowlisted binder-modulo proof hypergraph miner (arXiv:2611.29603, 165,360 declarations, 254 equivalence classes, 120 taint-free canon mappings, clean_taint_leaks == 0). Independent research by Jordan D. Endres; not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.",
+  "creators": [
+    {
+      "name": "Endres, Jordan D.",
+      "orcid": "0009-0007-1081-324X"
+    }
+  ],
+  "keywords": [
+    "lean4",
+    "pure-init",
+    "formal-verification",
+    "proof-canon",
+    "proof-hypergraph",
+    "binder-modulo-hashing",
+    "sha256",
+    "rational-arithmetic",
+    "palomar"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/inSeas0n/constellation-core",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://jordanendres.com",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ]
+}

@@ -1,0 +1,295 @@
+import ConstellationCore
+
+/-!
+# The Theorems of ConstellationCore, Restated, and Their Axioms (`Challenge.lean`)
+
+`lake build` builds this file. Structured after the Palomar minimal-import `Challenge.lean`
+convention (Pure `Init`-only Lean 4.37.0, `0` Mathlib, `0` external libraries):
+- Definitional `example`s verify by `rfl` how every core structure and operator unfolds into
+  primitive Lean `Init` types (`Nat`, `Int`, `Bool`, `Fin`, `List`, `UInt32`, `UInt64`).
+- 30 curated flagship theorems (6 per pillar across `RatQ`, `LinAlg`, `CertComb`, `Protocol`,
+  `CryptoPrim`) are restated as anonymous `example`s with full un-abbreviated types.
+- Every `#guard_msgs` block pins the exact live axiom footprint strictly within
+  `{propext}` (subset of `{propext, Quot.sound}`; ZERO `Classical.choice`, ZERO `sorryAx`,
+  ZERO `Lean.ofReduceBool`, ZERO `Lean.trustCompiler`, ZERO custom axioms).
+-/
+
+open ConstellationCore
+open ConstellationCore.RatQ
+open ConstellationCore.LinAlg
+open ConstellationCore.CertComb
+open ConstellationCore.Protocol
+open ConstellationCore.CryptoPrim
+
+namespace ConstellationCore.Challenge
+
+/-! ## Definitions (Definitional Unfolding Checks) -/
+
+example (n : Int) : RatQ.ofInt n = ⟨n, 1, Nat.zero_lt_one⟩ := rfl
+example (a b : RatQ) :
+    RatQ.add a b =
+      ⟨a.num * (b.den : Int) + b.num * (a.den : Int), a.den * b.den,
+        Nat.mul_pos a.den_pos b.den_pos⟩ := rfl
+example (a b : RatQ) : RatQ.le a b = (a.num * (b.den : Int) ≤ b.num * (a.den : Int)) := rfl
+example (a b : RatQ) : RatQ.lt a b = (a.num * (b.den : Int) < b.num * (a.den : Int)) := rfl
+example {n : Nat} (u v : Fin n → Int) : dotInt u v = sumFin (fun i => u i * v i) := rfl
+example {n : Nat} (u : Fin n → Int) : normSqInt u = dotInt u u := rfl
+example {α : Type u} (p : α → Bool) (x : α) (xs : List α) :
+    checkAll p (x :: xs) = (p x && checkAll p xs) := rfl
+example (lo hi gap : RatQ) : checkMargin lo hi gap = decide (RatQ.le (RatQ.add lo gap) hi) := rfl
+example {S : Type u} (sys : TransSys S) (epoch : S → Nat) :
+    EpochMono sys epoch = (∀ s s', sys.step s s' → epoch s ≤ epoch s') := rfl
+example (a b : UInt64) : addNoOverflowU64 a b = decide (a.toNat + b.toNat < POW64) := rfl
+example (radix lo hi : Nat) : limbVal2 radix lo hi = lo + hi * radix := rfl
+
+/-! ## Pillar 1: `ConstellationCore.RatQ` (6 Flagship Theorems) -/
+
+example (x : Int) : (0 : Int) ≤ x * x :=
+  RatQ.int_sq_nonneg x
+
+example (a b : Int) : 2 * a * b ≤ a * a + b * b :=
+  RatQ.int_am_gm a b
+
+example {a b c : RatQ} (hab : RatQ.le a b) (hbc : RatQ.le b c) : RatQ.le a c :=
+  RatQ.le_trans hab hbc
+
+example {a b c d : RatQ} (hab : RatQ.le a b) (hcd : RatQ.le c d) :
+    RatQ.le (RatQ.add a c) (RatQ.add b d) :=
+  RatQ.add_le_add hab hcd
+
+example {a b c : RatQ} (h : RatQ.le a b) (hc : RatQ.le RatQ.zero c) :
+    RatQ.le (RatQ.mul c a) (RatQ.mul c b) :=
+  RatQ.mul_le_mul_of_nonneg_left h hc
+
+example (a b : RatQ) :
+    RatQ.le (RatQ.mul (RatQ.ofInt 2) (RatQ.mul a b)) (RatQ.add (RatQ.sq a) (RatQ.sq b)) :=
+  RatQ.ratq_am_gm a b
+
+/-! ## Pillar 2: `ConstellationCore.LinAlg` (6 Flagship Theorems) -/
+
+example {n : Nat} (f g : Fin n → Int) :
+    sumFin (fun i => f i + g i) = sumFin f + sumFin g :=
+  LinAlg.sumFin_add f g
+
+example {m n : Nat} (f : Fin m → Fin n → Int) :
+    sumFin (fun i => sumFin (fun j => f i j)) =
+    sumFin (fun j => sumFin (fun i => f i j)) :=
+  LinAlg.sumFin_swap f
+
+example {n : Nat} (u v : Fin n → Int) : dotInt u v = dotInt v u :=
+  LinAlg.dotInt_comm u v
+
+example {n : Nat} (u : Fin n → Int) : (0 : Int) ≤ normSqInt u :=
+  LinAlg.normSqInt_nonneg u
+
+example {n : Nat} (u v : Fin n → Int) :
+    sumFin (fun i => sumFin (fun j =>
+      (u i * v j - u j * v i) * (u i * v j - u j * v i))) =
+    2 * (normSqInt u * normSqInt v - dotInt u v * dotInt u v) :=
+  LinAlg.lagrange_identity u v
+
+example {n : Nat} (u v : Fin n → Int) :
+    dotInt u v * dotInt u v ≤ normSqInt u * normSqInt v :=
+  LinAlg.cauchy_schwarz_int u v
+
+/-! ## Pillar 3: `ConstellationCore.CertComb` (6 Flagship Theorems) -/
+
+example {α : Type u} (p : α → Bool) (xs : List α) (h : checkAll p xs = true) :
+    ∀ x, x ∈ xs → p x = true :=
+  CertComb.checkAll_sound p xs h
+
+example {α : Type u} (p : α → Bool) (xs : List α) :
+    checkAll p xs = true ↔ ∀ x, x ∈ xs → p x = true :=
+  CertComb.checkAll_iff p xs
+
+example {α : Type u} (p : α → α → Bool) (xs : List α) (h : checkAllPairs p xs = true) :
+    ∀ x, x ∈ xs → ∀ y, y ∈ xs → p x y = true :=
+  CertComb.checkAllPairs_sound p xs h
+
+example (xs : List Int) (h : witnessAllNonzero xs = true) :
+    ∀ x, x ∈ xs → x ≠ 0 :=
+  CertComb.witnessAllNonzero_sound xs h
+
+example (lo hi gap : RatQ) (h : checkMargin lo hi gap = true) :
+    RatQ.le (RatQ.add lo gap) hi :=
+  CertComb.checkMargin_sound lo hi gap h
+
+example {lo hi gap : RatQ} (h : checkMargin lo hi gap = true)
+    (hpos : RatQ.lt RatQ.zero gap) : RatQ.lt lo hi :=
+  CertComb.checkMargin_strict h hpos
+
+/-! ## Pillar 4: `ConstellationCore.Protocol` (6 Flagship Theorems) -/
+
+example {S : Type u} (sys : TransSys S) (Inv : S → Prop) (h : InvPreserved sys Inv) :
+    ∀ s, Reachable sys s → Inv s :=
+  Protocol.inv_holds_all_reachable sys Inv h
+
+example {S : Type u} (sys : TransSys S) (epoch : S → Nat)
+    (hmono : EpochMono sys epoch) {s0 s : S} (hr : ReachableFrom sys s0 s) :
+    epoch s0 ≤ epoch s :=
+  Protocol.epoch_mono_reachable sys epoch hmono hr
+
+example {S : Type u} (sys : TransSys S) (epoch : S → Nat)
+    (hmono : EpochMono sys epoch) {s0 s : S} (hr : ReachableFrom sys s0 s)
+    (hlt : epoch s < epoch s0) : False :=
+  Protocol.epoch_no_rollback sys epoch hmono hr hlt
+
+example {n q : Nat} (Q1 Q2 : Fin n → Bool)
+    (h1 : q ≤ countFin Q1) (h2 : q ≤ countFin Q2) (hmaj : n < 2 * q) :
+    ∃ v : Fin n, Q1 v = true ∧ Q2 v = true :=
+  Protocol.quorum_intersection Q1 Q2 h1 h2 hmaj
+
+example (x : RatQ) (hx : RatQ.le RatQ.zero x) :
+    RatQ.le (logLowerNonneg x) (padeLogNonneg x) ∧ RatQ.le (padeLogNonneg x) x :=
+  Protocol.log_tangent_sandwich x hx
+
+example {n : Nat} (p q : Fin n → RatQ) (hq : ∀ i, RatQ.lt RatQ.zero (q i)) :
+    RatQ.le RatQ.zero (chiSqFin p q hq) :=
+  Protocol.chiSqFin_nonneg p q hq
+
+/-! ## Pillar 5: `ConstellationCore.CryptoPrim` (6 Flagship Theorems) -/
+
+example (a b : UInt64) (h : addNoOverflowU64 a b = true) :
+    (a + b).toNat = a.toNat + b.toNat :=
+  CryptoPrim.addNoOverflowU64_sound a b h
+
+example (radix lo1 hi1 lo2 hi2 : Nat) :
+    limbVal2 radix (limbAdd2 radix lo1 hi1 lo2 hi2).1 (limbAdd2 radix lo1 hi1 lo2 hi2).2 =
+    limbVal2 radix lo1 hi1 + limbVal2 radix lo2 hi2 :=
+  CryptoPrim.limbVal2_add radix lo1 hi1 lo2 hi2
+
+example : sha256K.length = 64 :=
+  CryptoPrim.sha256K_length
+
+example : sha256Bytes [] = nistEmptyDigest :=
+  CryptoPrim.sha256_empty_nist
+
+example : sha256Bytes nistAbcBytes = nistAbcDigest :=
+  CryptoPrim.sha256_abc_nist
+
+example : sha256Bytes nist448BitBytes = nist448BitDigest :=
+  CryptoPrim.sha256_448bit_nist
+
+/-! ## Strict Exact Axiom Pinning (<= `{propext}`, ZERO `Classical.choice`, ZERO `sorryAx`) -/
+
+/-- info: 'ConstellationCore.RatQ.int_sq_nonneg' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.int_sq_nonneg
+
+/-- info: 'ConstellationCore.RatQ.int_am_gm' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.int_am_gm
+
+/-- info: 'ConstellationCore.RatQ.le_trans' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.le_trans
+
+/-- info: 'ConstellationCore.RatQ.add_le_add' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.add_le_add
+
+/-- info: 'ConstellationCore.RatQ.mul_le_mul_of_nonneg_left' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.mul_le_mul_of_nonneg_left
+
+/-- info: 'ConstellationCore.RatQ.ratq_am_gm' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.ratq_am_gm
+
+/-- info: 'ConstellationCore.LinAlg.sumFin_add' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.LinAlg.sumFin_add
+
+/-- info: 'ConstellationCore.LinAlg.sumFin_swap' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.LinAlg.sumFin_swap
+
+/-- info: 'ConstellationCore.LinAlg.dotInt_comm' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.LinAlg.dotInt_comm
+
+/-- info: 'ConstellationCore.LinAlg.normSqInt_nonneg' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.LinAlg.normSqInt_nonneg
+
+/-- info: 'ConstellationCore.LinAlg.lagrange_identity' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.LinAlg.lagrange_identity
+
+/-- info: 'ConstellationCore.LinAlg.cauchy_schwarz_int' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.LinAlg.cauchy_schwarz_int
+
+/-- info: 'ConstellationCore.CertComb.checkAll_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertComb.checkAll_sound
+
+/-- info: 'ConstellationCore.CertComb.checkAll_iff' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertComb.checkAll_iff
+
+/-- info: 'ConstellationCore.CertComb.checkAllPairs_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertComb.checkAllPairs_sound
+
+/-- info: 'ConstellationCore.CertComb.witnessAllNonzero_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertComb.witnessAllNonzero_sound
+
+/-- info: 'ConstellationCore.CertComb.checkMargin_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertComb.checkMargin_sound
+
+/-- info: 'ConstellationCore.CertComb.checkMargin_strict' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertComb.checkMargin_strict
+
+/-- info: 'ConstellationCore.Protocol.inv_holds_all_reachable' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.Protocol.inv_holds_all_reachable
+
+/-- info: 'ConstellationCore.Protocol.epoch_mono_reachable' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.Protocol.epoch_mono_reachable
+
+/-- info: 'ConstellationCore.Protocol.epoch_no_rollback' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.Protocol.epoch_no_rollback
+
+/-- info: 'ConstellationCore.Protocol.quorum_intersection' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.Protocol.quorum_intersection
+
+/-- info: 'ConstellationCore.Protocol.log_tangent_sandwich' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.Protocol.log_tangent_sandwich
+
+/-- info: 'ConstellationCore.Protocol.chiSqFin_nonneg' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.Protocol.chiSqFin_nonneg
+
+/-- info: 'ConstellationCore.CryptoPrim.addNoOverflowU64_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CryptoPrim.addNoOverflowU64_sound
+
+/-- info: 'ConstellationCore.CryptoPrim.limbVal2_add' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CryptoPrim.limbVal2_add
+
+/-- info: 'ConstellationCore.CryptoPrim.sha256K_length' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CryptoPrim.sha256K_length
+
+/-- info: 'ConstellationCore.CryptoPrim.sha256_empty_nist' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CryptoPrim.sha256_empty_nist
+
+/-- info: 'ConstellationCore.CryptoPrim.sha256_abc_nist' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CryptoPrim.sha256_abc_nist
+
+/-- info: 'ConstellationCore.CryptoPrim.sha256_448bit_nist' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CryptoPrim.sha256_448bit_nist
+
+end ConstellationCore.Challenge

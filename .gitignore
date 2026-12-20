@@ -1,0 +1,16 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Lean 4 / Lake build artifacts
+lean/.lake/
+
+# Local staging outputs (generated locally; human-gated upload)
+out/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db

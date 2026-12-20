@@ -1,0 +1,187 @@
+{
+  "schema": "constellation_core.golden_vectors.v1",
+  "lean_toolchain": "leanprover/lean4:v4.37.0",
+  "ratq_cases": [
+    {
+      "name": "pos_neg_primes",
+      "a": {"num": 3, "den": 7},
+      "b": {"num": -5, "den": 11},
+      "add": {"num": -2, "den": 77},
+      "sub": {"num": 68, "den": 77},
+      "mul": {"num": -15, "den": 77},
+      "sq_a": {"num": 9, "den": 49},
+      "abs_a": {"num": 3, "den": 7},
+      "le": false,
+      "lt": false,
+      "eqv": false
+    },
+    {
+      "name": "equiv_fractions",
+      "a": {"num": 3, "den": 7},
+      "b": {"num": 6, "den": 14},
+      "add": {"num": 84, "den": 98},
+      "sub": {"num": 0, "den": 98},
+      "mul": {"num": 18, "den": 98},
+      "sq_a": {"num": 9, "den": 49},
+      "abs_a": {"num": 3, "den": 7},
+      "le": true,
+      "lt": false,
+      "eqv": true
+    },
+    {
+      "name": "improper_vs_zero",
+      "a": {"num": 13, "den": 4},
+      "b": {"num": 0, "den": 5},
+      "add": {"num": 65, "den": 20},
+      "sub": {"num": 65, "den": 20},
+      "mul": {"num": 0, "den": 20},
+      "sq_a": {"num": 169, "den": 16},
+      "abs_a": {"num": 13, "den": 4},
+      "le": false,
+      "lt": false,
+      "eqv": false
+    },
+    {
+      "name": "neg_vs_pos",
+      "a": {"num": -19, "den": 8},
+      "b": {"num": 13, "den": 4},
+      "add": {"num": 28, "den": 32},
+      "sub": {"num": -180, "den": 32},
+      "mul": {"num": -247, "den": 32},
+      "sq_a": {"num": 361, "den": 64},
+      "abs_a": {"num": 19, "den": 8},
+      "le": true,
+      "lt": true,
+      "eqv": false
+    },
+    {
+      "name": "zero_vs_neg",
+      "a": {"num": 0, "den": 5},
+      "b": {"num": -5, "den": 11},
+      "add": {"num": -25, "den": 55},
+      "sub": {"num": 25, "den": 55},
+      "mul": {"num": 0, "den": 55},
+      "sq_a": {"num": 0, "den": 25},
+      "abs_a": {"num": 0, "den": 5},
+      "le": false,
+      "lt": false,
+      "eqv": false
+    }
+  ],
+  "linalg_cases": [
+    {
+      "name": "ortho_2d",
+      "u": [3, 4],
+      "v": [-4, 3],
+      "vec_add": [-1, 7],
+      "dot": 0,
+      "norm_sq_u": 25,
+      "norm_sq_v": 25,
+      "cauchy_margin": 625
+    },
+    {
+      "name": "collinear_3d",
+      "u": [2, -6, 4],
+      "v": [-3, 9, -6],
+      "vec_add": [-1, 3, -2],
+      "dot": -84,
+      "norm_sq_u": 56,
+      "norm_sq_v": 126,
+      "cauchy_margin": 0
+    },
+    {
+      "name": "general_4d",
+      "u": [5, -2, 7, -11],
+      "v": [3, 8, -4, 6],
+      "vec_add": [8, 6, 3, -5],
+      "dot": -95,
+      "norm_sq_u": 199,
+      "norm_sq_v": 125,
+      "cauchy_margin": 15850
+    },
+    {
+      "name": "mixed_5d",
+      "u": [1, 2, 3, 4, 5],
+      "v": [5, -4, 3, -2, 1],
+      "vec_add": [6, -2, 6, 2, 6],
+      "dot": 3,
+      "norm_sq_u": 55,
+      "norm_sq_v": 55,
+      "cauchy_margin": 3016
+    }
+  ],
+  "certcomb_cases": {
+    "check_margin_ok": true,
+    "check_margin_fail": false,
+    "witness_nonzero_ok": true,
+    "witness_nonzero_fail": false
+  },
+  "protocol_cases": [
+    {
+      "name": "zero",
+      "x": {"num": 0, "den": 1},
+      "log_lower": {"num": 0, "den": 1},
+      "pade_log": {"num": 0, "den": 2},
+      "bracket_ok": true
+    },
+    {
+      "name": "half",
+      "x": {"num": 1, "den": 2},
+      "log_lower": {"num": 1, "den": 3},
+      "pade_log": {"num": 2, "den": 5},
+      "bracket_ok": true
+    },
+    {
+      "name": "unity",
+      "x": {"num": 1, "den": 1},
+      "log_lower": {"num": 1, "den": 2},
+      "pade_log": {"num": 2, "den": 3},
+      "bracket_ok": true
+    },
+    {
+      "name": "seven_thirds",
+      "x": {"num": 7, "den": 3},
+      "log_lower": {"num": 7, "den": 10},
+      "pade_log": {"num": 14, "den": 13},
+      "bracket_ok": true
+    }
+  ],
+  "crypto_cases": {
+    "sha256_k_length": 64,
+    "limb_u32_add": {"lo": 14, "hi": 21, "val": 90194313230},
+    "u64_no_overflow_small": true,
+    "u64_no_overflow_wrap": false,
+    "sha256_vectors": [
+    {
+      "name": "nist_empty",
+      "message": "",
+      "digest_hex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "words": [3820012610, 2566659092, 2600203464, 2574235940, 665731556, 1687917388, 2761267483, 2018687061]
+    },
+    {
+      "name": "nist_abc",
+      "message": "abc",
+      "digest_hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+      "words": [3128432319, 2399260650, 1094795486, 1571693091, 2953011619, 2518121116, 3021012833, 4060091821]
+    },
+    {
+      "name": "nist_448bit",
+      "message": "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq",
+      "digest_hex": "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1",
+      "words": [613247585, 3523623096, 3854575251, 205414457, 2738676825, 1694441831, 4142722516, 433784513]
+    },
+    {
+      "name": "constellation_core",
+      "message": "ConstellationCore",
+      "digest_hex": "8bc96dafc8eceaf0f638f30206d822f412bac5fac017f1a1c7c125cdb14ac7f9",
+      "words": [2345233839, 3370969840, 4130927362, 114828020, 314230266, 3222794657, 3351324109, 2974468089]
+    },
+    {
+      "name": "fox_sentence",
+      "message": "The quick brown fox jumps over the lazy dog",
+      "digest_hex": "d7a8fbb307d7809469ca9abcb0082e4f8d5651e46d3cdb762d02d0bf37c9e592",
+      "words": [3618175923, 131563668, 1774885564, 2953326159, 2371244516, 1832704886, 755159231, 935978386]
+    }
+    ]
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "schema_version": "palomar-comparator-v1",
+  "challenge_module": "Challenge",
+  "solution_module": "ConstellationCore",
+  "theorem_names": [
+    "ConstellationCore.RatQ.int_sq_nonneg",
+    "ConstellationCore.RatQ.int_am_gm",
+    "ConstellationCore.RatQ.le_trans",
+    "ConstellationCore.RatQ.add_le_add",
+    "ConstellationCore.RatQ.mul_le_mul_of_nonneg_left",
+    "ConstellationCore.RatQ.ratq_am_gm",
+    "ConstellationCore.LinAlg.sumFin_add",
+    "ConstellationCore.LinAlg.sumFin_swap",
+    "ConstellationCore.LinAlg.dotInt_comm",
+    "ConstellationCore.LinAlg.normSqInt_nonneg",
+    "ConstellationCore.LinAlg.lagrange_identity",
+    "ConstellationCore.LinAlg.cauchy_schwarz_int",
+    "ConstellationCore.CertComb.checkAll_sound",
+    "ConstellationCore.CertComb.checkAll_iff",
+    "ConstellationCore.CertComb.checkAllPairs_sound",
+    "ConstellationCore.CertComb.witnessAllNonzero_sound",
+    "ConstellationCore.CertComb.checkMargin_sound",
+    "ConstellationCore.CertComb.checkMargin_strict",
+    "ConstellationCore.Protocol.inv_holds_all_reachable",
+    "ConstellationCore.Protocol.epoch_mono_reachable",
+    "ConstellationCore.Protocol.epoch_no_rollback",
+    "ConstellationCore.Protocol.quorum_intersection",
+    "ConstellationCore.Protocol.log_tangent_sandwich",
+    "ConstellationCore.Protocol.chiSqFin_nonneg",
+    "ConstellationCore.CryptoPrim.addNoOverflowU64_sound",
+    "ConstellationCore.CryptoPrim.limbVal2_add",
+    "ConstellationCore.CryptoPrim.sha256K_length",
+    "ConstellationCore.CryptoPrim.sha256_empty_nist",
+    "ConstellationCore.CryptoPrim.sha256_abc_nist",
+    "ConstellationCore.CryptoPrim.sha256_448bit_nist"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true,
+  "lake_dir": "lean",
+  "lean_toolchain": "leanprover/lean4:v4.37.0",
+  "challenge_file": "lean/Challenge.lean",
+  "comparator_hash": "2c35414748a61b543e1c4ecb2b4846c8278875e47514ce0d3ef0f5d7a215dcbf",
+  "file_sha256": {
+    "lean/Challenge.lean": "7250cccc2004c3be70b426fcf4eb873ce0a27090b9bda55d58e7dcd12e9caa98",
+    "lean/ConstellationCore.lean": "656dedb0ee4a4a29a825125caf56b406afafd7cd6441a4d255d694baa14bdc7b",
+    "lean/ConstellationCore/RatQ.lean": "46d59ffe9d495e1af21f4cf90ce5a5a73b151626b59bdb14b413a33eaa5b795b",
+    "lean/ConstellationCore/LinAlg.lean": "1d812649403145a43fb50382ac3b50e34a2cb134c7c35d78107b331fa9d75b87",
+    "lean/ConstellationCore/CertComb.lean": "0a6235189dd39d11fb99a6095ec9076205c4eca0c36343d4223491e80fdab61d",
+    "lean/ConstellationCore/Protocol.lean": "2d7e0f52b7756870c0a2999ee96d8db4a5026ab349b7d9496e350d8a5c1112ab",
+    "lean/ConstellationCore/CryptoPrim.lean": "7e820efdc25f03c0f32fe8b54868577960e60fa44c9c7a221c7e1ce24c59e756",
+    "lean/lean-toolchain": "32041a819f6cae66777e74d0192fe085aca70cf6933c88130ce8a5a15166341e",
+    "lean/lakefile.toml": "fe65a97b18dc0c098229b2d4f18a798d127d55f103e5de5918dfbb1d35b431d1",
+    "lean/lake-manifest.json": "17ac5b36d208dc3fbe4cbd7f605af67439c9669c61a7740b679c622460d5fce8"
+  },
+  "paranoid_kernel_receipt": {
+    "lean_check_level": "KERNEL_PARANOID",
+    "kernels_passed": [
+      "con-leche",
+      "con-ron",
+      "lean-kernel-challenge",
+      "leanchecker-paranoid",
+      "nanoda_bin"
+    ],
+    "kernels_skipped": [
+      "lean4lean:incompatible_olean_header_v4.37.0",
+      "lean4lean:incompatible_olean_header_v4.37.1"
+    ],
+    "paranoid_theorems_checked": 30,
+    "note": "100% Pure-Init Lean 4.37.0 (0 Mathlib, 0 Classical.choice, 0 sorryAx, 0 native_decide; 13 zero-axiom, 17 [propext], all strictly <= {propext, Quot.sound}); full NDJSON export of all 30 Challenge.lean theorems replays cleanly across leanchecker-paranoid, nanoda_bin, con-leche, and con-ron.",
+    "verify_command": "agy-verify publish-audit --repo constellation-core --site-root \"\" --paranoid --palomar-ready --pretty"
+  }
+}

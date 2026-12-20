@@ -1,0 +1,36 @@
+{
+  "@context": "https://w3id.org/codemeta/3.0",
+  "@type": "SoftwareSourceCode",
+  "name": "ConstellationCore",
+  "version": "1.0.0",
+  "datePublished": "2026-12-20",
+  "dateModified": "2026-12-20",
+  "description": "50-Repo Pure-Init Lean 4.37.0 Shared Proof Canon, Offline Amalgamation & Binder-Modulo Proof Hypergraph (0 Mathlib, 0 Classical.choice, 5/5 Palomar kernels).",
+  "codeRepository": "https://github.com/inSeas0n/constellation-core",
+  "url": "https://jordanendres.com",
+  "license": "https://spdx.org/licenses/MIT",
+  "programmingLanguage": [
+    "Lean 4",
+    "Python"
+  ],
+  "author": [
+    {
+      "@type": "Person",
+      "@id": "https://orcid.org/0009-0007-1081-324X",
+      "givenName": "Jordan D.",
+      "familyName": "Endres",
+      "email": "jdendres93@gmail.com"
+    }
+  ],
+  "keywords": [
+    "lean4",
+    "pure-init",
+    "formal-verification",
+    "proof-canon",
+    "proof-hypergraph",
+    "binder-modulo-hashing",
+    "sha256",
+    "rational-arithmetic",
+    "palomar"
+  ]
+}
