@@ -7,8 +7,8 @@ import ConstellationCore
 convention (Pure `Init`-only Lean 4.37.0, `0` Mathlib, `0` external libraries):
 - Definitional `example`s verify by `rfl` how every core structure and operator unfolds into
   primitive Lean `Init` types (`Nat`, `Int`, `Bool`, `Fin`, `List`, `UInt32`, `UInt64`).
-- 30 curated flagship theorems (6 per pillar across `RatQ`, `LinAlg`, `CertComb`, `Protocol`,
-  `CryptoPrim`) are restated as anonymous `example`s with full un-abbreviated types.
+- 36 curated flagship theorems (6 per pillar across `RatQ`, `LinAlg`, `CertComb`, `Protocol`,
+  `CryptoPrim`, `ByteSec`) are restated as anonymous `example`s with full un-abbreviated types.
 - Every `#guard_msgs` block pins the exact live axiom footprint strictly within
   `{propext}` (subset of `{propext, Quot.sound}`; ZERO `Classical.choice`, ZERO `sorryAx`,
   ZERO `Lean.ofReduceBool`, ZERO `Lean.trustCompiler`, ZERO custom axioms).
@@ -20,6 +20,7 @@ open ConstellationCore.LinAlg
 open ConstellationCore.CertComb
 open ConstellationCore.Protocol
 open ConstellationCore.CryptoPrim
+open ConstellationCore.ByteSec
 
 namespace ConstellationCore.Challenge
 
@@ -41,6 +42,12 @@ example {S : Type u} (sys : TransSys S) (epoch : S → Nat) :
     EpochMono sys epoch = (∀ s s', sys.step s s' → epoch s ≤ epoch s') := rfl
 example (a b : UInt64) : addNoOverflowU64 a b = decide (a.toNat + b.toNat < POW64) := rfl
 example (radix lo hi : Nat) : limbVal2 radix lo hi = lo + hi * radix := rfl
+example (off len cap : Nat) : sliceInBounds off len cap = decide (off + len ≤ cap) := rfl
+example (b : Nat) : isCrLf b = decide (b = 13 ∨ b = 10) := rfl
+example (b : Nat) : isPathSep b = decide (b = 47 ∨ b = 92) := rfl
+example (hasCL hasTE : Bool) : clTeExclusive hasCL hasTE = !(hasCL && hasTE) := rfl
+example (declared payload maxFrame : Nat) :
+    frameBoundOk declared payload maxFrame = decide (declared ≤ maxFrame ∧ payload ≤ declared) := rfl
 
 /-! ## Pillar 1: `ConstellationCore.RatQ` (6 Flagship Theorems) -/
 
@@ -170,6 +177,39 @@ example : sha256Bytes nistAbcBytes = nistAbcDigest :=
 example : sha256Bytes nist448BitBytes = nist448BitDigest :=
   CryptoPrim.sha256_448bit_nist
 
+/-! ## Pillar 6: `ConstellationCore.ByteSec` (6 Flagship Theorems) -/
+
+example (off len cap subOff subLen : Nat)
+    (hwin : sliceInBounds off len cap = true)
+    (hsub : sliceInBounds subOff subLen len = true) :
+    sliceInBounds (off + subOff) subLen cap = true :=
+  ByteSec.subwindow_safe off len cap subOff subLen hwin hsub
+
+example (off len cap split : Nat)
+    (hwin : sliceInBounds off len cap = true) (hsp : split ≤ len) :
+    sliceInBounds off split cap = true ∧
+    sliceInBounds (off + split) (len - split) cap = true :=
+  ByteSec.prefix_suffix_partition_safe off len cap split hwin hsp
+
+example (bs : List Nat) (h : noCtlHeader bs = true) :
+    noCrLfInject bs = true :=
+  ByteSec.noCtlHeader_implies_noCrLf bs h
+
+example (pfx sfx : List Nat) :
+    headerSanitized (pfx ++ (13 :: 10 :: sfx)) = false :=
+  ByteSec.headerSanitized_rejects_smuggling pfx sfx
+
+example (root rel : List Nat) (h : confinedUnderRoot root rel = true) :
+    pathNormalizedSafe (joinPath root rel) = true ∧
+    isPrefixOf root (joinPath root rel) = true ∧
+    (∀ b, b ∈ joinPath root rel → b ≠ 0 ∧ b ≠ 92) ∧
+    hasDotDotSeg (joinPath root rel) = false :=
+  ByteSec.confinedUnderRoot_sound root rel h
+
+example (hasCL hasTE : Bool) (h : clTeExclusive hasCL hasTE = true) :
+    ¬(hasCL = true ∧ hasTE = true) :=
+  ByteSec.clTeExclusive_rejects_dual_framing hasCL hasTE h
+
 /-! ## Strict Exact Axiom Pinning (<= `{propext}`, ZERO `Classical.choice`, ZERO `sorryAx`) -/
 
 /-- info: 'ConstellationCore.RatQ.int_sq_nonneg' does not depend on any axioms -/
@@ -291,5 +331,29 @@ example : sha256Bytes nist448BitBytes = nist448BitDigest :=
 /-- info: 'ConstellationCore.CryptoPrim.sha256_448bit_nist' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ConstellationCore.CryptoPrim.sha256_448bit_nist
+
+/-- info: 'ConstellationCore.ByteSec.subwindow_safe' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ByteSec.subwindow_safe
+
+/-- info: 'ConstellationCore.ByteSec.prefix_suffix_partition_safe' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ByteSec.prefix_suffix_partition_safe
+
+/-- info: 'ConstellationCore.ByteSec.noCtlHeader_implies_noCrLf' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ByteSec.noCtlHeader_implies_noCrLf
+
+/-- info: 'ConstellationCore.ByteSec.headerSanitized_rejects_smuggling' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ByteSec.headerSanitized_rejects_smuggling
+
+/-- info: 'ConstellationCore.ByteSec.confinedUnderRoot_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ByteSec.confinedUnderRoot_sound
+
+/-- info: 'ConstellationCore.ByteSec.clTeExclusive_rejects_dual_framing' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ByteSec.clTeExclusive_rejects_dual_framing
 
 end ConstellationCore.Challenge

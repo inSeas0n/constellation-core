@@ -13,6 +13,7 @@ open ConstellationCore.LinAlg
 open ConstellationCore.CertComb
 open ConstellationCore.Protocol
 open ConstellationCore.CryptoPrim
+open ConstellationCore.ByteSec
 
 private def jsonBool (b : Bool) : String :=
   if b then "true" else "false"
@@ -21,6 +22,9 @@ private def jsonRat (r : RatQ) : String :=
   "{\"num\": " ++ toString r.num ++ ", \"den\": " ++ toString r.den ++ "}"
 
 private def jsonIntList (xs : List Int) : String :=
+  "[" ++ String.intercalate ", " (xs.map toString) ++ "]"
+
+private def jsonNatList (xs : List Nat) : String :=
   "[" ++ String.intercalate ", " (xs.map toString) ++ "]"
 
 private def asciiBytes (s : String) : List Nat :=
@@ -91,6 +95,35 @@ private def jsonProtocolCase (name : String) (x : RatQ) : String :=
   "      \"bracket_ok\": " ++ jsonBool (RatQ.bleRat lo pade && RatQ.bleRat pade x) ++ "\n" ++
   "    }"
 
+private def jsonByteSecCase (name : String) (off len cap : Nat)
+    (hdr root rel : List Nat) (hasCL hasTE : Bool)
+    (declared payload maxFrame : Nat) : String :=
+  let joined := joinPath root rel
+  "    {\n" ++
+  "      \"name\": \"" ++ name ++ "\",\n" ++
+  "      \"off\": " ++ toString off ++ ",\n" ++
+  "      \"len\": " ++ toString len ++ ",\n" ++
+  "      \"cap\": " ++ toString cap ++ ",\n" ++
+  "      \"slice_in_bounds\": " ++ jsonBool (sliceInBounds off len cap) ++ ",\n" ++
+  "      \"header_bytes\": " ++ jsonNatList hdr ++ ",\n" ++
+  "      \"no_crlf\": " ++ jsonBool (noCrLfInject hdr) ++ ",\n" ++
+  "      \"no_ctl_header\": " ++ jsonBool (noCtlHeader hdr) ++ ",\n" ++
+  "      \"header_sanitized\": " ++ jsonBool (headerSanitized hdr) ++ ",\n" ++
+  "      \"root_bytes\": " ++ jsonNatList root ++ ",\n" ++
+  "      \"rel_bytes\": " ++ jsonNatList rel ++ ",\n" ++
+  "      \"has_dotdot_rel\": " ++ jsonBool (hasDotDotSeg rel) ++ ",\n" ++
+  "      \"path_safe_rel\": " ++ jsonBool (pathNormalizedSafe rel) ++ ",\n" ++
+  "      \"confined_under_root\": " ++ jsonBool (confinedUnderRoot root rel) ++ ",\n" ++
+  "      \"joined_safe\": " ++ jsonBool (pathNormalizedSafe joined) ++ ",\n" ++
+  "      \"has_cl\": " ++ jsonBool hasCL ++ ",\n" ++
+  "      \"has_te\": " ++ jsonBool hasTE ++ ",\n" ++
+  "      \"cl_te_exclusive\": " ++ jsonBool (clTeExclusive hasCL hasTE) ++ ",\n" ++
+  "      \"declared\": " ++ toString declared ++ ",\n" ++
+  "      \"payload\": " ++ toString payload ++ ",\n" ++
+  "      \"max_frame\": " ++ toString maxFrame ++ ",\n" ++
+  "      \"frame_bound_ok\": " ++ jsonBool (frameBoundOk declared payload maxFrame) ++ "\n" ++
+  "    }"
+
 private def buildPayload : String :=
   let r1 : RatQ := ⟨3, 7, by decide⟩
   let r2 : RatQ := ⟨-5, 11, by decide⟩
@@ -132,6 +165,28 @@ private def buildPayload : String :=
   let limbRes := limbAdd2 POW32 4294967290 7 20 13
   let u64NoOv := addNoOverflowU64 1000000 2000000
   let u64Ov := addNoOverflowU64 18446744073709551610 10
+  let bytesecCases := String.intercalate ",\n" [
+    jsonByteSecCase "safe_http_route" 4 12 64
+      (asciiBytes "X-Trace-Id: abc-123" ++ [9, 57])
+      (asciiBytes "/srv/www") (asciiBytes "static/app.js")
+      true false 128 96 1024,
+    jsonByteSecCase "crlf_smuggling_header" 0 16 16
+      (asciiBytes "Host: ok" ++ [13, 10] ++ asciiBytes "X-Evil: 1")
+      (asciiBytes "/srv/www") (asciiBytes "index.html")
+      true true 64 64 64,
+    jsonByteSecCase "traversal_dotdot_escape" 60 10 64
+      (asciiBytes "User-Agent: curl/8")
+      (asciiBytes "/srv/www") (asciiBytes "a/../../etc/passwd")
+      false true 200 205 1024,
+    jsonByteSecCase "null_and_backslash_path" 10 0 10
+      (asciiBytes "Accept: */*")
+      (asciiBytes "/var/data") (asciiBytes "sub" ++ [92] ++ asciiBytes "file" ++ [0] ++ asciiBytes ".txt")
+      false false 2048 100 1024,
+    jsonByteSecCase "benign_double_dots_filename" 8 24 32
+      (asciiBytes "Content-Type: text/plain")
+      (asciiBytes "/opt/app") (asciiBytes "v1..2/..hidden/ok.txt")
+      true false 512 512 1024
+  ]
   "{\n" ++
   "  \"schema\": \"constellation_core.golden_vectors.v1\",\n" ++
   "  \"lean_toolchain\": \"leanprover/lean4:v4.37.0\",\n" ++
@@ -151,7 +206,8 @@ private def buildPayload : String :=
   "    \"u64_no_overflow_small\": " ++ jsonBool u64NoOv ++ ",\n" ++
   "    \"u64_no_overflow_wrap\": " ++ jsonBool u64Ov ++ ",\n" ++
   "    \"sha256_vectors\": [\n" ++ shaCases ++ "\n    ]\n" ++
-  "  }\n" ++
+  "  },\n" ++
+  "  \"bytesec_cases\": [\n" ++ bytesecCases ++ "\n  ]\n" ++
   "}\n"
 
 def main : IO Unit := do

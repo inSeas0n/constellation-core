@@ -1,11 +1,11 @@
 {
   "schema": "constellation_core.replay_compression_receipt.v1",
   "lean_toolchain": "leanprover/lean4:v4.37.0",
-  "task_count": 5,
-  "total_consumer_loc": 54,
-  "total_baseline_loc": 444,
-  "total_loc_saved": 390,
-  "overall_reduction_pct": 87.84,
+  "task_count": 6,
+  "total_consumer_loc": 70,
+  "total_baseline_loc": 614,
+  "total_loc_saved": 544,
+  "overall_reduction_pct": 88.6,
   "min_task_reduction_pct": 77.78,
   "gate_threshold_pct": 60.0,
   "gate_passed": true,
@@ -58,6 +58,16 @@
       "baseline_loc": 63,
       "loc_saved": 52,
       "reduction_pct": 82.54,
+      "meets_60pct_gate": true
+    },
+    {
+      "task_id": "Bench06_ByteSecParser",
+      "consumer_file": "lean/ReplayBench/Bench06_ByteSecParser.lean",
+      "baseline_file": "lean/ReplayBench/Baseline06_ByteSecParser.lean",
+      "consumer_loc": 16,
+      "baseline_loc": 170,
+      "loc_saved": 154,
+      "reduction_pct": 90.59,
       "meets_60pct_gate": true
     }
   ]

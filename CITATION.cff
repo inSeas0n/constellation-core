@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use ConstellationCore or its Pure-Init Lean 4.37.0 proof canon, single-file amalgamation, or binder-modulo proof hypergraph, please cite this work."
-title: "ConstellationCore: 50-Repo Pure-Init Lean 4.37.0 Shared Proof Canon, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
-version: "1.0.0"
-date-released: "2026-12-20"
+title: "ConstellationCore: 62-Repo Pure-Init Lean 4.37.0 Shared Proof Canon, ByteSec Pillar, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
+version: "1.1.0"
+date-released: "2026-12-21"
 type: software
 authors:
   - family-names: "Endres"
@@ -23,12 +23,14 @@ identifiers:
     description: "Zenodo concept DOI (all versions)"
 license: MIT
 abstract: >-
-  ConstellationCore v1.0.0 is a 5-pillar Pure-Init Lean 4.37.0 shared proof canon (RatQ,
-  LinAlg, CertComb, Protocol, CryptoPrim) with zero Mathlib and zero Classical.choice
-  (axioms strictly subset of {propext, Quot.sound}), paired with a deterministic zero-network
-  single-file amalgamation (dist/ConstellationCoreSingle.lean), bit-exact differential golden
-  vectors (fractions.Fraction and NIST FIPS 180-4 SHA-256), and an allowlisted 50-repo
-  binder-modulo proof hypergraph miner. Independent Researcher, Madison, WI (company: null).
+  ConstellationCore v1.1.0 is a 6-pillar Pure-Init Lean 4.37.0 shared proof canon (RatQ,
+  LinAlg, CertComb, Protocol, CryptoPrim, ByteSec; 102 audited public theorems, 36 Challenge
+  theorems) with zero Mathlib and zero Classical.choice (axioms strictly subset of
+  {propext}; ByteSec 0 Quot.sound), paired with a deterministic zero-network 6-module
+  single-file amalgamation (dist/ConstellationCoreSingle.lean), 27 bit-exact differential
+  golden vectors (fractions.Fraction, NIST FIPS 180-4 SHA-256, and ASCII ByteSec oracles),
+  an allowlisted 62-repo binder-modulo proof hypergraph miner, and a deterministic out-of-repo
+  SQLite + FTS5 proof graph. Independent Researcher, Madison, WI (company: null).
   Affiliation Disclaimer: This work is independent research by Jordan D. Endres and is not
   affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google
   DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio. Preprints are self-published
@@ -41,6 +43,7 @@ keywords:
   - proof-canon
   - proof-hypergraph
   - binder-modulo-hashing
+  - bytesec
   - sha256
   - rational-arithmetic
   - palomar

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Deterministic zero-network single-file amalgamator for ConstellationCore v1.0.0.
+"""Deterministic zero-network single-file amalgamator for ConstellationCore v1.1.0.
 
-Topologically merges the 5 Pure-Init Lean 4.37.0 modules:
-  RatQ.lean -> LinAlg.lean -> CertComb.lean -> Protocol.lean -> CryptoPrim.lean
+Topologically merges the 6 Pure-Init Lean 4.37.0 modules:
+  RatQ.lean -> LinAlg.lean -> CertComb.lean -> Protocol.lean -> CryptoPrim.lean -> ByteSec.lean
 into `dist/ConstellationCoreSingle.lean` with a SHA-256 manifest header, drift
 checking (`--check`), standalone compilation check (`--verify-compile`), and
 ReplayBench LOC compression receipt emission (`--write-replay-receipt`).
@@ -25,6 +25,7 @@ TOPO_MODULES: tuple[str, ...] = (
     "CertComb.lean",
     "Protocol.lean",
     "CryptoPrim.lean",
+    "ByteSec.lean",
 )
 
 REPLAY_PAIRS: tuple[tuple[str, str, str], ...] = (
@@ -33,6 +34,7 @@ REPLAY_PAIRS: tuple[tuple[str, str, str], ...] = (
     ("Bench03_WitnessCert", "Bench03_WitnessCert.lean", "Baseline03_WitnessCert.lean"),
     ("Bench04_QuorumEpoch", "Bench04_QuorumEpoch.lean", "Baseline04_QuorumEpoch.lean"),
     ("Bench05_Sha256Limb", "Bench05_Sha256Limb.lean", "Baseline05_Sha256Limb.lean"),
+    ("Bench06_ByteSecParser", "Bench06_ByteSecParser.lean", "Baseline06_ByteSecParser.lean"),
 )
 
 _INTERNAL_IMPORT_RE = re.compile(r"^\s*import\s+ConstellationCore(?:\.[A-Za-z0-9_]+)?\s*$")
@@ -69,7 +71,7 @@ def render_amalgamation(repo_root: Path) -> tuple[str, str, dict[str, str]]:
     header_lines = [
         "/-",
         "  ConstellationCoreSingle.lean — Deterministic Zero-Network Single-File Amalgamation",
-        "  Version: 1.0.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)",
+        "  Version: 1.1.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)",
         "  Axiom Ceiling: strictly <= {propext, Quot.sound} (ZERO Classical.choice, ZERO sorryAx)",
         "  Author: Jordan D. Endres (Independent Researcher, Madison, WI; ORCID 0009-0007-1081-324X)",
         "  License: MIT",
@@ -140,7 +142,7 @@ def count_lean_code_loc(text: str) -> int:
 
 
 def measure_replay_compression(repo_root: Path) -> dict[str, object]:
-    """Compute exact non-comment Lean LOC compression across all 5 ReplayBench tasks."""
+    """Compute exact non-comment Lean LOC compression across all 6 ReplayBench tasks."""
     replay_dir = repo_root / "lean" / "ReplayBench"
     tasks: list[dict[str, object]] = []
     total_bench = 0

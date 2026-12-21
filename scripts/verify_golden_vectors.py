@@ -28,8 +28,30 @@ def _to_fraction(obj: dict[str, Any], label: str) -> Fraction:
     return Fraction(num, den)
 
 
+def _py_has_dotdot_seg(bs: list[int]) -> bool:
+    """Independent Python oracle for POSIX/URL `..` path-traversal segment detection."""
+    seg: list[int] = []
+    for b in bs:
+        if b in (47, 92):
+            if seg == [46, 46]:
+                return True
+            seg = []
+        else:
+            seg.append(b)
+    return seg == [46, 46]
+
+
+def _py_path_safe(bs: list[int]) -> bool:
+    return (
+        all(0 <= b <= 255 for b in bs)
+        and (0 not in bs)
+        and (92 not in bs)
+        and not _py_has_dotdot_seg(bs)
+    )
+
+
 def verify_payload(data: dict[str, Any]) -> dict[str, int]:
-    """Verify all 5 pillars in golden_vectors.json; raise ValueError on any discrepancy."""
+    """Verify all 6 pillars (27 vectors) in golden_vectors.json; raise ValueError on mismatch."""
     if data.get("schema") != "constellation_core.golden_vectors.v1":
         raise ValueError(f"Unexpected schema: {data.get('schema')!r}")
     if data.get("lean_toolchain") != "leanprover/lean4:v4.37.0":
@@ -170,12 +192,59 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
     if missing_nist:
         raise ValueError(f"Missing required NIST FIPS 180-4 vectors: {sorted(missing_nist)}")
 
+    # 6. ByteSec differential verification against independent Python ASCII/path/framing oracle
+    bytesec_cases = data.get("bytesec_cases", [])
+    if len(bytesec_cases) < 5:
+        raise ValueError(f"Expected >= 5 bytesec_cases, got {len(bytesec_cases)}")
+    for case in bytesec_cases:
+        name = str(case["name"])
+        off = int(case["off"])
+        length = int(case["len"])
+        cap = int(case["cap"])
+        hdr = [int(b) for b in case["header_bytes"]]
+        root = [int(b) for b in case["root_bytes"]]
+        rel = [int(b) for b in case["rel_bytes"]]
+        has_cl = bool(case["has_cl"])
+        has_te = bool(case["has_te"])
+        declared = int(case["declared"])
+        payload = int(case["payload"])
+        max_frame = int(case["max_frame"])
+
+        exp_slice = (off + length) <= cap
+        exp_no_crlf = all(b not in (13, 10) for b in hdr)
+        exp_no_ctl = all(not ((b < 32 and b != 9) or b == 127) for b in hdr)
+        exp_hdr_san = all(0 <= b <= 255 for b in hdr) and exp_no_ctl
+        exp_dotdot_rel = _py_has_dotdot_seg(rel)
+        exp_path_safe_rel = _py_path_safe(rel)
+        exp_confined = _py_path_safe(root) and exp_path_safe_rel
+        exp_joined_safe = _py_path_safe(root + [47] + rel)
+        exp_cl_te = not (has_cl and has_te)
+        exp_frame = (declared <= max_frame) and (payload <= declared)
+
+        for field, expected_bool in (
+            ("slice_in_bounds", exp_slice),
+            ("no_crlf", exp_no_crlf),
+            ("no_ctl_header", exp_no_ctl),
+            ("header_sanitized", exp_hdr_san),
+            ("has_dotdot_rel", exp_dotdot_rel),
+            ("path_safe_rel", exp_path_safe_rel),
+            ("confined_under_root", exp_confined),
+            ("joined_safe", exp_joined_safe),
+            ("cl_te_exclusive", exp_cl_te),
+            ("frame_bound_ok", exp_frame),
+        ):
+            if case.get(field) is not expected_bool:
+                raise ValueError(
+                    f"BYTESEC_MISMATCH[{name}.{field}]: got {case.get(field)!r} != {expected_bool!r}"
+                )
+
     return {
         "ratq_cases": len(ratq_cases),
         "linalg_cases": len(linalg_cases),
         "certcomb_checks": len(expected_cert),
         "protocol_cases": len(protocol_cases),
         "sha256_vectors": len(sha_vectors),
+        "bytesec_cases": len(bytesec_cases),
     }
 
 

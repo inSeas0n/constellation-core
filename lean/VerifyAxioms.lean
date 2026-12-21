@@ -1,8 +1,8 @@
 /-
   ConstellationCore — Exhaustive `#print axioms` Audit Gate (100% of Public Theorems).
-  Verifies all 83 public theorems across all 5 core modules depend STRICTLY on
-  axioms <= {propext, Quot.sound} (ZERO Classical.choice, ZERO sorryAx,
-  ZERO Lean.ofReduceBool, ZERO Lean.trustCompiler, ZERO Mathlib).
+  Verifies all 102 public theorems across all 6 core modules depend STRICTLY on
+  axioms <= {propext} (subset of {propext, Quot.sound}; ZERO Classical.choice, ZERO Quot.sound,
+  ZERO sorryAx, ZERO Lean.ofReduceBool, ZERO Lean.trustCompiler, ZERO Mathlib).
 -/
 import ConstellationCore
 
@@ -98,3 +98,24 @@ import ConstellationCore
 #print axioms ConstellationCore.CryptoPrim.sha256_empty_nist
 #print axioms ConstellationCore.CryptoPrim.sha256_abc_nist
 #print axioms ConstellationCore.CryptoPrim.sha256_448bit_nist
+
+-- Pillar 6: ConstellationCore.ByteSec (19 theorems, strictly <= {propext}, 0 Quot.sound)
+#print axioms ConstellationCore.ByteSec.sliceInBounds_sound
+#print axioms ConstellationCore.ByteSec.sliceInBounds_complete
+#print axioms ConstellationCore.ByteSec.sliceInBounds_iff
+#print axioms ConstellationCore.ByteSec.subwindow_safe
+#print axioms ConstellationCore.ByteSec.prefix_suffix_partition_safe
+#print axioms ConstellationCore.ByteSec.noCrLfInject_sound
+#print axioms ConstellationCore.ByteSec.noCrLfInject_append
+#print axioms ConstellationCore.ByteSec.noCtlHeader_sound
+#print axioms ConstellationCore.ByteSec.noCtlHeader_implies_noCrLf
+#print axioms ConstellationCore.ByteSec.headerSanitized_rejects_smuggling
+#print axioms ConstellationCore.ByteSec.noNullBytes_sound
+#print axioms ConstellationCore.ByteSec.noBackslash_sound
+#print axioms ConstellationCore.ByteSec.pathNormalizedSafe_no_dotdot
+#print axioms ConstellationCore.ByteSec.pathNormalizedSafe_no_null
+#print axioms ConstellationCore.ByteSec.pathNormalizedSafe_no_backslash
+#print axioms ConstellationCore.ByteSec.isPrefixOf_append
+#print axioms ConstellationCore.ByteSec.confinedUnderRoot_sound
+#print axioms ConstellationCore.ByteSec.clTeExclusive_rejects_dual_framing
+#print axioms ConstellationCore.ByteSec.frameBoundOk_sound

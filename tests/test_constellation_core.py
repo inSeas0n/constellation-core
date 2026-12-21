@@ -1,4 +1,4 @@
-"""Offline hard-negative (HN1-HN8) and structural test suite for ConstellationCore v1.0.0."""
+"""Offline hard-negative & adversarial test suite (TC1-TC12) for ConstellationCore v1.1.0."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import json
 import os
 import re
 import shutil
+import sqlite3
 import subprocess
 from pathlib import Path
 
@@ -44,7 +45,7 @@ def _lean_env() -> dict[str, str]:
 
 
 def test_hn1_embargo_leak_rejected(tmp_path: Path) -> None:
-    """HN1: Injecting any synthetic embargoed sentinel into ledger fails closed with 0 rows emitted."""
+    """TC1 (HN1): Injecting any synthetic embargoed sentinel into ledger fails closed with 0 rows."""
     for idx, forbidden in enumerate(sorted(SYNTHETIC_EMBARGO_SENTINELS)):
         repos_root = tmp_path / f"repos_{forbidden}"
         (repos_root / forbidden).mkdir(parents=True)
@@ -53,7 +54,6 @@ def test_hn1_embargo_leak_rejected(tmp_path: Path) -> None:
         )
         ledger = tmp_path / f"ledger_{forbidden}.json"
         if idx == 0:
-            # Case A: repo appears both as embargoed and promoted to SHIPPED_ZENODO
             payload = {
                 "repos": [
                     {
@@ -70,7 +70,6 @@ def test_hn1_embargo_leak_rejected(tmp_path: Path) -> None:
             }
             extra_forbidden = None
         else:
-            # Case B: repo flagged embargoed / passed in dynamic forbidden set
             payload = {
                 "repos": [
                     {
@@ -92,13 +91,14 @@ def test_hn1_embargo_leak_rejected(tmp_path: Path) -> None:
                 catalog_out=catalog,
                 staging_dir=staging,
                 forbidden_repos=extra_forbidden,
+                min_shipped_repos=0,
             )
         assert not catalog.exists()
         assert not (staging / "data" / "declarations.parquet").exists()
 
 
 def test_hn2_frozen_repo_excluded(tmp_path: Path) -> None:
-    """HN2: Injecting a FREEZE_IMMUTABLE repo yields 0 indexed declarations in public Parquet."""
+    """TC2 (HN2): Injecting a FREEZE_IMMUTABLE repo yields 0 indexed declarations in public Parquet."""
     repos_root = tmp_path / "repos"
     for name in ("shipped-a", "shipped-b", "frozen-secret"):
         (repos_root / name).mkdir(parents=True)
@@ -126,6 +126,7 @@ def test_hn2_frozen_repo_excluded(tmp_path: Path) -> None:
         repos_root=repos_root,
         catalog_out=catalog,
         staging_dir=staging,
+        min_shipped_repos=0,
     )
     assert rc == 0
     assert summary["shipped_repos_admitted"] == 2
@@ -135,7 +136,7 @@ def test_hn2_frozen_repo_excluded(tmp_path: Path) -> None:
 
 
 def test_hn3_synthetic_taint_leak_fail_closed() -> None:
-    """HN3: Synthetic edge from Mathlib/tainted decl to canon candidate fires PROOF_TAINT_LEAK_DETECTED."""
+    """TC3 (HN3): Synthetic edge from Mathlib/tainted decl to canon candidate fires PROOF_TAINT_LEAK_DETECTED."""
     direct_taint = {"repo_mathlib::repo_mathlib/M.lean::mathlib_seed@1"}
     edges = [
         ("repo_mid::repo_mid/Mid.lean::bridge@1", "repo_mathlib::repo_mathlib/M.lean::mathlib_seed@1", "body_ref"),
@@ -156,13 +157,12 @@ def test_hn3_synthetic_taint_leak_fail_closed() -> None:
     with pytest.raises(mine_constellation_canon.ProofTaintLeakError, match="PROOF_TAINT_LEAK_DETECTED"):
         mine_constellation_canon.verify_canon_taint_free(fake_mappings, tainted, class_members)
 
-    # Also verify live mined catalog has clean_taint_leaks == 0
     live_catalog = json.loads((ARTIFACTS_DIR / "constellation_canon_catalog.json").read_text("utf-8"))
     assert live_catalog["clean_taint_leaks"] == 0
 
 
 def test_hn4_binder_modulo_equivalence_and_non_collision() -> None:
-    """HN4: Alpha/binder-equivalent theorems merge while `<` vs `<=` stay strictly distinct."""
+    """TC4 (HN4): Alpha/binder-equivalent theorems merge while `<` vs `<=` stay strictly distinct."""
     sig1, h1 = mine_constellation_canon.canonicalize_signature("(x : Int) : 0 ≤ x * x")
     sig2, h2 = mine_constellation_canon.canonicalize_signature("(a : Int) : 0 <= a * a")
     sig3, h3 = mine_constellation_canon.canonicalize_signature("(z : Int) : z * z ≥ 0")
@@ -173,58 +173,73 @@ def test_hn4_binder_modulo_equivalence_and_non_collision() -> None:
     assert h_strict != h1
     assert sig_strict != sig1
 
-    # Commutative + binder permutation check
     _, h_add1 = mine_constellation_canon.canonicalize_signature("(a b : Int) : a + b = b + a")
     _, h_add2 = mine_constellation_canon.canonicalize_signature("(y : Int) (x : Int) : x + y = y + x")
     assert h_add1 == h_add2
 
 
 def test_hn5_amalgamation_drift_rejection(tmp_path: Path) -> None:
-    """HN5: Mutating 1 byte of any module causes build_amalgamation.py --check to fail closed."""
+    """TC5 (HN5): Mutating 1 byte of any of the 6 modules causes build_amalgamation --check to fail closed."""
     tmp_core = tmp_path / "lean" / "ConstellationCore"
     tmp_dist = tmp_path / "dist"
     shutil.copytree(LEAN_DIR / "ConstellationCore", tmp_core)
     tmp_dist.mkdir(parents=True)
     shutil.copy2(REPO_ROOT / "dist" / "ConstellationCoreSingle.lean", tmp_dist / "ConstellationCoreSingle.lean")
 
-    # Unmodified copy passes --check
+    assert len(build_amalgamation.TOPO_MODULES) == 6
     assert build_amalgamation.main(["--root", str(tmp_path), "--check"]) == 0
 
-    # Mutate 1 byte in RatQ.lean
-    ratq = tmp_core / "RatQ.lean"
-    orig = ratq.read_bytes()
-    ratq.write_bytes(orig + b"\n")
-    assert build_amalgamation.main(["--root", str(tmp_path), "--check"]) == 1
+    for mod_name in ("RatQ.lean", "ByteSec.lean"):
+        mod_path = tmp_core / mod_name
+        orig = mod_path.read_bytes()
+        mod_path.write_bytes(orig + b"\n")
+        assert build_amalgamation.main(["--root", str(tmp_path), "--check"]) == 1
+        mod_path.write_bytes(orig)
 
 
 def test_hn6_golden_vector_corruption_rejection(tmp_path: Path) -> None:
-    """HN6: Mutating 1 SHA-256 hex digit or 1 RatQ numerator causes verify_golden_vectors to fail closed."""
+    """TC6 (HN6): 27/27 golden vectors pass; mutating SHA-256, RatQ, or ByteSec fails closed."""
     golden_src = ARTIFACTS_DIR / "golden_vectors.json"
+    payload = json.loads(golden_src.read_text(encoding="utf-8"))
+    counts = verify_golden_vectors.verify_payload(payload)
+    assert counts["bytesec_cases"] == 5
+    assert sum(counts.values()) == 27
     assert verify_golden_vectors.main(["--input", str(golden_src)]) == 0
 
-    base = json.loads(golden_src.read_text(encoding="utf-8"))
-
     # Case A: flip 1 hex digit in NIST SHA-256 "abc"
-    bad_sha = json.loads(json.dumps(base))
+    bad_sha = json.loads(json.dumps(payload))
     for vec in bad_sha["crypto_cases"]["sha256_vectors"]:
         if vec["name"] == "nist_abc":
             h = vec["digest_hex"]
-            flipped = ("0" if h[0] != "0" else "1") + h[1:]
-            vec["digest_hex"] = flipped
+            vec["digest_hex"] = ("0" if h[0] != "0" else "1") + h[1:]
     bad_sha_path = tmp_path / "bad_sha.json"
     bad_sha_path.write_text(json.dumps(bad_sha), encoding="utf-8")
     assert verify_golden_vectors.main(["--input", str(bad_sha_path)]) == 1
 
     # Case B: mutate 1 RatQ numerator
-    bad_rat = json.loads(json.dumps(base))
+    bad_rat = json.loads(json.dumps(payload))
     bad_rat["ratq_cases"][0]["add"]["num"] += 1
     bad_rat_path = tmp_path / "bad_rat.json"
     bad_rat_path.write_text(json.dumps(bad_rat), encoding="utf-8")
     assert verify_golden_vectors.main(["--input", str(bad_rat_path)]) == 1
 
+    # Case C: flip 1 ByteSec boolean verdict
+    bad_bs = json.loads(json.dumps(payload))
+    bad_bs["bytesec_cases"][1]["no_crlf"] = not bad_bs["bytesec_cases"][1]["no_crlf"]
+    bad_bs_path = tmp_path / "bad_bytesec.json"
+    bad_bs_path.write_text(json.dumps(bad_bs), encoding="utf-8")
+    assert verify_golden_vectors.main(["--input", str(bad_bs_path)]) == 1
+
 
 def test_hn7_parquet_roundtrip_and_hygiene() -> None:
-    """HN7: PyArrow == DuckDB parity across all 4 Parquet tables, 0 local paths, 0 secrets, 0 embargo leaks."""
+    """TC7 (HN7): 62+ repos, 6 pillars, PyArrow == DuckDB parity, 0 local paths, 0 secrets, 0 embargo leaks."""
+    catalog = json.loads((ARTIFACTS_DIR / "constellation_canon_catalog.json").read_text("utf-8"))
+    assert catalog["version"] == "1.1.0"
+    assert catalog["pillar_count"] == 6
+    assert catalog["shipped_repos_admitted"] >= 62
+    assert "ConstellationCore.ByteSec" in catalog["pillar_summary"]
+    assert catalog["pillar_summary"]["ConstellationCore.ByteSec"]["mapped_classes"] >= 1
+
     data_dir = STAGING_DIR / "data"
     parquet_paths = {
         "declarations": data_dir / "declarations.parquet",
@@ -247,12 +262,12 @@ def test_hn7_parquet_roundtrip_and_hygiene() -> None:
     )
     embargo_re = mine_constellation_canon.build_forbidden_mention_re(forbidden_names)
 
-    catalog = json.loads((ARTIFACTS_DIR / "constellation_canon_catalog.json").read_text("utf-8"))
     expected_lineage = catalog["ledger_lineage_sha256"].encode("utf-8")
     for split, path in parquet_paths.items():
         tbl = pq.read_table(path)
         assert tbl.schema.metadata is not None
         assert tbl.schema.metadata.get(b"ledger_lineage_sha256") == expected_lineage
+        assert tbl.schema.metadata.get(b"constellation_core_version") == b"1.1.0"
         for col_name in tbl.column_names:
             col = tbl[col_name]
             if str(col.type) == "string":
@@ -279,22 +294,206 @@ def test_hn7_parquet_roundtrip_and_hygiene() -> None:
 
 
 def test_hn8_replay_loc_compression_gate() -> None:
-    """HN8: All 5 ReplayBench consumer tasks achieve >= 60% net proof-LOC reduction and match receipt."""
+    """TC8 (HN8): All 6 ReplayBench consumer tasks (incl. ByteSec) achieve >= 60% net proof-LOC reduction."""
     live = build_amalgamation.measure_replay_compression(REPO_ROOT)
     tracked = json.loads((ARTIFACTS_DIR / "replay_compression_receipt.json").read_text("utf-8"))
     assert live == tracked
-    assert live["task_count"] == 5
+    assert live["task_count"] == 6
     assert live["gate_passed"] is True
     overall_pct = live["overall_reduction_pct"]
     min_pct = live["min_task_reduction_pct"]
     assert isinstance(overall_pct, float | int) and overall_pct >= 60.0
     assert isinstance(min_pct, float | int) and min_pct >= 60.0
+    tasks = live["tasks"]
+    assert isinstance(tasks, list)
+    task_ids = [t["task_id"] for t in tasks if isinstance(t, dict)]
+    assert "Bench06_ByteSecParser" in task_ids
 
 
-def test_layout_toolchain_and_zero_mathlib_invariants() -> None:
-    """Verify W3 layout: no root lean-toolchain, pinned lean/lean-toolchain, 0 Mathlib, 100% VerifyAxioms coverage."""
+def test_tc9_law_c4_min_shipped_repos_gate(tmp_path: Path) -> None:
+    """TC9: Law C4 rejects SHIPPED_ZENODO < 62 fail-closed and admits both 62 and 63 shipped repos."""
+    # Case A: 59 shipped repos MUST abort fail-closed under default Law C4 (>= 62)
+    repos_59 = tmp_path / "repos_59"
+    repos_59.mkdir()
+    ledger_59 = tmp_path / "ledger_59.json"
+    ledger_59.write_text(
+        json.dumps(
+            {
+                "repos": [
+                    {"name": f"pub-repo-{i:02d}", "status": "SHIPPED_ZENODO", "head_sha": f"{i:07x}"}
+                    for i in range(59)
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(mine_constellation_canon.LawC4GateError, match="LAW_C4_PREFLIGHT_ABORT"):
+        mine_constellation_canon.run_miner(
+            ledger_path=ledger_59,
+            repos_root=repos_59,
+            catalog_out=tmp_path / "cat59.json",
+            staging_dir=tmp_path / "stg59",
+        )
+    assert not (tmp_path / "cat59.json").exists()
+
+    # Case B & C: 62 and 63 shipped repos BOTH pass automatically
+    for count in (62, 63):
+        repos_dir = tmp_path / f"repos_{count}"
+        for i in range(2):
+            rdir = repos_dir / f"pub-repo-{i:02d}"
+            rdir.mkdir(parents=True)
+            (rdir / "ByteSecSample.lean").write_text(
+                "theorem noCrLfInject_sample (bs : List Nat) : bs = bs := rfl\n",
+                encoding="utf-8",
+            )
+        ledger_n = tmp_path / f"ledger_{count}.json"
+        ledger_n.write_text(
+            json.dumps(
+                {
+                    "repos": [
+                        {"name": f"pub-repo-{i:02d}", "status": "SHIPPED_ZENODO", "head_sha": f"{i:07x}"}
+                        for i in range(count)
+                    ]
+                }
+            ),
+            encoding="utf-8",
+        )
+        rc, summary = mine_constellation_canon.run_miner(
+            ledger_path=ledger_n,
+            repos_root=repos_dir,
+            catalog_out=tmp_path / f"cat_{count}.json",
+            staging_dir=tmp_path / f"stg_{count}",
+            sqlite_out=tmp_path / f"graph_{count}.sqlite",
+        )
+        assert rc == 0
+        assert summary["shipped_repos_admitted"] == count
+        assert summary["sqlite_proof_graph"]["integrity_check"] == "ok"
+        assert summary["sqlite_proof_graph"]["triple_engine_parity_verified"] is True
+        assert summary["sqlite_live_metrics"]["fts5_median_ms"] < 5.0
+
+
+def test_tc10_sqlite_out_of_repo_guard_and_parity_tamper(tmp_path: Path) -> None:
+    """TC10: In-repo --sqlite-out fails closed; valid out-of-repo DB passes parity; 1-row tamper fails closed."""
+    # 1. In-repo SQLite path MUST be rejected unless allow_in_repo_tmp=True
+    bad_in_repo = REPO_ROOT / "artifacts" / "forbidden_in_repo.sqlite"
+    with pytest.raises(mine_constellation_canon.InRepoSqlitePathError, match="IN_REPO_SQLITE_REJECTED"):
+        mine_constellation_canon.validate_sqlite_out_path(
+            bad_in_repo, repo_root=REPO_ROOT, allow_in_repo_tmp=False
+        )
+    # Test override works cleanly when explicitly passed
+    assert (
+        mine_constellation_canon.validate_sqlite_out_path(
+            bad_in_repo, repo_root=REPO_ROOT, allow_in_repo_tmp=True
+        )
+        == bad_in_repo.resolve()
+    )
+    # Verify 0 .sqlite / .db binaries are tracked in git
+    tracked = subprocess.run(
+        ["git", "ls-files"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.splitlines()
+    assert not any(f.lower().endswith((".sqlite", ".sqlite3", ".db")) for f in tracked)
+
+    # 2. Build out-of-repo SQLite + Parquet in tmp_path, verify parity, then tamper 1 row
+    repos_dir = tmp_path / "repos"
+    for rname in ("alpha-sec", "beta-sec"):
+        (repos_dir / rname).mkdir(parents=True)
+        (repos_dir / rname / "Sec.lean").write_text(
+            "def sliceInBounds (a b c : Nat) : Bool := decide (a + b ≤ c)\n"
+            "theorem sliceInBounds_ok (a b c : Nat) : a + b ≤ c → sliceInBounds a b c = true := rfl\n",
+            encoding="utf-8",
+        )
+    ledger = tmp_path / "ledger.json"
+    ledger.write_text(
+        json.dumps(
+            {
+                "repos": [
+                    {"name": "alpha-sec", "status": "SHIPPED_ZENODO", "head_sha": "aaa1111"},
+                    {"name": "beta-sec", "status": "SHIPPED_ZENODO", "head_sha": "bbb2222"},
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    sqlite_path = tmp_path / "owned_proof_graph.sqlite"
+    staging = tmp_path / "staging"
+    rc, summary = mine_constellation_canon.run_miner(
+        ledger_path=ledger,
+        repos_root=repos_dir,
+        catalog_out=tmp_path / "cat.json",
+        staging_dir=staging,
+        min_shipped_repos=0,
+        sqlite_out=sqlite_path,
+    )
+    assert rc == 0
+    assert summary["pillar_summary"]["ConstellationCore.ByteSec"]["mapped_classes"] >= 1
+    assert summary["sqlite_live_metrics"]["fts5_median_ms"] < 5.0
+
+    # Tamper 1 row in SQLite nodes -> parity MUST fail closed
+    con = sqlite3.connect(str(sqlite_path))
+    try:
+        con.execute("UPDATE nodes SET short_name = 'tampered_lemma' WHERE rowid = 1")
+        con.commit()
+    finally:
+        con.close()
+
+    parquet_paths = {
+        "declarations": staging / "data" / "declarations.parquet",
+        "equivalence_classes": staging / "data" / "equivalence_classes.parquet",
+        "dependency_edges": staging / "data" / "dependency_edges.parquet",
+        "canon_mappings": staging / "data" / "canon_mappings.parquet",
+    }
+    with pytest.raises(ValueError, match="TRIPLE_PARITY_HASH_MISMATCH"):
+        mine_constellation_canon.verify_sqlite_parquet_duckdb_parity(sqlite_path, parquet_paths)
+
+
+def test_tc11_live_out_of_repo_sqlite_and_bytesec_pillar() -> None:
+    """TC11: Verify ByteSec pillar classification rules and live out-of-repo SQLite parity when materialized."""
+    for sym in (
+        "sliceInBounds_sound",
+        "noCrLfInject_append",
+        "noCtlHeader_implies_noCrLf",
+        "pathNormalizedSafe_no_dotdot",
+        "confinedUnderRoot_sound",
+        "clTeExclusive_rejects_dual_framing",
+        "frameBoundOk_sound",
+        "headerSanitized_rejects_smuggling",
+    ):
+        assert mine_constellation_canon.classify_canon_pillar(sym, ": Prop") == "ConstellationCore.ByteSec"
+
+    live_sqlite = mine_constellation_canon.default_sqlite_out()
+    if live_sqlite.is_file():
+        parquet_paths = {
+            "declarations": STAGING_DIR / "data" / "declarations.parquet",
+            "equivalence_classes": STAGING_DIR / "data" / "equivalence_classes.parquet",
+            "dependency_edges": STAGING_DIR / "data" / "dependency_edges.parquet",
+            "canon_mappings": STAGING_DIR / "data" / "canon_mappings.parquet",
+        }
+        forbidden = mine_constellation_canon.derive_forbidden_mention_names(
+            mine_constellation_canon.DEFAULT_LEDGER,
+            extra_forbidden=SYNTHETIC_EMBARGO_SENTINELS,
+        )
+        rep = mine_constellation_canon.verify_sqlite_parquet_duckdb_parity(
+            live_sqlite, parquet_paths, forbidden_names=forbidden
+        )
+        assert rep["integrity_check"] == "ok"
+        assert rep["journal_mode"] == "delete"
+        assert rep["fts5_median_ms"] < 5.0
+        assert rep["table_rows"]["nodes"] > 100_000
+
+
+def test_tc12_layout_toolchain_amalgamation_and_axioms() -> None:
+    """TC12: 6-module v1.1.0 amalgamation standalone compile, 100% VerifyAxioms coverage, ByteSec <= {propext}."""
     assert not (REPO_ROOT / "lean-toolchain").exists()
     assert (LEAN_DIR / "lean-toolchain").read_text("utf-8").strip() == "leanprover/lean4:v4.37.0"
+
+    single_text = (REPO_ROOT / "dist" / "ConstellationCoreSingle.lean").read_text("utf-8")
+    assert "Version: 1.1.0" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.ByteSec" in single_text
+    assert build_amalgamation.main(["--root", str(REPO_ROOT), "--check", "--verify-compile"]) == 0
 
     verify_text = (LEAN_DIR / "VerifyAxioms.lean").read_text("utf-8")
     pub_thm_re = re.compile(r"^theorem\s+([A-Za-z_][A-Za-z0-9_']*)\b", re.MULTILINE)
@@ -309,7 +508,7 @@ def test_layout_toolchain_and_zero_mathlib_invariants() -> None:
             fqn = f"ConstellationCore.{stem}.{m.group(1)}"
             assert f"#print axioms {fqn}" in verify_text, f"Missing from VerifyAxioms.lean: {fqn}"
             core_theorems += 1
-    assert core_theorems >= 80
+    assert core_theorems == 102
 
 
 def test_miner_stop_file_fail_closed_rc3(tmp_path: Path) -> None:
@@ -327,6 +526,7 @@ def test_miner_stop_file_fail_closed_rc3(tmp_path: Path) -> None:
         catalog_out=tmp_path / "cat.json",
         staging_dir=tmp_path / "stg",
         stop_file=stop_file,
+        min_shipped_repos=0,
     )
     assert rc == 3
     assert summary["stopped"] is True
@@ -334,7 +534,7 @@ def test_miner_stop_file_fail_closed_rc3(tmp_path: Path) -> None:
 
 
 def test_lean_verify_axioms_zero_classical_choice() -> None:
-    """Run VerifyAxioms.lean and enforce strictly <= {propext, Quot.sound} with 0 Classical.choice."""
+    """Run VerifyAxioms.lean: 102/102 <= {propext, Quot.sound} & ByteSec strictly <= {propext} (0 Quot.sound)."""
     proc = subprocess.run(
         ["lake", "env", "lean", "-D", "warningAsError=true", "-D", "warn.sorry=true", "VerifyAxioms.lean"],
         cwd=LEAN_DIR,
@@ -345,18 +545,22 @@ def test_lean_verify_axioms_zero_classical_choice() -> None:
     )
     assert proc.returncode == 0, f"VerifyAxioms failed:\n{proc.stdout}\n{proc.stderr}"
     lines = [ln for ln in proc.stdout.splitlines() if "ConstellationCore." in ln]
-    assert len(lines) >= 83
+    assert len(lines) == 102
+    bytesec_lines = [ln for ln in lines if "ConstellationCore.ByteSec." in ln]
+    assert len(bytesec_lines) == 19
     for ln in lines:
         assert "Classical.choice" not in ln, f"Forbidden Classical.choice leak: {ln}"
         assert "sorryAx" not in ln, f"Forbidden sorryAx leak: {ln}"
         assert "ofReduceBool" not in ln, f"Forbidden ofReduceBool leak: {ln}"
         assert "trustCompiler" not in ln, f"Forbidden trustCompiler leak: {ln}"
+    for ln in bytesec_lines:
+        assert "Quot.sound" not in ln, f"Forbidden Quot.sound in ByteSec: {ln}"
 
 
 def test_lean_neg_controls_genuine_kernel_refutations() -> None:
-    """All 8 lean/neg/neg_01..08_*.lean must exit rc=1 on genuine Lean kernel/axiom refutation."""
+    """All 10 lean/neg/neg_01..10_*.lean must exit rc=1 on genuine Lean kernel/axiom refutation."""
     neg_files = sorted((LEAN_DIR / "neg").glob("neg_*.lean"))
-    assert len(neg_files) == 8
+    assert len(neg_files) == 10
     for neg_path in neg_files:
         proc = subprocess.run(
             ["lake", "env", "lean", "-D", "warningAsError=true", "-D", "warn.sorry=true", str(neg_path)],
