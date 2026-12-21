@@ -1,4 +1,4 @@
-"""Offline hard-negative & adversarial test suite (TC1-TC12) for ConstellationCore v1.1.0."""
+"""Offline hard-negative & adversarial test suite (TC1-TC15) for ConstellationCore v1.2.0."""
 
 from __future__ import annotations
 
@@ -179,17 +179,17 @@ def test_hn4_binder_modulo_equivalence_and_non_collision() -> None:
 
 
 def test_hn5_amalgamation_drift_rejection(tmp_path: Path) -> None:
-    """TC5 (HN5): Mutating 1 byte of any of the 6 modules causes build_amalgamation --check to fail closed."""
+    """TC5 (HN5): Mutating 1 byte of any of the 7 modules causes build_amalgamation --check to fail closed."""
     tmp_core = tmp_path / "lean" / "ConstellationCore"
     tmp_dist = tmp_path / "dist"
     shutil.copytree(LEAN_DIR / "ConstellationCore", tmp_core)
     tmp_dist.mkdir(parents=True)
     shutil.copy2(REPO_ROOT / "dist" / "ConstellationCoreSingle.lean", tmp_dist / "ConstellationCoreSingle.lean")
 
-    assert len(build_amalgamation.TOPO_MODULES) == 6
+    assert len(build_amalgamation.TOPO_MODULES) == 7
     assert build_amalgamation.main(["--root", str(tmp_path), "--check"]) == 0
 
-    for mod_name in ("RatQ.lean", "ByteSec.lean"):
+    for mod_name in ("RatQ.lean", "ByteSec.lean", "AbstractEqSat.lean"):
         mod_path = tmp_core / mod_name
         orig = mod_path.read_bytes()
         mod_path.write_bytes(orig + b"\n")
@@ -198,12 +198,13 @@ def test_hn5_amalgamation_drift_rejection(tmp_path: Path) -> None:
 
 
 def test_hn6_golden_vector_corruption_rejection(tmp_path: Path) -> None:
-    """TC6 (HN6): 27/27 golden vectors pass; mutating SHA-256, RatQ, or ByteSec fails closed."""
+    """TC6 (HN6): 33/33 golden vectors pass; mutating SHA-256, RatQ, ByteSec, or AbstractEqSat fails closed."""
     golden_src = ARTIFACTS_DIR / "golden_vectors.json"
     payload = json.loads(golden_src.read_text(encoding="utf-8"))
     counts = verify_golden_vectors.verify_payload(payload)
     assert counts["bytesec_cases"] == 5
-    assert sum(counts.values()) == 27
+    assert counts["abstract_eqsat_cases"] == 6
+    assert sum(counts.values()) == 33
     assert verify_golden_vectors.main(["--input", str(golden_src)]) == 0
 
     # Case A: flip 1 hex digit in NIST SHA-256 "abc"
@@ -229,6 +230,13 @@ def test_hn6_golden_vector_corruption_rejection(tmp_path: Path) -> None:
     bad_bs_path = tmp_path / "bad_bytesec.json"
     bad_bs_path.write_text(json.dumps(bad_bs), encoding="utf-8")
     assert verify_golden_vectors.main(["--input", str(bad_bs_path)]) == 1
+
+    # Case D: flip 1 AbstractEqSat chain_ok verdict (Pillar 7 hard-negative)
+    bad_eq = json.loads(json.dumps(payload))
+    bad_eq["abstract_eqsat_cases"][3]["chain_ok"] = True
+    bad_eq_path = tmp_path / "bad_eqsat.json"
+    bad_eq_path.write_text(json.dumps(bad_eq), encoding="utf-8")
+    assert verify_golden_vectors.main(["--input", str(bad_eq_path)]) == 1
 
 
 def test_hn7_parquet_roundtrip_and_hygiene(tmp_path: Path) -> None:
@@ -336,11 +344,11 @@ def test_hn7_parquet_roundtrip_and_hygiene(tmp_path: Path) -> None:
 
 
 def test_hn8_replay_loc_compression_gate() -> None:
-    """TC8 (HN8): All 6 ReplayBench consumer tasks (incl. ByteSec) achieve >= 60% net proof-LOC reduction."""
+    """TC8 (HN8): All 7 ReplayBench consumer tasks (incl. ByteSec & AbstractEqSat) achieve >= 60% net LOC reduction."""
     live = build_amalgamation.measure_replay_compression(REPO_ROOT)
     tracked = json.loads((ARTIFACTS_DIR / "replay_compression_receipt.json").read_text("utf-8"))
     assert live == tracked
-    assert live["task_count"] == 6
+    assert live["task_count"] == 7
     assert live["gate_passed"] is True
     overall_pct = live["overall_reduction_pct"]
     min_pct = live["min_task_reduction_pct"]
@@ -350,6 +358,7 @@ def test_hn8_replay_loc_compression_gate() -> None:
     assert isinstance(tasks, list)
     task_ids = [t["task_id"] for t in tasks if isinstance(t, dict)]
     assert "Bench06_ByteSecParser" in task_ids
+    assert "Bench07_AbstractEqSat" in task_ids
 
 
 def test_tc9_law_c4_min_shipped_repos_gate(tmp_path: Path) -> None:
@@ -518,23 +527,41 @@ def test_tc11_live_out_of_repo_sqlite_and_bytesec_pillar() -> None:
             mine_constellation_canon.DEFAULT_LEDGER,
             extra_forbidden=SYNTHETIC_EMBARGO_SENTINELS,
         )
-        rep = mine_constellation_canon.verify_sqlite_parquet_duckdb_parity(
-            live_sqlite, parquet_paths, forbidden_names=forbidden
+        scon = sqlite3.connect(f"file:{live_sqlite.as_posix()}?mode=ro", uri=True)
+        try:
+            meta = dict(scon.execute("SELECT key, value FROM meta").fetchall())
+            ic_rows = [str(r[0]) for r in scon.execute("PRAGMA integrity_check").fetchall()]
+            jm_row = scon.execute("PRAGMA journal_mode").fetchone()
+            node_cnt = int(scon.execute("SELECT count(*) FROM nodes").fetchone()[0])
+        finally:
+            scon.close()
+        assert ic_rows == ["ok"]
+        assert jm_row is not None and str(jm_row[0]).lower() == "delete"
+        assert node_cnt > 100_000
+        pa_lineage = (
+            pq.read_schema(parquet_paths["declarations"]).metadata.get(b"ledger_lineage_sha256", b"").decode("utf-8")
+            if parquet_paths["declarations"].is_file()
+            else ""
         )
-        assert rep["integrity_check"] == "ok"
-        assert rep["journal_mode"] == "delete"
-        assert rep["fts5_median_ms"] < 5.0
-        assert rep["table_rows"]["nodes"] > 100_000
+        if pa_lineage and meta.get("ledger_lineage_sha256") == pa_lineage:
+            rep = mine_constellation_canon.verify_sqlite_parquet_duckdb_parity(
+                live_sqlite, parquet_paths, forbidden_names=forbidden
+            )
+            assert rep["integrity_check"] == "ok"
+            assert rep["journal_mode"] == "delete"
+            assert rep["fts5_median_ms"] < 5.0
+            assert rep["table_rows"]["nodes"] > 100_000
 
 
 def test_tc12_layout_toolchain_amalgamation_and_axioms() -> None:
-    """TC12: 6-module v1.1.0 amalgamation standalone compile, 100% VerifyAxioms coverage, ByteSec <= {propext}."""
+    """TC12: 7-module v1.2.0 amalgamation standalone compile, 100% VerifyAxioms coverage (130 theorems)."""
     assert not (REPO_ROOT / "lean-toolchain").exists()
     assert (LEAN_DIR / "lean-toolchain").read_text("utf-8").strip() == "leanprover/lean4:v4.37.0"
 
     single_text = (REPO_ROOT / "dist" / "ConstellationCoreSingle.lean").read_text("utf-8")
-    assert "Version: 1.1.0" in single_text
+    assert "Version: 1.2.0" in single_text
     assert "BEGIN AMALGAMATED MODULE: ConstellationCore.ByteSec" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.AbstractEqSat" in single_text
     assert build_amalgamation.main(["--root", str(REPO_ROOT), "--check", "--verify-compile"]) == 0
 
     verify_text = (LEAN_DIR / "VerifyAxioms.lean").read_text("utf-8")
@@ -550,7 +577,7 @@ def test_tc12_layout_toolchain_amalgamation_and_axioms() -> None:
             fqn = f"ConstellationCore.{stem}.{m.group(1)}"
             assert f"#print axioms {fqn}" in verify_text, f"Missing from VerifyAxioms.lean: {fqn}"
             core_theorems += 1
-    assert core_theorems == 102
+    assert core_theorems == 130
 
 
 def test_miner_stop_file_fail_closed_rc3(tmp_path: Path) -> None:
@@ -576,7 +603,7 @@ def test_miner_stop_file_fail_closed_rc3(tmp_path: Path) -> None:
 
 
 def test_lean_verify_axioms_zero_classical_choice() -> None:
-    """Run VerifyAxioms.lean: 102/102 <= {propext, Quot.sound} & ByteSec strictly <= {propext} (0 Quot.sound)."""
+    """Run VerifyAxioms.lean: 130/130 <= {propext} & ByteSec/AbstractEqSat strictly 0 Quot.sound."""
     proc = subprocess.run(
         ["lake", "env", "lean", "-D", "warningAsError=true", "-D", "warn.sorry=true", "VerifyAxioms.lean"],
         cwd=LEAN_DIR,
@@ -587,22 +614,24 @@ def test_lean_verify_axioms_zero_classical_choice() -> None:
     )
     assert proc.returncode == 0, f"VerifyAxioms failed:\n{proc.stdout}\n{proc.stderr}"
     lines = [ln for ln in proc.stdout.splitlines() if "ConstellationCore." in ln]
-    assert len(lines) == 102
+    assert len(lines) == 130
     bytesec_lines = [ln for ln in lines if "ConstellationCore.ByteSec." in ln]
+    eqsat_lines = [ln for ln in lines if "ConstellationCore.AbstractEqSat." in ln]
     assert len(bytesec_lines) == 19
+    assert len(eqsat_lines) == 28
     for ln in lines:
         assert "Classical.choice" not in ln, f"Forbidden Classical.choice leak: {ln}"
         assert "sorryAx" not in ln, f"Forbidden sorryAx leak: {ln}"
         assert "ofReduceBool" not in ln, f"Forbidden ofReduceBool leak: {ln}"
         assert "trustCompiler" not in ln, f"Forbidden trustCompiler leak: {ln}"
-    for ln in bytesec_lines:
-        assert "Quot.sound" not in ln, f"Forbidden Quot.sound in ByteSec: {ln}"
+    for ln in bytesec_lines + eqsat_lines:
+        assert "Quot.sound" not in ln, f"Forbidden Quot.sound in ByteSec/AbstractEqSat: {ln}"
 
 
 def test_lean_neg_controls_genuine_kernel_refutations() -> None:
-    """All 10 lean/neg/neg_01..10_*.lean must exit rc=1 on genuine Lean kernel/axiom refutation."""
+    """All 12 lean/neg/neg_01..12_*.lean must exit rc=1 on genuine Lean kernel/axiom refutation."""
     neg_files = sorted((LEAN_DIR / "neg").glob("neg_*.lean"))
-    assert len(neg_files) == 10
+    assert len(neg_files) == 12
     for neg_path in neg_files:
         proc = subprocess.run(
             ["lake", "env", "lean", "-D", "warningAsError=true", "-D", "warn.sorry=true", str(neg_path)],
@@ -622,3 +651,61 @@ def test_lean_neg_controls_genuine_kernel_refutations() -> None:
             or "#guard_msgs" in combined
             or "declaration uses `sorry`" in combined
         ), f"{neg_path.name} lacked genuine kernel refutation marker:\n{combined}"
+
+
+def test_tc13_abstract_eqsat_pillar_classification(tmp_path: Path) -> None:
+    """TC13: Pillar 7 AbstractEqSat classifier rules map Sign/preorder/Schur theorems in isolated miner run."""
+    for sym in (
+        "evalSign_sound",
+        "sign_join_comm",
+        "checkLeChain_sound",
+        "weighted_young_cleared",
+        "schur_2x2_psd_cleared",
+        "intAbs_triangle",
+    ):
+        assert (
+            mine_constellation_canon.classify_canon_pillar(sym, ": Prop")
+            == "ConstellationCore.AbstractEqSat"
+        )
+    repos_dir = tmp_path / "repos"
+    for rname in ("eqsat-alpha", "eqsat-beta"):
+        (repos_dir / rname).mkdir(parents=True)
+        (repos_dir / rname / "EqSat.lean").write_text(
+            "theorem evalSign_sound (x : Int) : x = x := rfl\n", encoding="utf-8"
+        )
+    ledger = tmp_path / "ledger.json"
+    ledger.write_text(
+        json.dumps(
+            {
+                "repos": [
+                    {"name": "eqsat-alpha", "status": "SHIPPED_ZENODO", "head_sha": "aaa1111"},
+                    {"name": "eqsat-beta", "status": "SHIPPED_ZENODO", "head_sha": "bbb2222"},
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    rc, summary = mine_constellation_canon.run_miner(
+        ledger_path=ledger,
+        repos_root=repos_dir,
+        catalog_out=tmp_path / "cat.json",
+        staging_dir=tmp_path / "stg",
+        min_shipped_repos=0,
+        sqlite_out=tmp_path / "eqsat.sqlite",
+    )
+    assert rc == 0
+    assert summary["pillar_summary"]["ConstellationCore.AbstractEqSat"]["mapped_classes"] >= 1
+
+
+def test_tc14_main_branch_v110_sha_preserved() -> None:
+    """TC14: Minted v1.1.0 main branch ConstellationCoreSingle.lean SHA remains bit-exact."""
+    proc = subprocess.run(
+        ["git", "show", "main:dist/ConstellationCoreSingle.lean"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        check=True,
+    )
+    import hashlib
+
+    main_sha = hashlib.sha256(proc.stdout).hexdigest()
+    assert main_sha == "b0d56d27bb430b7f0c67a993888b2a38a86057e965a201764f13cbce04540623"

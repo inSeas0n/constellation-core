@@ -14,6 +14,7 @@ open ConstellationCore.CertComb
 open ConstellationCore.Protocol
 open ConstellationCore.CryptoPrim
 open ConstellationCore.ByteSec
+open ConstellationCore.AbstractEqSat
 
 private def jsonBool (b : Bool) : String :=
   if b then "true" else "false"
@@ -124,6 +125,33 @@ private def jsonByteSecCase (name : String) (off len cap : Nat)
   "      \"frame_bound_ok\": " ++ jsonBool (frameBoundOk declared payload maxFrame) ++ "\n" ++
   "    }"
 
+private def signStr : Sign → String
+  | .pos => "pos"
+  | .nonNeg => "nonNeg"
+  | .unknown => "unknown"
+
+private def jsonAbstractEqSatCase (name : String) (s0 s1 : Sign) (v0 v1 : Int)
+    (start : ATerm) (steps : List ATerm) : String :=
+  let ctx : Nat → Sign := fun i => if i == 0 then s0 else if i == 1 then s1 else .unknown
+  let env : Nat → Int := fun i => if i == 0 then v0 else if i == 1 then v1 else 0
+  let sStart := evalSign ctx start
+  let vStart := evalTerm env start
+  let lastT := lastTerm start steps
+  let vLast := evalTerm env lastT
+  let chainOk := checkLeChain ctx start steps
+  "    {\n" ++
+  "      \"name\": \"" ++ name ++ "\",\n" ++
+  "      \"s0\": \"" ++ signStr s0 ++ "\",\n" ++
+  "      \"s1\": \"" ++ signStr s1 ++ "\",\n" ++
+  "      \"v0\": " ++ toString v0 ++ ",\n" ++
+  "      \"v1\": " ++ toString v1 ++ ",\n" ++
+  "      \"eval_sign_start\": \"" ++ signStr sStart ++ "\",\n" ++
+  "      \"eval_val_start\": " ++ toString vStart ++ ",\n" ++
+  "      \"eval_val_last\": " ++ toString vLast ++ ",\n" ++
+  "      \"chain_ok\": " ++ jsonBool chainOk ++ ",\n" ++
+  "      \"le_holds\": " ++ jsonBool (decide (vStart ≤ vLast)) ++ "\n" ++
+  "    }"
+
 private def buildPayload : String :=
   let r1 : RatQ := ⟨3, 7, by decide⟩
   let r2 : RatQ := ⟨-5, 11, by decide⟩
@@ -187,6 +215,20 @@ private def buildPayload : String :=
       (asciiBytes "/opt/app") (asciiBytes "v1..2/..hidden/ok.txt")
       true false 512 512 1024
   ]
+  let eqsatCases := String.intercalate ",\n" [
+    jsonAbstractEqSatCase "pos_sq_add_chain" .pos .nonNeg 3 2
+      (.num 0) [.add (.sq (.var 0)) (.var 1), .abs (.add (.sq (.var 0)) (.var 1))],
+    jsonAbstractEqSatCase "mul_nonneg_lift_chain" .nonNeg .unknown 4 (-5)
+      (.mul (.var 0) (.var 1)) [.mul (.var 0) (.abs (.var 1))],
+    jsonAbstractEqSatCase "add_mono_left_chain" .pos .unknown 2 (-7)
+      (.add (.var 0) (.var 1)) [.add (.var 0) (.abs (.var 1))],
+    jsonAbstractEqSatCase "unknown_var_rejected" .unknown .unknown (-3) 1
+      (.num 0) [.var 0],
+    jsonAbstractEqSatCase "neg_mul_lift_rejected" .unknown .pos (-2) 5
+      (.mul (.num (-2)) (.num 1)) [.mul (.num (-2)) (.num 3)],
+    jsonAbstractEqSatCase "sq_nonneg_from_unknown" .unknown .unknown (-9) 0
+      (.num 0) [.sq (.var 0), .abs (.sq (.var 0))]
+  ]
   "{\n" ++
   "  \"schema\": \"constellation_core.golden_vectors.v1\",\n" ++
   "  \"lean_toolchain\": \"leanprover/lean4:v4.37.0\",\n" ++
@@ -207,7 +249,8 @@ private def buildPayload : String :=
   "    \"u64_no_overflow_wrap\": " ++ jsonBool u64Ov ++ ",\n" ++
   "    \"sha256_vectors\": [\n" ++ shaCases ++ "\n    ]\n" ++
   "  },\n" ++
-  "  \"bytesec_cases\": [\n" ++ bytesecCases ++ "\n  ]\n" ++
+  "  \"bytesec_cases\": [\n" ++ bytesecCases ++ "\n  ],\n" ++
+  "  \"abstract_eqsat_cases\": [\n" ++ eqsatCases ++ "\n  ]\n" ++
   "}\n"
 
 def main : IO Unit := do

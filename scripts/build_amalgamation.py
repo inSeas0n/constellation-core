@@ -26,6 +26,7 @@ TOPO_MODULES: tuple[str, ...] = (
     "Protocol.lean",
     "CryptoPrim.lean",
     "ByteSec.lean",
+    "AbstractEqSat.lean",
 )
 
 REPLAY_PAIRS: tuple[tuple[str, str, str], ...] = (
@@ -35,6 +36,7 @@ REPLAY_PAIRS: tuple[tuple[str, str, str], ...] = (
     ("Bench04_QuorumEpoch", "Bench04_QuorumEpoch.lean", "Baseline04_QuorumEpoch.lean"),
     ("Bench05_Sha256Limb", "Bench05_Sha256Limb.lean", "Baseline05_Sha256Limb.lean"),
     ("Bench06_ByteSecParser", "Bench06_ByteSecParser.lean", "Baseline06_ByteSecParser.lean"),
+    ("Bench07_AbstractEqSat", "Bench07_AbstractEqSat.lean", "Baseline07_AbstractEqSat.lean"),
 )
 
 _INTERNAL_IMPORT_RE = re.compile(r"^\s*import\s+ConstellationCore(?:\.[A-Za-z0-9_]+)?\s*$")
@@ -71,7 +73,7 @@ def render_amalgamation(repo_root: Path) -> tuple[str, str, dict[str, str]]:
     header_lines = [
         "/-",
         "  ConstellationCoreSingle.lean — Deterministic Zero-Network Single-File Amalgamation",
-        "  Version: 1.1.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)",
+        "  Version: 1.2.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)",
         "  Axiom Ceiling: strictly <= {propext, Quot.sound} (ZERO Classical.choice, ZERO sorryAx)",
         "  Author: Jordan D. Endres (Independent Researcher, Madison, WI; ORCID 0009-0007-1081-324X)",
         "  License: MIT",

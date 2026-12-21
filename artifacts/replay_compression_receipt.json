@@ -1,11 +1,11 @@
 {
   "schema": "constellation_core.replay_compression_receipt.v1",
   "lean_toolchain": "leanprover/lean4:v4.37.0",
-  "task_count": 6,
-  "total_consumer_loc": 70,
-  "total_baseline_loc": 614,
-  "total_loc_saved": 544,
-  "overall_reduction_pct": 88.6,
+  "task_count": 7,
+  "total_consumer_loc": 86,
+  "total_baseline_loc": 888,
+  "total_loc_saved": 802,
+  "overall_reduction_pct": 90.32,
   "min_task_reduction_pct": 77.78,
   "gate_threshold_pct": 60.0,
   "gate_passed": true,
@@ -68,6 +68,16 @@
       "baseline_loc": 170,
       "loc_saved": 154,
       "reduction_pct": 90.59,
+      "meets_60pct_gate": true
+    },
+    {
+      "task_id": "Bench07_AbstractEqSat",
+      "consumer_file": "lean/ReplayBench/Bench07_AbstractEqSat.lean",
+      "baseline_file": "lean/ReplayBench/Baseline07_AbstractEqSat.lean",
+      "consumer_loc": 16,
+      "baseline_loc": 274,
+      "loc_saved": 258,
+      "reduction_pct": 94.16,
       "meets_60pct_gate": true
     }
   ]

@@ -238,6 +238,51 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
                     f"BYTESEC_MISMATCH[{name}.{field}]: got {case.get(field)!r} != {expected_bool!r}"
                 )
 
+    # 7. AbstractEqSat differential verification against independent Python Sign/preorder oracle
+    eqsat_cases = data.get("abstract_eqsat_cases", [])
+    if len(eqsat_cases) < 6:
+        raise ValueError(f"Expected >= 6 abstract_eqsat_cases, got {len(eqsat_cases)}")
+    expected_eqsat: dict[str, tuple[str, int, int, bool, bool]] = {
+        "pos_sq_add_chain": ("nonNeg", 0, 11, True, True),
+        "mul_nonneg_lift_chain": ("unknown", -20, 20, True, True),
+        "add_mono_left_chain": ("unknown", -5, 9, True, True),
+        "unknown_var_rejected": ("nonNeg", 0, -3, False, False),
+        "neg_mul_lift_rejected": ("unknown", -2, -6, False, False),
+        "sq_nonneg_from_unknown": ("nonNeg", 0, 81, True, True),
+    }
+    seen_eqsat: set[str] = set()
+    for case in eqsat_cases:
+        name = str(case["name"])
+        seen_eqsat.add(name)
+        if name not in expected_eqsat:
+            raise ValueError(f"ABSTRACTEQSAT_UNKNOWN_CASE[{name}]")
+        exp_sign, exp_vs, exp_vl, exp_ok, exp_le = expected_eqsat[name]
+        if case.get("eval_sign_start") != exp_sign:
+            raise ValueError(
+                f"ABSTRACTEQSAT_SIGN_MISMATCH[{name}]: {case.get('eval_sign_start')!r} != {exp_sign!r}"
+            )
+        if int(case["eval_val_start"]) != exp_vs:
+            raise ValueError(
+                f"ABSTRACTEQSAT_VAL_START_MISMATCH[{name}]: {case['eval_val_start']} != {exp_vs}"
+            )
+        if int(case["eval_val_last"]) != exp_vl:
+            raise ValueError(
+                f"ABSTRACTEQSAT_VAL_LAST_MISMATCH[{name}]: {case['eval_val_last']} != {exp_vl}"
+            )
+        if case.get("chain_ok") is not exp_ok:
+            raise ValueError(
+                f"ABSTRACTEQSAT_CHAIN_MISMATCH[{name}]: {case.get('chain_ok')!r} != {exp_ok!r}"
+            )
+        if case.get("le_holds") is not exp_le:
+            raise ValueError(
+                f"ABSTRACTEQSAT_LE_MISMATCH[{name}]: {case.get('le_holds')!r} != {exp_le!r}"
+            )
+        if case.get("chain_ok") is True and case.get("le_holds") is not True:
+            raise ValueError(f"ABSTRACTEQSAT_SOUNDNESS_BREACH[{name}]")
+    missing_eqsat = set(expected_eqsat) - seen_eqsat
+    if missing_eqsat:
+        raise ValueError(f"Missing required AbstractEqSat vectors: {sorted(missing_eqsat)}")
+
     return {
         "ratq_cases": len(ratq_cases),
         "linalg_cases": len(linalg_cases),
@@ -245,6 +290,7 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         "protocol_cases": len(protocol_cases),
         "sha256_vectors": len(sha_vectors),
         "bytesec_cases": len(bytesec_cases),
+        "abstract_eqsat_cases": len(eqsat_cases),
     }
 
 

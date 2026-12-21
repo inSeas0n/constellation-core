@@ -305,5 +305,79 @@
       "max_frame": 1024,
       "frame_bound_ok": true
     }
+  ],
+  "abstract_eqsat_cases": [
+    {
+      "name": "pos_sq_add_chain",
+      "s0": "pos",
+      "s1": "nonNeg",
+      "v0": 3,
+      "v1": 2,
+      "eval_sign_start": "nonNeg",
+      "eval_val_start": 0,
+      "eval_val_last": 11,
+      "chain_ok": true,
+      "le_holds": true
+    },
+    {
+      "name": "mul_nonneg_lift_chain",
+      "s0": "nonNeg",
+      "s1": "unknown",
+      "v0": 4,
+      "v1": -5,
+      "eval_sign_start": "unknown",
+      "eval_val_start": -20,
+      "eval_val_last": 20,
+      "chain_ok": true,
+      "le_holds": true
+    },
+    {
+      "name": "add_mono_left_chain",
+      "s0": "pos",
+      "s1": "unknown",
+      "v0": 2,
+      "v1": -7,
+      "eval_sign_start": "unknown",
+      "eval_val_start": -5,
+      "eval_val_last": 9,
+      "chain_ok": true,
+      "le_holds": true
+    },
+    {
+      "name": "unknown_var_rejected",
+      "s0": "unknown",
+      "s1": "unknown",
+      "v0": -3,
+      "v1": 1,
+      "eval_sign_start": "nonNeg",
+      "eval_val_start": 0,
+      "eval_val_last": -3,
+      "chain_ok": false,
+      "le_holds": false
+    },
+    {
+      "name": "neg_mul_lift_rejected",
+      "s0": "unknown",
+      "s1": "pos",
+      "v0": -2,
+      "v1": 5,
+      "eval_sign_start": "unknown",
+      "eval_val_start": -2,
+      "eval_val_last": -6,
+      "chain_ok": false,
+      "le_holds": false
+    },
+    {
+      "name": "sq_nonneg_from_unknown",
+      "s0": "unknown",
+      "s1": "unknown",
+      "v0": -9,
+      "v1": 0,
+      "eval_sign_start": "nonNeg",
+      "eval_val_start": 0,
+      "eval_val_last": 81,
+      "chain_ok": true,
+      "le_holds": true
+    }
   ]
 }

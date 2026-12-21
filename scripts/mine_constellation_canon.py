@@ -221,6 +221,26 @@ CANON_PILLAR_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
             "redirect",
         ),
     ),
+    (
+        "ConstellationCore.AbstractEqSat",
+        (
+            "evalsign",
+            "evalterm",
+            "sign_join",
+            "sign_add",
+            "sign_mul",
+            "sign_sq",
+            "sign_abs",
+            "sign_ofint",
+            "sign_isnonneg",
+            "checklestep",
+            "checklechain",
+            "weighted_young",
+            "schur_2x2",
+            "intabs_triangle",
+            "ctxsound",
+        ),
+    ),
 )
 
 _DECL_START_RE = re.compile(

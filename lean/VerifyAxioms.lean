@@ -1,6 +1,6 @@
 /-
   ConstellationCore — Exhaustive `#print axioms` Audit Gate (100% of Public Theorems).
-  Verifies all 102 public theorems across all 6 core modules depend STRICTLY on
+  Verifies all 130 public theorems across all 7 core modules depend STRICTLY on
   axioms <= {propext} (subset of {propext, Quot.sound}; ZERO Classical.choice, ZERO Quot.sound,
   ZERO sorryAx, ZERO Lean.ofReduceBool, ZERO Lean.trustCompiler, ZERO Mathlib).
 -/
@@ -119,3 +119,33 @@ import ConstellationCore
 #print axioms ConstellationCore.ByteSec.confinedUnderRoot_sound
 #print axioms ConstellationCore.ByteSec.clTeExclusive_rejects_dual_framing
 #print axioms ConstellationCore.ByteSec.frameBoundOk_sound
+
+-- Pillar 7: ConstellationCore.AbstractEqSat (28 theorems, strictly <= {propext}, 0 Quot.sound)
+#print axioms ConstellationCore.AbstractEqSat.sign_join_comm
+#print axioms ConstellationCore.AbstractEqSat.sign_join_idem
+#print axioms ConstellationCore.AbstractEqSat.sign_join_assoc
+#print axioms ConstellationCore.AbstractEqSat.sign_join_sound_left
+#print axioms ConstellationCore.AbstractEqSat.sign_join_sound_right
+#print axioms ConstellationCore.AbstractEqSat.sign_ofInt_sound
+#print axioms ConstellationCore.AbstractEqSat.sign_isNonNeg_sound
+#print axioms ConstellationCore.AbstractEqSat.sign_add_sound
+#print axioms ConstellationCore.AbstractEqSat.sign_mul_sound
+#print axioms ConstellationCore.AbstractEqSat.sign_sq_sound
+#print axioms ConstellationCore.AbstractEqSat.sign_abs_sound
+#print axioms ConstellationCore.AbstractEqSat.evalSign_sound
+#print axioms ConstellationCore.AbstractEqSat.evalSign_pos_imp_pos
+#print axioms ConstellationCore.AbstractEqSat.evalSign_nonNeg_imp_nonNeg
+#print axioms ConstellationCore.AbstractEqSat.intAbs_nonneg
+#print axioms ConstellationCore.AbstractEqSat.le_intAbs_self
+#print axioms ConstellationCore.AbstractEqSat.neg_le_intAbs
+#print axioms ConstellationCore.AbstractEqSat.intAbs_triangle
+#print axioms ConstellationCore.AbstractEqSat.weighted_young_cleared
+#print axioms ConstellationCore.AbstractEqSat.schur_2x2_psd_cleared
+#print axioms ConstellationCore.AbstractEqSat.add_mono_left
+#print axioms ConstellationCore.AbstractEqSat.add_mono_right
+#print axioms ConstellationCore.AbstractEqSat.neg_antimono
+#print axioms ConstellationCore.AbstractEqSat.mul_nonneg_left
+#print axioms ConstellationCore.AbstractEqSat.mul_pos_strict_left
+#print axioms ConstellationCore.AbstractEqSat.checkLeStep_sound
+#print axioms ConstellationCore.AbstractEqSat.checkLeChain_sound
+#print axioms ConstellationCore.AbstractEqSat.checkLeChain_append

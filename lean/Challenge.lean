@@ -21,6 +21,7 @@ open ConstellationCore.CertComb
 open ConstellationCore.Protocol
 open ConstellationCore.CryptoPrim
 open ConstellationCore.ByteSec
+open ConstellationCore.AbstractEqSat
 
 namespace ConstellationCore.Challenge
 
@@ -48,6 +49,9 @@ example (b : Nat) : isPathSep b = decide (b = 47 ∨ b = 92) := rfl
 example (hasCL hasTE : Bool) : clTeExclusive hasCL hasTE = !(hasCL && hasTE) := rfl
 example (declared payload maxFrame : Nat) :
     frameBoundOk declared payload maxFrame = decide (declared ≤ maxFrame ∧ payload ≤ declared) := rfl
+example (a b : Sign) : Sign.join a b = Sign.join a b := rfl
+example (ctx : Nat → Sign) (t : ATerm) : evalSign ctx (.sq t) = Sign.sq (evalSign ctx t) := rfl
+example (ctx : Nat → Sign) (start : ATerm) : checkLeChain ctx start [] = true := rfl
 
 /-! ## Pillar 1: `ConstellationCore.RatQ` (6 Flagship Theorems) -/
 
@@ -355,5 +359,53 @@ example (hasCL hasTE : Bool) (h : clTeExclusive hasCL hasTE = true) :
 /-- info: 'ConstellationCore.ByteSec.clTeExclusive_rejects_dual_framing' does not depend on any axioms -/
 #guard_msgs (whitespace := lax) in
 #print axioms ConstellationCore.ByteSec.clTeExclusive_rejects_dual_framing
+
+/-! ## Pillar 7: `ConstellationCore.AbstractEqSat` (6 Flagship Theorems) -/
+
+example (a b : Sign) : Sign.join a b = Sign.join b a :=
+  AbstractEqSat.sign_join_comm a b
+
+example (ctx : Nat → Sign) (env : Nat → Int) (hctx : CtxSound ctx env) (t : ATerm) :
+    (evalSign ctx t).holds (evalTerm env t) :=
+  AbstractEqSat.evalSign_sound ctx env hctx t
+
+example (eps a b : Int) : 2 * eps * a * b ≤ eps * eps * (a * a) + b * b :=
+  AbstractEqSat.weighted_young_cleared eps a b
+
+example {a b c : Int} (ha : (0 : Int) < a) (hdet : (0 : Int) ≤ a * c - b * b) (x y : Int) :
+    (0 : Int) ≤ a * (x * x) + 2 * b * x * y + c * (y * y) :=
+  AbstractEqSat.schur_2x2_psd_cleared ha hdet x y
+
+example (x y : Int) : intAbs (x + y) ≤ intAbs x + intAbs y :=
+  AbstractEqSat.intAbs_triangle x y
+
+example (ctx : Nat → Sign) (env : Nat → Int) (hctx : CtxSound ctx env)
+    (steps : List ATerm) (start : ATerm) (h : checkLeChain ctx start steps = true) :
+    evalTerm env start ≤ evalTerm env (lastTerm start steps) :=
+  AbstractEqSat.checkLeChain_sound ctx env hctx steps start h
+
+/-- info: 'ConstellationCore.AbstractEqSat.sign_join_comm' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.AbstractEqSat.sign_join_comm
+
+/-- info: 'ConstellationCore.AbstractEqSat.evalSign_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.AbstractEqSat.evalSign_sound
+
+/-- info: 'ConstellationCore.AbstractEqSat.weighted_young_cleared' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.AbstractEqSat.weighted_young_cleared
+
+/-- info: 'ConstellationCore.AbstractEqSat.schur_2x2_psd_cleared' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.AbstractEqSat.schur_2x2_psd_cleared
+
+/-- info: 'ConstellationCore.AbstractEqSat.intAbs_triangle' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.AbstractEqSat.intAbs_triangle
+
+/-- info: 'ConstellationCore.AbstractEqSat.checkLeChain_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.AbstractEqSat.checkLeChain_sound
 
 end ConstellationCore.Challenge
