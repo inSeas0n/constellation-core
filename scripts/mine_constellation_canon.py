@@ -1406,7 +1406,7 @@ Binder-modulo alpha-normalized Lean 4 proof hypergraph (`arXiv:2611.29603`) and 
   title        = {{ConstellationCore: {admitted_n}-Repo Pure-Init Lean 4.37.0 Shared Proof Canon, ByteSec Pillar, Offline Amalgamation and Binder-Modulo Proof Hypergraph}},
   year         = {{2026}},
   version      = {{{CONSTELLATION_CORE_VERSION}}},
-  doi          = {{10.5281/zenodo.25448873}},
+  doi          = {{10.5281/zenodo.25484247}},
   url          = {{https://github.com/inSeas0n/constellation-core}}
 }}
 ```

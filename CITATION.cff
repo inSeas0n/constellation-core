@@ -16,8 +16,8 @@ url: "https://jordanendres.com"
 repository-code: "https://github.com/inSeas0n/constellation-core"
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.25448873"
-    description: "Zenodo v1.0.0 version archive"
+    value: "10.5281/zenodo.25484247"
+    description: "Zenodo v1.1.0 version archive"
   - type: doi
     value: "10.5281/zenodo.25448872"
     description: "Zenodo concept DOI (all versions)"
