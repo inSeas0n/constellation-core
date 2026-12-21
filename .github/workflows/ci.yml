@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  CUDA_VISIBLE_DEVICES: "-1"
+  HIPPO_TELEMETRY: "0"
+  CONNECTOME_DISABLE_LEDGER: "1"
+  ELAN_NO_UPDATE: "1"
+  PYTHONUTF8: "1"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify LF line endings and SHA256SUMS.txt
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, subprocess, sys
+          binary_ext = {".dll", ".so", ".dylib", ".png", ".pdf", ".jpg", ".jpeg", ".webp", ".parquet"}
+          files = subprocess.check_output(["git", "ls-files", "-z"]).split(b"\0")
+          crlf = []
+          for raw in files:
+              if not raw:
+                  continue
+              p = pathlib.Path(raw.decode("utf-8"))
+              if p.suffix.lower() in binary_ext or not p.is_file():
+                  continue
+              if b"\r\n" in p.read_bytes():
+                  crlf.append(str(p))
+          if crlf:
+              print("CRLF detected in tracked text files:", crlf, file=sys.stderr)
+              sys.exit(1)
+          print("LF check passed across all tracked text files.")
+          PY
+          sha256sum -c SHA256SUMS.txt
+
+      - name: Install Lean 4.37.0 via elan
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          TOOLCHAIN=$(tr -d '\r\n' < lean/lean-toolchain)
+          "$HOME/.elan/bin/elan" toolchain install "$TOOLCHAIN"
+
+      - name: Build Pure-Init Lean 4.37.0 6-pillar library, VerifyAxioms, Challenge, Single, Golden & 10/10 neg
+        run: |
+          set -euo pipefail
+          cd lean
+          lake build
+          lake env lean -D warningAsError=true -D warn.sorry=true VerifyAxioms.lean
+          lake env lean -D warningAsError=true -D warn.sorry=true Challenge.lean
+          lake env lean -D warningAsError=true -D warn.sorry=true --run EmitGoldenVectors.lean
+          lake env lean -D warningAsError=true -D warn.sorry=true ../dist/ConstellationCoreSingle.lean
+          for f in neg/neg_*.lean; do
+            if lake env lean -D warningAsError=true -D warn.sorry=true "$f" >/dev/null 2>&1; then
+              echo "ERROR: negative control unexpectedly passed: $f" >&2
+              exit 1
+            fi
+            echo "PASS (expected kernel refutation): $f"
+          done
+          cd ..
+          git diff --exit-code artifacts/golden_vectors.json
+
+      - name: Install uv and sync Python environment
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Setup Python 3.12 and dependencies
+        run: |
+          set -euo pipefail
+          uv python install 3.12
+          uv sync --locked --python 3.12 --extra dev
+
+      - name: Run golden verifier, amalgamation drift check, ruff, and TC1-TC12 pytest (0 skips)
+        run: |
+          set -euo pipefail
+          uv run --no-sync python scripts/verify_golden_vectors.py
+          uv run --no-sync python scripts/build_amalgamation.py --check --verify-compile
+          uv run --no-sync ruff check scripts tests
+          uv run --no-sync pytest tests/test_constellation_core.py -v
