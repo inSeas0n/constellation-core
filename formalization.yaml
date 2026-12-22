@@ -2,20 +2,20 @@
 version: "v0.4"
 
 project:
-  name: "ConstellationCore: 62-Repo Pure-Init Lean 4.37.0 Shared Proof Canon, ByteSec Pillar, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
+  name: "ConstellationCore: Pure-Init Lean 4.37.0 7-Pillar Shared Proof Canon, ByteSec, AbstractEqSat, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
   description: >-
     Pure Init-only Lean 4 (v4.37.0, 0 Mathlib, 0 Classical.choice, 0 Quot.sound) shared proof
-    library across six curated pillars (RatQ, LinAlg, CertComb, Protocol, CryptoPrim, ByteSec;
-    102 audited public theorems in lean/VerifyAxioms.lean, 36 flagship theorems restated and
-    axiom-pinned in lean/Challenge.lean, 0 sorryAx, 0 native_decide, 0 Lean.ofReduceBool,
-    0 grind). Axioms are strictly within {propext} (subset of {propext, Quot.sound}; 18 of 36
-    flagship theorems are literally zero-axiom). Paired with a deterministic zero-network
-    6-module single-file amalgamation (dist/ConstellationCoreSingle.lean), 27 bit-exact
-    differential golden vectors checked against fractions.Fraction, NIST FIPS 180-4
-    hashlib.sha256, and ASCII ByteSec oracles, 6 ReplayBench consumer proofs achieving 88.6%
-    LOC reduction, 10 failing kernel negative controls (lean/neg/), an allowlisted 62-repo
-    SHIPPED_ZENODO binder-modulo proof hypergraph miner (arXiv:2611.29603), and a portable
-    out-of-repo SQLite + FTS5 proof graph.
+    library across seven curated pillars (RatQ, LinAlg, CertComb, Protocol, CryptoPrim, ByteSec,
+    AbstractEqSat [arXiv:2612.00698]; 130 audited public theorems in lean/VerifyAxioms.lean, 42
+    flagship theorems restated and axiom-pinned in lean/Challenge.lean, 0 sorryAx, 0 native_decide,
+    0 Lean.ofReduceBool, 0 grind). Axioms are strictly within {propext} (48 of 130 public theorems
+    and 19 of 42 flagship theorems are literally zero-axiom). Paired with a deterministic
+    zero-network 7-module single-file amalgamation (dist/ConstellationCoreSingle.lean), 33
+    bit-exact differential golden vectors checked against fractions.Fraction, NIST FIPS 180-4
+    hashlib.sha256, ASCII ByteSec, and AbstractEqSat Sign/preorder oracles, 7 ReplayBench
+    consumer proofs achieving 90.32% LOC reduction (86 vs. 888 LOC), 12 failing kernel negative
+    controls (lean/neg/), an allowlisted 62+ SHIPPED_ZENODO binder-modulo proof hypergraph miner
+    (arXiv:2611.29603), and a portable out-of-repo SQLite + FTS5 proof graph.
   authors:
     - "Jordan D. Endres"
   responsible_maintainers:
@@ -46,6 +46,14 @@ sources:
     location: "Binder-modulo equivalence hashing architecture adapted to 62-repo Pure-Init canon mining"
     relationship: "background"
     note: "Grounding for scripts/mine_constellation_canon.py canonical signature hashing."
+  - title: "Equality Saturation as an Abstract Interpretation"
+    authors:
+      - "arXiv:2612.00698 Authors"
+    id: "https://arxiv.org/abs/2612.00698"
+    type: "preprint"
+    location: "Flow-sensitive abstract-interpretation equality saturation & preorder e-graph lifting"
+    relationship: "source"
+    note: "Grounding for Pillar 7 lean/ConstellationCore/AbstractEqSat.lean (Sign lattice, evalSign_sound, Schur 2x2 PSD, weighted Young, checkLeChain_sound)."
 
 related_formalizations:
   - id: "https://github.com/pmhayden/passive-quantum-memory"
@@ -53,7 +61,7 @@ related_formalizations:
     note: >-
       Structural alignment with the Palomar minimal-import Challenge.lean, formalization.yaml
       (v0.4), and comparator.json verification convention (arXiv:2611.21749); mathematically
-      independent 6-pillar Pure-Init Lean 4.37.0 shared proof library with zero Mathlib and
+      independent 7-pillar Pure-Init Lean 4.37.0 shared proof library with zero Mathlib and
       zero Classical.choice.
 
 automation:
@@ -62,7 +70,7 @@ automation:
       models:
         - "Gemini 4 Neon xHigh"
       framework: "Antigravity"
-      tool_setup: "Pure-Init Lean 4.37.0 Lake build, #guard_msgs exact axiom pinning (0 Classical.choice, 0 Quot.sound), 10/10 kernel negative controls, 6-module standalone amalgamation compile, 27 differential golden vectors, and agy-verify 5-kernel replay"
+      tool_setup: "Pure-Init Lean 4.37.0 Lake build, #guard_msgs exact axiom pinning (0 Classical.choice, 0 Quot.sound), 12/12 kernel negative controls, 7-module standalone amalgamation compile, 33 differential golden vectors, and agy-verify 5-kernel replay"
       cost:
         hardware: "CPU-only Lean 4.37.0 verification (0 B GPU)"
   notes: >-
@@ -77,12 +85,12 @@ automation:
 
 status:
   scope: >-
-    Covers 6 core Pure-Init Lean 4.37.0 modules (RatQ, LinAlg, CertComb, Protocol, CryptoPrim,
-    ByteSec), umbrella ConstellationCore.lean, Challenge.lean (36 curated flagship theorems with
-    exact #guard_msgs axiom pinning strictly <= {propext}, zero Classical.choice, zero Quot.sound),
-    VerifyAxioms.lean (all 102 public theorems), EmitGoldenVectors.lean (27 golden vectors),
-    6 ReplayBench consumer proofs + 6 inline baselines (88.6% LOC reduction), standalone
-    dist/ConstellationCoreSingle.lean v1.1.0, and 10 failing negative controls (lean/neg/).
+    Covers 7 core Pure-Init Lean 4.37.0 modules (RatQ, LinAlg, CertComb, Protocol, CryptoPrim,
+    ByteSec, AbstractEqSat), umbrella ConstellationCore.lean, Challenge.lean (42 curated flagship
+    theorems with exact #guard_msgs axiom pinning strictly <= {propext}, zero Classical.choice,
+    zero Quot.sound), VerifyAxioms.lean (all 130 public theorems), EmitGoldenVectors.lean (33
+    golden vectors), 7 ReplayBench consumer proofs + 7 inline baselines (90.32% LOC reduction),
+    standalone dist/ConstellationCoreSingle.lean v1.2.0, and 12 failing negative controls (lean/neg/).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -270,4 +278,34 @@ status:
       file: "lean/ConstellationCore/ByteSec.lean"
       sorry_count: 0
       axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.AbstractEqSat.sign_join_comm"
+      file: "lean/ConstellationCore/AbstractEqSat.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.AbstractEqSat.evalSign_sound"
+      file: "lean/ConstellationCore/AbstractEqSat.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.AbstractEqSat.weighted_young_cleared"
+      file: "lean/ConstellationCore/AbstractEqSat.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.AbstractEqSat.schur_2x2_psd_cleared"
+      file: "lean/ConstellationCore/AbstractEqSat.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.AbstractEqSat.intAbs_triangle"
+      file: "lean/ConstellationCore/AbstractEqSat.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.AbstractEqSat.checkLeChain_sound"
+      file: "lean/ConstellationCore/AbstractEqSat.lean"
+      sorry_count: 0
+      axioms: ["propext"]
       comparator_config: "comparator.json"

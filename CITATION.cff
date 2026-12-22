@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use ConstellationCore or its Pure-Init Lean 4.37.0 proof canon, single-file amalgamation, or binder-modulo proof hypergraph, please cite this work."
-title: "ConstellationCore: 62-Repo Pure-Init Lean 4.37.0 Shared Proof Canon, ByteSec Pillar, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
-version: "1.1.0"
+title: "ConstellationCore: Pure-Init Lean 4.37.0 7-Pillar Shared Proof Canon, ByteSec, AbstractEqSat, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
+version: "1.2.0"
 date-released: "2026-12-21"
 type: software
 authors:
@@ -16,26 +16,27 @@ url: "https://jordanendres.com"
 repository-code: "https://github.com/inSeas0n/constellation-core"
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.25484247"
-    description: "Zenodo v1.1.0 version archive"
-  - type: doi
     value: "10.5281/zenodo.25448872"
-    description: "Zenodo concept DOI (all versions)"
+    description: "Zenodo concept DOI (all versions; v1.2.0 archival DOI minted on release)"
+  - type: doi
+    value: "10.5281/zenodo.25484247"
+    description: "Zenodo prior v1.1.0 version archive"
 license: MIT
 abstract: >-
-  ConstellationCore v1.1.0 is a 6-pillar Pure-Init Lean 4.37.0 shared proof canon (RatQ,
-  LinAlg, CertComb, Protocol, CryptoPrim, ByteSec; 102 audited public theorems, 36 Challenge
-  theorems) with zero Mathlib and zero Classical.choice (axioms strictly subset of
-  {propext}; ByteSec 0 Quot.sound), paired with a deterministic zero-network 6-module
-  single-file amalgamation (dist/ConstellationCoreSingle.lean), 27 bit-exact differential
-  golden vectors (fractions.Fraction, NIST FIPS 180-4 SHA-256, and ASCII ByteSec oracles),
-  an allowlisted 62-repo binder-modulo proof hypergraph miner, and a deterministic out-of-repo
-  SQLite + FTS5 proof graph. Independent Researcher, Madison, WI (company: null).
-  Affiliation Disclaimer: This work is independent research by Jordan D. Endres and is not
-  affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google
-  DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio. Preprints are self-published
-  independent technical reports; any references to Gemini or Google products denote third-party
-  tools used or evaluated, and all trademarks belong to their respective owners.
+  ConstellationCore v1.2.0 is a 7-pillar Pure-Init Lean 4.37.0 shared proof canon (RatQ,
+  LinAlg, CertComb, Protocol, CryptoPrim, ByteSec, AbstractEqSat [arXiv:2612.00698]; 130
+  audited public theorems, 42 Challenge theorems) with zero Mathlib and zero Classical.choice
+  (axioms strictly subset of {propext}; 0 Quot.sound), paired with a deterministic zero-network
+  7-module single-file amalgamation (dist/ConstellationCoreSingle.lean), 33 bit-exact
+  differential golden vectors (fractions.Fraction, NIST FIPS 180-4 SHA-256, ASCII ByteSec,
+  and AbstractEqSat Sign/preorder oracles), 7 ReplayBench proofs achieving 90.32% LOC reduction,
+  12 failing kernel negative controls, an allowlisted 62+ binder-modulo proof hypergraph miner,
+  and a deterministic out-of-repo SQLite + FTS5 proof graph. Independent Researcher, Madison, WI
+  (company: null). Affiliation Disclaimer: This work is independent research by Jordan D. Endres
+  and is not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC,
+  Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio. Preprints are
+  self-published independent technical reports; any references to Gemini or Google products
+  denote third-party tools used or evaluated, and all trademarks belong to their respective owners.
 keywords:
   - lean4
   - pure-init
@@ -44,6 +45,7 @@ keywords:
   - proof-hypergraph
   - binder-modulo-hashing
   - bytesec
+  - abstract-eqsat
   - sha256
   - rational-arithmetic
   - palomar

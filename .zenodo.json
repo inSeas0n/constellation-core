@@ -1,11 +1,11 @@
 {
-  "title": "ConstellationCore: 62-Repo Pure-Init Lean 4.37.0 Shared Proof Canon, ByteSec Pillar, Offline Amalgamation & Binder-Modulo Proof Hypergraph",
+  "title": "ConstellationCore: Pure-Init Lean 4.37.0 7-Pillar Shared Proof Canon, ByteSec, AbstractEqSat, Offline Amalgamation & Binder-Modulo Proof Hypergraph",
   "upload_type": "software",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "publication_date": "2026-12-21",
   "license": "MIT",
   "access_right": "open",
-  "description": "ConstellationCore v1.1.0 is a 6-pillar Pure-Init Lean 4.37.0 shared proof library (RatQ, LinAlg, CertComb, Protocol, CryptoPrim, ByteSec; 102 audited public theorems, 36 flagship Challenge.lean theorems, zero Mathlib, zero Classical.choice, zero Quot.sound, zero sorryAx, axioms strictly <= {propext}) certified across all 5/5 Palomar kernels (lean-kernel-challenge, leanchecker-paranoid, nanoda_bin, con-leche, con-ron). Ships a deterministic zero-network 6-module single-file amalgamation (dist/ConstellationCoreSingle.lean), 27 bit-exact differential golden vectors verified against fractions.Fraction, NIST FIPS 180-4 hashlib.sha256, and ASCII ByteSec oracles, 6 ReplayBench consumer proofs achieving 88.6% LOC reduction, 10 failing Lean kernel negative controls, an allowlisted 62-repo SHIPPED_ZENODO binder-modulo proof hypergraph miner (arXiv:2611.29603, 169,796 declarations, 420 equivalence classes, 216 taint-free canon mappings, clean_taint_leaks == 0), and a portable out-of-repo SQLite + FTS5 proof graph with exact SQLite == Parquet == DuckDB parity. Independent research by Jordan D. Endres; not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.",
+  "description": "ConstellationCore v1.2.0 is a 7-pillar Pure-Init Lean 4.37.0 shared proof library (RatQ, LinAlg, CertComb, Protocol, CryptoPrim, ByteSec, AbstractEqSat [arXiv:2612.00698]; 130 audited public theorems, 42 flagship Challenge.lean theorems, zero Mathlib, zero Classical.choice, zero Quot.sound, zero sorryAx, axioms strictly <= {propext}) certified across all 5/5 Palomar kernels (lean-kernel-challenge, leanchecker-paranoid, nanoda_bin, con-leche, con-ron). Ships a deterministic zero-network 7-module single-file amalgamation (dist/ConstellationCoreSingle.lean), 33 bit-exact differential golden vectors verified against fractions.Fraction, NIST FIPS 180-4 hashlib.sha256, ASCII ByteSec, and AbstractEqSat Sign/preorder oracles, 7 ReplayBench consumer proofs achieving 90.32% LOC reduction (86 vs. 888 LOC), 12 failing Lean kernel negative controls, an allowlisted 62+ SHIPPED_ZENODO binder-modulo proof hypergraph miner (arXiv:2611.29603, 169,796 declarations, 420 equivalence classes, 216 taint-free canon mappings, clean_taint_leaks == 0), and a portable out-of-repo SQLite + FTS5 proof graph with exact SQLite == Parquet == DuckDB parity. Independent research by Jordan D. Endres; not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.",
   "creators": [
     {
       "name": "Endres, Jordan D.",
@@ -20,6 +20,7 @@
     "proof-hypergraph",
     "binder-modulo-hashing",
     "bytesec",
+    "abstract-eqsat",
     "sha256",
     "rational-arithmetic",
     "palomar"
