@@ -32,17 +32,33 @@ def checkMargin (lo hi gap : RatQ) : Bool :=
 def checkAllMargins (gap : RatQ) (pairs : List (RatQ × RatQ)) : Bool :=
   checkAll (fun pr => checkMargin pr.1 pr.2 gap) pairs
 
-/-! ### Soundness & Completeness Bridges (Zero `Classical.choice`) -/
+def checkAllZip {α : Type u} {β : Type v} (p : α → β → Bool) : List α → List β → Bool
+  | [], [] => true
+  | [], _ :: _ => false
+  | _ :: _, [] => false
+  | x :: xs, y :: ys => p x y && checkAllZip p xs ys
 
-private theorem bool_and_left {a b : Bool} (h : (a && b) = true) : a = true := by
+/-! ### Constructive Boolean & Soundness/Completeness Bridges (Zero `Classical.choice`) -/
+
+theorem bool_and_left {a b : Bool} (h : (a && b) = true) : a = true := by
   cases a with
   | true => rfl
   | false => exact Bool.noConfusion h
 
-private theorem bool_and_right {a b : Bool} (h : (a && b) = true) : b = true := by
+theorem bool_and_right {a b : Bool} (h : (a && b) = true) : b = true := by
   cases a with
   | true => exact h
   | false => exact Bool.noConfusion h
+
+theorem bool_or_cases {a b : Bool} (h : (a || b) = true) : a = true ∨ b = true := by
+  cases a with
+  | true => exact Or.inl rfl
+  | false => exact Or.inr h
+
+theorem bool_eq_false_of_not_true {b : Bool} (h : b = true → False) : b = false := by
+  cases b with
+  | false => rfl
+  | true => exact False.elim (h rfl)
 
 theorem checkAll_sound {α : Type u} (p : α → Bool) (xs : List α)
     (h : checkAll p xs = true) : ∀ x, x ∈ xs → p x = true := by
@@ -111,5 +127,67 @@ theorem checkAllMargins_sound (gap : RatQ) (pairs : List (RatQ × RatQ))
   have hm : checkMargin pr.1 pr.2 gap = true :=
     checkAll_sound (fun (p : RatQ × RatQ) => checkMargin p.1 p.2 gap) pairs h pr hmem
   exact checkMargin_sound pr.1 pr.2 gap hm
+
+theorem checkAllZip_length {α : Type u} {β : Type v} (p : α → β → Bool) :
+    ∀ (xs : List α) (ys : List β), checkAllZip p xs ys = true → xs.length = ys.length
+  | [], [] => fun _ => rfl
+  | [], _ :: _ => fun h => Bool.noConfusion h
+  | _ :: _, [] => fun h => Bool.noConfusion h
+  | _ :: xs, _ :: ys => fun h => congrArg Nat.succ (checkAllZip_length p xs ys (bool_and_right h))
+
+theorem checkAllZip_sound {α : Type u} {β : Type v} (p : α → β → Bool) :
+    ∀ (xs : List α) (ys : List β),
+      checkAllZip p xs ys = true →
+      xs.length = ys.length ∧
+      ∀ (i : Nat) (hx : i < xs.length) (hy : i < ys.length), p xs[i] ys[i] = true
+  | [], [] => fun _ => ⟨rfl, fun _ hx _ => False.elim (Nat.not_lt_zero _ hx)⟩
+  | [], _ :: _ => fun h => Bool.noConfusion h
+  | _ :: _, [] => fun h => Bool.noConfusion h
+  | x :: xs, y :: ys => fun h => by
+    have hhd : p x y = true := bool_and_left h
+    have ih := checkAllZip_sound p xs ys (bool_and_right h)
+    refine ⟨congrArg Nat.succ ih.1, ?_⟩
+    intro i hx hy
+    cases i with
+    | zero => exact hhd
+    | succ k => exact ih.2 k (Nat.lt_of_succ_lt_succ hx) (Nat.lt_of_succ_lt_succ hy)
+
+theorem checkAllZip_complete {α : Type u} {β : Type v} (p : α → β → Bool) :
+    ∀ (xs : List α) (ys : List β),
+      xs.length = ys.length →
+      (∀ (i : Nat) (hx : i < xs.length) (hy : i < ys.length), p xs[i] ys[i] = true) →
+      checkAllZip p xs ys = true
+  | [], [] => fun _ _ => rfl
+  | [], _ :: _ => fun hlen _ => Nat.noConfusion hlen
+  | _ :: _, [] => fun hlen _ => Nat.noConfusion hlen
+  | x :: xs, y :: ys => fun hlen hall => by
+    show (p x y && checkAllZip p xs ys) = true
+    have hhd : p x y = true := hall 0 (Nat.zero_lt_succ _) (Nat.zero_lt_succ _)
+    have htl : checkAllZip p xs ys = true :=
+      checkAllZip_complete p xs ys (Nat.succ.inj hlen)
+        (fun k hx hy => hall (k + 1) (Nat.succ_lt_succ hx) (Nat.succ_lt_succ hy))
+    rw [hhd, htl]
+    rfl
+
+theorem checkAllZip_iff {α : Type u} {β : Type v} (p : α → β → Bool) (xs : List α) (ys : List β) :
+    checkAllZip p xs ys = true ↔
+      (xs.length = ys.length ∧
+       ∀ (i : Nat) (hx : i < xs.length) (hy : i < ys.length), p xs[i] ys[i] = true) :=
+  ⟨checkAllZip_sound p xs ys, fun h => checkAllZip_complete p xs ys h.1 h.2⟩
+
+theorem checkAllZip_append {α : Type u} {β : Type v} (p : α → β → Bool) :
+    ∀ (xs1 xs2 : List α) (ys1 ys2 : List β),
+      xs1.length = ys1.length →
+      checkAllZip p (xs1 ++ xs2) (ys1 ++ ys2) = (checkAllZip p xs1 ys1 && checkAllZip p xs2 ys2)
+  | [], xs2, [], ys2 => fun _ => by
+    show checkAllZip p xs2 ys2 = (true && checkAllZip p xs2 ys2)
+    cases checkAllZip p xs2 ys2 <;> rfl
+  | [], _, _ :: _, _ => fun hlen => Nat.noConfusion hlen
+  | _ :: _, _, [], _ => fun hlen => Nat.noConfusion hlen
+  | x :: xs1, xs2, y :: ys1, ys2 => fun hlen => by
+    show (p x y && checkAllZip p (xs1 ++ xs2) (ys1 ++ ys2)) =
+      ((p x y && checkAllZip p xs1 ys1) && checkAllZip p xs2 ys2)
+    rw [checkAllZip_append p xs1 xs2 ys1 ys2 (Nat.succ.inj hlen)]
+    cases p x y <;> cases checkAllZip p xs1 ys1 <;> cases checkAllZip p xs2 ys2 <;> rfl
 
 end ConstellationCore.CertComb

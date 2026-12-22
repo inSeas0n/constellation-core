@@ -1,6 +1,6 @@
 /-
   ConstellationCore — Exhaustive `#print axioms` Audit Gate (100% of Public Theorems).
-  Verifies all 130 public theorems across all 7 core modules depend STRICTLY on
+  Verifies all 163 public theorems across all 8 core modules depend STRICTLY on
   axioms <= {propext} (subset of {propext, Quot.sound}; ZERO Classical.choice, ZERO Quot.sound,
   ZERO sorryAx, ZERO Lean.ofReduceBool, ZERO Lean.trustCompiler, ZERO Mathlib).
 -/
@@ -63,7 +63,11 @@ import ConstellationCore
 #print axioms ConstellationCore.LinAlg.cauchy_schwarz_int
 #print axioms ConstellationCore.LinAlg.matMul_scale_left
 
--- Pillar 3: ConstellationCore.CertComb (9 theorems)
+-- Pillar 3: ConstellationCore.CertComb (18 theorems)
+#print axioms ConstellationCore.CertComb.bool_and_left
+#print axioms ConstellationCore.CertComb.bool_and_right
+#print axioms ConstellationCore.CertComb.bool_or_cases
+#print axioms ConstellationCore.CertComb.bool_eq_false_of_not_true
 #print axioms ConstellationCore.CertComb.checkAll_sound
 #print axioms ConstellationCore.CertComb.checkAll_complete
 #print axioms ConstellationCore.CertComb.checkAll_iff
@@ -73,6 +77,11 @@ import ConstellationCore
 #print axioms ConstellationCore.CertComb.checkMargin_sound
 #print axioms ConstellationCore.CertComb.checkMargin_strict
 #print axioms ConstellationCore.CertComb.checkAllMargins_sound
+#print axioms ConstellationCore.CertComb.checkAllZip_length
+#print axioms ConstellationCore.CertComb.checkAllZip_sound
+#print axioms ConstellationCore.CertComb.checkAllZip_complete
+#print axioms ConstellationCore.CertComb.checkAllZip_iff
+#print axioms ConstellationCore.CertComb.checkAllZip_append
 
 -- Pillar 4: ConstellationCore.Protocol (10 theorems)
 #print axioms ConstellationCore.Protocol.inv_holds_all_reachable
@@ -149,3 +158,29 @@ import ConstellationCore
 #print axioms ConstellationCore.AbstractEqSat.checkLeStep_sound
 #print axioms ConstellationCore.AbstractEqSat.checkLeChain_sound
 #print axioms ConstellationCore.AbstractEqSat.checkLeChain_append
+
+-- Pillar 8: ConstellationCore.MemLayout (24 theorems, strictly <= {propext}, 0 Quot.sound)
+#print axioms ConstellationCore.MemLayout.isPow2Fuel_sound
+#print axioms ConstellationCore.MemLayout.isPow2Nat_sound
+#print axioms ConstellationCore.MemLayout.isPow2Nat_pos
+#print axioms ConstellationCore.MemLayout.isPow2Nat_zero_false
+#print axioms ConstellationCore.MemLayout.isPow2Nat_one_true
+#print axioms ConstellationCore.MemLayout.alignPad_ge_self
+#print axioms ConstellationCore.MemLayout.alignPad_mod_zero
+#print axioms ConstellationCore.MemLayout.alignPad_ge_and_aligned
+#print axioms ConstellationCore.MemLayout.alignPad_of_mod_zero
+#print axioms ConstellationCore.MemLayout.alignPad_idempotent
+#print axioms ConstellationCore.MemLayout.alignPad_mono
+#print axioms ConstellationCore.MemLayout.alignPadFits_sound
+#print axioms ConstellationCore.MemLayout.nat_mul_le_of_le_div
+#print axioms ConstellationCore.MemLayout.nat_mul_le_self_of_pos_factor
+#print axioms ConstellationCore.MemLayout.mulFitsBound_sound
+#print axioms ConstellationCore.MemLayout.shape4dFitsBound_prefix_bounds
+#print axioms ConstellationCore.MemLayout.shape4dFitsBound_sound
+#print axioms ConstellationCore.MemLayout.blockDivisible_sound
+#print axioms ConstellationCore.MemLayout.blockDivisible_reconstruct
+#print axioms ConstellationCore.MemLayout.blockDivisible_rejects_zero
+#print axioms ConstellationCore.MemLayout.blockRowBytes_mono
+#print axioms ConstellationCore.MemLayout.adjacent_aligned_spans_disjoint
+#print axioms ConstellationCore.MemLayout.mmapSubrangeSafe_sound
+#print axioms ConstellationCore.MemLayout.mmapSubrange_subwindow_safe

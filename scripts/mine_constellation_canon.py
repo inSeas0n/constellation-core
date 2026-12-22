@@ -43,7 +43,7 @@ import duckdb
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-CONSTELLATION_CORE_VERSION = "1.1.0"
+CONSTELLATION_CORE_VERSION = "1.3.0"
 DEFAULT_MIN_SHIPPED_REPOS = 62
 FTS5_LATENCY_GATE_MS = 5.0
 REPO_ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -128,6 +128,7 @@ CANON_PILLAR_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
             "lt_of_le_of_lt",
             "imul4",
             "int_mul",
+            "int_sub_sq",
             "absint",
         ),
     ),
@@ -153,14 +154,20 @@ CANON_PILLAR_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
         "ConstellationCore.CertComb",
         (
             "checkall",
+            "checkallzip",
+            "checkallvalid",
             "checkcoset",
             "checkcut",
             "checkexploration",
             "witnessall",
             "witness_all",
+            "witness_valid_all",
             "checkmargin",
             "check_margin",
             "valid_sound",
+            "bool_and_",
+            "bool_or_cases",
+            "bool_eq_false_of_not_true",
         ),
     ),
     (
@@ -170,6 +177,8 @@ CANON_PILLAR_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
             "invpreserved",
             "epoch",
             "quorum",
+            "countfin",
+            "exists_of_countfin",
             "nonce",
             "gibbs",
             "chisq",
@@ -194,6 +203,11 @@ CANON_PILLAR_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
             "nooverflow",
             "addnooverflow",
             "digest256",
+            "digesteq",
+            "takewords",
+            "foldrounds",
+            "expandloop",
+            "checkround",
             "u32tohex",
             "hexdigit",
             "readbe32",
@@ -239,6 +253,23 @@ CANON_PILLAR_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
             "schur_2x2",
             "intabs_triangle",
             "ctxsound",
+        ),
+    ),
+    (
+        "ConstellationCore.MemLayout",
+        (
+            "ispow2",
+            "alignpad",
+            "ggmlpad",
+            "mulfits",
+            "shape4d",
+            "blockdivisible",
+            "blockrowbytes",
+            "spansdisjoint",
+            "adjacent_aligned_spans",
+            "mmapsubrange",
+            "nat_mul_le_of_le_div",
+            "nat_mul_le_self_of_pos_factor",
         ),
     ),
 )
@@ -1394,7 +1425,7 @@ configs:
 
 # Constellation Proof Hypergraph (`ConstellationCore` v{CONSTELLATION_CORE_VERSION} · `{admitted_n}` Repos)
 
-Binder-modulo alpha-normalized Lean 4 proof hypergraph (`arXiv:2611.29603`) and `babble`-MDL 6-pillar shared-proof canon catalog (`RatQ`, `LinAlg`, `CertComb`, `Protocol`, `CryptoPrim`, `ByteSec`) mined strictly from the **{admitted_n} publicly archived `SHIPPED_ZENODO` repositories** (`{summary['lean_repos_scanned']}` Lean-bearing repositories, `{summary['lean_files_scanned']}` clean `.lean` files, `{summary['total_declarations']:,}` declarations, `{summary['clean_declarations']:,}` Pure-Init clean declarations, `{summary['shared_equivalence_classes']}` cross-repo equivalence classes with `m >= 2`).
+Binder-modulo alpha-normalized Lean 4 proof hypergraph (`arXiv:2611.29603`) and `babble`-MDL 8-pillar shared-proof canon catalog (`RatQ`, `LinAlg`, `CertComb`, `Protocol`, `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`) mined strictly from the **{admitted_n} publicly archived `SHIPPED_ZENODO` repositories** (`{summary['lean_repos_scanned']}` Lean-bearing repositories, `{summary['lean_files_scanned']}` clean `.lean` files, `{summary['total_declarations']:,}` declarations, `{summary['clean_declarations']:,}` Pure-Init clean declarations, `{summary['shared_equivalence_classes']}` cross-repo equivalence classes with `m >= 2`).
 
 - **Interactive Browser Explorer (Zero-GPU Space):** [huggingface.co/spaces/jdendres93/constellation-lab](https://huggingface.co/spaces/jdendres93/constellation-lab)
 - **Companion HF Datasets:** [constellation-lean4-certificates](https://huggingface.co/datasets/jdendres93/constellation-lean4-certificates) · [real-code-bug-injection-bench](https://huggingface.co/datasets/jdendres93/real-code-bug-injection-bench) · [certified-geometric-packings (`CC0-1.0`)](https://huggingface.co/datasets/jdendres93/certified-geometric-packings)
@@ -1406,7 +1437,7 @@ Binder-modulo alpha-normalized Lean 4 proof hypergraph (`arXiv:2611.29603`) and 
 | `declarations` | `data/declarations.parquet` | {summary['parquet_rows']['declarations']} | Clean & taint-audited Lean 4 declarations with binder-modulo `canon_sig_hash` |
 | `equivalence_classes` | `data/equivalence_classes.parquet` | {summary['parquet_rows']['equivalence_classes']} | Cross-repo (`m >= 2`) binder-modulo equivalence classes ranked by `babble`-MDL |
 | `dependency_edges` | `data/dependency_edges.parquet` | {summary['parquet_rows']['dependency_edges']} | Intra-repo declaration symbol-reference dependency edges |
-| `canon_mappings` | `data/canon_mappings.parquet` | {summary['parquet_rows']['canon_mappings']} | Taint-free (`clean_taint_leaks == 0`) mappings into the 6 `ConstellationCore` pillars (incl. `ByteSec`) |
+| `canon_mappings` | `data/canon_mappings.parquet` | {summary['parquet_rows']['canon_mappings']} | Taint-free (`clean_taint_leaks == 0`) mappings into the 8 `ConstellationCore` pillars (incl. `ByteSec`, `AbstractEqSat` & `MemLayout`) |
 
 ## Provenance & Integrity
 
@@ -1435,6 +1466,18 @@ Binder-modulo alpha-normalized Lean 4 proof hypergraph (`arXiv:2611.29603`) and 
 
 > **Affiliation Disclaimer:** This work is independent research by Jordan D. Endres and is not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio. Preprints are self-published independent technical reports; any references to Gemini or Google products denote third-party tools used or evaluated, and all trademarks belong to their respective owners.
 """
+
+
+def resolve_repo_dir(repos_root: Path, repo_name: str) -> Path:
+    """Resolve an allowlisted repo under repos_root or organized subdirs (codecert/, frontiers/)."""
+    for candidate in (
+        repos_root / repo_name,
+        repos_root / "codecert" / repo_name,
+        repos_root / "frontiers" / repo_name,
+    ):
+        if candidate.is_dir():
+            return candidate
+    return repos_root / repo_name
 
 
 def run_miner(
@@ -1480,7 +1523,7 @@ def run_miner(
         if (time.monotonic() - t0) > max_wall_sec:
             return 3, {"stopped": True, "reason": "max_wall_sec", "ledger_lineage_sha256": lineage_sha}
         repo_name = str(entry["name"])
-        repo_dir = repos_root / repo_name
+        repo_dir = resolve_repo_dir(repos_root, repo_name)
         decls, edges, fcount = scan_repo_lean_files(repo_name, repo_dir)
         if fcount > 0:
             lean_repos_scanned += 1

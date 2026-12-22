@@ -15,6 +15,7 @@ open ConstellationCore.Protocol
 open ConstellationCore.CryptoPrim
 open ConstellationCore.ByteSec
 open ConstellationCore.AbstractEqSat
+open ConstellationCore.MemLayout
 
 private def jsonBool (b : Bool) : String :=
   if b then "true" else "false"
@@ -152,6 +153,32 @@ private def jsonAbstractEqSatCase (name : String) (s0 s1 : Sign) (v0 v1 : Int)
   "      \"le_holds\": " ++ jsonBool (decide (vStart ≤ vLast)) ++ "\n" ++
   "    }"
 
+private def jsonMemLayoutCase (name : String)
+    (nbytes align cap d0 d1 d2 d3 elems blck baseOff subOff subLen totalCap : Nat) : String :=
+  let padded := alignPad nbytes align
+  "    {\n" ++
+  "      \"name\": \"" ++ name ++ "\",\n" ++
+  "      \"nbytes\": " ++ toString nbytes ++ ",\n" ++
+  "      \"align\": " ++ toString align ++ ",\n" ++
+  "      \"cap\": " ++ toString cap ++ ",\n" ++
+  "      \"d0\": " ++ toString d0 ++ ",\n" ++
+  "      \"d1\": " ++ toString d1 ++ ",\n" ++
+  "      \"d2\": " ++ toString d2 ++ ",\n" ++
+  "      \"d3\": " ++ toString d3 ++ ",\n" ++
+  "      \"elems\": " ++ toString elems ++ ",\n" ++
+  "      \"blck\": " ++ toString blck ++ ",\n" ++
+  "      \"base_off\": " ++ toString baseOff ++ ",\n" ++
+  "      \"sub_off\": " ++ toString subOff ++ ",\n" ++
+  "      \"sub_len\": " ++ toString subLen ++ ",\n" ++
+  "      \"total_cap\": " ++ toString totalCap ++ ",\n" ++
+  "      \"is_pow2\": " ++ jsonBool (isPow2Nat align) ++ ",\n" ++
+  "      \"align_pad\": " ++ toString padded ++ ",\n" ++
+  "      \"align_pad_fits\": " ++ jsonBool (alignPadFits nbytes align cap) ++ ",\n" ++
+  "      \"shape4d_fits\": " ++ jsonBool (shape4dFitsBound d0 d1 d2 d3 cap) ++ ",\n" ++
+  "      \"block_divisible\": " ++ jsonBool (blockDivisible elems blck) ++ ",\n" ++
+  "      \"mmap_subrange_safe\": " ++ jsonBool (mmapSubrangeSafe baseOff subOff subLen totalCap align) ++ "\n" ++
+  "    }"
+
 private def buildPayload : String :=
   let r1 : RatQ := ⟨3, 7, by decide⟩
   let r2 : RatQ := ⟨-5, 11, by decide⟩
@@ -177,6 +204,8 @@ private def buildPayload : String :=
   let marginFail := checkMargin r4 r1 marginGap
   let nonzeroOk := witnessAllNonzero [3, -7, 42, -1]
   let nonzeroFail := witnessAllNonzero [3, 0, -1]
+  let zipOk := checkAllZip (fun a b => decide (a ≤ b)) [1, 4, 9] [2, 4, 15]
+  let zipFail := checkAllZip (fun a b => decide (a ≤ b)) [1, 5] [2, 4]
   let protoCases := String.intercalate ",\n" [
     jsonProtocolCase "zero" RatQ.zero,
     jsonProtocolCase "half" ⟨1, 2, by decide⟩,
@@ -229,6 +258,14 @@ private def buildPayload : String :=
     jsonAbstractEqSatCase "sq_nonneg_from_unknown" .unknown .unknown (-9) 0
       (.num 0) [.sq (.var 0), .abs (.sq (.var 0))]
   ]
+  let memlayoutCases := String.intercalate ",\n" [
+    jsonMemLayoutCase "gguf_align32_q4k_ok" 100 32 1048576 256 64 4 1 4096 256 4096 1024 2048 16384,
+    jsonMemLayoutCase "page4k_already_aligned" 8192 4096 1048576 32 32 16 1 1024 32 4096 4096 4096 16384,
+    jsonMemLayoutCase "non_pow2_align_rejected" 100 24 1048576 16 16 4 2 256 32 48 24 16 1024,
+    jsonMemLayoutCase "shape4d_overflow_rejected" 64 64 1000 100 100 10 1 256 32 64 64 64 1000,
+    jsonMemLayoutCase "quant_block_unaligned" 300 32 65536 300 4 1 1 300 256 32 32 300 4096,
+    jsonMemLayoutCase "mmap_subrange_oob" 512 64 65536 8 8 8 2 512 32 4096 2048 4096 8192
+  ]
   "{\n" ++
   "  \"schema\": \"constellation_core.golden_vectors.v1\",\n" ++
   "  \"lean_toolchain\": \"leanprover/lean4:v4.37.0\",\n" ++
@@ -238,7 +275,9 @@ private def buildPayload : String :=
   "    \"check_margin_ok\": " ++ jsonBool marginOk ++ ",\n" ++
   "    \"check_margin_fail\": " ++ jsonBool marginFail ++ ",\n" ++
   "    \"witness_nonzero_ok\": " ++ jsonBool nonzeroOk ++ ",\n" ++
-  "    \"witness_nonzero_fail\": " ++ jsonBool nonzeroFail ++ "\n" ++
+  "    \"witness_nonzero_fail\": " ++ jsonBool nonzeroFail ++ ",\n" ++
+  "    \"check_all_zip_ok\": " ++ jsonBool zipOk ++ ",\n" ++
+  "    \"check_all_zip_fail\": " ++ jsonBool zipFail ++ "\n" ++
   "  },\n" ++
   "  \"protocol_cases\": [\n" ++ protoCases ++ "\n  ],\n" ++
   "  \"crypto_cases\": {\n" ++
@@ -250,7 +289,8 @@ private def buildPayload : String :=
   "    \"sha256_vectors\": [\n" ++ shaCases ++ "\n    ]\n" ++
   "  },\n" ++
   "  \"bytesec_cases\": [\n" ++ bytesecCases ++ "\n  ],\n" ++
-  "  \"abstract_eqsat_cases\": [\n" ++ eqsatCases ++ "\n  ]\n" ++
+  "  \"abstract_eqsat_cases\": [\n" ++ eqsatCases ++ "\n  ],\n" ++
+  "  \"memlayout_cases\": [\n" ++ memlayoutCases ++ "\n  ]\n" ++
   "}\n"
 
 def main : IO Unit := do

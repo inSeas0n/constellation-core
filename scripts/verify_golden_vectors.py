@@ -120,6 +120,8 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         "check_margin_fail": False,
         "witness_nonzero_ok": True,
         "witness_nonzero_fail": False,
+        "check_all_zip_ok": True,
+        "check_all_zip_fail": False,
     }
     for key, exp_val in expected_cert.items():
         if cert.get(key) is not exp_val:
@@ -283,6 +285,62 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
     if missing_eqsat:
         raise ValueError(f"Missing required AbstractEqSat vectors: {sorted(missing_eqsat)}")
 
+    # 8. MemLayout differential verification against independent Python alignment/shape/block/mmap oracle
+    memlayout_cases = data.get("memlayout_cases", [])
+    if len(memlayout_cases) < 6:
+        raise ValueError(f"Expected >= 6 memlayout_cases, got {len(memlayout_cases)}")
+    for case in memlayout_cases:
+        name = str(case["name"])
+        nbytes = int(case["nbytes"])
+        align = int(case["align"])
+        cap = int(case["cap"])
+        d0, d1, d2, d3 = int(case["d0"]), int(case["d1"]), int(case["d2"]), int(case["d3"])
+        elems, blck = int(case["elems"]), int(case["blck"])
+        base_off, sub_off, sub_len, total_cap = (
+            int(case["base_off"]),
+            int(case["sub_off"]),
+            int(case["sub_len"]),
+            int(case["total_cap"]),
+        )
+
+        exp_is_pow2 = align > 0 and (align & (align - 1)) == 0
+        exp_pad = nbytes if align == 0 else ((nbytes + align - 1) // align) * align
+        exp_pad_fits = (
+            exp_is_pow2
+            and (align - 1) <= cap
+            and nbytes <= cap - (align - 1)
+            and exp_pad <= cap
+        )
+        exp_shape4d = (
+            d0 <= cap
+            and (d0 * d1) <= cap
+            and (d0 * d1 * d2) <= cap
+            and (d0 * d1 * d2 * d3) <= cap
+        )
+        exp_block_div = blck > 0 and (elems % blck == 0)
+        exp_mmap_safe = (
+            exp_is_pow2
+            and (base_off % align == 0)
+            and (sub_off % align == 0)
+            and (base_off + sub_off + sub_len <= total_cap)
+        )
+
+        if int(case["align_pad"]) != exp_pad:
+            raise ValueError(
+                f"MEMLAYOUT_PAD_MISMATCH[{name}]: got {case['align_pad']} != {exp_pad}"
+            )
+        for field, expected_bool in (
+            ("is_pow2", exp_is_pow2),
+            ("align_pad_fits", exp_pad_fits),
+            ("shape4d_fits", exp_shape4d),
+            ("block_divisible", exp_block_div),
+            ("mmap_subrange_safe", exp_mmap_safe),
+        ):
+            if case.get(field) is not expected_bool:
+                raise ValueError(
+                    f"MEMLAYOUT_MISMATCH[{name}.{field}]: got {case.get(field)!r} != {expected_bool!r}"
+                )
+
     return {
         "ratq_cases": len(ratq_cases),
         "linalg_cases": len(linalg_cases),
@@ -291,6 +349,7 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         "sha256_vectors": len(sha_vectors),
         "bytesec_cases": len(bytesec_cases),
         "abstract_eqsat_cases": len(eqsat_cases),
+        "memlayout_cases": len(memlayout_cases),
     }
 
 

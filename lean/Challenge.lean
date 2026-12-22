@@ -7,8 +7,9 @@ import ConstellationCore
 convention (Pure `Init`-only Lean 4.37.0, `0` Mathlib, `0` external libraries):
 - Definitional `example`s verify by `rfl` how every core structure and operator unfolds into
   primitive Lean `Init` types (`Nat`, `Int`, `Bool`, `Fin`, `List`, `UInt32`, `UInt64`).
-- 36 curated flagship theorems (6 per pillar across `RatQ`, `LinAlg`, `CertComb`, `Protocol`,
-  `CryptoPrim`, `ByteSec`) are restated as anonymous `example`s with full un-abbreviated types.
+- 48 curated flagship theorems (6 per pillar across `RatQ`, `LinAlg`, `CertComb`, `Protocol`,
+  `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`) are restated as anonymous `example`s
+  with full un-abbreviated types.
 - Every `#guard_msgs` block pins the exact live axiom footprint strictly within
   `{propext}` (subset of `{propext, Quot.sound}`; ZERO `Classical.choice`, ZERO `sorryAx`,
   ZERO `Lean.ofReduceBool`, ZERO `Lean.trustCompiler`, ZERO custom axioms).
@@ -22,6 +23,7 @@ open ConstellationCore.Protocol
 open ConstellationCore.CryptoPrim
 open ConstellationCore.ByteSec
 open ConstellationCore.AbstractEqSat
+open ConstellationCore.MemLayout
 
 namespace ConstellationCore.Challenge
 
@@ -52,6 +54,14 @@ example (declared payload maxFrame : Nat) :
 example (a b : Sign) : Sign.join a b = Sign.join a b := rfl
 example (ctx : Nat → Sign) (t : ATerm) : evalSign ctx (.sq t) = Sign.sq (evalSign ctx t) := rfl
 example (ctx : Nat → Sign) (start : ATerm) : checkLeChain ctx start [] = true := rfl
+example {α : Type u} {β : Type v} (p : α → β → Bool) (x : α) (xs : List α) (y : β) (ys : List β) :
+    checkAllZip p (x :: xs) (y :: ys) = (p x y && checkAllZip p xs ys) := rfl
+example (nbytes align : Nat) :
+    alignPad nbytes align = (if align = 0 then nbytes else ((nbytes + align - 1) / align) * align) := rfl
+example (cur factor cap : Nat) :
+    mulFitsBound cur factor cap = (if 1 < factor then decide (cur ≤ cap / factor) else decide (cur ≤ cap)) := rfl
+example (elems blck : Nat) :
+    blockDivisible elems blck = decide (0 < blck ∧ elems % blck = 0) := rfl
 
 /-! ## Pillar 1: `ConstellationCore.RatQ` (6 Flagship Theorems) -/
 
@@ -407,5 +417,58 @@ example (ctx : Nat → Sign) (env : Nat → Int) (hctx : CtxSound ctx env)
 /-- info: 'ConstellationCore.AbstractEqSat.checkLeChain_sound' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ConstellationCore.AbstractEqSat.checkLeChain_sound
+
+/-! ## Pillar 8: `ConstellationCore.MemLayout` (6 Flagship Theorems) -/
+
+example (a : Nat) (h : isPow2Nat a = true) : 0 < a ∧ ∃ k, a = 2 ^ k :=
+  MemLayout.isPow2Nat_sound a h
+
+example (nbytes align : Nat) (hpos : 0 < align) :
+    nbytes ≤ alignPad nbytes align ∧ alignPad nbytes align % align = 0 :=
+  MemLayout.alignPad_ge_and_aligned nbytes align hpos
+
+example (nbytes align : Nat) (hpos : 0 < align) :
+    alignPad (alignPad nbytes align) align = alignPad nbytes align :=
+  MemLayout.alignPad_idempotent nbytes align hpos
+
+example (d0 d1 d2 d3 cap : Nat) (h : shape4dFitsBound d0 d1 d2 d3 cap = true) :
+    d0 * d1 * d2 * d3 ≤ cap :=
+  MemLayout.shape4dFitsBound_sound d0 d1 d2 d3 cap h
+
+example (elems blck : Nat) (h : blockDivisible elems blck = true) :
+    (elems / blck) * blck = elems :=
+  MemLayout.blockDivisible_reconstruct elems blck h
+
+example (baseOff subOff subLen totalCap align : Nat)
+    (h : mmapSubrangeSafe baseOff subOff subLen totalCap align = true) :
+    (0 < align ∧ ∃ k, align = 2 ^ k) ∧
+    baseOff % align = 0 ∧
+    subOff % align = 0 ∧
+    noOverflowWindow (baseOff + subOff) subLen totalCap :=
+  MemLayout.mmapSubrangeSafe_sound baseOff subOff subLen totalCap align h
+
+/-- info: 'ConstellationCore.MemLayout.isPow2Nat_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.MemLayout.isPow2Nat_sound
+
+/-- info: 'ConstellationCore.MemLayout.alignPad_ge_and_aligned' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.MemLayout.alignPad_ge_and_aligned
+
+/-- info: 'ConstellationCore.MemLayout.alignPad_idempotent' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.MemLayout.alignPad_idempotent
+
+/-- info: 'ConstellationCore.MemLayout.shape4dFitsBound_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.MemLayout.shape4dFitsBound_sound
+
+/-- info: 'ConstellationCore.MemLayout.blockDivisible_reconstruct' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.MemLayout.blockDivisible_reconstruct
+
+/-- info: 'ConstellationCore.MemLayout.mmapSubrangeSafe_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.MemLayout.mmapSubrangeSafe_sound
 
 end ConstellationCore.Challenge

@@ -1,11 +1,11 @@
 {
   "schema": "constellation_core.replay_compression_receipt.v1",
   "lean_toolchain": "leanprover/lean4:v4.37.0",
-  "task_count": 7,
-  "total_consumer_loc": 86,
-  "total_baseline_loc": 888,
-  "total_loc_saved": 802,
-  "overall_reduction_pct": 90.32,
+  "task_count": 8,
+  "total_consumer_loc": 109,
+  "total_baseline_loc": 1068,
+  "total_loc_saved": 959,
+  "overall_reduction_pct": 89.79,
   "min_task_reduction_pct": 77.78,
   "gate_threshold_pct": 60.0,
   "gate_passed": true,
@@ -78,6 +78,16 @@
       "baseline_loc": 274,
       "loc_saved": 258,
       "reduction_pct": 94.16,
+      "meets_60pct_gate": true
+    },
+    {
+      "task_id": "Bench08_MemLayout",
+      "consumer_file": "lean/ReplayBench/Bench08_MemLayout.lean",
+      "baseline_file": "lean/ReplayBench/Baseline08_MemLayout.lean",
+      "consumer_loc": 23,
+      "baseline_loc": 180,
+      "loc_saved": 157,
+      "reduction_pct": 87.22,
       "meets_60pct_gate": true
     }
   ]

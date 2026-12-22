@@ -1,4 +1,4 @@
-"""Offline hard-negative & adversarial test suite (TC1-TC15) for ConstellationCore v1.2.0."""
+"""Offline hard-negative & adversarial test suite (TC1-TC15) for ConstellationCore v1.3.0."""
 
 from __future__ import annotations
 
@@ -179,17 +179,17 @@ def test_hn4_binder_modulo_equivalence_and_non_collision() -> None:
 
 
 def test_hn5_amalgamation_drift_rejection(tmp_path: Path) -> None:
-    """TC5 (HN5): Mutating 1 byte of any of the 7 modules causes build_amalgamation --check to fail closed."""
+    """TC5 (HN5): Mutating 1 byte of any of the 8 modules causes build_amalgamation --check to fail closed."""
     tmp_core = tmp_path / "lean" / "ConstellationCore"
     tmp_dist = tmp_path / "dist"
     shutil.copytree(LEAN_DIR / "ConstellationCore", tmp_core)
     tmp_dist.mkdir(parents=True)
     shutil.copy2(REPO_ROOT / "dist" / "ConstellationCoreSingle.lean", tmp_dist / "ConstellationCoreSingle.lean")
 
-    assert len(build_amalgamation.TOPO_MODULES) == 7
+    assert len(build_amalgamation.TOPO_MODULES) == 8
     assert build_amalgamation.main(["--root", str(tmp_path), "--check"]) == 0
 
-    for mod_name in ("RatQ.lean", "ByteSec.lean", "AbstractEqSat.lean"):
+    for mod_name in ("RatQ.lean", "ByteSec.lean", "AbstractEqSat.lean", "MemLayout.lean"):
         mod_path = tmp_core / mod_name
         orig = mod_path.read_bytes()
         mod_path.write_bytes(orig + b"\n")
@@ -198,13 +198,15 @@ def test_hn5_amalgamation_drift_rejection(tmp_path: Path) -> None:
 
 
 def test_hn6_golden_vector_corruption_rejection(tmp_path: Path) -> None:
-    """TC6 (HN6): 33/33 golden vectors pass; mutating SHA-256, RatQ, ByteSec, or AbstractEqSat fails closed."""
+    """TC6 (HN6): 41/41 golden vectors pass; mutating SHA-256, RatQ, ByteSec, AbstractEqSat, or MemLayout fails closed."""
     golden_src = ARTIFACTS_DIR / "golden_vectors.json"
     payload = json.loads(golden_src.read_text(encoding="utf-8"))
     counts = verify_golden_vectors.verify_payload(payload)
     assert counts["bytesec_cases"] == 5
     assert counts["abstract_eqsat_cases"] == 6
-    assert sum(counts.values()) == 33
+    assert counts["memlayout_cases"] == 6
+    assert counts["certcomb_checks"] == 6
+    assert sum(counts.values()) == 41
     assert verify_golden_vectors.main(["--input", str(golden_src)]) == 0
 
     # Case A: flip 1 hex digit in NIST SHA-256 "abc"
@@ -238,15 +240,24 @@ def test_hn6_golden_vector_corruption_rejection(tmp_path: Path) -> None:
     bad_eq_path.write_text(json.dumps(bad_eq), encoding="utf-8")
     assert verify_golden_vectors.main(["--input", str(bad_eq_path)]) == 1
 
+    # Case E: flip 1 MemLayout align_pad_fits verdict (Pillar 8 hard-negative)
+    bad_ml = json.loads(json.dumps(payload))
+    bad_ml["memlayout_cases"][2]["is_pow2"] = True
+    bad_ml_path = tmp_path / "bad_memlayout.json"
+    bad_ml_path.write_text(json.dumps(bad_ml), encoding="utf-8")
+    assert verify_golden_vectors.main(["--input", str(bad_ml_path)]) == 1
+
 
 def test_hn7_parquet_roundtrip_and_hygiene(tmp_path: Path) -> None:
-    """TC7 (HN7): 62+ repos, 6 pillars, PyArrow == DuckDB parity, 0 local paths, 0 secrets, 0 embargo leaks."""
+    """TC7 (HN7): 67+ repos, 8 pillars, PyArrow == DuckDB parity, 0 local paths, 0 secrets, 0 embargo leaks."""
     catalog = json.loads((ARTIFACTS_DIR / "constellation_canon_catalog.json").read_text("utf-8"))
-    assert catalog["version"] == "1.1.0"
-    assert catalog["pillar_count"] == 6
-    assert catalog["shipped_repos_admitted"] >= 62
+    assert catalog["version"] == "1.3.0"
+    assert catalog["pillar_count"] == 8
+    assert catalog["shipped_repos_admitted"] >= 67
     assert "ConstellationCore.ByteSec" in catalog["pillar_summary"]
     assert catalog["pillar_summary"]["ConstellationCore.ByteSec"]["mapped_classes"] >= 1
+    assert "ConstellationCore.AbstractEqSat" in catalog["pillar_summary"]
+    assert "ConstellationCore.MemLayout" in catalog["pillar_summary"]
 
     forbidden_names = mine_constellation_canon.derive_forbidden_mention_names(
         mine_constellation_canon.DEFAULT_LEDGER,
@@ -317,7 +328,7 @@ def test_hn7_parquet_roundtrip_and_hygiene(tmp_path: Path) -> None:
         tbl = pq.read_table(path)
         assert tbl.schema.metadata is not None
         assert tbl.schema.metadata.get(b"ledger_lineage_sha256") == expected_lineage
-        assert tbl.schema.metadata.get(b"constellation_core_version") == b"1.1.0"
+        assert tbl.schema.metadata.get(b"constellation_core_version") == b"1.3.0"
         for col_name in tbl.column_names:
             col = tbl[col_name]
             if str(col.type) == "string":
@@ -344,11 +355,11 @@ def test_hn7_parquet_roundtrip_and_hygiene(tmp_path: Path) -> None:
 
 
 def test_hn8_replay_loc_compression_gate() -> None:
-    """TC8 (HN8): All 7 ReplayBench consumer tasks (incl. ByteSec & AbstractEqSat) achieve >= 60% net LOC reduction."""
+    """TC8 (HN8): All 8 ReplayBench consumer tasks (incl. ByteSec, AbstractEqSat & MemLayout) achieve >= 60% net LOC reduction."""
     live = build_amalgamation.measure_replay_compression(REPO_ROOT)
     tracked = json.loads((ARTIFACTS_DIR / "replay_compression_receipt.json").read_text("utf-8"))
     assert live == tracked
-    assert live["task_count"] == 7
+    assert live["task_count"] == 8
     assert live["gate_passed"] is True
     overall_pct = live["overall_reduction_pct"]
     min_pct = live["min_task_reduction_pct"]
@@ -359,6 +370,7 @@ def test_hn8_replay_loc_compression_gate() -> None:
     task_ids = [t["task_id"] for t in tasks if isinstance(t, dict)]
     assert "Bench06_ByteSecParser" in task_ids
     assert "Bench07_AbstractEqSat" in task_ids
+    assert "Bench08_MemLayout" in task_ids
 
 
 def test_tc9_law_c4_min_shipped_repos_gate(tmp_path: Path) -> None:
@@ -554,14 +566,15 @@ def test_tc11_live_out_of_repo_sqlite_and_bytesec_pillar() -> None:
 
 
 def test_tc12_layout_toolchain_amalgamation_and_axioms() -> None:
-    """TC12: 7-module v1.2.0 amalgamation standalone compile, 100% VerifyAxioms coverage (130 theorems)."""
+    """TC12: 8-module v1.3.0 amalgamation standalone compile, 100% VerifyAxioms coverage (163 theorems)."""
     assert not (REPO_ROOT / "lean-toolchain").exists()
     assert (LEAN_DIR / "lean-toolchain").read_text("utf-8").strip() == "leanprover/lean4:v4.37.0"
 
     single_text = (REPO_ROOT / "dist" / "ConstellationCoreSingle.lean").read_text("utf-8")
-    assert "Version: 1.2.0" in single_text
+    assert "Version: 1.3.0" in single_text
     assert "BEGIN AMALGAMATED MODULE: ConstellationCore.ByteSec" in single_text
     assert "BEGIN AMALGAMATED MODULE: ConstellationCore.AbstractEqSat" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.MemLayout" in single_text
     assert build_amalgamation.main(["--root", str(REPO_ROOT), "--check", "--verify-compile"]) == 0
 
     verify_text = (LEAN_DIR / "VerifyAxioms.lean").read_text("utf-8")
@@ -577,7 +590,7 @@ def test_tc12_layout_toolchain_amalgamation_and_axioms() -> None:
             fqn = f"ConstellationCore.{stem}.{m.group(1)}"
             assert f"#print axioms {fqn}" in verify_text, f"Missing from VerifyAxioms.lean: {fqn}"
             core_theorems += 1
-    assert core_theorems == 130
+    assert core_theorems == 163
 
 
 def test_miner_stop_file_fail_closed_rc3(tmp_path: Path) -> None:
@@ -603,7 +616,7 @@ def test_miner_stop_file_fail_closed_rc3(tmp_path: Path) -> None:
 
 
 def test_lean_verify_axioms_zero_classical_choice() -> None:
-    """Run VerifyAxioms.lean: 130/130 <= {propext} & ByteSec/AbstractEqSat strictly 0 Quot.sound."""
+    """Run VerifyAxioms.lean: 163/163 <= {propext} & ByteSec/AbstractEqSat/MemLayout strictly 0 Quot.sound."""
     proc = subprocess.run(
         ["lake", "env", "lean", "-D", "warningAsError=true", "-D", "warn.sorry=true", "VerifyAxioms.lean"],
         cwd=LEAN_DIR,
@@ -614,24 +627,28 @@ def test_lean_verify_axioms_zero_classical_choice() -> None:
     )
     assert proc.returncode == 0, f"VerifyAxioms failed:\n{proc.stdout}\n{proc.stderr}"
     lines = [ln for ln in proc.stdout.splitlines() if "ConstellationCore." in ln]
-    assert len(lines) == 130
+    assert len(lines) == 163
+    certcomb_lines = [ln for ln in lines if "ConstellationCore.CertComb." in ln]
     bytesec_lines = [ln for ln in lines if "ConstellationCore.ByteSec." in ln]
     eqsat_lines = [ln for ln in lines if "ConstellationCore.AbstractEqSat." in ln]
+    memlayout_lines = [ln for ln in lines if "ConstellationCore.MemLayout." in ln]
+    assert len(certcomb_lines) == 18
     assert len(bytesec_lines) == 19
     assert len(eqsat_lines) == 28
+    assert len(memlayout_lines) == 24
     for ln in lines:
         assert "Classical.choice" not in ln, f"Forbidden Classical.choice leak: {ln}"
         assert "sorryAx" not in ln, f"Forbidden sorryAx leak: {ln}"
         assert "ofReduceBool" not in ln, f"Forbidden ofReduceBool leak: {ln}"
         assert "trustCompiler" not in ln, f"Forbidden trustCompiler leak: {ln}"
-    for ln in bytesec_lines + eqsat_lines:
-        assert "Quot.sound" not in ln, f"Forbidden Quot.sound in ByteSec/AbstractEqSat: {ln}"
+    for ln in certcomb_lines + bytesec_lines + eqsat_lines + memlayout_lines:
+        assert "Quot.sound" not in ln, f"Forbidden Quot.sound in zero-quot pillars: {ln}"
 
 
 def test_lean_neg_controls_genuine_kernel_refutations() -> None:
-    """All 12 lean/neg/neg_01..12_*.lean must exit rc=1 on genuine Lean kernel/axiom refutation."""
+    """All 14 lean/neg/neg_01..14_*.lean must exit rc=1 on genuine Lean kernel/axiom refutation."""
     neg_files = sorted((LEAN_DIR / "neg").glob("neg_*.lean"))
-    assert len(neg_files) == 12
+    assert len(neg_files) == 14
     for neg_path in neg_files:
         proc = subprocess.run(
             ["lake", "env", "lean", "-D", "warningAsError=true", "-D", "warn.sorry=true", str(neg_path)],
@@ -697,15 +714,68 @@ def test_tc13_abstract_eqsat_pillar_classification(tmp_path: Path) -> None:
     assert summary["pillar_summary"]["ConstellationCore.AbstractEqSat"]["mapped_classes"] >= 1
 
 
-def test_tc14_main_branch_v110_sha_preserved() -> None:
-    """TC14: Minted v1.1.0 main branch ConstellationCoreSingle.lean SHA remains bit-exact."""
+def test_tc14_v110_tag_sha_preserved() -> None:
+    """TC14: Minted v1.1.0 release tag ConstellationCoreSingle.lean SHA remains bit-exact."""
     proc = subprocess.run(
-        ["git", "show", "main:dist/ConstellationCoreSingle.lean"],
+        ["git", "show", "v1.1.0:dist/ConstellationCoreSingle.lean"],
         cwd=REPO_ROOT,
         capture_output=True,
         check=True,
     )
     import hashlib
 
-    main_sha = hashlib.sha256(proc.stdout).hexdigest()
-    assert main_sha == "b0d56d27bb430b7f0c67a993888b2a38a86057e965a201764f13cbce04540623"
+    v110_sha = hashlib.sha256(proc.stdout).hexdigest()
+    assert v110_sha == "b0d56d27bb430b7f0c67a993888b2a38a86057e965a201764f13cbce04540623"
+
+
+def test_tc15_memlayout_and_checkallzip_pillar_classification(tmp_path: Path) -> None:
+    """TC15: Pillar 8 MemLayout and CertComb checkAllZip/checkAllValid classifiers map cleanly in isolated miner run."""
+    for sym in (
+        "isPow2Nat_sound",
+        "alignPad_idempotent",
+        "shape4dFitsBound_sound",
+        "blockDivisible_reconstruct",
+        "adjacent_aligned_spans_disjoint",
+        "mmapSubrangeSafe_sound",
+    ):
+        assert (
+            mine_constellation_canon.classify_canon_pillar(sym, ": Prop")
+            == "ConstellationCore.MemLayout"
+        )
+    for sym in ("checkAllZip_sound", "checkAllValid_sound", "witness_valid_all", "bool_and_left"):
+        assert (
+            mine_constellation_canon.classify_canon_pillar(sym, ": Prop")
+            == "ConstellationCore.CertComb"
+        )
+
+    repos_dir = tmp_path / "repos"
+    for rname in ("memlayout-alpha", "memlayout-beta"):
+        (repos_dir / rname).mkdir(parents=True)
+        (repos_dir / rname / "Layout.lean").write_text(
+            "theorem alignPad_idempotent (n a : Nat) : n = n := rfl\n"
+            "theorem checkAllZip_sound (n : Nat) : n = n := rfl\n",
+            encoding="utf-8",
+        )
+    ledger = tmp_path / "ledger.json"
+    ledger.write_text(
+        json.dumps(
+            {
+                "repos": [
+                    {"name": "memlayout-alpha", "status": "SHIPPED_ZENODO", "head_sha": "aaa1111"},
+                    {"name": "memlayout-beta", "status": "SHIPPED_ZENODO", "head_sha": "bbb2222"},
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    rc, summary = mine_constellation_canon.run_miner(
+        ledger_path=ledger,
+        repos_root=repos_dir,
+        catalog_out=tmp_path / "cat.json",
+        staging_dir=tmp_path / "stg",
+        min_shipped_repos=0,
+        sqlite_out=tmp_path / "memlayout.sqlite",
+    )
+    assert rc == 0
+    assert summary["pillar_summary"]["ConstellationCore.MemLayout"]["mapped_classes"] >= 1
+    assert summary["pillar_summary"]["ConstellationCore.CertComb"]["mapped_classes"] >= 1

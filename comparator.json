@@ -44,7 +44,13 @@
     "ConstellationCore.AbstractEqSat.weighted_young_cleared",
     "ConstellationCore.AbstractEqSat.schur_2x2_psd_cleared",
     "ConstellationCore.AbstractEqSat.intAbs_triangle",
-    "ConstellationCore.AbstractEqSat.checkLeChain_sound"
+    "ConstellationCore.AbstractEqSat.checkLeChain_sound",
+    "ConstellationCore.MemLayout.isPow2Nat_sound",
+    "ConstellationCore.MemLayout.alignPad_ge_and_aligned",
+    "ConstellationCore.MemLayout.alignPad_idempotent",
+    "ConstellationCore.MemLayout.shape4dFitsBound_sound",
+    "ConstellationCore.MemLayout.blockDivisible_reconstruct",
+    "ConstellationCore.MemLayout.mmapSubrangeSafe_sound"
   ],
   "permitted_axioms": [
     "propext",
@@ -56,15 +62,16 @@
   "challenge_file": "lean/Challenge.lean",
   "comparator_hash": "448cd1a36ae94c0c17607bf71f0bece00e8f1c1a60246342e8dc250455f5ffa6",
   "file_sha256": {
-    "lean/Challenge.lean": "d58722f14af9b0ed87cee8f2b5cacf2f9126a93f1752c3fe71af7765c8a77f2c",
-    "lean/ConstellationCore.lean": "24ae968c94cc6fa0dc1ef040de04ddb38451d146b47a799cf15caadf9dd30f03",
+    "lean/Challenge.lean": "69d7ea533aea1d9be153f0a48b463358fc808f1b8fa880ecf8fcfb1e4cb9ae27",
+    "lean/ConstellationCore.lean": "2b4ef99cb21366e3bd0cd7fa01b260e97c2056476ea3a4c0ad0a39e0b91a741e",
     "lean/ConstellationCore/RatQ.lean": "46d59ffe9d495e1af21f4cf90ce5a5a73b151626b59bdb14b413a33eaa5b795b",
     "lean/ConstellationCore/LinAlg.lean": "1d812649403145a43fb50382ac3b50e34a2cb134c7c35d78107b331fa9d75b87",
-    "lean/ConstellationCore/CertComb.lean": "0a6235189dd39d11fb99a6095ec9076205c4eca0c36343d4223491e80fdab61d",
+    "lean/ConstellationCore/CertComb.lean": "9104f497b502d1519e95ff243fbd993ef8a18f391b31b63bf79366134dcc49ce",
     "lean/ConstellationCore/Protocol.lean": "2d7e0f52b7756870c0a2999ee96d8db4a5026ab349b7d9496e350d8a5c1112ab",
     "lean/ConstellationCore/CryptoPrim.lean": "7e820efdc25f03c0f32fe8b54868577960e60fa44c9c7a221c7e1ce24c59e756",
     "lean/ConstellationCore/ByteSec.lean": "1cd715a9e9df75ee5249dc197a718ef04a2ac45c2fcc46963daa321efc67a5eb",
     "lean/ConstellationCore/AbstractEqSat.lean": "1a3c16ac2c596432d1faf7c2cf683b778f5d50b06cf53df3fe1c097e01d5abdd",
+    "lean/ConstellationCore/MemLayout.lean": "ce0eb9d813cf07505390cd4d49114f8b81d3c6dddb280fdbdd66209df53214af",
     "lean/lean-toolchain": "32041a819f6cae66777e74d0192fe085aca70cf6933c88130ce8a5a15166341e",
     "lean/lakefile.toml": "44b5d943a7b64649ce9a6b50a28e726eaa3d17491d15cb11446d14b03ab7ed45",
     "lean/lake-manifest.json": "17ac5b36d208dc3fbe4cbd7f605af67439c9669c61a7740b679c622460d5fce8"
@@ -82,8 +89,8 @@
       "lean4lean:incompatible_olean_header_v4.37.0",
       "lean4lean:incompatible_olean_header_v4.37.1"
     ],
-    "paranoid_theorems_checked": 42,
-    "note": "100% Pure-Init Lean 4.37.0 across 7 pillars incl. ByteSec & AbstractEqSat (0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx, 0 native_decide; 19 zero-axiom, 23 [propext] in Challenge.lean, 48 zero-axiom + 82 [propext] across 130 theorems, all strictly <= {propext}); full NDJSON export of all 42 Challenge.lean theorems and 130 standalone theorems replays cleanly across leanchecker-paranoid, nanoda_bin, con-leche, and con-ron.",
+    "paranoid_theorems_checked": 48,
+    "note": "100% Pure-Init Lean 4.37.0 across 8 pillars incl. ByteSec, AbstractEqSat & MemLayout (0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx, 0 native_decide; 19 zero-axiom, 29 [propext] in Challenge.lean, 63 zero-axiom + 100 [propext] across 163 theorems, all strictly <= {propext}); full NDJSON export of all 48 Challenge.lean theorems and 163 standalone theorems replays cleanly across leanchecker-paranoid, nanoda_bin, con-leche, and con-ron.",
     "verify_command": "agy-verify publish-audit --repo constellation-core --site-root \"\" --paranoid --palomar-ready --pretty"
   }
 }
