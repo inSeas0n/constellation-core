@@ -1,7 +1,7 @@
 {
   "schema": "constellation_core.canon_catalog.v1",
-  "version": "1.4.0",
-  "ledger_lineage_sha256": "03f042ac0a0f22b57065c905b4412db205f12a068ba686509480e713feac2c4a",
+  "version": "1.5.0",
+  "ledger_lineage_sha256": "4e18261a0909058c02fca27445ae54ac10d94de2fdeb577d0d911d9af5e1267d",
   "allowlist_status": "SHIPPED_ZENODO",
   "law_c4_min_shipped_repos": 62,
   "shipped_repos_admitted": 73,
@@ -19,11 +19,11 @@
   "clean_declarations": 177956,
   "tainted_declarations": 729,
   "clean_taint_leaks": 0,
-  "pillar_count": 9,
+  "pillar_count": 10,
   "shared_equivalence_classes": 590,
   "positive_mdl_classes": 589,
   "total_positive_mdl_chars": 1585743.57,
-  "canon_mappings_exported": 328,
+  "canon_mappings_exported": 330,
   "pillar_summary": {
     "ConstellationCore.RatQ": {
       "mapped_classes": 102,
@@ -42,8 +42,12 @@
       "positive_mdl_chars": 112276.16
     },
     "ConstellationCore.CryptoPrim": {
-      "mapped_classes": 41,
-      "positive_mdl_chars": 271442.37
+      "mapped_classes": 37,
+      "positive_mdl_chars": 269151.02
+    },
+    "ConstellationCore.WireJson": {
+      "mapped_classes": 6,
+      "positive_mdl_chars": 2532.35
     },
     "ConstellationCore.ByteSec": {
       "mapped_classes": 30,
@@ -66,7 +70,7 @@
     "declarations": 178685,
     "equivalence_classes": 590,
     "dependency_edges": 75293,
-    "canon_mappings": 328
+    "canon_mappings": 330
   },
   "top_equivalence_classes": [
     {
@@ -419,5 +423,27 @@
       "target_pillar": "catalog_only",
       "repos_csv": "costcert-frontier,entanglecert-frontier,fdrcert-frontier,flagspeccert-frontier,openssl-codecert,sqlite-codecert"
     }
-  ]
+  ],
+  "sqlite_proof_graph": {
+    "out_of_repo_policy": "LOCALAPPDATA/connectome/proof_graph/owned_proof_graph.sqlite",
+    "integrity_check": "ok",
+    "journal_mode": "delete",
+    "triple_engine_parity_verified": true,
+    "table_rows": {
+      "nodes": 178685,
+      "equiv_classes": 590,
+      "edges": 75293,
+      "canon_mappings": 330,
+      "nodes_fts": 178685
+    },
+    "split_content_sha256": {
+      "declarations": "29324cd702b67f01dd4d260d635b9963e5b0fadf169fcbca28bd8aa68c65bbb4",
+      "equivalence_classes": "37ebebc67522c2294272fed2cfb69528d501ccd478a8e53dcd52a00f25671ccc",
+      "dependency_edges": "99b75041a0fe1af91888f832702dd65cefdb56999c32536f8022025bbcf5ddaa",
+      "canon_mappings": "279e8b8e6ef4d7b11dc0d72c9079e11760d48fec10c396fcf8a6b719217355cc"
+    },
+    "fts5_queries": 20,
+    "fts5_latency_gate_ms": 5.0,
+    "fts5_latency_gate_passed": true
+  }
 }

@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
-    <img alt="ConstellationCore v1.4.0: 9-Pillar Pure-Init Lean 4.37.0 Shared Proof Canon, ByteSec, AbstractEqSat, MemLayout, Consensus, Offline Amalgamation, and Proof Hypergraph" src="assets/hero-light.svg" width="100%">
+    <img alt="ConstellationCore v1.5.0: 10-Pillar Pure-Init Lean 4.37.0 Shared Proof Canon, ByteSec, AbstractEqSat, MemLayout, Consensus, WireJson, Offline Amalgamation, and Proof Hypergraph" src="assets/hero-light.svg" width="100%">
   </picture>
 </p>
 
@@ -10,11 +10,11 @@
 > **[@inSeas0n Research Constellation](https://github.com/inSeas0n)** · [Pillar III · Formal Verification & Silicon](https://jordanendres.com/systems) · Related: [`libcrux-codecert`](https://github.com/inSeas0n/libcrux-codecert) · [`wasmtime-codecert`](https://github.com/inSeas0n/wasmtime-codecert) · [`systems`](https://jordanendres.com/systems) · [Agent Index](llms.txt)
 <!-- fleet:constellation:end -->
 
-# ConstellationCore (`v1.4.0`)
+# ConstellationCore (`v1.5.0`)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25448872.svg)](https://doi.org/10.5281/zenodo.25448872) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**9-Pillar Pure-`Init` Lean 4.37.0 Shared Proof Canon (`ByteSec` + `AbstractEqSat` + `MemLayout` + `Consensus`), Offline Single-File Amalgamation, Out-of-Repo SQLite FTS5 Proof Graph, and Binder-Modulo Proof Hypergraph.** Concept DOI `10.5281/zenodo.25448872` (`v1.4.0` local archival pending Zenodo mint).
+**10-Pillar Pure-`Init` Lean 4.37.0 Shared Proof Canon (`ByteSec` + `AbstractEqSat` + `MemLayout` + `Consensus` + `WireJson`), Offline Single-File Amalgamation, Out-of-Repo SQLite FTS5 Proof Graph, and Binder-Modulo Proof Hypergraph.** Concept DOI `10.5281/zenodo.25448872` (`v1.5.0` branch preview pending human release).
 
 ## Architecture & Trust Boundary
 
@@ -31,16 +31,17 @@
 | **7. Abstract EqSat (`2612.00698`)** | `ConstellationCore.AbstractEqSat` | Constructive `Sign` lattice (`sign_join_comm`, `evalSign_sound`), `intAbs_triangle`, `weighted_young_cleared`, `schur_2x2_psd_cleared`, preorder `checkLeChain_sound` (`28` thms) | `[]` / `[propext]` (`0` quot) |
 | **8. Systems Memory & Layout** | `ConstellationCore.MemLayout` | `isPow2Nat_sound`, overflow-free `alignPad` (`idempotent`/`mono`), `mulFitsBound` & `shape4dFitsBound_sound`, `blockDivisible_reconstruct`, `adjacent_aligned_spans_disjoint`, `mmapSubrangeSafe_sound` (`24` thms) | `[]` / `[propext]` (`0` quot) |
 | **9. Distributed Consensus** | `ConstellationCore.Consensus` | Raft `VoteRecord`/`election_safety`/`quorumCheck_sound` (via `Protocol.quorum_intersection`), `LogValid`/`log_matching_prefix`, `LogPos`/`logUpToDate`, `commit_mono_no_rollback`, MVCC `RevPair`/`compactionAdmit`/`compaction_rejects_stale`, `LeaseState`/`lease_expired_after_ttl`, RBAC `KeyRange`/`rangeSubsumes_sound`/`range_empty_reject` (`30` thms) | `[]` (`30/30` zero-axiom) |
+| **10. Wire & JSON Serialization** | `ConstellationCore.WireJson` | Big-endian `writeBE16/32/64` & `readBE16/32/64` round-trips/short-buffer `none`, `wireSliceBE32Valid_sound`, `hexDigit_injective`, `byteToHexChars_length`, `u32ToHexChars_length`, `bytesToHexChars_length/append/allLowerHex`, `jBoolChars_injective`, `escapeJsonChars_noRawCrLf`, `jNatList_nil` (`26` thms) | `<= {propext}` (`19` `[]`, `7` `[propext]`) |
 
 ## Verification Receipts
 
-- **Axiom Ceiling (`lean/VerifyAxioms.lean`):** All **193 / 193** public theorems depend strictly on `<= {propext}` (`93` zero-axiom, `100` `[propext]`, **0 `Classical.choice`**, **0 `Quot.sound`**, **0 `sorryAx`**, **0 `native_decide`**, **0 `Lean.ofReduceBool`**, **0 `grind`**; `Consensus`: `30/30` `[]`).
-- **Palomar 5/5 Multi-Kernel Replay (`lean/Challenge.lean` + `dist/ConstellationCoreSingle.lean`):** All **54** curated flagship theorems (`6`/pillar, `25` `[]` + `29` `[propext]`) plus **193** standalone theorems (`247` total) replay across **`lean-kernel-challenge`**, **`leanchecker-paranoid`**, **`nanoda_bin`**, **`con-leche`**, and **`con-ron`**.
-- **9-Module Amalgamation (`dist/ConstellationCoreSingle.lean`):** Topologically stitched (`RatQ -> ... -> MemLayout -> Consensus`), SHA-256 `7cff7b5a...`, verified via `scripts/build_amalgamation.py --check --verify-compile`.
-- **Differential Refinement (`artifacts/golden_vectors.json`):** `47` golden vectors (`6` `Consensus` + `6` `MemLayout` + `6` `AbstractEqSat` + `5` `ByteSec` + `24` core) verified bit-for-bit by `scripts/verify_golden_vectors.py`.
-- **Replay Compression (`lean/ReplayBench/`):** `9` consumer proofs achieve **`89.44%`** LOC cut (`141` vs. `1,335` LOC; `Bench09_Consensus`: `88.01%`, gate `>= 60%`).
-- **Negative Controls & Suite:** `16/16` kernel refutations (`lean/neg/neg_01..16_*.lean`, incl. `neg_15`/`neg_16` split-brain non-majority & stale pre-compaction refutations, `rc = 1`) + `TC1–TC16` offline `pytest`.
-- **73-Repo Hypergraph (`scripts/mine_constellation_canon.py`):** Enforces `Law C4` (`>= 62` `SHIPPED_ZENODO`; live `73` admitted / `71` Lean-bearing, `178,685` decls, `590` eq classes, `328` canon maps, `0` taint leaks) with out-of-repo SQLite FTS5 (`0` SQLite in git).
+- **Axiom Ceiling (`lean/VerifyAxioms.lean`):** All **219 / 219** public theorems depend strictly on `<= {propext}` (`112` zero-axiom, `107` `[propext]`, **0 `Classical.choice`**, **0 `Quot.sound`**, **0 `sorryAx`**, **0 `native_decide`**, **0 `Lean.ofReduceBool`**, **0 `grind`**; `Consensus`: `30/30` `[]`; `WireJson`: `19` `[]` + `7` `[propext]`).
+- **Palomar 5/5 Multi-Kernel Replay (`lean/Challenge.lean` + `dist/ConstellationCoreSingle.lean`):** All **60** curated flagship theorems (`6`/pillar) plus **219** standalone theorems (`279` total) replay across **`lean-kernel-challenge`**, **`leanchecker-paranoid`**, **`nanoda_bin`**, **`con-leche`**, and **`con-ron`**.
+- **10-Module Amalgamation (`dist/ConstellationCoreSingle.lean`):** Topologically stitched (`RatQ -> ... -> Consensus -> WireJson`), SHA-256 `5a8eed57...`, verified via `scripts/build_amalgamation.py --check --verify-compile`.
+- **Differential Refinement (`artifacts/golden_vectors.json`):** `53` golden vectors (`6` `WireJson` + `6` `Consensus` + `6` `MemLayout` + `6` `AbstractEqSat` + `5` `ByteSec` + `24` core) verified bit-for-bit by `scripts/verify_golden_vectors.py`.
+- **Replay Compression (`lean/ReplayBench/`):** `10` consumer proofs achieve **`89.12%`** LOC cut (`171` vs. `1,572` LOC, gate `>= 60%`).
+- **Negative Controls & Suite:** `18/18` kernel refutations (`lean/neg/neg_01..18_*.lean`, incl. `neg_17`/`neg_18` BE32 truncation & raw CRLF JSON escape, `rc = 1`) + `TC1–TC17` offline `pytest`.
+- **73-Repo Hypergraph (`scripts/mine_constellation_canon.py`):** Enforces `Law C4` (`>= 62` `SHIPPED_ZENODO`; live `73` admitted / `71` Lean-bearing, `178,685` decls, `590` eq classes, `330` canon maps, `0` taint leaks) with out-of-repo SQLite FTS5 (`0` SQLite in git).
 
 ## Quickstart
 

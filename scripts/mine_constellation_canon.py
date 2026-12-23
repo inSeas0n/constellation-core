@@ -43,7 +43,7 @@ import duckdb
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-CONSTELLATION_CORE_VERSION = "1.4.0"
+CONSTELLATION_CORE_VERSION = "1.5.0"
 DEFAULT_MIN_SHIPPED_REPOS = 62
 FTS5_LATENCY_GATE_MS = 5.0
 REPO_ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -208,10 +208,34 @@ CANON_PILLAR_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
             "foldrounds",
             "expandloop",
             "checkround",
-            "u32tohex",
-            "hexdigit",
-            "readbe32",
             "gf2p8",
+        ),
+    ),
+    (
+        "ConstellationCore.WireJson",
+        (
+            "writebe16",
+            "readbe16",
+            "writebe32",
+            "readbe32",
+            "writebe64",
+            "readbe64",
+            "wireslicebe32",
+            "hexdigit",
+            "islowerhex",
+            "alllowerhex",
+            "bytetohex",
+            "u32tohex",
+            "bytestohex",
+            "jbool",
+            "booljson",
+            "jstr",
+            "jsonstr",
+            "jnatlist",
+            "natlistjson",
+            "escapejson",
+            "norawcrlf",
+            "buildgoldenjson",
         ),
     ),
     (
@@ -1446,7 +1470,7 @@ configs:
 
 # Constellation Proof Hypergraph (`ConstellationCore` v{CONSTELLATION_CORE_VERSION} · `{admitted_n}` Repos)
 
-Binder-modulo alpha-normalized Lean 4 proof hypergraph (`arXiv:2611.29603`) and `babble`-MDL 9-pillar shared-proof canon catalog (`RatQ`, `LinAlg`, `CertComb`, `Protocol`, `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`) mined strictly from the **{admitted_n} publicly archived `SHIPPED_ZENODO` repositories** (`{summary['lean_repos_scanned']}` Lean-bearing repositories, `{summary['lean_files_scanned']}` clean `.lean` files, `{summary['total_declarations']:,}` declarations, `{summary['clean_declarations']:,}` Pure-Init clean declarations, `{summary['shared_equivalence_classes']}` cross-repo equivalence classes with `m >= 2`).
+Binder-modulo alpha-normalized Lean 4 proof hypergraph (`arXiv:2611.29603`) and `babble`-MDL 10-pillar shared-proof canon catalog (`RatQ`, `LinAlg`, `CertComb`, `Protocol`, `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`, `WireJson`) mined strictly from the **{admitted_n} publicly archived `SHIPPED_ZENODO` repositories** (`{summary['lean_repos_scanned']}` Lean-bearing repositories, `{summary['lean_files_scanned']}` clean `.lean` files, `{summary['total_declarations']:,}` declarations, `{summary['clean_declarations']:,}` Pure-Init clean declarations, `{summary['shared_equivalence_classes']}` cross-repo equivalence classes with `m >= 2`).
 
 - **Interactive Browser Explorer (Zero-GPU Space):** [huggingface.co/spaces/jdendres93/constellation-lab](https://huggingface.co/spaces/jdendres93/constellation-lab)
 - **Companion HF Datasets:** [constellation-lean4-certificates](https://huggingface.co/datasets/jdendres93/constellation-lean4-certificates) · [real-code-bug-injection-bench](https://huggingface.co/datasets/jdendres93/real-code-bug-injection-bench) · [certified-geometric-packings (`CC0-1.0`)](https://huggingface.co/datasets/jdendres93/certified-geometric-packings)

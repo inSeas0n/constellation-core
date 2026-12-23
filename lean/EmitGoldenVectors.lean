@@ -17,6 +17,7 @@ open ConstellationCore.ByteSec
 open ConstellationCore.AbstractEqSat
 open ConstellationCore.MemLayout
 open ConstellationCore.Consensus
+open ConstellationCore.WireJson
 
 private def jsonBool (b : Bool) : String :=
   if b then "true" else "false"
@@ -232,6 +233,35 @@ private def jsonConsensusCase (name : String)
   "      \"range_subsumes\": " ++ jsonBool (rangeSubsumes outer inner) ++ "\n" ++
   "    }"
 
+private def jsonWireJsonCase (name : String)
+    (v16 v32 v64 off cap : Nat) (rawBytes : List Nat) (rawText : String) : String :=
+  let be16 := writeBE16 v16
+  let be32 := writeBE32 v32
+  let be64 := writeBE64 v64
+  let escChars := escapeJsonChars rawText.toList
+  "    {\n" ++
+  "      \"name\": \"" ++ name ++ "\",\n" ++
+  "      \"v16\": " ++ toString v16 ++ ",\n" ++
+  "      \"v32\": " ++ toString v32 ++ ",\n" ++
+  "      \"v64\": " ++ toString v64 ++ ",\n" ++
+  "      \"off\": " ++ toString off ++ ",\n" ++
+  "      \"cap\": " ++ toString cap ++ ",\n" ++
+  "      \"raw_bytes\": " ++ jNatList rawBytes ++ ",\n" ++
+  "      \"be16_bytes\": " ++ jNatList be16 ++ ",\n" ++
+  "      \"be32_bytes\": " ++ jNatList be32 ++ ",\n" ++
+  "      \"be64_bytes\": " ++ jNatList be64 ++ ",\n" ++
+  "      \"read_be16\": " ++ jsonOptNat (readBE16 be16) ++ ",\n" ++
+  "      \"read_be32\": " ++ jsonOptNat (readBE32 be32) ++ ",\n" ++
+  "      \"read_be64\": " ++ jsonOptNat (readBE64 be64) ++ ",\n" ++
+  "      \"read_raw_be32\": " ++ jsonOptNat (readBE32 rawBytes) ++ ",\n" ++
+  "      \"wire_slice_be32_valid\": " ++ jsonBool (wireSliceBE32Valid off cap) ++ ",\n" ++
+  "      \"u32_hex\": \"" ++ u32ToHex v32 ++ "\",\n" ++
+  "      \"bytes_hex\": \"" ++ bytesToHex rawBytes ++ "\",\n" ++
+  "      \"all_lower_hex\": " ++ jsonBool (allLowerHex (bytesToHexChars rawBytes)) ++ ",\n" ++
+  "      \"escaped_json\": " ++ jStr rawText ++ ",\n" ++
+  "      \"no_raw_crlf\": " ++ jsonBool (noRawCrLfChars escChars) ++ "\n" ++
+  "    }"
+
 private def buildPayload : String :=
   let r1 : RatQ := ⟨3, 7, by decide⟩
   let r2 : RatQ := ⟨-5, 11, by decide⟩
@@ -339,6 +369,20 @@ private def buildPayload : String :=
       [some 1, some 2, none, none, none] 1 2
       ⟨2, 10⟩ ⟨3, 0⟩ ⟨42, 7⟩ ⟨43, 0⟩ ⟨10, 0, false⟩ 10 ⟨0, 100⟩ ⟨40, 20⟩ 30
   ]
+  let wirejsonCases := String.intercalate ",\n" [
+    jsonWireJsonCase "be_roundtrip_standard" 51966 3735928559 81985529216486895 4 16
+      [0xde, 0xad, 0xbe, 0xef] "hello",
+    jsonWireJsonCase "be_zero_boundary" 0 0 0 0 4
+      [0x00, 0x00, 0x00, 0x00] "",
+    jsonWireJsonCase "be_max_boundary" 65535 4294967295 18446744073709551615 12 16
+      [0xff, 0xff, 0xff, 0xff] "max",
+    jsonWireJsonCase "truncated_3bytes_rejected" 258 66051 66051 13 16
+      [0x01, 0x02, 0x03] "short",
+    jsonWireJsonCase "crlf_json_escaped" 1024 16909060 72623859790382856 8 12
+      [0x01, 0x02, 0x03, 0x04] "line1\r\nline2",
+    jsonWireJsonCase "quotes_backslash_tab_escaped" 443 8080 1234567890123 16 16
+      [0xab, 0xcd] "a\"b\\c\td"
+  ]
   "{\n" ++
   "  \"schema\": \"constellation_core.golden_vectors.v1\",\n" ++
   "  \"lean_toolchain\": \"leanprover/lean4:v4.37.0\",\n" ++
@@ -364,7 +408,8 @@ private def buildPayload : String :=
   "  \"bytesec_cases\": [\n" ++ bytesecCases ++ "\n  ],\n" ++
   "  \"abstract_eqsat_cases\": [\n" ++ eqsatCases ++ "\n  ],\n" ++
   "  \"memlayout_cases\": [\n" ++ memlayoutCases ++ "\n  ],\n" ++
-  "  \"consensus_cases\": [\n" ++ consensusCases ++ "\n  ]\n" ++
+  "  \"consensus_cases\": [\n" ++ consensusCases ++ "\n  ],\n" ++
+  "  \"wirejson_cases\": [\n" ++ wirejsonCases ++ "\n  ]\n" ++
   "}\n"
 
 def main : IO Unit := do

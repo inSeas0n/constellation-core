@@ -216,3 +216,31 @@ import ConstellationCore
 #print axioms ConstellationCore.Consensus.rangeSubsumes_trans
 #print axioms ConstellationCore.Consensus.range_empty_reject
 #print axioms ConstellationCore.Consensus.keyInRangeBool_empty_false
+
+-- Pillar 10: ConstellationCore.WireJson (26 public theorems)
+#print axioms ConstellationCore.WireJson.writeBE16_length
+#print axioms ConstellationCore.WireJson.writeBE32_length
+#print axioms ConstellationCore.WireJson.writeBE64_length
+#print axioms ConstellationCore.WireJson.writeBE16_allBytes
+#print axioms ConstellationCore.WireJson.writeBE32_allBytes
+#print axioms ConstellationCore.WireJson.writeBE64_allBytes
+#print axioms ConstellationCore.WireJson.readBE16_writeBE16_roundtrip
+#print axioms ConstellationCore.WireJson.readBE32_writeBE32_roundtrip
+#print axioms ConstellationCore.WireJson.readBE64_writeBE64_roundtrip
+#print axioms ConstellationCore.WireJson.readBE16_lt_pow16
+#print axioms ConstellationCore.WireJson.readBE32_lt_pow32
+#print axioms ConstellationCore.WireJson.readBE16_short_none
+#print axioms ConstellationCore.WireJson.readBE32_short_none
+#print axioms ConstellationCore.WireJson.wireSliceBE32Valid_sound
+#print axioms ConstellationCore.WireJson.hexDigit_injective
+#print axioms ConstellationCore.WireJson.isLowerHexChar_hexDigit
+#print axioms ConstellationCore.WireJson.byteToHexChars_length
+#print axioms ConstellationCore.WireJson.u32ToHexChars_length
+#print axioms ConstellationCore.WireJson.bytesToHexChars_length
+#print axioms ConstellationCore.WireJson.bytesToHexChars_append
+#print axioms ConstellationCore.WireJson.bytesToHexChars_allLowerHex
+#print axioms ConstellationCore.WireJson.jBool_true
+#print axioms ConstellationCore.WireJson.jBool_false
+#print axioms ConstellationCore.WireJson.jBoolChars_injective
+#print axioms ConstellationCore.WireJson.escapeJsonChars_noRawCrLf
+#print axioms ConstellationCore.WireJson.jNatList_nil

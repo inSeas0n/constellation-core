@@ -20,3 +20,5 @@ import ReplayBench.Bench08_MemLayout
 import ReplayBench.Baseline08_MemLayout
 import ReplayBench.Bench09_Consensus
 import ReplayBench.Baseline09_Consensus
+import ReplayBench.Bench10_WireJson
+import ReplayBench.Baseline10_WireJson

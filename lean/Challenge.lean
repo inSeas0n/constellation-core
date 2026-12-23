@@ -25,6 +25,7 @@ open ConstellationCore.ByteSec
 open ConstellationCore.AbstractEqSat
 open ConstellationCore.MemLayout
 open ConstellationCore.Consensus
+open ConstellationCore.WireJson
 
 namespace ConstellationCore.Challenge
 
@@ -541,5 +542,55 @@ example (outer inner : KeyRange) (h : rangeSubsumes outer inner = true) :
 /-- info: 'ConstellationCore.Consensus.rangeSubsumes_sound' does not depend on any axioms -/
 #guard_msgs (whitespace := lax) in
 #print axioms ConstellationCore.Consensus.rangeSubsumes_sound
+
+/-! ## Pillar 10: `ConstellationCore.WireJson` (6 Flagship Theorems) -/
+
+example (v : Nat) (hv : v < CryptoPrim.POW32) :
+    readBE32 (writeBE32 v) = some v :=
+  WireJson.readBE32_writeBE32_roundtrip v hv
+
+example (v : Nat) (hv : v < CryptoPrim.POW64) :
+    readBE64 (writeBE64 v) = some v :=
+  WireJson.readBE64_writeBE64_roundtrip v hv
+
+example (bs : List Nat) (h : bs.length < 4) :
+    readBE32 bs = none :=
+  WireJson.readBE32_short_none bs h
+
+example {a b : Nat} (ha : a < 16) (hb : b < 16) (h : hexDigit a = hexDigit b) :
+    a = b :=
+  WireJson.hexDigit_injective ha hb h
+
+example (bs : List Nat) :
+    (bytesToHexChars bs).length = 2 * bs.length :=
+  WireJson.bytesToHexChars_length bs
+
+example (cs : List Char) :
+    noRawCrLfChars (escapeJsonChars cs) = true :=
+  WireJson.escapeJsonChars_noRawCrLf cs
+
+/-- info: 'ConstellationCore.WireJson.readBE32_writeBE32_roundtrip' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WireJson.readBE32_writeBE32_roundtrip
+
+/-- info: 'ConstellationCore.WireJson.readBE64_writeBE64_roundtrip' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WireJson.readBE64_writeBE64_roundtrip
+
+/-- info: 'ConstellationCore.WireJson.readBE32_short_none' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WireJson.readBE32_short_none
+
+/-- info: 'ConstellationCore.WireJson.hexDigit_injective' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WireJson.hexDigit_injective
+
+/-- info: 'ConstellationCore.WireJson.bytesToHexChars_length' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WireJson.bytesToHexChars_length
+
+/-- info: 'ConstellationCore.WireJson.escapeJsonChars_noRawCrLf' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WireJson.escapeJsonChars_noRawCrLf
 
 end ConstellationCore.Challenge

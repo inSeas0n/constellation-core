@@ -389,6 +389,51 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
                     f"CONSENSUS_MISMATCH[{name}.{field}]: got {case.get(field)!r} != {expected_bool!r}"
                 )
 
+    # 10. WireJson differential verification against independent Python BE/hex/JSON oracle
+    wirejson_cases = data.get("wirejson_cases", [])
+    if len(wirejson_cases) < 6:
+        raise ValueError(f"Expected >= 6 wirejson_cases, got {len(wirejson_cases)}")
+    for case in wirejson_cases:
+        name = str(case["name"])
+        v16 = int(case["v16"])
+        v32 = int(case["v32"])
+        v64 = int(case["v64"])
+        off = int(case["off"])
+        cap = int(case["cap"])
+        raw_bytes = [int(b) for b in case["raw_bytes"]]
+        exp_be16 = list(struct.pack(">H", v16 & 0xFFFF))
+        exp_be32 = list(struct.pack(">I", v32 & 0xFFFFFFFF))
+        exp_be64 = list(struct.pack(">Q", v64 & 0xFFFFFFFFFFFFFFFF))
+        exp_raw_be32 = (
+            struct.unpack(">I", bytes(raw_bytes[:4]))[0] if len(raw_bytes) >= 4 else None
+        )
+        exp_slice = (off + 4) <= cap
+        exp_u32_hex = f"{v32 & 0xFFFFFFFF:08x}"
+        exp_bytes_hex = bytes(b & 0xFF for b in raw_bytes).hex()
+
+        if case.get("be16_bytes") != exp_be16:
+            raise ValueError(f"WIREJSON_BE16_MISMATCH[{name}]: {case.get('be16_bytes')} != {exp_be16}")
+        if case.get("be32_bytes") != exp_be32:
+            raise ValueError(f"WIREJSON_BE32_MISMATCH[{name}]: {case.get('be32_bytes')} != {exp_be32}")
+        if case.get("be64_bytes") != exp_be64:
+            raise ValueError(f"WIREJSON_BE64_MISMATCH[{name}]: {case.get('be64_bytes')} != {exp_be64}")
+        if case.get("read_be16") != (v16 & 0xFFFF):
+            raise ValueError(f"WIREJSON_READ16_MISMATCH[{name}]")
+        if case.get("read_be32") != (v32 & 0xFFFFFFFF):
+            raise ValueError(f"WIREJSON_READ32_MISMATCH[{name}]")
+        if case.get("read_be64") != (v64 & 0xFFFFFFFFFFFFFFFF):
+            raise ValueError(f"WIREJSON_READ64_MISMATCH[{name}]")
+        if case.get("read_raw_be32") != exp_raw_be32:
+            raise ValueError(f"WIREJSON_RAW_BE32_MISMATCH[{name}]: {case.get('read_raw_be32')} != {exp_raw_be32}")
+        if case.get("wire_slice_be32_valid") is not exp_slice:
+            raise ValueError(f"WIREJSON_SLICE_MISMATCH[{name}]")
+        if case.get("u32_hex") != exp_u32_hex:
+            raise ValueError(f"WIREJSON_U32HEX_MISMATCH[{name}]: {case.get('u32_hex')} != {exp_u32_hex}")
+        if case.get("bytes_hex") != exp_bytes_hex:
+            raise ValueError(f"WIREJSON_BYTESHEX_MISMATCH[{name}]: {case.get('bytes_hex')} != {exp_bytes_hex}")
+        if case.get("all_lower_hex") is not True or case.get("no_raw_crlf") is not True:
+            raise ValueError(f"WIREJSON_HYGIENE_MISMATCH[{name}]")
+
     return {
         "ratq_cases": len(ratq_cases),
         "linalg_cases": len(linalg_cases),
@@ -399,6 +444,7 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         "abstract_eqsat_cases": len(eqsat_cases),
         "memlayout_cases": len(memlayout_cases),
         "consensus_cases": len(consensus_cases),
+        "wirejson_cases": len(wirejson_cases),
     }
 
 

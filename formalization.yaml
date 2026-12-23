@@ -2,22 +2,23 @@
 version: "v0.4"
 
 project:
-  name: "ConstellationCore: Pure-Init Lean 4.37.0 9-Pillar Shared Proof Canon, ByteSec, AbstractEqSat, MemLayout, Consensus, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
+  name: "ConstellationCore: Pure-Init Lean 4.37.0 10-Pillar Shared Proof Canon, WireJson, Consensus, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
   description: >-
     Pure Init-only Lean 4 (v4.37.0, 0 Mathlib, 0 Classical.choice, 0 Quot.sound) shared proof
-    library across nine curated pillars (RatQ, LinAlg, CertComb [incl. checkAllZip], Protocol,
-    CryptoPrim, ByteSec, AbstractEqSat [arXiv:2612.00698], MemLayout, Consensus; 193 audited
-    public theorems in lean/VerifyAxioms.lean, 54 flagship theorems restated and axiom-pinned in
-    lean/Challenge.lean, 0 sorryAx, 0 native_decide, 0 Lean.ofReduceBool, 0 grind). Axioms are
-    strictly within {propext} (93 of 193 public theorems, 30 of 30 Consensus theorems, and 25 of
-    54 flagship theorems are literally zero-axiom). Paired with a deterministic zero-network
-    9-module single-file amalgamation (dist/ConstellationCoreSingle.lean), 47 bit-exact
-    differential golden vectors checked against fractions.Fraction, NIST FIPS 180-4
-    hashlib.sha256, ASCII ByteSec, AbstractEqSat Sign/preorder, MemLayout alignment/shape/block/mmap,
-    and Consensus Raft/MVCC/Lease/RBAC oracles, 9 ReplayBench consumer proofs achieving 89.44% LOC
-    reduction (141 vs. 1,335 LOC), 16 failing kernel negative controls (lean/neg/), an allowlisted
-    73-repo SHIPPED_ZENODO binder-modulo proof hypergraph miner (arXiv:2611.29603), and a portable
-    out-of-repo SQLite + FTS5 proof graph.
+    library across ten curated pillars (RatQ, LinAlg, CertComb [incl. checkAllZip], Protocol,
+    CryptoPrim, ByteSec, AbstractEqSat [arXiv:2612.00698], MemLayout, Consensus, WireJson; 219
+    audited public theorems in lean/VerifyAxioms.lean, 60 flagship theorems restated and
+    axiom-pinned in lean/Challenge.lean, 0 sorryAx, 0 native_decide, 0 Lean.ofReduceBool, 0 grind).
+    Axioms are strictly within {propext} (112 of 219 public theorems, 30 of 30 Consensus theorems,
+    19 of 26 WireJson theorems, and 29 of 60 flagship theorems are literally zero-axiom). Paired
+    with a deterministic zero-network 10-module single-file amalgamation
+    (dist/ConstellationCoreSingle.lean), 53 bit-exact differential golden vectors checked against
+    fractions.Fraction, NIST FIPS 180-4 hashlib.sha256, ASCII ByteSec, AbstractEqSat Sign/preorder,
+    MemLayout alignment/shape/block/mmap, Consensus Raft/MVCC/Lease/RBAC, and WireJson BE/hex/JSON
+    oracles, 10 ReplayBench consumer proofs achieving 89.12% LOC reduction (171 vs. 1,572 LOC), 18
+    failing kernel negative controls (lean/neg/), an allowlisted 73-repo SHIPPED_ZENODO
+    binder-modulo proof hypergraph miner (arXiv:2611.29603), and a portable out-of-repo SQLite +
+    FTS5 proof graph.
   authors:
     - "Jordan D. Endres"
   responsible_maintainers:
@@ -87,12 +88,12 @@ automation:
 
 status:
   scope: >-
-    Covers 9 core Pure-Init Lean 4.37.0 modules (RatQ, LinAlg, CertComb, Protocol, CryptoPrim,
-    ByteSec, AbstractEqSat, MemLayout, Consensus), umbrella ConstellationCore.lean, Challenge.lean
-    (54 curated flagship theorems with exact #guard_msgs axiom pinning strictly <= {propext}, zero
-    Classical.choice, zero Quot.sound), VerifyAxioms.lean (all 193 public theorems),
-    EmitGoldenVectors.lean (47 golden vectors), 9 ReplayBench consumer proofs + 9 inline baselines
-    (89.44% LOC reduction), standalone dist/ConstellationCoreSingle.lean v1.4.0, and 16 failing
+    Covers 10 core Pure-Init Lean 4.37.0 modules (RatQ, LinAlg, CertComb, Protocol, CryptoPrim,
+    ByteSec, AbstractEqSat, MemLayout, Consensus, WireJson), umbrella ConstellationCore.lean,
+    Challenge.lean (60 curated flagship theorems with exact #guard_msgs axiom pinning strictly <=
+    {propext}, zero Classical.choice, zero Quot.sound), VerifyAxioms.lean (all 219 public theorems),
+    EmitGoldenVectors.lean (53 golden vectors), 10 ReplayBench consumer proofs + 10 inline baselines
+    (89.12% LOC reduction), standalone dist/ConstellationCoreSingle.lean v1.5.0, and 18 failing
     negative controls (lean/neg/).
   sorry_count: 0
   sorry_in_definitions: 0
@@ -369,6 +370,36 @@ status:
       comparator_config: "comparator.json"
     - declaration: "ConstellationCore.Consensus.rangeSubsumes_sound"
       file: "lean/ConstellationCore/Consensus.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WireJson.readBE32_writeBE32_roundtrip"
+      file: "lean/ConstellationCore/WireJson.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WireJson.readBE64_writeBE64_roundtrip"
+      file: "lean/ConstellationCore/WireJson.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WireJson.readBE32_short_none"
+      file: "lean/ConstellationCore/WireJson.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WireJson.hexDigit_injective"
+      file: "lean/ConstellationCore/WireJson.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WireJson.bytesToHexChars_length"
+      file: "lean/ConstellationCore/WireJson.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WireJson.escapeJsonChars_noRawCrLf"
+      file: "lean/ConstellationCore/WireJson.lean"
       sorry_count: 0
       axioms: []
       comparator_config: "comparator.json"

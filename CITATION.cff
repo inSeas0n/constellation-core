@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use ConstellationCore or its Pure-Init Lean 4.37.0 proof canon, single-file amalgamation, or binder-modulo proof hypergraph, please cite this work."
-title: "ConstellationCore: Pure-Init Lean 4.37.0 9-Pillar Shared Proof Canon, ByteSec, AbstractEqSat, MemLayout, Consensus, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
-version: "1.4.0"
+title: "ConstellationCore: Pure-Init Lean 4.37.0 10-Pillar Shared Proof Canon, ByteSec, AbstractEqSat, MemLayout, Consensus, WireJson, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
+version: "1.5.0"
 date-released: "2026-12-23"
 type: software
 authors:
@@ -17,7 +17,7 @@ repository-code: "https://github.com/inSeas0n/constellation-core"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25448872"
-    description: "Zenodo concept DOI (all versions; v1.4.0 local archival pending Zenodo mint)"
+    description: "Zenodo concept DOI (all versions; v1.5.0 branch preview pending human release)"
   - type: doi
     value: "10.5281/zenodo.25552927"
     description: "Zenodo prior v1.3.0 version archive"
@@ -26,19 +26,16 @@ identifiers:
     description: "Zenodo prior v1.1.0 version archive"
 license: MIT
 abstract: >-
-  ConstellationCore v1.4.0 is a 9-pillar Pure-Init Lean 4.37.0 shared proof canon (RatQ,
+  ConstellationCore v1.5.0 is a 10-pillar Pure-Init Lean 4.37.0 shared proof canon (RatQ,
   LinAlg, CertComb [incl. checkAllZip], Protocol, CryptoPrim, ByteSec, AbstractEqSat
-  [arXiv:2612.00698], MemLayout, Consensus [Raft election safety, log-matching prefix induction,
-  lexicographic up-to-date order, commit monotonicity, MVCC compaction floor, lease TTL expiry,
-  RBAC half-open key ranges]; 193 audited public theorems, 54 Challenge theorems) with zero
-  Mathlib and zero Classical.choice (axioms strictly subset of {propext}; 0 Quot.sound; Pillar 9
-  Consensus is 30/30 zero-axiom), paired with a deterministic zero-network 9-module single-file
-  amalgamation (dist/ConstellationCoreSingle.lean), 47 bit-exact differential golden vectors
-  (fractions.Fraction, NIST FIPS 180-4 SHA-256, ASCII ByteSec, AbstractEqSat Sign/preorder,
-  MemLayout alignment/shape/block/mmap, and Consensus Raft/MVCC/Lease/RBAC oracles), 9
-  ReplayBench proofs achieving 89.44% LOC reduction, 16 failing kernel negative controls, an
+  [arXiv:2612.00698], MemLayout, Consensus, WireJson [big-endian BE16/32/64 codecs, lower-hex
+  encoding, and JSON escaping/golden-vector emission]; 219 audited public theorems, 60 Challenge
+  theorems) with zero Mathlib and zero Classical.choice (axioms strictly subset of {propext};
+  0 Quot.sound; 0 sorryAx), paired with a deterministic zero-network 10-module single-file
+  amalgamation (dist/ConstellationCoreSingle.lean), 53 bit-exact differential golden vectors,
+  10 ReplayBench proofs achieving 89.12% LOC reduction, 18 failing kernel negative controls, an
   allowlisted 73-repo binder-modulo proof hypergraph miner (178,685 declarations, 590
-  equivalence classes, 328 canon mappings), and a deterministic out-of-repo SQLite + FTS5 proof
+  equivalence classes, 330 canon mappings), and a deterministic out-of-repo SQLite + FTS5 proof
   graph. Independent Researcher, Madison, WI (company: null). Affiliation Disclaimer: This work
   is independent research by Jordan D. Endres and is not affiliated with, endorsed by, sponsored
   by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature /

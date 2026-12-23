@@ -56,7 +56,13 @@
     "ConstellationCore.Consensus.logUpToDate_trans",
     "ConstellationCore.Consensus.commit_mono_no_rollback",
     "ConstellationCore.Consensus.compaction_rejects_stale",
-    "ConstellationCore.Consensus.rangeSubsumes_sound"
+    "ConstellationCore.Consensus.rangeSubsumes_sound",
+    "ConstellationCore.WireJson.readBE32_writeBE32_roundtrip",
+    "ConstellationCore.WireJson.readBE64_writeBE64_roundtrip",
+    "ConstellationCore.WireJson.readBE32_short_none",
+    "ConstellationCore.WireJson.hexDigit_injective",
+    "ConstellationCore.WireJson.bytesToHexChars_length",
+    "ConstellationCore.WireJson.escapeJsonChars_noRawCrLf"
   ],
   "permitted_axioms": [
     "propext",
@@ -66,10 +72,10 @@
   "lake_dir": "lean",
   "lean_toolchain": "leanprover/lean4:v4.37.0",
   "challenge_file": "lean/Challenge.lean",
-  "comparator_hash": "9dc3ed2d6dc10007e3018685c749c7a6dcd4b134fc53dbedd254f4818e539266",
+  "comparator_hash": "b48eb65fbd0d8e2b2175d07a482bd783ab8b458e9cb7355d7e507176cc5a3dba",
   "file_sha256": {
-    "lean/Challenge.lean": "84690bc45f037403383166d81f15b4e0da2b688554851a84bd9c03f63f85efc4",
-    "lean/ConstellationCore.lean": "a013320c4c80181ede62a4e4d70c27c2c8ba6d9f9e158ede93688759969a0717",
+    "lean/Challenge.lean": "97df50acfc48897edc6d2a1fa11a59aecb6062f26264cec7efb3e1bd63098a07",
+    "lean/ConstellationCore.lean": "2ac51490418970acaa1f6249b2446bb8f9388f01b8d7758aa273e1e30c043550",
     "lean/ConstellationCore/RatQ.lean": "46d59ffe9d495e1af21f4cf90ce5a5a73b151626b59bdb14b413a33eaa5b795b",
     "lean/ConstellationCore/LinAlg.lean": "1d812649403145a43fb50382ac3b50e34a2cb134c7c35d78107b331fa9d75b87",
     "lean/ConstellationCore/CertComb.lean": "9104f497b502d1519e95ff243fbd993ef8a18f391b31b63bf79366134dcc49ce",
@@ -79,8 +85,9 @@
     "lean/ConstellationCore/AbstractEqSat.lean": "1a3c16ac2c596432d1faf7c2cf683b778f5d50b06cf53df3fe1c097e01d5abdd",
     "lean/ConstellationCore/MemLayout.lean": "ce0eb9d813cf07505390cd4d49114f8b81d3c6dddb280fdbdd66209df53214af",
     "lean/ConstellationCore/Consensus.lean": "fe3fb1926f1f4c96d698e40a0430a8d81d322bc9a1e004507d0f7e86291507be",
+    "lean/ConstellationCore/WireJson.lean": "6ab1e0aa2f401570a7c3bbce65f2d7c061e59ca722aa81d99e141887407fe21d",
     "lean/lean-toolchain": "32041a819f6cae66777e74d0192fe085aca70cf6933c88130ce8a5a15166341e",
-    "lean/lakefile.toml": "8395b93677752b9504453c20b5a5535d0dffb8231e4c5cdb97d398766a5207e9",
+    "lean/lakefile.toml": "7e69d367bb572c77a9f9f16cdde242689ba1afd859af5f288a24cec0d0366ed7",
     "lean/lake-manifest.json": "17ac5b36d208dc3fbe4cbd7f605af67439c9669c61a7740b679c622460d5fce8"
   },
   "paranoid_kernel_receipt": {
@@ -96,8 +103,8 @@
       "lean4lean:incompatible_olean_header_v4.37.0",
       "lean4lean:incompatible_olean_header_v4.37.1"
     ],
-    "paranoid_theorems_checked": 54,
-    "note": "100% Pure-Init Lean 4.37.0 across 9 pillars incl. ByteSec, AbstractEqSat, MemLayout & Consensus (0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx, 0 native_decide; 25 zero-axiom, 29 [propext] in Challenge.lean, 93 zero-axiom + 100 [propext] across 193 theorems, all strictly <= {propext}; Pillar 9 Consensus is 30/30 zero-axiom); full NDJSON export of all 54 Challenge.lean theorems and 193 standalone theorems replays cleanly across leanchecker-paranoid, nanoda_bin, con-leche, and con-ron.",
+    "paranoid_theorems_checked": 60,
+    "note": "100% Pure-Init Lean 4.37.0 across 10 pillars incl. ByteSec, AbstractEqSat, MemLayout, Consensus & WireJson (0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx, 0 native_decide; 29 zero-axiom, 31 [propext] in Challenge.lean, 112 zero-axiom + 107 [propext] across 219 theorems, all strictly <= {propext}; Pillar 9 Consensus is 30/30 zero-axiom, Pillar 10 WireJson is 19/26 zero-axiom + 7/26 [propext]); full NDJSON export of all 60 Challenge.lean theorems and 219 standalone theorems replays cleanly across leanchecker-paranoid, nanoda_bin, con-leche, and con-ron.",
     "verify_command": "agy-verify publish-audit --repo constellation-core --site-root \"\" --paranoid --palomar-ready --pretty"
   }
 }

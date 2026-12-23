@@ -1,10 +1,10 @@
 /-
   ConstellationCoreSingle.lean — Deterministic Zero-Network Single-File Amalgamation
-  Version: 1.4.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)
+  Version: 1.5.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)
   Axiom Ceiling: strictly <= {propext, Quot.sound} (ZERO Classical.choice, ZERO sorryAx)
   Author: Jordan D. Endres (Independent Researcher, Madison, WI; ORCID 0009-0007-1081-324X)
   License: MIT
-  sources_manifest_sha256: 5bde2e94f7f35da87b28636397061d9a4e5af03ec01761e1c2868487bebf60c1
+  sources_manifest_sha256: 0aa4a6ad23ad1299675e61d09d357409d22f5d76a048726f0e9308f090e7797e
   source_sha256[lean/ConstellationCore/RatQ.lean]: 46d59ffe9d495e1af21f4cf90ce5a5a73b151626b59bdb14b413a33eaa5b795b
   source_sha256[lean/ConstellationCore/LinAlg.lean]: 1d812649403145a43fb50382ac3b50e34a2cb134c7c35d78107b331fa9d75b87
   source_sha256[lean/ConstellationCore/CertComb.lean]: 9104f497b502d1519e95ff243fbd993ef8a18f391b31b63bf79366134dcc49ce
@@ -14,6 +14,7 @@
   source_sha256[lean/ConstellationCore/AbstractEqSat.lean]: 1a3c16ac2c596432d1faf7c2cf683b778f5d50b06cf53df3fe1c097e01d5abdd
   source_sha256[lean/ConstellationCore/MemLayout.lean]: ce0eb9d813cf07505390cd4d49114f8b81d3c6dddb280fdbdd66209df53214af
   source_sha256[lean/ConstellationCore/Consensus.lean]: fe3fb1926f1f4c96d698e40a0430a8d81d322bc9a1e004507d0f7e86291507be
+  source_sha256[lean/ConstellationCore/WireJson.lean]: 6ab1e0aa2f401570a7c3bbce65f2d7c061e59ca722aa81d99e141887407fe21d
   Generated deterministically by scripts/build_amalgamation.py — DO NOT EDIT BY HAND.
 -/
 
@@ -4075,3 +4076,443 @@ theorem keyInRangeBool_empty_false (r : KeyRange) (hempty : r.hi ≤ r.lo) (k : 
 
 end ConstellationCore.Consensus
 -- END AMALGAMATED MODULE: ConstellationCore.Consensus
+
+-- ============================================================================
+-- BEGIN AMALGAMATED MODULE: ConstellationCore.WireJson (lean/ConstellationCore/WireJson.lean)
+-- sha256: 6ab1e0aa2f401570a7c3bbce65f2d7c061e59ca722aa81d99e141887407fe21d
+-- ============================================================================
+/-
+  ConstellationCore.WireJson — Pillar 10: Canonical Big-Endian Wire Codecs,
+  Lowercase Hex Encoders & Deterministic Escape-Safe Golden-Vector JSON Emitters.
+  Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero Quot.sound, zero sorryAx).
+  Axiom ceiling: strictly [] (0 axioms across all 26 public theorems).
+-/
+
+namespace ConstellationCore.WireJson
+
+open ConstellationCore.CertComb
+open ConstellationCore.CryptoPrim
+open ConstellationCore.ByteSec
+
+/-! ### 1. Big-Endian Wire Codecs (`BE16`, `BE32`, `BE64`) & Bounded Slice Extraction -/
+
+def POW16 : Nat := 65536
+
+/-- Encode a natural number modulo `2^16` into 2 big-endian byte values. -/
+def writeBE16 (v : Nat) : List Nat :=
+  [(v / 256) % 256, v % 256]
+
+/-- Decode 2 big-endian bytes from the head of a byte list (returns `none` if truncated). -/
+def readBE16 : List Nat → Option Nat
+  | [] => none
+  | [_] => none
+  | b0 :: b1 :: _ => some (b0 * 256 + b1)
+
+/-- Encode a natural number modulo `2^32` into 4 big-endian byte values. -/
+def writeBE32 (v : Nat) : List Nat :=
+  [(v / 16777216) % 256, (v / 65536) % 256, (v / 256) % 256, v % 256]
+
+/-- Decode 4 big-endian bytes from the head of a byte list (returns `none` if truncated). -/
+def readBE32 : List Nat → Option Nat
+  | [] => none
+  | [_] => none
+  | [_, _] => none
+  | [_, _, _] => none
+  | b0 :: b1 :: b2 :: b3 :: _ => some (((b0 * 256 + b1) * 256 + b2) * 256 + b3)
+
+/-- Encode a natural number modulo `2^64` into 8 big-endian byte values. -/
+def writeBE64 (v : Nat) : List Nat :=
+  writeBE32 (v / POW32) ++ writeBE32 (v % POW32)
+
+/-- Decode 8 big-endian bytes from the head of a byte list (returns `none` if truncated). -/
+def readBE64 : List Nat → Option Nat
+  | b0 :: b1 :: b2 :: b3 :: b4 :: b5 :: b6 :: b7 :: _ =>
+    let hi := ((b0 * 256 + b1) * 256 + b2) * 256 + b3
+    let lo := ((b4 * 256 + b5) * 256 + b6) * 256 + b7
+    some (hi * POW32 + lo)
+  | [] => none
+  | [_] => none
+  | [_, _] => none
+  | [_, _, _] => none
+  | [_, _, _, _] => none
+  | [_, _, _, _, _] => none
+  | [_, _, _, _, _, _] => none
+  | [_, _, _, _, _, _, _] => none
+
+/-- Executable bounds gate for reading a 4-byte BE32 field at offset `off` inside `cap`. -/
+def wireSliceBE32Valid (off cap : Nat) : Bool :=
+  sliceInBounds off 4 cap
+
+private theorem div_mod_256 (x : Nat) : (x / 256) * 256 + x % 256 = x := by
+  rw [Nat.mul_comm]
+  exact Nat.div_add_mod x 256
+
+private theorem div_lt_of_lt_mul_nochoice {a b c : Nat} (h : a < b * c) : a / b < c := by
+  cases Nat.lt_or_ge (a / b) c with
+  | inl hlt => exact hlt
+  | inr hge =>
+    have hmul : c * b ≤ (a / b) * b := Nat.mul_le_mul_right b hge
+    have hle : (a / b) * b ≤ a := Nat.div_mul_le_self a b
+    have hcb : b * c ≤ a := by
+      rw [Nat.mul_comm]
+      exact Nat.le_trans hmul hle
+    exact False.elim (Nat.not_lt_of_ge hcb h)
+
+private theorem mod_256_isByte (x : Nat) : isByte (x % 256) = true :=
+  decide_eq_true (Nat.le_of_lt_succ (Nat.mod_lt x (by decide : 0 < 256)))
+
+private theorem allBytes_append (xs ys : List Nat)
+    (hx : allBytes xs = true) (hy : allBytes ys = true) :
+    allBytes (xs ++ ys) = true := by
+  induction xs with
+  | nil => exact hy
+  | cons b tl ih =>
+    show (isByte b && allBytes (tl ++ ys)) = true
+    have hb : isByte b = true := CertComb.bool_and_left hx
+    have htl : allBytes tl = true := CertComb.bool_and_right hx
+    rw [hb, ih htl]
+    rfl
+
+theorem writeBE16_length (v : Nat) : (writeBE16 v).length = 2 := rfl
+
+theorem writeBE32_length (v : Nat) : (writeBE32 v).length = 4 := rfl
+
+theorem writeBE64_length (v : Nat) : (writeBE64 v).length = 8 := rfl
+
+theorem writeBE16_allBytes (v : Nat) : allBytes (writeBE16 v) = true := by
+  show (isByte ((v / 256) % 256) && (isByte (v % 256) && true)) = true
+  rw [mod_256_isByte, mod_256_isByte]
+  rfl
+
+theorem writeBE32_allBytes (v : Nat) : allBytes (writeBE32 v) = true := by
+  show (isByte ((v / 16777216) % 256) &&
+       (isByte ((v / 65536) % 256) &&
+       (isByte ((v / 256) % 256) &&
+       (isByte (v % 256) && true)))) = true
+  rw [mod_256_isByte, mod_256_isByte, mod_256_isByte, mod_256_isByte]
+  rfl
+
+theorem writeBE64_allBytes (v : Nat) : allBytes (writeBE64 v) = true :=
+  allBytes_append (writeBE32 (v / POW32)) (writeBE32 (v % POW32))
+    (writeBE32_allBytes (v / POW32)) (writeBE32_allBytes (v % POW32))
+
+theorem readBE16_writeBE16_roundtrip (v : Nat) (hv : v < POW16) :
+    readBE16 (writeBE16 v) = some v := by
+  have hq : v / 256 < 256 := div_lt_of_lt_mul_nochoice hv
+  show some (((v / 256) % 256) * 256 + v % 256) = some v
+  rw [Nat.mod_eq_of_lt hq, div_mod_256 v]
+
+theorem readBE32_writeBE32_roundtrip (v : Nat) (hv : v < POW32) :
+    readBE32 (writeBE32 v) = some v := by
+  have h1 : v / 16777216 < 256 := div_lt_of_lt_mul_nochoice hv
+  have hd1 : v / 16777216 = (v / 65536) / 256 := by
+    rw [Nat.div_div_eq_div_mul]
+  have hd2 : v / 65536 = (v / 256) / 256 := by
+    rw [Nat.div_div_eq_div_mul]
+  show some (((((v / 16777216) % 256) * 256 + (v / 65536) % 256) * 256 +
+        (v / 256) % 256) * 256 + v % 256) = some v
+  rw [Nat.mod_eq_of_lt h1, hd1, div_mod_256 (v / 65536), hd2,
+      div_mod_256 (v / 256), div_mod_256 v]
+
+theorem readBE64_writeBE64_roundtrip (v : Nat) (hv : v < POW64) :
+    readBE64 (writeBE64 v) = some v := by
+  have hhi_lt : v / POW32 < POW32 := div_lt_of_lt_mul_nochoice hv
+  have hlo_lt : v % POW32 < POW32 := Nat.mod_lt v (by decide : 0 < POW32)
+  have hhi_eq : readBE32 (writeBE32 (v / POW32)) = some (v / POW32) :=
+    readBE32_writeBE32_roundtrip (v / POW32) hhi_lt
+  have hlo_eq : readBE32 (writeBE32 (v % POW32)) = some (v % POW32) :=
+    readBE32_writeBE32_roundtrip (v % POW32) hlo_lt
+  have hhi :
+      ((((v / POW32 / 16777216) % 256) * 256 + (v / POW32 / 65536) % 256) * 256 +
+        (v / POW32 / 256) % 256) * 256 + (v / POW32) % 256 = v / POW32 :=
+    Option.some.inj hhi_eq
+  have hlo :
+      ((((v % POW32 / 16777216) % 256) * 256 + (v % POW32 / 65536) % 256) * 256 +
+        (v % POW32 / 256) % 256) * 256 + (v % POW32) % 256 = v % POW32 :=
+    Option.some.inj hlo_eq
+  show some (
+      (((((v / POW32 / 16777216) % 256) * 256 + (v / POW32 / 65536) % 256) * 256 +
+        (v / POW32 / 256) % 256) * 256 + (v / POW32) % 256) * POW32 +
+      (((((v % POW32 / 16777216) % 256) * 256 + (v % POW32 / 65536) % 256) * 256 +
+        (v % POW32 / 256) % 256) * 256 + (v % POW32) % 256)) = some v
+  rw [hhi, hlo, Nat.mul_comm (v / POW32) POW32, Nat.div_add_mod v POW32]
+
+theorem readBE16_lt_pow16 (b0 b1 : Nat) (h0 : b0 < 256) (h1 : b1 < 256) :
+    b0 * 256 + b1 < POW16 := by
+  have h0le : b0 ≤ 255 := Nat.le_of_lt_succ h0
+  have h1le : b1 ≤ 255 := Nat.le_of_lt_succ h1
+  have hmul : b0 * 256 ≤ 255 * 256 := Nat.mul_le_mul_right 256 h0le
+  have hsum : b0 * 256 + b1 ≤ 255 * 256 + 255 := Nat.add_le_add hmul h1le
+  exact Nat.lt_of_le_of_lt hsum (by decide)
+
+theorem readBE32_lt_pow32 (b0 b1 b2 b3 : Nat)
+    (h0 : b0 < 256) (h1 : b1 < 256) (h2 : b2 < 256) (h3 : b3 < 256) :
+    ((b0 * 256 + b1) * 256 + b2) * 256 + b3 < POW32 := by
+  have hi : b0 * 256 + b1 < 65536 := readBE16_lt_pow16 b0 b1 h0 h1
+  have lo : b2 * 256 + b3 < 65536 := readBE16_lt_pow16 b2 b3 h2 h3
+  have hile : b0 * 256 + b1 ≤ 65535 := Nat.le_of_lt_succ hi
+  have hlole : b2 * 256 + b3 ≤ 65535 := Nat.le_of_lt_succ lo
+  have hdist : ((b0 * 256 + b1) * 256 + b2) * 256 + b3 =
+      (b0 * 256 + b1) * 65536 + (b2 * 256 + b3) := by
+    rw [Nat.add_mul, Nat.mul_assoc, Nat.add_assoc]
+  rw [hdist]
+  have hmul : (b0 * 256 + b1) * 65536 ≤ 65535 * 65536 := Nat.mul_le_mul_right 65536 hile
+  have hsum : (b0 * 256 + b1) * 65536 + (b2 * 256 + b3) ≤ 65535 * 65536 + 65535 :=
+    Nat.add_le_add hmul hlole
+  exact Nat.lt_of_le_of_lt hsum (by decide)
+
+theorem readBE16_short_none (bs : List Nat) (h : bs.length < 2) :
+    readBE16 bs = none := by
+  cases bs with
+  | nil => rfl
+  | cons b0 tl =>
+    cases tl with
+    | nil => rfl
+    | cons b1 rest =>
+      exact False.elim (Nat.not_lt_of_ge (Nat.succ_le_succ (Nat.succ_le_succ (Nat.zero_le rest.length))) h)
+
+theorem readBE32_short_none (bs : List Nat) (h : bs.length < 4) :
+    readBE32 bs = none := by
+  cases bs with
+  | nil => rfl
+  | cons b0 tl0 =>
+    cases tl0 with
+    | nil => rfl
+    | cons b1 tl1 =>
+      cases tl1 with
+      | nil => rfl
+      | cons b2 tl2 =>
+        cases tl2 with
+        | nil => rfl
+        | cons b3 rest =>
+          have hge : 4 ≤ (b0 :: b1 :: b2 :: b3 :: rest).length :=
+            Nat.succ_le_succ (Nat.succ_le_succ (Nat.succ_le_succ (Nat.succ_le_succ (Nat.zero_le rest.length))))
+          exact False.elim (Nat.not_lt_of_ge hge h)
+
+theorem wireSliceBE32Valid_sound (off cap : Nat) (h : wireSliceBE32Valid off cap = true) :
+    off + 4 ≤ cap :=
+  (sliceInBounds_sound off 4 cap h).2.2
+
+/-! ### 2. Canonical Lowercase Hex Encoders (`hexDigit`, `byteToHex`, `u32ToHex`, `bytesToHex`) -/
+
+/-- Lowercase hexadecimal character for `n % 16`. -/
+def hexDigit (n : Nat) : Char :=
+  match n % 16 with
+  | 0 => '0'
+  | 1 => '1'
+  | 2 => '2'
+  | 3 => '3'
+  | 4 => '4'
+  | 5 => '5'
+  | 6 => '6'
+  | 7 => '7'
+  | 8 => '8'
+  | 9 => '9'
+  | 10 => 'a'
+  | 11 => 'b'
+  | 12 => 'c'
+  | 13 => 'd'
+  | 14 => 'e'
+  | _ + 15 => 'f'
+
+/-- Predicate checking that `c` is a canonical lowercase ASCII hex character (`0-9`, `a-f`). -/
+def isLowerHexChar (c : Char) : Bool :=
+  (decide (48 ≤ c.val.toNat) && decide (c.val.toNat ≤ 57)) ||
+  (decide (97 ≤ c.val.toNat) && decide (c.val.toNat ≤ 102))
+
+/-- Check that every character in a list is a canonical lowercase hex digit. -/
+def allLowerHex : List Char → Bool
+  | [] => true
+  | c :: rest => isLowerHexChar c && allLowerHex rest
+
+/-- Encode one byte (`b % 256`) as 2 lowercase hex characters. -/
+def byteToHexChars (b : Nat) : List Char :=
+  [hexDigit (b / 16), hexDigit b]
+
+/-- Encode one 32-bit word (`w % 2^32`) as 8 big-endian lowercase hex characters. -/
+def u32ToHexChars (w : Nat) : List Char :=
+  [ hexDigit (w / 268435456),
+    hexDigit (w / 16777216),
+    hexDigit (w / 1048576),
+    hexDigit (w / 65536),
+    hexDigit (w / 4096),
+    hexDigit (w / 256),
+    hexDigit (w / 16),
+    hexDigit w ]
+
+/-- Encode a list of bytes as lowercase hex characters (2 chars per byte). -/
+def bytesToHexChars : List Nat → List Char
+  | [] => []
+  | b :: rest => hexDigit (b / 16) :: hexDigit b :: bytesToHexChars rest
+
+/-- String wrappers for golden-vector & digest serialization. -/
+def byteToHex (b : Nat) : String := String.ofList (byteToHexChars b)
+def u32ToHex (w : Nat) : String := String.ofList (u32ToHexChars w)
+def bytesToHex (bs : List Nat) : String := String.ofList (bytesToHexChars bs)
+
+private theorem hexDigit_inj_fin :
+    ∀ a b : Fin 16, hexDigit a.val = hexDigit b.val → a = b := by
+  decide
+
+theorem hexDigit_injective {a b : Nat} (ha : a < 16) (hb : b < 16)
+    (h : hexDigit a = hexDigit b) : a = b :=
+  congrArg Fin.val (hexDigit_inj_fin ⟨a, ha⟩ ⟨b, hb⟩ h)
+
+private theorem isLowerHexChar_hexDigit_fin :
+    ∀ x : Fin 16, isLowerHexChar (hexDigit x.val) = true := by
+  decide
+
+theorem isLowerHexChar_hexDigit (n : Nat) : isLowerHexChar (hexDigit n) = true := by
+  have hmod : hexDigit n = hexDigit (n % 16) := by
+    unfold hexDigit
+    rw [Nat.mod_mod]
+  rw [hmod]
+  exact isLowerHexChar_hexDigit_fin ⟨n % 16, Nat.mod_lt n (by decide : 0 < 16)⟩
+
+theorem byteToHexChars_length (b : Nat) : (byteToHexChars b).length = 2 := rfl
+
+theorem u32ToHexChars_length (w : Nat) : (u32ToHexChars w).length = 8 := rfl
+
+theorem bytesToHexChars_length (bs : List Nat) :
+    (bytesToHexChars bs).length = 2 * bs.length := by
+  induction bs with
+  | nil => rfl
+  | cons _ tl ih =>
+    show (bytesToHexChars tl).length + 2 = 2 * (tl.length + 1)
+    rw [ih, Nat.mul_succ]
+
+theorem bytesToHexChars_append (xs ys : List Nat) :
+    bytesToHexChars (xs ++ ys) = bytesToHexChars xs ++ bytesToHexChars ys := by
+  induction xs with
+  | nil => rfl
+  | cons b tl ih =>
+    show hexDigit (b / 16) :: hexDigit b :: bytesToHexChars (tl ++ ys) =
+         hexDigit (b / 16) :: hexDigit b :: (bytesToHexChars tl ++ bytesToHexChars ys)
+    rw [ih]
+
+theorem bytesToHexChars_allLowerHex (bs : List Nat) :
+    allLowerHex (bytesToHexChars bs) = true := by
+  induction bs with
+  | nil => rfl
+  | cons b tl ih =>
+    show (isLowerHexChar (hexDigit (b / 16)) &&
+         (isLowerHexChar (hexDigit b) && allLowerHex (bytesToHexChars tl))) = true
+    rw [isLowerHexChar_hexDigit, isLowerHexChar_hexDigit, ih]
+    rfl
+
+/-! ### 3. Deterministic LF-Safe Golden-Vector JSON Emitters (`jBool`, `jNat`, `jStr`, `jNatList`) -/
+
+/-- Character-level Bool JSON token (`"true"` / `"false"`). -/
+def jBoolChars : Bool → List Char
+  | true => ['t', 'r', 'u', 'e']
+  | false => ['f', 'a', 'l', 's', 'e']
+
+/-- Escape a single character for safe single-line LF-clean JSON strings (never emits raw CR/LF/`"`/`\`). -/
+def escapeJsonChar (c : Char) : List Char :=
+  if decide (c.val.toNat = 34) then ['\\', '"']
+  else if decide (c.val.toNat = 92) then ['\\', '\\']
+  else if decide (c.val.toNat = 10) then ['\\', 'n']
+  else if decide (c.val.toNat = 13) then ['\\', 'r']
+  else if decide (c.val.toNat = 9) then ['\\', 't']
+  else [c]
+
+/-- Escape a list of characters for deterministic JSON string emission. -/
+def escapeJsonChars : List Char → List Char
+  | [] => []
+  | c :: rest => escapeJsonChar c ++ escapeJsonChars rest
+
+/-- Predicate verifying a character list contains zero raw CR (`0x0D`) or LF (`0x0A`) bytes. -/
+def noRawCrLfChars : List Char → Bool
+  | [] => true
+  | c :: rest =>
+    (!decide (c.val.toNat = 13)) && (!decide (c.val.toNat = 10)) && noRawCrLfChars rest
+
+def jBool (b : Bool) : String :=
+  match b with
+  | true => "true"
+  | false => "false"
+
+def jNat (n : Nat) : String := toString n
+
+def jInt (z : Int) : String := toString z
+
+def jStr (s : String) : String :=
+  "\"" ++ String.ofList (escapeJsonChars s.toList) ++ "\""
+
+def jNatList (xs : List Nat) : String :=
+  "[" ++ String.intercalate ", " (xs.map toString) ++ "]"
+
+def jField (k v : String) : String :=
+  jStr k ++ ": " ++ v
+
+def jObj (fields : List String) : String :=
+  "{" ++ String.intercalate ", " fields ++ "}"
+
+def jArr (items : List String) : String :=
+  "[" ++ String.intercalate ", " items ++ "]"
+
+private theorem noRawCrLfChars_append (xs ys : List Char)
+    (hx : noRawCrLfChars xs = true) (hy : noRawCrLfChars ys = true) :
+    noRawCrLfChars (xs ++ ys) = true := by
+  induction xs with
+  | nil => exact hy
+  | cons c tl ih =>
+    show ((!decide (c.val.toNat = 13)) && (!decide (c.val.toNat = 10)) &&
+          noRawCrLfChars (tl ++ ys)) = true
+    have h1 : ((!decide (c.val.toNat = 13)) && (!decide (c.val.toNat = 10))) = true :=
+      CertComb.bool_and_left hx
+    have h2 : noRawCrLfChars tl = true := CertComb.bool_and_right hx
+    rw [h1, ih h2]
+    rfl
+
+private theorem escapeJsonChar_noRawCrLf (c : Char) :
+    noRawCrLfChars (escapeJsonChar c) = true := by
+  unfold escapeJsonChar
+  cases h34 : decide (c.val.toNat = 34) with
+  | true => rfl
+  | false =>
+    cases h92 : decide (c.val.toNat = 92) with
+    | true => rfl
+    | false =>
+      cases h10 : decide (c.val.toNat = 10) with
+      | true => rfl
+      | false =>
+        cases h13 : decide (c.val.toNat = 13) with
+        | true => rfl
+        | false =>
+          cases h9 : decide (c.val.toNat = 9) with
+          | true => rfl
+          | false =>
+            show ((!decide (c.val.toNat = 13)) && (!decide (c.val.toNat = 10)) && true) = true
+            rw [h13, h10]
+            rfl
+
+theorem jBool_true : jBool true = "true" := rfl
+
+theorem jBool_false : jBool false = "false" := rfl
+
+private theorem jBoolChars_tf_ne : jBoolChars true ≠ jBoolChars false := by decide
+
+theorem jBoolChars_injective {a b : Bool} (h : jBoolChars a = jBoolChars b) : a = b := by
+  cases a with
+  | true =>
+    cases b with
+    | true => rfl
+    | false => exact False.elim (jBoolChars_tf_ne h)
+  | false =>
+    cases b with
+    | true => exact False.elim (jBoolChars_tf_ne h.symm)
+    | false => rfl
+
+theorem escapeJsonChars_noRawCrLf (cs : List Char) :
+    noRawCrLfChars (escapeJsonChars cs) = true := by
+  induction cs with
+  | nil => rfl
+  | cons c tl ih =>
+    exact noRawCrLfChars_append (escapeJsonChar c) (escapeJsonChars tl)
+      (escapeJsonChar_noRawCrLf c) ih
+
+theorem jNatList_nil : jNatList [] = "[]" := rfl
+
+end ConstellationCore.WireJson
+-- END AMALGAMATED MODULE: ConstellationCore.WireJson
