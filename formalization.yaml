@@ -2,21 +2,22 @@
 version: "v0.4"
 
 project:
-  name: "ConstellationCore: Pure-Init Lean 4.37.0 8-Pillar Shared Proof Canon, ByteSec, AbstractEqSat, MemLayout, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
+  name: "ConstellationCore: Pure-Init Lean 4.37.0 9-Pillar Shared Proof Canon, ByteSec, AbstractEqSat, MemLayout, Consensus, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
   description: >-
     Pure Init-only Lean 4 (v4.37.0, 0 Mathlib, 0 Classical.choice, 0 Quot.sound) shared proof
-    library across eight curated pillars (RatQ, LinAlg, CertComb [incl. checkAllZip], Protocol,
-    CryptoPrim, ByteSec, AbstractEqSat [arXiv:2612.00698], MemLayout; 163 audited public theorems
-    in lean/VerifyAxioms.lean, 48 flagship theorems restated and axiom-pinned in lean/Challenge.lean,
-    0 sorryAx, 0 native_decide, 0 Lean.ofReduceBool, 0 grind). Axioms are strictly within {propext}
-    (63 of 163 public theorems and 19 of 48 flagship theorems are literally zero-axiom). Paired
-    with a deterministic zero-network 8-module single-file amalgamation
-    (dist/ConstellationCoreSingle.lean), 41 bit-exact differential golden vectors checked against
-    fractions.Fraction, NIST FIPS 180-4 hashlib.sha256, ASCII ByteSec, AbstractEqSat Sign/preorder,
-    and MemLayout alignment/shape/block/mmap oracles, 8 ReplayBench consumer proofs achieving
-    89.79% LOC reduction (109 vs. 1,068 LOC), 14 failing kernel negative controls (lean/neg/), an
-    allowlisted 67-repo SHIPPED_ZENODO binder-modulo proof hypergraph miner (arXiv:2611.29603),
-    and a portable out-of-repo SQLite + FTS5 proof graph.
+    library across nine curated pillars (RatQ, LinAlg, CertComb [incl. checkAllZip], Protocol,
+    CryptoPrim, ByteSec, AbstractEqSat [arXiv:2612.00698], MemLayout, Consensus; 193 audited
+    public theorems in lean/VerifyAxioms.lean, 54 flagship theorems restated and axiom-pinned in
+    lean/Challenge.lean, 0 sorryAx, 0 native_decide, 0 Lean.ofReduceBool, 0 grind). Axioms are
+    strictly within {propext} (93 of 193 public theorems, 30 of 30 Consensus theorems, and 25 of
+    54 flagship theorems are literally zero-axiom). Paired with a deterministic zero-network
+    9-module single-file amalgamation (dist/ConstellationCoreSingle.lean), 47 bit-exact
+    differential golden vectors checked against fractions.Fraction, NIST FIPS 180-4
+    hashlib.sha256, ASCII ByteSec, AbstractEqSat Sign/preorder, MemLayout alignment/shape/block/mmap,
+    and Consensus Raft/MVCC/Lease/RBAC oracles, 9 ReplayBench consumer proofs achieving 89.44% LOC
+    reduction (141 vs. 1,335 LOC), 16 failing kernel negative controls (lean/neg/), an allowlisted
+    73-repo SHIPPED_ZENODO binder-modulo proof hypergraph miner (arXiv:2611.29603), and a portable
+    out-of-repo SQLite + FTS5 proof graph.
   authors:
     - "Jordan D. Endres"
   responsible_maintainers:
@@ -62,7 +63,7 @@ related_formalizations:
     note: >-
       Structural alignment with the Palomar minimal-import Challenge.lean, formalization.yaml
       (v0.4), and comparator.json verification convention (arXiv:2611.21749); mathematically
-      independent 8-pillar Pure-Init Lean 4.37.0 shared proof library with zero Mathlib and
+      independent 9-pillar Pure-Init Lean 4.37.0 shared proof library with zero Mathlib and
       zero Classical.choice.
 
 automation:
@@ -71,7 +72,7 @@ automation:
       models:
         - "Gemini 4 Neon xHigh"
       framework: "Antigravity"
-      tool_setup: "Pure-Init Lean 4.37.0 Lake build, #guard_msgs exact axiom pinning (0 Classical.choice, 0 Quot.sound), 14/14 kernel negative controls, 8-module standalone amalgamation compile, 41 differential golden vectors, and agy-verify 5-kernel replay"
+      tool_setup: "Pure-Init Lean 4.37.0 Lake build, #guard_msgs exact axiom pinning (0 Classical.choice, 0 Quot.sound), 16/16 kernel negative controls, 9-module standalone amalgamation compile, 47 differential golden vectors, and agy-verify 5-kernel replay"
       cost:
         hardware: "CPU-only Lean 4.37.0 verification (0 B GPU)"
   notes: >-
@@ -86,12 +87,12 @@ automation:
 
 status:
   scope: >-
-    Covers 8 core Pure-Init Lean 4.37.0 modules (RatQ, LinAlg, CertComb, Protocol, CryptoPrim,
-    ByteSec, AbstractEqSat, MemLayout), umbrella ConstellationCore.lean, Challenge.lean (48 curated
-    flagship theorems with exact #guard_msgs axiom pinning strictly <= {propext}, zero
-    Classical.choice, zero Quot.sound), VerifyAxioms.lean (all 163 public theorems),
-    EmitGoldenVectors.lean (41 golden vectors), 8 ReplayBench consumer proofs + 8 inline baselines
-    (89.79% LOC reduction), standalone dist/ConstellationCoreSingle.lean v1.3.0, and 14 failing
+    Covers 9 core Pure-Init Lean 4.37.0 modules (RatQ, LinAlg, CertComb, Protocol, CryptoPrim,
+    ByteSec, AbstractEqSat, MemLayout, Consensus), umbrella ConstellationCore.lean, Challenge.lean
+    (54 curated flagship theorems with exact #guard_msgs axiom pinning strictly <= {propext}, zero
+    Classical.choice, zero Quot.sound), VerifyAxioms.lean (all 193 public theorems),
+    EmitGoldenVectors.lean (47 golden vectors), 9 ReplayBench consumer proofs + 9 inline baselines
+    (89.44% LOC reduction), standalone dist/ConstellationCoreSingle.lean v1.4.0, and 16 failing
     negative controls (lean/neg/).
   sorry_count: 0
   sorry_in_definitions: 0
@@ -340,4 +341,34 @@ status:
       file: "lean/ConstellationCore/MemLayout.lean"
       sorry_count: 0
       axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.Consensus.election_safety"
+      file: "lean/ConstellationCore/Consensus.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.Consensus.log_matching_prefix"
+      file: "lean/ConstellationCore/Consensus.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.Consensus.logUpToDate_trans"
+      file: "lean/ConstellationCore/Consensus.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.Consensus.commit_mono_no_rollback"
+      file: "lean/ConstellationCore/Consensus.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.Consensus.compaction_rejects_stale"
+      file: "lean/ConstellationCore/Consensus.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.Consensus.rangeSubsumes_sound"
+      file: "lean/ConstellationCore/Consensus.lean"
+      sorry_count: 0
+      axioms: []
       comparator_config: "comparator.json"

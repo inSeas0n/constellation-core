@@ -1,6 +1,6 @@
 /-
   ConstellationCore — Exhaustive `#print axioms` Audit Gate (100% of Public Theorems).
-  Verifies all 163 public theorems across all 8 core modules depend STRICTLY on
+  Verifies all 193 public theorems across all 9 core modules depend STRICTLY on
   axioms <= {propext} (subset of {propext, Quot.sound}; ZERO Classical.choice, ZERO Quot.sound,
   ZERO sorryAx, ZERO Lean.ofReduceBool, ZERO Lean.trustCompiler, ZERO Mathlib).
 -/
@@ -184,3 +184,35 @@ import ConstellationCore
 #print axioms ConstellationCore.MemLayout.adjacent_aligned_spans_disjoint
 #print axioms ConstellationCore.MemLayout.mmapSubrangeSafe_sound
 #print axioms ConstellationCore.MemLayout.mmapSubrange_subwindow_safe
+
+-- Pillar 9: ConstellationCore.Consensus (30 theorems, strictly <= {propext}, 0 Quot.sound)
+#print axioms ConstellationCore.Consensus.votesFor_eq_true_iff
+#print axioms ConstellationCore.Consensus.quorumCheck_sound
+#print axioms ConstellationCore.Consensus.election_safety
+#print axioms ConstellationCore.Consensus.election_safety_of_check
+#print axioms ConstellationCore.Consensus.logValidCheck_sound
+#print axioms ConstellationCore.Consensus.log_matching_entry_eq
+#print axioms ConstellationCore.Consensus.log_matching_prefix
+#print axioms ConstellationCore.Consensus.log_matching_prefix_entryAt
+#print axioms ConstellationCore.Consensus.logUpToDate_iff
+#print axioms ConstellationCore.Consensus.logUpToDate_refl
+#print axioms ConstellationCore.Consensus.logUpToDate_trans
+#print axioms ConstellationCore.Consensus.logUpToDate_total
+#print axioms ConstellationCore.Consensus.logUpToDate_antisymm
+#print axioms ConstellationCore.Consensus.commit_mono_no_rollback
+#print axioms ConstellationCore.Consensus.revLeBool_iff
+#print axioms ConstellationCore.Consensus.revLe_refl
+#print axioms ConstellationCore.Consensus.revLe_trans
+#print axioms ConstellationCore.Consensus.revLe_antisymm
+#print axioms ConstellationCore.Consensus.revLe_total
+#print axioms ConstellationCore.Consensus.compactionAdmit_sound
+#print axioms ConstellationCore.Consensus.compaction_rejects_stale
+#print axioms ConstellationCore.Consensus.leaseActive_sound
+#print axioms ConstellationCore.Consensus.lease_expired_after_ttl
+#print axioms ConstellationCore.Consensus.lease_revoked_inactive
+#print axioms ConstellationCore.Consensus.keyInRangeBool_iff
+#print axioms ConstellationCore.Consensus.rangeSubsumes_sound
+#print axioms ConstellationCore.Consensus.rangeSubsumes_refl
+#print axioms ConstellationCore.Consensus.rangeSubsumes_trans
+#print axioms ConstellationCore.Consensus.range_empty_reject
+#print axioms ConstellationCore.Consensus.keyInRangeBool_empty_false

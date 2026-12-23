@@ -7,8 +7,8 @@ import ConstellationCore
 convention (Pure `Init`-only Lean 4.37.0, `0` Mathlib, `0` external libraries):
 - Definitional `example`s verify by `rfl` how every core structure and operator unfolds into
   primitive Lean `Init` types (`Nat`, `Int`, `Bool`, `Fin`, `List`, `UInt32`, `UInt64`).
-- 48 curated flagship theorems (6 per pillar across `RatQ`, `LinAlg`, `CertComb`, `Protocol`,
-  `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`) are restated as anonymous `example`s
+- 54 curated flagship theorems (6 per pillar across `RatQ`, `LinAlg`, `CertComb`, `Protocol`,
+  `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`) are restated as anonymous `example`s
   with full un-abbreviated types.
 - Every `#guard_msgs` block pins the exact live axiom footprint strictly within
   `{propext}` (subset of `{propext, Quot.sound}`; ZERO `Classical.choice`, ZERO `sorryAx`,
@@ -24,6 +24,7 @@ open ConstellationCore.CryptoPrim
 open ConstellationCore.ByteSec
 open ConstellationCore.AbstractEqSat
 open ConstellationCore.MemLayout
+open ConstellationCore.Consensus
 
 namespace ConstellationCore.Challenge
 
@@ -62,6 +63,20 @@ example (cur factor cap : Nat) :
     mulFitsBound cur factor cap = (if 1 < factor then decide (cur ≤ cap / factor) else decide (cur ≤ cap)) := rfl
 example (elems blck : Nat) :
     blockDivisible elems blck = decide (0 < blck ∧ elems % blck = 0) := rfl
+example {n : Nat} (vr : VoteRecord n) (cand : Nat) :
+    quorumVotes vr cand = Protocol.countFin (votesFor vr cand) := rfl
+example (voter cand : LogPos) :
+    logUpToDate voter cand =
+      (decide (voter.lastTerm < cand.lastTerm) ||
+        (decide (voter.lastTerm = cand.lastTerm) && decide (voter.lastIndex ≤ cand.lastIndex))) := rfl
+example (a b : RevPair) :
+    revLe a b = (a.main < b.main ∨ (a.main = b.main ∧ a.sub ≤ b.sub)) := rfl
+example (compacted rev : RevPair) :
+    compactionAdmit compacted rev = revLeBool compacted rev := rfl
+example (ls : LeaseState) (nowTick : Nat) :
+    leaseActive ls nowTick = ((!ls.revoked) && decide (nowTick < ls.grantTick + ls.ttl)) := rfl
+example (outer inner : KeyRange) :
+    rangeSubsumes outer inner = (decide (outer.lo ≤ inner.lo) && decide (inner.hi ≤ outer.hi)) := rfl
 
 /-! ## Pillar 1: `ConstellationCore.RatQ` (6 Flagship Theorems) -/
 
@@ -470,5 +485,61 @@ example (baseOff subOff subLen totalCap align : Nat)
 /-- info: 'ConstellationCore.MemLayout.mmapSubrangeSafe_sound' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ConstellationCore.MemLayout.mmapSubrangeSafe_sound
+
+/-! ## Pillar 9: `ConstellationCore.Consensus` (6 Flagship Theorems) -/
+
+example {n q : Nat} (vr : VoteRecord n) (c1 c2 : Nat)
+    (h1 : q ≤ quorumVotes vr c1) (h2 : q ≤ quorumVotes vr c2) (hmaj : n < 2 * q) :
+    c1 = c2 :=
+  Consensus.election_safety vr c1 c2 h1 h2 hmaj
+
+example (hist : LogHistory) (log1 log2 : List LogEntry)
+    (hv1 : LogValid hist log1) (hv2 : LogValid hist log2)
+    {idx : Nat} (h1 : idx < log1.length) (h2 : idx < log2.length)
+    (hterm : log1[idx].term = log2[idx].term)
+    (j : Nat) (hj : j ≤ idx) :
+    log1[j]'(Nat.lt_of_le_of_lt hj h1) = log2[j]'(Nat.lt_of_le_of_lt hj h2) :=
+  Consensus.log_matching_prefix hist log1 log2 hv1 hv2 h1 h2 hterm j hj
+
+example {a b c : LogPos} (hab : logUpToDate a b = true) (hbc : logUpToDate b c = true) :
+    logUpToDate a c = true :=
+  Consensus.logUpToDate_trans hab hbc
+
+example {S : Type u} (sys : TransSys S) (commitIndex : S → Nat)
+    (hmono : EpochMono sys commitIndex) {s0 s : S} (hr : ReachableFrom sys s0 s) :
+    commitIndex s0 ≤ commitIndex s ∧ ¬ (commitIndex s < commitIndex s0) :=
+  Consensus.commit_mono_no_rollback sys commitIndex hmono hr
+
+example (compacted rev : RevPair) (hstale : revLt rev compacted) :
+    compactionAdmit compacted rev = false :=
+  Consensus.compaction_rejects_stale compacted rev hstale
+
+example (outer inner : KeyRange) (h : rangeSubsumes outer inner = true) :
+    ∀ k, keyInRange inner k → keyInRange outer k :=
+  Consensus.rangeSubsumes_sound outer inner h
+
+/-- info: 'ConstellationCore.Consensus.election_safety' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.Consensus.election_safety
+
+/-- info: 'ConstellationCore.Consensus.log_matching_prefix' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.Consensus.log_matching_prefix
+
+/-- info: 'ConstellationCore.Consensus.logUpToDate_trans' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.Consensus.logUpToDate_trans
+
+/-- info: 'ConstellationCore.Consensus.commit_mono_no_rollback' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.Consensus.commit_mono_no_rollback
+
+/-- info: 'ConstellationCore.Consensus.compaction_rejects_stale' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.Consensus.compaction_rejects_stale
+
+/-- info: 'ConstellationCore.Consensus.rangeSubsumes_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.Consensus.rangeSubsumes_sound
 
 end ConstellationCore.Challenge

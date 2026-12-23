@@ -43,7 +43,7 @@ import duckdb
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-CONSTELLATION_CORE_VERSION = "1.3.0"
+CONSTELLATION_CORE_VERSION = "1.4.0"
 DEFAULT_MIN_SHIPPED_REPOS = 62
 FTS5_LATENCY_GATE_MS = 5.0
 REPO_ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -270,6 +270,27 @@ CANON_PILLAR_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
             "mmapsubrange",
             "nat_mul_le_of_le_div",
             "nat_mul_le_self_of_pos_factor",
+        ),
+    ),
+    (
+        "ConstellationCore.Consensus",
+        (
+            "election_safety",
+            "voterecord",
+            "votesfor",
+            "log_matching",
+            "logvalid",
+            "loguptodate",
+            "logentryat",
+            "revle",
+            "revlt",
+            "compaction",
+            "leaseactive",
+            "lease_expired",
+            "lease_revoked",
+            "keyinrange",
+            "rangesubsumes",
+            "range_empty",
         ),
     ),
 )
@@ -1425,7 +1446,7 @@ configs:
 
 # Constellation Proof Hypergraph (`ConstellationCore` v{CONSTELLATION_CORE_VERSION} · `{admitted_n}` Repos)
 
-Binder-modulo alpha-normalized Lean 4 proof hypergraph (`arXiv:2611.29603`) and `babble`-MDL 8-pillar shared-proof canon catalog (`RatQ`, `LinAlg`, `CertComb`, `Protocol`, `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`) mined strictly from the **{admitted_n} publicly archived `SHIPPED_ZENODO` repositories** (`{summary['lean_repos_scanned']}` Lean-bearing repositories, `{summary['lean_files_scanned']}` clean `.lean` files, `{summary['total_declarations']:,}` declarations, `{summary['clean_declarations']:,}` Pure-Init clean declarations, `{summary['shared_equivalence_classes']}` cross-repo equivalence classes with `m >= 2`).
+Binder-modulo alpha-normalized Lean 4 proof hypergraph (`arXiv:2611.29603`) and `babble`-MDL 9-pillar shared-proof canon catalog (`RatQ`, `LinAlg`, `CertComb`, `Protocol`, `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`) mined strictly from the **{admitted_n} publicly archived `SHIPPED_ZENODO` repositories** (`{summary['lean_repos_scanned']}` Lean-bearing repositories, `{summary['lean_files_scanned']}` clean `.lean` files, `{summary['total_declarations']:,}` declarations, `{summary['clean_declarations']:,}` Pure-Init clean declarations, `{summary['shared_equivalence_classes']}` cross-repo equivalence classes with `m >= 2`).
 
 - **Interactive Browser Explorer (Zero-GPU Space):** [huggingface.co/spaces/jdendres93/constellation-lab](https://huggingface.co/spaces/jdendres93/constellation-lab)
 - **Companion HF Datasets:** [constellation-lean4-certificates](https://huggingface.co/datasets/jdendres93/constellation-lean4-certificates) · [real-code-bug-injection-bench](https://huggingface.co/datasets/jdendres93/real-code-bug-injection-bench) · [certified-geometric-packings (`CC0-1.0`)](https://huggingface.co/datasets/jdendres93/certified-geometric-packings)
@@ -1437,7 +1458,7 @@ Binder-modulo alpha-normalized Lean 4 proof hypergraph (`arXiv:2611.29603`) and 
 | `declarations` | `data/declarations.parquet` | {summary['parquet_rows']['declarations']} | Clean & taint-audited Lean 4 declarations with binder-modulo `canon_sig_hash` |
 | `equivalence_classes` | `data/equivalence_classes.parquet` | {summary['parquet_rows']['equivalence_classes']} | Cross-repo (`m >= 2`) binder-modulo equivalence classes ranked by `babble`-MDL |
 | `dependency_edges` | `data/dependency_edges.parquet` | {summary['parquet_rows']['dependency_edges']} | Intra-repo declaration symbol-reference dependency edges |
-| `canon_mappings` | `data/canon_mappings.parquet` | {summary['parquet_rows']['canon_mappings']} | Taint-free (`clean_taint_leaks == 0`) mappings into the 8 `ConstellationCore` pillars (incl. `ByteSec`, `AbstractEqSat` & `MemLayout`) |
+| `canon_mappings` | `data/canon_mappings.parquet` | {summary['parquet_rows']['canon_mappings']} | Taint-free (`clean_taint_leaks == 0`) mappings into the 9 `ConstellationCore` pillars (incl. `ByteSec`, `AbstractEqSat`, `MemLayout` & `Consensus`) |
 
 ## Provenance & Integrity
 

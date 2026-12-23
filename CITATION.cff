@@ -1,9 +1,8 @@
 cff-version: 1.2.0
 message: "If you use ConstellationCore or its Pure-Init Lean 4.37.0 proof canon, single-file amalgamation, or binder-modulo proof hypergraph, please cite this work."
-title: "ConstellationCore: Pure-Init Lean 4.37.0 8-Pillar Shared Proof Canon, ByteSec, AbstractEqSat, MemLayout, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
-version: "1.3.0"
-date-released: "2026-12-22"
-doi: "10.5281/zenodo.25552927"
+title: "ConstellationCore: Pure-Init Lean 4.37.0 9-Pillar Shared Proof Canon, ByteSec, AbstractEqSat, MemLayout, Consensus, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
+version: "1.4.0"
+date-released: "2026-12-23"
 type: software
 authors:
   - family-names: "Endres"
@@ -17,32 +16,35 @@ url: "https://jordanendres.com"
 repository-code: "https://github.com/inSeas0n/constellation-core"
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.25552927"
-    description: "Zenodo archival DOI for v1.3.0 release"
-  - type: doi
     value: "10.5281/zenodo.25448872"
-    description: "Zenodo concept DOI (all versions; v1.3.0 archival DOI minted on release)"
+    description: "Zenodo concept DOI (all versions; v1.4.0 local archival pending Zenodo mint)"
+  - type: doi
+    value: "10.5281/zenodo.25552927"
+    description: "Zenodo prior v1.3.0 version archive"
   - type: doi
     value: "10.5281/zenodo.25484247"
     description: "Zenodo prior v1.1.0 version archive"
 license: MIT
 abstract: >-
-  ConstellationCore v1.3.0 is an 8-pillar Pure-Init Lean 4.37.0 shared proof canon (RatQ,
+  ConstellationCore v1.4.0 is a 9-pillar Pure-Init Lean 4.37.0 shared proof canon (RatQ,
   LinAlg, CertComb [incl. checkAllZip], Protocol, CryptoPrim, ByteSec, AbstractEqSat
-  [arXiv:2612.00698], MemLayout; 163 audited public theorems, 48 Challenge theorems) with zero
-  Mathlib and zero Classical.choice (axioms strictly subset of {propext}; 0 Quot.sound), paired
-  with a deterministic zero-network 8-module single-file amalgamation
-  (dist/ConstellationCoreSingle.lean), 41 bit-exact differential golden vectors
+  [arXiv:2612.00698], MemLayout, Consensus [Raft election safety, log-matching prefix induction,
+  lexicographic up-to-date order, commit monotonicity, MVCC compaction floor, lease TTL expiry,
+  RBAC half-open key ranges]; 193 audited public theorems, 54 Challenge theorems) with zero
+  Mathlib and zero Classical.choice (axioms strictly subset of {propext}; 0 Quot.sound; Pillar 9
+  Consensus is 30/30 zero-axiom), paired with a deterministic zero-network 9-module single-file
+  amalgamation (dist/ConstellationCoreSingle.lean), 47 bit-exact differential golden vectors
   (fractions.Fraction, NIST FIPS 180-4 SHA-256, ASCII ByteSec, AbstractEqSat Sign/preorder,
-  and MemLayout alignment/shape/block/mmap oracles), 8 ReplayBench proofs achieving 89.79% LOC
-  reduction, 14 failing kernel negative controls, an allowlisted 67-repo binder-modulo proof
-  hypergraph miner (176,121 declarations, 486 equivalence classes, 267 canon mappings), and a
-  deterministic out-of-repo SQLite + FTS5 proof graph. Independent Researcher, Madison, WI
-  (company: null). Affiliation Disclaimer: This work is independent research by Jordan D. Endres
-  and is not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC,
-  Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio. Preprints are
-  self-published independent technical reports; any references to Gemini or Google products
-  denote third-party tools used or evaluated, and all trademarks belong to their respective owners.
+  MemLayout alignment/shape/block/mmap, and Consensus Raft/MVCC/Lease/RBAC oracles), 9
+  ReplayBench proofs achieving 89.44% LOC reduction, 16 failing kernel negative controls, an
+  allowlisted 73-repo binder-modulo proof hypergraph miner (178,685 declarations, 590
+  equivalence classes, 328 canon mappings), and a deterministic out-of-repo SQLite + FTS5 proof
+  graph. Independent Researcher, Madison, WI (company: null). Affiliation Disclaimer: This work
+  is independent research by Jordan D. Endres and is not affiliated with, endorsed by, sponsored
+  by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature /
+  Nature Portfolio. Preprints are self-published independent technical reports; any references
+  to Gemini or Google products denote third-party tools used or evaluated, and all trademarks
+  belong to their respective owners.
 keywords:
   - lean4
   - pure-init
@@ -53,6 +55,9 @@ keywords:
   - bytesec
   - abstract-eqsat
   - memlayout
+  - consensus
+  - raft
+  - mvcc
   - sha256
   - rational-arithmetic
   - palomar

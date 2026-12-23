@@ -16,6 +16,7 @@ open ConstellationCore.CryptoPrim
 open ConstellationCore.ByteSec
 open ConstellationCore.AbstractEqSat
 open ConstellationCore.MemLayout
+open ConstellationCore.Consensus
 
 private def jsonBool (b : Bool) : String :=
   if b then "true" else "false"
@@ -179,6 +180,58 @@ private def jsonMemLayoutCase (name : String)
   "      \"mmap_subrange_safe\": " ++ jsonBool (mmapSubrangeSafe baseOff subOff subLen totalCap align) ++ "\n" ++
   "    }"
 
+private def mkVoteRecord5 (v0 v1 v2 v3 v4 : Option Nat) : VoteRecord 5 :=
+  { term := 5,
+    votedFor := fun i =>
+      match i.val with
+      | 0 => v0
+      | 1 => v1
+      | 2 => v2
+      | 3 => v3
+      | _ => v4 }
+
+private def jsonOptNat : Option Nat → String
+  | none => "null"
+  | some n => toString n
+
+private def jsonConsensusCase (name : String)
+    (votes : List (Option Nat)) (cand q : Nat)
+    (voterPos candPos : LogPos)
+    (compacted rev : RevPair)
+    (ls : LeaseState) (nowTick : Nat)
+    (outer inner : KeyRange) (probeKey : Nat) : String :=
+  let v0 := votes[0]?.join
+  let v1 := votes[1]?.join
+  let v2 := votes[2]?.join
+  let v3 := votes[3]?.join
+  let v4 := votes[4]?.join
+  let vr := mkVoteRecord5 v0 v1 v2 v3 v4
+  "    {\n" ++
+  "      \"name\": \"" ++ name ++ "\",\n" ++
+  "      \"votes\": [" ++ String.intercalate ", " ([v0, v1, v2, v3, v4].map jsonOptNat) ++ "],\n" ++
+  "      \"cand\": " ++ toString cand ++ ",\n" ++
+  "      \"q\": " ++ toString q ++ ",\n" ++
+  "      \"quorum_votes\": " ++ toString (quorumVotes vr cand) ++ ",\n" ++
+  "      \"quorum_check\": " ++ jsonBool (quorumCheck vr cand q) ++ ",\n" ++
+  "      \"voter_pos\": [" ++ toString voterPos.lastTerm ++ ", " ++ toString voterPos.lastIndex ++ "],\n" ++
+  "      \"cand_pos\": [" ++ toString candPos.lastTerm ++ ", " ++ toString candPos.lastIndex ++ "],\n" ++
+  "      \"log_up_to_date\": " ++ jsonBool (logUpToDate voterPos candPos) ++ ",\n" ++
+  "      \"compacted\": [" ++ toString compacted.main ++ ", " ++ toString compacted.sub ++ "],\n" ++
+  "      \"rev\": [" ++ toString rev.main ++ ", " ++ toString rev.sub ++ "],\n" ++
+  "      \"compaction_admit\": " ++ jsonBool (compactionAdmit compacted rev) ++ ",\n" ++
+  "      \"lease_grant\": " ++ toString ls.grantTick ++ ",\n" ++
+  "      \"lease_ttl\": " ++ toString ls.ttl ++ ",\n" ++
+  "      \"lease_revoked\": " ++ jsonBool ls.revoked ++ ",\n" ++
+  "      \"now_tick\": " ++ toString nowTick ++ ",\n" ++
+  "      \"lease_active\": " ++ jsonBool (leaseActive ls nowTick) ++ ",\n" ++
+  "      \"outer_range\": [" ++ toString outer.lo ++ ", " ++ toString outer.hi ++ "],\n" ++
+  "      \"inner_range\": [" ++ toString inner.lo ++ ", " ++ toString inner.hi ++ "],\n" ++
+  "      \"probe_key\": " ++ toString probeKey ++ ",\n" ++
+  "      \"key_in_inner\": " ++ jsonBool (keyInRangeBool inner probeKey) ++ ",\n" ++
+  "      \"key_in_outer\": " ++ jsonBool (keyInRangeBool outer probeKey) ++ ",\n" ++
+  "      \"range_subsumes\": " ++ jsonBool (rangeSubsumes outer inner) ++ "\n" ++
+  "    }"
+
 private def buildPayload : String :=
   let r1 : RatQ := ⟨3, 7, by decide⟩
   let r2 : RatQ := ⟨-5, 11, by decide⟩
@@ -266,6 +319,26 @@ private def buildPayload : String :=
     jsonMemLayoutCase "quant_block_unaligned" 300 32 65536 300 4 1 1 300 256 32 32 300 4096,
     jsonMemLayoutCase "mmap_subrange_oob" 512 64 65536 8 8 8 2 512 32 4096 2048 4096 8192
   ]
+  let consensusCases := String.intercalate ",\n" [
+    jsonConsensusCase "raft_quorum_admit_active_rbac"
+      [some 1, some 1, some 1, some 2, none] 1 3
+      ⟨4, 10⟩ ⟨5, 2⟩ ⟨10, 0⟩ ⟨10, 3⟩ ⟨100, 30, false⟩ 129 ⟨10, 100⟩ ⟨20, 50⟩ 35,
+    jsonConsensusCase "split_brain_non_majority"
+      [some 1, some 1, some 2, some 2, none] 1 3
+      ⟨5, 12⟩ ⟨5, 12⟩ ⟨10, 5⟩ ⟨10, 5⟩ ⟨100, 30, false⟩ 130 ⟨10, 100⟩ ⟨10, 100⟩ 10,
+    jsonConsensusCase "stale_pre_compaction_sub_rejected"
+      [some 2, some 2, some 2, some 2, some 1] 2 3
+      ⟨6, 20⟩ ⟨6, 15⟩ ⟨10, 5⟩ ⟨10, 4⟩ ⟨50, 10, true⟩ 55 ⟨0, 50⟩ ⟨10, 60⟩ 55,
+    jsonConsensusCase "stale_pre_compaction_main_rejected"
+      [some 1, some 1, some 1, some 1, some 1] 1 4
+      ⟨7, 1⟩ ⟨6, 99⟩ ⟨10, 0⟩ ⟨9, 99⟩ ⟨200, 50, false⟩ 250 ⟨100, 200⟩ ⟨120, 180⟩ 180,
+    jsonConsensusCase "empty_rbac_range_rejected"
+      [some 3, some 3, some 3, none, none] 3 3
+      ⟨3, 5⟩ ⟨3, 8⟩ ⟨0, 0⟩ ⟨0, 0⟩ ⟨0, 1, false⟩ 0 ⟨10, 50⟩ ⟨30, 30⟩ 30,
+    jsonConsensusCase "inverted_rbac_range_rejected"
+      [some 1, some 2, none, none, none] 1 2
+      ⟨2, 10⟩ ⟨3, 0⟩ ⟨42, 7⟩ ⟨43, 0⟩ ⟨10, 0, false⟩ 10 ⟨0, 100⟩ ⟨40, 20⟩ 30
+  ]
   "{\n" ++
   "  \"schema\": \"constellation_core.golden_vectors.v1\",\n" ++
   "  \"lean_toolchain\": \"leanprover/lean4:v4.37.0\",\n" ++
@@ -290,7 +363,8 @@ private def buildPayload : String :=
   "  },\n" ++
   "  \"bytesec_cases\": [\n" ++ bytesecCases ++ "\n  ],\n" ++
   "  \"abstract_eqsat_cases\": [\n" ++ eqsatCases ++ "\n  ],\n" ++
-  "  \"memlayout_cases\": [\n" ++ memlayoutCases ++ "\n  ]\n" ++
+  "  \"memlayout_cases\": [\n" ++ memlayoutCases ++ "\n  ],\n" ++
+  "  \"consensus_cases\": [\n" ++ consensusCases ++ "\n  ]\n" ++
   "}\n"
 
 def main : IO Unit := do

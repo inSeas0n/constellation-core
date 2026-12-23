@@ -51,7 +51,7 @@ def _py_path_safe(bs: list[int]) -> bool:
 
 
 def verify_payload(data: dict[str, Any]) -> dict[str, int]:
-    """Verify all 6 pillars (27 vectors) in golden_vectors.json; raise ValueError on mismatch."""
+    """Verify all 9 pillars (47 vectors) in golden_vectors.json; raise ValueError on mismatch."""
     if data.get("schema") != "constellation_core.golden_vectors.v1":
         raise ValueError(f"Unexpected schema: {data.get('schema')!r}")
     if data.get("lean_toolchain") != "leanprover/lean4:v4.37.0":
@@ -341,6 +341,54 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
                     f"MEMLAYOUT_MISMATCH[{name}.{field}]: got {case.get(field)!r} != {expected_bool!r}"
                 )
 
+    # 9. Consensus differential verification against independent Python Raft/MVCC/Lease/RBAC oracle
+    consensus_cases = data.get("consensus_cases", [])
+    if len(consensus_cases) < 6:
+        raise ValueError(f"Expected >= 6 consensus_cases, got {len(consensus_cases)}")
+    for case in consensus_cases:
+        name = str(case["name"])
+        votes = list(case["votes"])
+        cand = int(case["cand"])
+        q = int(case["q"])
+        voter_pos = tuple(int(x) for x in case["voter_pos"])
+        cand_pos = tuple(int(x) for x in case["cand_pos"])
+        compacted = tuple(int(x) for x in case["compacted"])
+        rev = tuple(int(x) for x in case["rev"])
+        lease_grant = int(case["lease_grant"])
+        lease_ttl = int(case["lease_ttl"])
+        lease_revoked = bool(case["lease_revoked"])
+        now_tick = int(case["now_tick"])
+        outer_lo, outer_hi = int(case["outer_range"][0]), int(case["outer_range"][1])
+        inner_lo, inner_hi = int(case["inner_range"][0]), int(case["inner_range"][1])
+        probe_key = int(case["probe_key"])
+
+        exp_qvotes = sum(1 for v in votes if v is not None and int(v) == cand)
+        exp_qcheck = (q <= exp_qvotes) and (len(votes) < 2 * q)
+        exp_utd = voter_pos <= cand_pos
+        exp_comp = compacted <= rev
+        exp_lease = (not lease_revoked) and (now_tick < lease_grant + lease_ttl)
+        exp_in_inner = inner_lo <= probe_key < inner_hi
+        exp_in_outer = outer_lo <= probe_key < outer_hi
+        exp_subsumes = (outer_lo <= inner_lo) and (inner_hi <= outer_hi)
+
+        if int(case["quorum_votes"]) != exp_qvotes:
+            raise ValueError(
+                f"CONSENSUS_QVOTES_MISMATCH[{name}]: got {case['quorum_votes']} != {exp_qvotes}"
+            )
+        for field, expected_bool in (
+            ("quorum_check", exp_qcheck),
+            ("log_up_to_date", exp_utd),
+            ("compaction_admit", exp_comp),
+            ("lease_active", exp_lease),
+            ("key_in_inner", exp_in_inner),
+            ("key_in_outer", exp_in_outer),
+            ("range_subsumes", exp_subsumes),
+        ):
+            if case.get(field) is not expected_bool:
+                raise ValueError(
+                    f"CONSENSUS_MISMATCH[{name}.{field}]: got {case.get(field)!r} != {expected_bool!r}"
+                )
+
     return {
         "ratq_cases": len(ratq_cases),
         "linalg_cases": len(linalg_cases),
@@ -350,6 +398,7 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         "bytesec_cases": len(bytesec_cases),
         "abstract_eqsat_cases": len(eqsat_cases),
         "memlayout_cases": len(memlayout_cases),
+        "consensus_cases": len(consensus_cases),
     }
 
 
