@@ -151,6 +151,33 @@ CANON_PILLAR_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
         ),
     ),
     (
+        "ConstellationCore.PairwiseWitness",
+        (
+            "checknatpairrow",
+            "checkonenatpair",
+            "checkallnatpairs",
+            "checkwitnesscert",
+            "witness_pairs_nat_ok",
+            "witness_valid_and_pairs",
+            "witness_pairwise_lift",
+            "witness_chordal_bound",
+            "witness_pairwise_dot_bound",
+            "dotshiftedint",
+            "dotoffint_shift",
+            "dotlistint_shift",
+            "checkshiftedlinearlt",
+            "checkshiftedsqlt",
+            "natpairbound",
+            "shifteddot",
+            "natshift_add",
+            "natsq_le_of_le",
+            "natsq_lt_of_lt",
+            "checkpairnat",
+            "nat_pair_sound",
+            "nat_shift_proj_sound",
+        ),
+    ),
+    (
         "ConstellationCore.CertComb",
         (
             "checkall",
@@ -1470,7 +1497,7 @@ configs:
 
 # Constellation Proof Hypergraph (`ConstellationCore` v{CONSTELLATION_CORE_VERSION} · `{admitted_n}` Repos)
 
-Binder-modulo alpha-normalized Lean 4 proof hypergraph (`arXiv:2611.29603`) and `babble`-MDL 10-pillar shared-proof canon catalog (`RatQ`, `LinAlg`, `CertComb`, `Protocol`, `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`, `WireJson`) mined strictly from the **{admitted_n} publicly archived `SHIPPED_ZENODO` repositories** (`{summary['lean_repos_scanned']}` Lean-bearing repositories, `{summary['lean_files_scanned']}` clean `.lean` files, `{summary['total_declarations']:,}` declarations, `{summary['clean_declarations']:,}` Pure-Init clean declarations, `{summary['shared_equivalence_classes']}` cross-repo equivalence classes with `m >= 2`).
+Binder-modulo alpha-normalized Lean 4 proof hypergraph (`arXiv:2611.29603`) and `babble`-MDL 11-pillar shared-proof canon catalog (`RatQ`, `LinAlg`, `CertComb`, `Protocol`, `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`, `WireJson`, `PairwiseWitness`) mined strictly from the **{admitted_n} publicly archived `SHIPPED_ZENODO` repositories** (`{summary['lean_repos_scanned']}` Lean-bearing repositories, `{summary['lean_files_scanned']}` clean `.lean` files, `{summary['total_declarations']:,}` declarations, `{summary['clean_declarations']:,}` Pure-Init clean declarations, `{summary['shared_equivalence_classes']}` cross-repo equivalence classes with `m >= 2`).
 
 - **Interactive Browser Explorer (Zero-GPU Space):** [huggingface.co/spaces/jdendres93/constellation-lab](https://huggingface.co/spaces/jdendres93/constellation-lab)
 - **Companion HF Datasets:** [constellation-lean4-certificates](https://huggingface.co/datasets/jdendres93/constellation-lean4-certificates) · [real-code-bug-injection-bench](https://huggingface.co/datasets/jdendres93/real-code-bug-injection-bench) · [certified-geometric-packings (`CC0-1.0`)](https://huggingface.co/datasets/jdendres93/certified-geometric-packings)

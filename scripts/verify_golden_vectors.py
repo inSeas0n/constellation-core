@@ -434,6 +434,67 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         if case.get("all_lower_hex") is not True or case.get("no_raw_crlf") is not True:
             raise ValueError(f"WIREJSON_HYGIENE_MISMATCH[{name}]")
 
+    # 11. PairwiseWitness differential verification against independent Python shifted-Nat oracle
+    pw_cases = data.get("pairwise_witness_cases", [])
+    if len(pw_cases) < 6:
+        raise ValueError(f"Expected >= 6 pairwise_witness_cases, got {len(pw_cases)}")
+    for case in pw_cases:
+        name = str(case["name"])
+        shift_a = int(case["shift_a"])
+        shift_b = int(case["shift_b"])
+        q_scale = int(case["q_scale"])
+        p_bound = int(case["p_bound"])
+        q_sq = int(case["q_sq"])
+        rhs_bound = int(case["rhs_bound"])
+        frames = [[int(x) for x in row] for row in case["frames"]]
+        shifted = [[int(x) for x in row] for row in case["shifted"]]
+        probe_x = [int(x) for x in case["probe_x"]]
+        probe_y = [int(x) for x in case["probe_y"]]
+
+        def _check_sq_lt(u: list[int], v: list[int], s: int = shift_a, qs: int = q_sq, rb: int = rhs_bound) -> bool:
+            raw = sum(a * b for a, b in zip(u, v, strict=False)) + len(u) * (s * s)
+            sh = s * (sum(u) + sum(v))
+            if raw <= sh:
+                return True
+            d = raw - sh
+            return qs * (d * d) < rb
+
+        exp_valid = len(frames) == len(shifted) and all(
+            f == [x - shift_a for x in sh] for f, sh in zip(frames, shifted, strict=True)
+        )
+        exp_pairs = all(
+            _check_sq_lt(shifted[i], shifted[j])
+            for i in range(len(shifted))
+            for j in range(i + 1, len(shifted))
+        )
+        exp_cert = exp_valid and exp_pairs
+        exp_dot_sym = sum((a - shift_a) * (b - shift_a) for a, b in zip(probe_x, probe_y, strict=False))
+        exp_dot_asym = sum((a - shift_a) * (b - shift_b) for a, b in zip(probe_x, probe_y, strict=False))
+        exp_sq_lt = _check_sq_lt(probe_x, probe_y)
+        raw_asym = sum(a * b for a, b in zip(probe_x, probe_y, strict=False)) + len(probe_x) * (shift_a * shift_b)
+        sh_asym = shift_b * sum(probe_x) + shift_a * sum(probe_y)
+        exp_lin_lt = (q_scale * raw_asym) < (p_bound + q_scale * sh_asym)
+
+        if int(case["dot_shifted_sym"]) != exp_dot_sym:
+            raise ValueError(
+                f"PAIRWISE_WITNESS_DOT_SYM_MISMATCH[{name}]: {case['dot_shifted_sym']} != {exp_dot_sym}"
+            )
+        if int(case["dot_shifted_asym"]) != exp_dot_asym:
+            raise ValueError(
+                f"PAIRWISE_WITNESS_DOT_ASYM_MISMATCH[{name}]: {case['dot_shifted_asym']} != {exp_dot_asym}"
+            )
+        for field, expected_bool in (
+            ("check_all_valid", exp_valid),
+            ("check_all_nat_pairs", exp_pairs),
+            ("check_witness_cert", exp_cert),
+            ("check_shifted_sq_lt", exp_sq_lt),
+            ("check_shifted_linear_lt", exp_lin_lt),
+        ):
+            if case.get(field) is not expected_bool:
+                raise ValueError(
+                    f"PAIRWISE_WITNESS_MISMATCH[{name}.{field}]: got {case.get(field)!r} != {expected_bool!r}"
+                )
+
     return {
         "ratq_cases": len(ratq_cases),
         "linalg_cases": len(linalg_cases),
@@ -445,6 +506,7 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         "memlayout_cases": len(memlayout_cases),
         "consensus_cases": len(consensus_cases),
         "wirejson_cases": len(wirejson_cases),
+        "pairwise_witness_cases": len(pw_cases),
     }
 
 

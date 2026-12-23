@@ -10,6 +10,7 @@
     "SHIPPED_ZENODO": 73,
     "FREEZE_IMMUTABLE": 38,
     "ACTIVE_KAGGLE_BENCH": 3,
+    "T2_ACTIVE_IN_FLIGHT": 1,
     "T1_ACTIVE_PR": 9,
     "T2_EMBARGOED_COORDINATED_DISCLOSURE": 2
   },
@@ -19,11 +20,11 @@
   "clean_declarations": 177956,
   "tainted_declarations": 729,
   "clean_taint_leaks": 0,
-  "pillar_count": 10,
+  "pillar_count": 11,
   "shared_equivalence_classes": 590,
   "positive_mdl_classes": 589,
   "total_positive_mdl_chars": 1585743.57,
-  "canon_mappings_exported": 330,
+  "canon_mappings_exported": 334,
   "pillar_summary": {
     "ConstellationCore.RatQ": {
       "mapped_classes": 102,
@@ -33,9 +34,13 @@
       "mapped_classes": 56,
       "positive_mdl_chars": 214195.35
     },
+    "ConstellationCore.PairwiseWitness": {
+      "mapped_classes": 5,
+      "positive_mdl_chars": 2734.45
+    },
     "ConstellationCore.CertComb": {
-      "mapped_classes": 29,
-      "positive_mdl_chars": 71405.93
+      "mapped_classes": 28,
+      "positive_mdl_chars": 71327.93
     },
     "ConstellationCore.Protocol": {
       "mapped_classes": 17,
@@ -70,7 +75,7 @@
     "declarations": 178685,
     "equivalence_classes": 590,
     "dependency_edges": 75293,
-    "canon_mappings": 330
+    "canon_mappings": 334
   },
   "top_equivalence_classes": [
     {
@@ -433,14 +438,14 @@
       "nodes": 178685,
       "equiv_classes": 590,
       "edges": 75293,
-      "canon_mappings": 330,
+      "canon_mappings": 334,
       "nodes_fts": 178685
     },
     "split_content_sha256": {
       "declarations": "29324cd702b67f01dd4d260d635b9963e5b0fadf169fcbca28bd8aa68c65bbb4",
-      "equivalence_classes": "37ebebc67522c2294272fed2cfb69528d501ccd478a8e53dcd52a00f25671ccc",
+      "equivalence_classes": "6ecc5196d197c24641d3e2074db8804328bbc0b0934a293fb1656378de7990af",
       "dependency_edges": "99b75041a0fe1af91888f832702dd65cefdb56999c32536f8022025bbcf5ddaa",
-      "canon_mappings": "279e8b8e6ef4d7b11dc0d72c9079e11760d48fec10c396fcf8a6b719217355cc"
+      "canon_mappings": "176bf0fae098fccf123f8b0d9f85d6aed0e32d92e152a1b65bf10f2917c13460"
     },
     "fts5_queries": 20,
     "fts5_latency_gate_ms": 5.0,

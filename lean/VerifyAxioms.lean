@@ -1,6 +1,6 @@
 /-
   ConstellationCore — Exhaustive `#print axioms` Audit Gate (100% of Public Theorems).
-  Verifies all 193 public theorems across all 9 core modules depend STRICTLY on
+  Verifies all 254 public theorems across all 11 core modules depend STRICTLY on
   axioms <= {propext} (subset of {propext, Quot.sound}; ZERO Classical.choice, ZERO Quot.sound,
   ZERO sorryAx, ZERO Lean.ofReduceBool, ZERO Lean.trustCompiler, ZERO Mathlib).
 -/
@@ -244,3 +244,40 @@ import ConstellationCore
 #print axioms ConstellationCore.WireJson.jBoolChars_injective
 #print axioms ConstellationCore.WireJson.escapeJsonChars_noRawCrLf
 #print axioms ConstellationCore.WireJson.jNatList_nil
+
+-- Pillar 11: ConstellationCore.PairwiseWitness (35 public theorems: 27 [], 8 [propext], 0 Quot.sound)
+#print axioms ConstellationCore.PairwiseWitness.checkNatPairRow_sound
+#print axioms ConstellationCore.PairwiseWitness.checkNatPairRow_complete
+#print axioms ConstellationCore.PairwiseWitness.checkNatPairRow_iff
+#print axioms ConstellationCore.PairwiseWitness.checkNatPairRow_getElem_sound
+#print axioms ConstellationCore.PairwiseWitness.checkNatPairRow_getElem_complete
+#print axioms ConstellationCore.PairwiseWitness.checkNatPairRow_append
+#print axioms ConstellationCore.PairwiseWitness.checkNatPairRow_sublist
+#print axioms ConstellationCore.PairwiseWitness.checkNatPairRow_mono
+#print axioms ConstellationCore.PairwiseWitness.checkAllNatPairs_sound
+#print axioms ConstellationCore.PairwiseWitness.checkAllNatPairs_mem_sound
+#print axioms ConstellationCore.PairwiseWitness.checkAllNatPairs_complete
+#print axioms ConstellationCore.PairwiseWitness.checkAllNatPairs_iff
+#print axioms ConstellationCore.PairwiseWitness.checkAllNatPairs_append_cons
+#print axioms ConstellationCore.PairwiseWitness.checkAllNatPairs_sublist
+#print axioms ConstellationCore.PairwiseWitness.checkAllNatPairs_mono
+#print axioms ConstellationCore.PairwiseWitness.checkAllValid_length
+#print axioms ConstellationCore.PairwiseWitness.checkAllValid_sound
+#print axioms ConstellationCore.PairwiseWitness.checkAllValid_getElem_sound
+#print axioms ConstellationCore.PairwiseWitness.checkAllValid_complete
+#print axioms ConstellationCore.PairwiseWitness.checkAllValid_iff
+#print axioms ConstellationCore.PairwiseWitness.checkAllValid_append
+#print axioms ConstellationCore.PairwiseWitness.witness_valid_all_of_check
+#print axioms ConstellationCore.PairwiseWitness.witness_pairs_nat_ok_of_check
+#print axioms ConstellationCore.PairwiseWitness.witness_valid_and_pairs_sound
+#print axioms ConstellationCore.PairwiseWitness.witness_pairwise_lift
+#print axioms ConstellationCore.PairwiseWitness.natSq_le_of_le
+#print axioms ConstellationCore.PairwiseWitness.natSq_lt_of_lt
+#print axioms ConstellationCore.PairwiseWitness.natShift_add_le
+#print axioms ConstellationCore.PairwiseWitness.natShift_add_lt
+#print axioms ConstellationCore.PairwiseWitness.dotShiftedInt_shift_identity
+#print axioms ConstellationCore.PairwiseWitness.dotShiftedInt_symm_shift
+#print axioms ConstellationCore.PairwiseWitness.checkShiftedLinearLt_sound
+#print axioms ConstellationCore.PairwiseWitness.natPairBound_of_shifted_check
+#print axioms ConstellationCore.PairwiseWitness.shiftedDot_bound_sound
+#print axioms ConstellationCore.PairwiseWitness.shiftedDot_linear_lt_sound

@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use ConstellationCore or its Pure-Init Lean 4.37.0 proof canon, single-file amalgamation, or binder-modulo proof hypergraph, please cite this work."
-title: "ConstellationCore: Pure-Init Lean 4.37.0 10-Pillar Shared Proof Canon, ByteSec, AbstractEqSat, MemLayout, Consensus, WireJson, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
+title: "ConstellationCore: Pure-Init Lean 4.37.0 11-Pillar Shared Proof Canon, ByteSec, AbstractEqSat, MemLayout, Consensus, WireJson, PairwiseWitness, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
 version: "1.5.0"
 date-released: "2026-12-23"
 type: software
@@ -26,19 +26,21 @@ identifiers:
     description: "Zenodo prior v1.1.0 version archive"
 license: MIT
 abstract: >-
-  ConstellationCore v1.5.0 is a 10-pillar Pure-Init Lean 4.37.0 shared proof canon (RatQ,
+  ConstellationCore v1.5.0 is an 11-pillar Pure-Init Lean 4.37.0 shared proof canon (RatQ,
   LinAlg, CertComb [incl. checkAllZip], Protocol, CryptoPrim, ByteSec, AbstractEqSat
   [arXiv:2612.00698], MemLayout, Consensus, WireJson [big-endian BE16/32/64 codecs, lower-hex
-  encoding, and JSON escaping/golden-vector emission]; 219 audited public theorems, 60 Challenge
-  theorems) with zero Mathlib and zero Classical.choice (axioms strictly subset of {propext};
-  0 Quot.sound; 0 sorryAx), paired with a deterministic zero-network 10-module single-file
-  amalgamation (dist/ConstellationCoreSingle.lean), 53 bit-exact differential golden vectors,
-  10 ReplayBench proofs achieving 89.12% LOC reduction, 18 failing kernel negative controls, an
-  allowlisted 73-repo binder-modulo proof hypergraph miner (178,685 declarations, 590
-  equivalence classes, 330 canon mappings), and a deterministic out-of-repo SQLite + FTS5 proof
-  graph. Independent Researcher, Madison, WI (company: null). Affiliation Disclaimer: This work
-  is independent research by Jordan D. Endres and is not affiliated with, endorsed by, sponsored
-  by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature /
+  encoding, and JSON escaping/golden-vector emission], PairwiseWitness [strict upper-triangular
+  checkAllNatPairs, paired checkAllValid, one-shot checkWitnessCert lifting, and shifted-Nat
+  inner-product bound bridges]; 254 audited public theorems, 66 Challenge theorems) with zero
+  Mathlib and zero Classical.choice (axioms strictly subset of {propext}; 0 Quot.sound; 0
+  sorryAx), paired with a deterministic zero-network 11-module single-file amalgamation
+  (dist/ConstellationCoreSingle.lean), 59 bit-exact differential golden vectors, 11 ReplayBench
+  proofs achieving 88.90% LOC reduction, 20 failing kernel negative controls, an allowlisted
+  73-repo binder-modulo proof hypergraph miner (178,685 declarations, 590 equivalence classes,
+  334 canon mappings), and a deterministic out-of-repo SQLite + FTS5 proof graph. Independent
+  Researcher, Madison, WI (company: null). Affiliation Disclaimer: This work is independent
+  research by Jordan D. Endres and is not affiliated with, endorsed by, sponsored by, or
+  officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature /
   Nature Portfolio. Preprints are self-published independent technical reports; any references
   to Gemini or Google products denote third-party tools used or evaluated, and all trademarks
   belong to their respective owners.

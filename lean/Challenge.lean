@@ -7,9 +7,9 @@ import ConstellationCore
 convention (Pure `Init`-only Lean 4.37.0, `0` Mathlib, `0` external libraries):
 - Definitional `example`s verify by `rfl` how every core structure and operator unfolds into
   primitive Lean `Init` types (`Nat`, `Int`, `Bool`, `Fin`, `List`, `UInt32`, `UInt64`).
-- 54 curated flagship theorems (6 per pillar across `RatQ`, `LinAlg`, `CertComb`, `Protocol`,
-  `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`) are restated as anonymous `example`s
-  with full un-abbreviated types.
+- 66 curated flagship theorems (6 per pillar across `RatQ`, `LinAlg`, `CertComb`, `Protocol`,
+  `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`, `WireJson`,
+  `PairwiseWitness`) are restated as anonymous `example`s with full un-abbreviated types.
 - Every `#guard_msgs` block pins the exact live axiom footprint strictly within
   `{propext}` (subset of `{propext, Quot.sound}`; ZERO `Classical.choice`, ZERO `sorryAx`,
   ZERO `Lean.ofReduceBool`, ZERO `Lean.trustCompiler`, ZERO custom axioms).
@@ -26,6 +26,7 @@ open ConstellationCore.AbstractEqSat
 open ConstellationCore.MemLayout
 open ConstellationCore.Consensus
 open ConstellationCore.WireJson
+open ConstellationCore.PairwiseWitness
 
 namespace ConstellationCore.Challenge
 
@@ -78,6 +79,19 @@ example (ls : LeaseState) (nowTick : Nat) :
     leaseActive ls nowTick = ((!ls.revoked) && decide (nowTick < ls.grantTick + ls.ttl)) := rfl
 example (outer inner : KeyRange) :
     rangeSubsumes outer inner = (decide (outer.lo ≤ inner.lo) && decide (inner.hi ≤ outer.hi)) := rfl
+example {α : Type u} (p : α → α → Bool) (x : α) (y : α) (ys : List α) :
+    checkNatPairRow p x (y :: ys) = (p x y && checkNatPairRow p x ys) := rfl
+example {α : Type u} (p : α → α → Bool) (x : α) (xs : List α) :
+    checkAllNatPairs p (x :: xs) = (checkNatPairRow p x xs && checkAllNatPairs p xs) := rfl
+example {α : Type u} {β : Type v} (valid : α → β → Bool) (xs : List α) (ys : List β) :
+    checkAllValid valid xs ys = checkAllZip valid xs ys := rfl
+example {α : Type u} {β : Type v} (valid : α → β → Bool) (pairOk : β → β → Bool)
+    (frames : List α) (shifted : List β) :
+    checkWitnessCert valid pairOk frames shifted =
+      (checkAllValid valid frames shifted && checkAllNatPairs pairOk shifted) := rfl
+example (qScale pBound rawNat shiftNat : Nat) :
+    checkShiftedLinearLt qScale pBound rawNat shiftNat =
+      Nat.blt (qScale * rawNat) (pBound + qScale * shiftNat) := rfl
 
 /-! ## Pillar 1: `ConstellationCore.RatQ` (6 Flagship Theorems) -/
 
@@ -592,5 +606,72 @@ example (cs : List Char) :
 /-- info: 'ConstellationCore.WireJson.escapeJsonChars_noRawCrLf' does not depend on any axioms -/
 #guard_msgs (whitespace := lax) in
 #print axioms ConstellationCore.WireJson.escapeJsonChars_noRawCrLf
+
+/-! ## Pillar 11: `ConstellationCore.PairwiseWitness` (6 Flagship Theorems) -/
+
+example {α : Type u} (p : α → α → Bool) (xs : List α)
+    (h : checkAllNatPairs p xs = true) :
+    ∀ (i j : Nat) (hi : i < xs.length) (hj : j < xs.length), i < j → p xs[i] xs[j] = true :=
+  PairwiseWitness.checkAllNatPairs_sound p xs h
+
+example {α : Type u} (p : α → α → Bool) (xs : List α) :
+    checkAllNatPairs p xs = true ↔
+    ∀ (i j : Nat) (hi : i < xs.length) (hj : j < xs.length), i < j → p xs[i] xs[j] = true :=
+  PairwiseWitness.checkAllNatPairs_iff p xs
+
+example {α : Type u} (p : α → α → Bool) {xs ys : List α}
+    (hsub : List.Sublist xs ys) (hy : checkAllNatPairs p ys = true) :
+    checkAllNatPairs p xs = true :=
+  PairwiseWitness.checkAllNatPairs_sublist p hsub hy
+
+example {α : Type u} {β : Type v}
+    (valid : α → β → Bool) (pairOk : β → β → Bool) (Rel : α → α → Prop)
+    (frames : List α) (shifted : List β)
+    (hCert : checkWitnessCert valid pairOk frames shifted = true)
+    (hBridge : ∀ (f1 f2 : α) (s1 s2 : β),
+      valid f1 s1 = true → valid f2 s2 = true → pairOk s1 s2 = true → Rel f1 f2) :
+    ∀ (i j : Nat) (hi : i < frames.length) (hj : j < frames.length),
+      i < j → Rel frames[i] frames[j] :=
+  PairwiseWitness.witness_pairwise_lift valid pairOk Rel frames shifted hCert hBridge
+
+example (s qSq rhsBound : Nat) (xs ys : List Nat) (hlen : xs.length = ys.length)
+    (hchk : checkShiftedSqLt qSq rhsBound
+      (dotListNat xs ys + xs.length * (s * s))
+      (s * (sumListNat xs + sumListNat ys)) = true) :
+    dotShiftedInt (s : Int) (s : Int) xs ys ≤ 0 ∨
+      (qSq : Int) * (dotShiftedInt (s : Int) (s : Int) xs ys *
+        dotShiftedInt (s : Int) (s : Int) xs ys) < (rhsBound : Int) :=
+  PairwiseWitness.shiftedDot_bound_sound s qSq rhsBound xs ys hlen hchk
+
+example (si sj qScale pBound : Nat) (xs ys : List Nat) (hlen : xs.length = ys.length)
+    (hchk : checkShiftedLinearLt qScale pBound
+      (dotListNat xs ys + xs.length * (si * sj))
+      (sj * sumListNat xs + si * sumListNat ys) = true) :
+    (qScale : Int) * dotShiftedInt (si : Int) (sj : Int) xs ys < (pBound : Int) :=
+  PairwiseWitness.shiftedDot_linear_lt_sound si sj qScale pBound xs ys hlen hchk
+
+/-- info: 'ConstellationCore.PairwiseWitness.checkAllNatPairs_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PairwiseWitness.checkAllNatPairs_sound
+
+/-- info: 'ConstellationCore.PairwiseWitness.checkAllNatPairs_iff' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PairwiseWitness.checkAllNatPairs_iff
+
+/-- info: 'ConstellationCore.PairwiseWitness.checkAllNatPairs_sublist' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PairwiseWitness.checkAllNatPairs_sublist
+
+/-- info: 'ConstellationCore.PairwiseWitness.witness_pairwise_lift' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PairwiseWitness.witness_pairwise_lift
+
+/-- info: 'ConstellationCore.PairwiseWitness.shiftedDot_bound_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PairwiseWitness.shiftedDot_bound_sound
+
+/-- info: 'ConstellationCore.PairwiseWitness.shiftedDot_linear_lt_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PairwiseWitness.shiftedDot_linear_lt_sound
 
 end ConstellationCore.Challenge

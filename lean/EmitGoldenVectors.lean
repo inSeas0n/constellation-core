@@ -18,6 +18,7 @@ open ConstellationCore.AbstractEqSat
 open ConstellationCore.MemLayout
 open ConstellationCore.Consensus
 open ConstellationCore.WireJson
+open ConstellationCore.PairwiseWitness
 
 private def jsonBool (b : Bool) : String :=
   if b then "true" else "false"
@@ -262,6 +263,47 @@ private def jsonWireJsonCase (name : String)
   "      \"no_raw_crlf\": " ++ jsonBool (noRawCrLfChars escChars) ++ "\n" ++
   "    }"
 
+private def jsonIntMat (xs : List (List Int)) : String :=
+  "[" ++ String.intercalate ", " (xs.map jsonIntList) ++ "]"
+
+private def jsonNatMat (xs : List (List Nat)) : String :=
+  "[" ++ String.intercalate ", " (xs.map jsonNatList) ++ "]"
+
+private def jsonPairwiseWitnessCase (name : String)
+    (shiftA shiftB qScale pBound qSq rhsBound : Nat)
+    (frames : List (List Int)) (shifted : List (List Nat))
+    (probeX probeY : List Nat) : String :=
+  let validFn : List Int → List Nat → Bool := fun f s =>
+    decide (f = s.map (fun (x : Nat) => (x : Int) - (shiftA : Int)))
+  let pairFn : List Nat → List Nat → Bool := fun u v =>
+    checkShiftedSqLt qSq rhsBound
+      (dotListNat u v + u.length * (shiftA * shiftA))
+      (shiftA * (sumListNat u + sumListNat v))
+  let rawSym := dotListNat probeX probeY + probeX.length * (shiftA * shiftA)
+  let shSym := shiftA * (sumListNat probeX + sumListNat probeY)
+  let rawAsym := dotListNat probeX probeY + probeX.length * (shiftA * shiftB)
+  let shAsym := shiftB * sumListNat probeX + shiftA * sumListNat probeY
+  "    {\n" ++
+  "      \"name\": \"" ++ name ++ "\",\n" ++
+  "      \"shift_a\": " ++ toString shiftA ++ ",\n" ++
+  "      \"shift_b\": " ++ toString shiftB ++ ",\n" ++
+  "      \"q_scale\": " ++ toString qScale ++ ",\n" ++
+  "      \"p_bound\": " ++ toString pBound ++ ",\n" ++
+  "      \"q_sq\": " ++ toString qSq ++ ",\n" ++
+  "      \"rhs_bound\": " ++ toString rhsBound ++ ",\n" ++
+  "      \"frames\": " ++ jsonIntMat frames ++ ",\n" ++
+  "      \"shifted\": " ++ jsonNatMat shifted ++ ",\n" ++
+  "      \"probe_x\": " ++ jsonNatList probeX ++ ",\n" ++
+  "      \"probe_y\": " ++ jsonNatList probeY ++ ",\n" ++
+  "      \"check_all_valid\": " ++ jsonBool (checkAllValid validFn frames shifted) ++ ",\n" ++
+  "      \"check_all_nat_pairs\": " ++ jsonBool (checkAllNatPairs pairFn shifted) ++ ",\n" ++
+  "      \"check_witness_cert\": " ++ jsonBool (checkWitnessCert validFn pairFn frames shifted) ++ ",\n" ++
+  "      \"dot_shifted_sym\": " ++ toString (dotShiftedInt (shiftA : Int) (shiftA : Int) probeX probeY) ++ ",\n" ++
+  "      \"dot_shifted_asym\": " ++ toString (dotShiftedInt (shiftA : Int) (shiftB : Int) probeX probeY) ++ ",\n" ++
+  "      \"check_shifted_sq_lt\": " ++ jsonBool (checkShiftedSqLt qSq rhsBound rawSym shSym) ++ ",\n" ++
+  "      \"check_shifted_linear_lt\": " ++ jsonBool (checkShiftedLinearLt qScale pBound rawAsym shAsym) ++ "\n" ++
+  "    }"
+
 private def buildPayload : String :=
   let r1 : RatQ := ⟨3, 7, by decide⟩
   let r2 : RatQ := ⟨-5, 11, by decide⟩
@@ -383,6 +425,32 @@ private def buildPayload : String :=
     jsonWireJsonCase "quotes_backslash_tab_escaped" 443 8080 1234567890123 16 16
       [0xab, 0xcd] "a\"b\\c\td"
   ]
+  let pairwiseWitnessCases := String.intercalate ",\n" [
+    jsonPairwiseWitnessCase "spherical_valid_all_pass" 10 10 4 100 10 1000
+      [[3, 4], [-4, 3], [0, -5]]
+      [[13, 14], [6, 13], [10, 5]]
+      [13, 14] [12, 12],
+    jsonPairwiseWitnessCase "grassmannian_linear_pass" 7 11 5 250 4 500
+      [[2, -3, 1], [-1, 2, -2]]
+      [[9, 4, 8], [6, 9, 5]]
+      [9, 4, 8] [13, 14, 9],
+    jsonPairwiseWitnessCase "nonpos_dot_fast_pass" 10 10 3 10 100 1
+      [[5, 0], [-5, 0], [0, 5]]
+      [[15, 10], [5, 10], [10, 15]]
+      [15, 10] [5, 10],
+    jsonPairwiseWitnessCase "pair_bound_violated_rejected" 10 10 4 20 10 500
+      [[4, 3], [3, 4]]
+      [[14, 13], [13, 14]]
+      [14, 13] [13, 14],
+    jsonPairwiseWitnessCase "length_mismatch_rejected" 10 10 2 50 4 1000
+      [[1, 0], [0, 1]]
+      [[11, 10]]
+      [11, 10] [10, 11],
+    jsonPairwiseWitnessCase "frame_witness_mismatch_rejected" 10 10 2 50 4 1000
+      [[1, 0], [0, 2]]
+      [[11, 10], [10, 11]]
+      [11, 10] [10, 11]
+  ]
   "{\n" ++
   "  \"schema\": \"constellation_core.golden_vectors.v1\",\n" ++
   "  \"lean_toolchain\": \"leanprover/lean4:v4.37.0\",\n" ++
@@ -409,7 +477,8 @@ private def buildPayload : String :=
   "  \"abstract_eqsat_cases\": [\n" ++ eqsatCases ++ "\n  ],\n" ++
   "  \"memlayout_cases\": [\n" ++ memlayoutCases ++ "\n  ],\n" ++
   "  \"consensus_cases\": [\n" ++ consensusCases ++ "\n  ],\n" ++
-  "  \"wirejson_cases\": [\n" ++ wirejsonCases ++ "\n  ]\n" ++
+  "  \"wirejson_cases\": [\n" ++ wirejsonCases ++ "\n  ],\n" ++
+  "  \"pairwise_witness_cases\": [\n" ++ pairwiseWitnessCases ++ "\n  ]\n" ++
   "}\n"
 
 def main : IO Unit := do
