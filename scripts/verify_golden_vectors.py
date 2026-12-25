@@ -51,7 +51,7 @@ def _py_path_safe(bs: list[int]) -> bool:
 
 
 def verify_payload(data: dict[str, Any]) -> dict[str, int]:
-    """Verify all 9 pillars (47 vectors) in golden_vectors.json; raise ValueError on mismatch."""
+    """Verify all 12 pillars (65 vectors) in golden_vectors.json; raise ValueError on mismatch."""
     if data.get("schema") != "constellation_core.golden_vectors.v1":
         raise ValueError(f"Unexpected schema: {data.get('schema')!r}")
     if data.get("lean_toolchain") != "leanprover/lean4:v4.37.0":
@@ -393,8 +393,18 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
     wirejson_cases = data.get("wirejson_cases", [])
     if len(wirejson_cases) < 6:
         raise ValueError(f"Expected >= 6 wirejson_cases, got {len(wirejson_cases)}")
+    exp_escaped_map = {
+        "be_roundtrip_standard": "hello",
+        "be_zero_boundary": "",
+        "be_max_boundary": "max",
+        "truncated_3bytes_rejected": "short",
+        "crlf_json_escaped": "line1\r\nline2",
+        "quotes_backslash_tab_escaped": 'a"b\\c\td',
+    }
+    seen_wj_names: set[str] = set()
     for case in wirejson_cases:
         name = str(case["name"])
+        seen_wj_names.add(name)
         v16 = int(case["v16"])
         v32 = int(case["v32"])
         v64 = int(case["v64"])
@@ -436,6 +446,15 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
             raise ValueError(f"WIREJSON_SHA256HEX_MISMATCH[{name}]: {case.get('sha256_hex')} != {exp_sha256_hex}")
         if case.get("all_lower_hex") is not True or case.get("no_raw_crlf") is not True:
             raise ValueError(f"WIREJSON_HYGIENE_MISMATCH[{name}]")
+        if name not in exp_escaped_map:
+            raise ValueError(f"WIREJSON_UNEXPECTED_CASE_NAME[{name}]")
+        if case.get("escaped_json") != exp_escaped_map[name]:
+            raise ValueError(
+                f"WIREJSON_ESCAPED_JSON_MISMATCH[{name}]: {case.get('escaped_json')!r} != {exp_escaped_map[name]!r}"
+            )
+    missing_wj = sorted(set(exp_escaped_map) - seen_wj_names)
+    if missing_wj:
+        raise ValueError(f"WIREJSON_MISSING_EXPECTED_CASES: {missing_wj}")
 
     # 11. PairwiseWitness differential verification against independent Python shifted-Nat oracle
     pw_cases = data.get("pairwise_witness_cases", [])

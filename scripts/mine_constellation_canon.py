@@ -194,6 +194,7 @@ CANON_PILLAR_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
             "obsstate",
             "obsinit",
             "obsstep",
+            "obsreachable",
             "obssys",
             "noviolation",
             "parityrow",
@@ -970,12 +971,23 @@ def propagate_taint(
 
 
 def classify_canon_pillar(short_name: str, canon_sig: str) -> str | None:
-    """Assign a clean cross-repo declaration class to one of the 6 ConstellationCore pillars."""
+    """Assign a clean cross-repo declaration class to one of the 12 ConstellationCore pillars.
+
+    Uses longest-matching-needle resolution (breaking ties by CANON_PILLAR_RULES order)
+    so specific needles (e.g., `sha256hex`, `digest256tohex`, `rendergoldenvectorsjson`,
+    `obsreachable`, `sign_ofint`) are never shadowed by shorter prefixes in earlier pillars.
+    """
     low_name = short_name.lower()
     low_sig = canon_sig.lower()
+    best_pillar: str | None = None
+    best_len = 0
     for pillar, needles in CANON_PILLAR_RULES:
-        if any(needle in low_name for needle in needles):
-            return pillar
+        for needle in needles:
+            if needle in low_name and len(needle) > best_len:
+                best_len = len(needle)
+                best_pillar = pillar
+    if best_pillar is not None:
+        return best_pillar
     if "ratq" in low_sig:
         return "ConstellationCore.RatQ"
     if "fin " in low_sig and ("sumfin" in low_sig or "dotint" in low_sig):
@@ -1561,10 +1573,10 @@ Binder-modulo alpha-normalized Lean 4 proof hypergraph (`arXiv:2611.29603`) and 
 ```bibtex
 @misc{{endres2026constellationcore,
   author       = {{Endres, Jordan D.}},
-  title        = {{ConstellationCore: {admitted_n}-Repo Pure-Init Lean 4.37.0 Shared Proof Canon, ByteSec Pillar, Offline Amalgamation and Binder-Modulo Proof Hypergraph}},
+  title        = {{ConstellationCore: {admitted_n}-Repo 12-Pillar Pure-Init Lean 4.37.0 Shared Proof Canon, Offline Amalgamation and Binder-Modulo Proof Hypergraph}},
   year         = {{2026}},
   version      = {{{CONSTELLATION_CORE_VERSION}}},
-  doi          = {{10.5281/zenodo.25484247}},
+  doi          = {{10.5281/zenodo.25448872}},
   url          = {{https://github.com/inSeas0n/constellation-core}}
 }}
 ```

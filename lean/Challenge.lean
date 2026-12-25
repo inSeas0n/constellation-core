@@ -55,7 +55,8 @@ example (b : Nat) : isPathSep b = decide (b = 47 ∨ b = 92) := rfl
 example (hasCL hasTE : Bool) : clTeExclusive hasCL hasTE = !(hasCL && hasTE) := rfl
 example (declared payload maxFrame : Nat) :
     frameBoundOk declared payload maxFrame = decide (declared ≤ maxFrame ∧ payload ≤ declared) := rfl
-example (a b : Sign) : Sign.join a b = Sign.join a b := rfl
+example : Sign.join .pos .unknown = .unknown := rfl
+example : Sign.join .pos .nonNeg = .nonNeg := rfl
 example (ctx : Nat → Sign) (t : ATerm) : evalSign ctx (.sq t) = Sign.sq (evalSign ctx t) := rfl
 example (ctx : Nat → Sign) (start : ATerm) : checkLeChain ctx start [] = true := rfl
 example {α : Type u} {β : Type v} (p : α → β → Bool) (x : α) (xs : List α) (y : β) (ys : List β) :
@@ -97,6 +98,13 @@ example (bs : List Nat) : sha256Hex bs = digest256ToHex (sha256Bytes bs) := rfl
 example (cs : List ClauseResult) :
     allClausesPass (ClauseResult.pass :: cs) = allClausesPass cs := rfl
 example (s : SlotSummary) : slotSummaryOk s = allClausesPass s.clauses := rfl
+example {S : Type u} (initCore : S → Prop) (viol : S → Bool) (st : ObsState S) :
+    obsInit initCore viol st = (initCore st.core ∧ st.violated = viol st.core) := rfl
+example {S : Type u} (rawStep : S → S → Prop) (viol : S → Bool) (st st' : ObsState S) :
+    obsStep rawStep viol st st' = (rawStep st.core st'.core ∧ st'.violated = (st.violated || viol st'.core)) := rfl
+example {S : Type u} (initCore : S → Prop) (rawStep : S → S → Prop) (viol : S → Bool) :
+    obsSys initCore rawStep viol = ⟨obsInit initCore viol, obsStep rawStep viol⟩ := rfl
+example {S : Type u} (st : ObsState S) : noViolation st = (st.violated = false) := rfl
 example (r : ParityRow) : parityRowOk r = (r.leanAccept == r.implAccept) := rfl
 
 /-! ## Pillar 1: `ConstellationCore.RatQ` (6 Flagship Theorems) -/
@@ -702,11 +710,12 @@ example (slots : List SlotSummary) (s : SlotSummary) (hs : s ∈ slots)
 
 example {S : Type u} {initCore : S → Prop} {cleanStep buggyStep : S → S → Prop} {viol : S → Bool}
     {s0 s1 : S}
+    (hinit : ∀ s, initCore s → viol s = false)
     (hclean : ∀ s s', cleanStep s s' → viol s' = false)
     (hi : initCore s0) (hbug : buggyStep s0 s1) (hviol : viol s1 = true) :
     (∀ st, Reachable (obsSys initCore cleanStep viol) st → noViolation st) ∧
     ¬ (∀ st, Reachable (obsSys initCore buggyStep viol) st → noViolation st) :=
-  BugCert.obsSys_clean_and_buggy_separate hclean hi hbug hviol
+  BugCert.obsSys_clean_and_buggy_separate hinit hclean hi hbug hviol
 
 example (rows : List ParityRow) :
     allParityMatch rows = true ↔ ∀ r, r ∈ rows → r.leanAccept = r.implAccept :=

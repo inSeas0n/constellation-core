@@ -16,8 +16,8 @@
   },
   "lean_repos_scanned": 81,
   "lean_files_scanned": 1904,
-  "total_declarations": 185860,
-  "clean_declarations": 185121,
+  "total_declarations": 185899,
+  "clean_declarations": 185160,
   "tainted_declarations": 739,
   "clean_taint_leaks": 0,
   "pillar_count": 12,
@@ -27,44 +27,44 @@
   "canon_mappings_exported": 519,
   "pillar_summary": {
     "ConstellationCore.RatQ": {
-      "mapped_classes": 149,
-      "positive_mdl_chars": 576768.14
+      "mapped_classes": 139,
+      "positive_mdl_chars": 549142.14
     },
     "ConstellationCore.LinAlg": {
-      "mapped_classes": 56,
-      "positive_mdl_chars": 320871.8
+      "mapped_classes": 64,
+      "positive_mdl_chars": 344391.51
     },
     "ConstellationCore.PairwiseWitness": {
       "mapped_classes": 38,
       "positive_mdl_chars": 120955.09
     },
     "ConstellationCore.BugCert": {
-      "mapped_classes": 5,
-      "positive_mdl_chars": 30325.92
+      "mapped_classes": 4,
+      "positive_mdl_chars": 29516.92
     },
     "ConstellationCore.CertComb": {
-      "mapped_classes": 38,
-      "positive_mdl_chars": 154315.33
+      "mapped_classes": 37,
+      "positive_mdl_chars": 153450.33
     },
     "ConstellationCore.Protocol": {
       "mapped_classes": 22,
       "positive_mdl_chars": 178591.88
     },
     "ConstellationCore.CryptoPrim": {
-      "mapped_classes": 36,
-      "positive_mdl_chars": 403612.9
+      "mapped_classes": 35,
+      "positive_mdl_chars": 403248.4
     },
     "ConstellationCore.WireJson": {
-      "mapped_classes": 50,
-      "positive_mdl_chars": 96159.84
+      "mapped_classes": 54,
+      "positive_mdl_chars": 99304.63
     },
     "ConstellationCore.ByteSec": {
       "mapped_classes": 31,
       "positive_mdl_chars": 218324.64
     },
     "ConstellationCore.AbstractEqSat": {
-      "mapped_classes": 24,
-      "positive_mdl_chars": 218423.83
+      "mapped_classes": 25,
+      "positive_mdl_chars": 221423.83
     },
     "ConstellationCore.MemLayout": {
       "mapped_classes": 29,
@@ -76,9 +76,9 @@
     }
   },
   "parquet_rows": {
-    "declarations": 185860,
+    "declarations": 185899,
     "equivalence_classes": 812,
-    "dependency_edges": 90804,
+    "dependency_edges": 91053,
     "canon_mappings": 519
   },
   "top_equivalence_classes": [
@@ -439,17 +439,17 @@
     "journal_mode": "delete",
     "triple_engine_parity_verified": true,
     "table_rows": {
-      "nodes": 185860,
+      "nodes": 185899,
       "equiv_classes": 812,
-      "edges": 90804,
+      "edges": 91053,
       "canon_mappings": 519,
-      "nodes_fts": 185860
+      "nodes_fts": 185899
     },
     "split_content_sha256": {
-      "declarations": "6ac85224178c8508cfb7ad9bacc2599994069dfa948794eb7297318c7fe5ea5f",
-      "equivalence_classes": "e4154405d80a1c33333e89f6c7c1d72487f697458a1dfa4f804aaa4d8858d52b",
-      "dependency_edges": "42972dcf0e52956cf83ca2f1be2ec61c7d2f87a568f36752cd0824ae4a486520",
-      "canon_mappings": "59b3d3c08719655431ff9a1eefbde0cf12dc47dae4f6547e06328804025ce1db"
+      "declarations": "52f1ecec0cc633ffcdd3cdb0aa435943f3aa7f6b5c3b22fb5e9d46188913d487",
+      "equivalence_classes": "0a007d545c278aa9f70139fde849ac2d9c676746823d6cfaacc9ef4e331470e3",
+      "dependency_edges": "4855a3d7607627817d2e08ed3632b301dfa49dce6a760a99818ed15cf99db4f4",
+      "canon_mappings": "2db14c12ef8cb251bb435a5feb22f4c8af869f852689e235acf1c920490127b5"
     },
     "fts5_queries": 20,
     "fts5_latency_gate_ms": 5.0,

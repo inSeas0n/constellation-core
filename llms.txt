@@ -3,13 +3,13 @@
 > Author: Jordan D. Endres (Independent Researcher, ORCID 0009-0007-1081-324X, https://jordanendres.com). AI assistance: Gemini 4 Neon xHigh. Independent research; not affiliated with Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.
 
 ## Verified Metrics
-- Lean 4.37.0 (`lake_dir = "lean"`): 12 pillars (`RatQ`, `LinAlg`, `CertComb`, `Protocol`, `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`, `WireJson`, `PairwiseWitness`, `BugCert`), 290 public theorems, axioms <= {propext} (172 `[]`, 118 `[propext]`, 0 `Classical.choice`/`Quot.sound`/`sorryAx`/`native_decide`/`grind`; `Consensus`: 30/30 `[]`; `BugCert`: 29/29 `[]`)
-- Palomar 5-kernel replay (`lean/Challenge.lean` + `Single`): 72 flagship (6/pillar) + 290 standalone (362 total) pass 5/5 kernels (`lean-kernel-challenge`, `leanchecker-paranoid`, `nanoda_bin`, `con-leche`, `con-ron`)
-- Amalgamation (`dist/ConstellationCoreSingle.lean` v1.6.0): 12-module drop-in (SHA-256 `f520e238...`), drift-guarded (`scripts/build_amalgamation.py --check --verify-compile`)
-- ReplayBench: 88.59% LOC cut across 12 tasks (223 vs. 1,955 LOC; gate >= 60%; `Bench12_BugCert`: 84.83%)
+- Lean 4.37.0 (`lake_dir = "lean"`): 12 pillars (`RatQ`, `LinAlg`, `CertComb`, `Protocol`, `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`, `WireJson`, `PairwiseWitness`, `BugCert`), 296 public theorems, axioms <= {propext} (178 `[]`, 118 `[propext]`, 0 `Classical.choice`/`Quot.sound`/`sorryAx`/`native_decide`/`grind`; `Consensus`: 30/30 `[]`; `BugCert`: 35/35 `[]`)
+- Palomar 5-kernel replay (`lean/Challenge.lean` + `Single`): 368 kernel replay checks (296 unique public + 72 flagship restatements, 6/pillar) pass 5/5 kernels (`lean-kernel-challenge`, `leanchecker-paranoid`, `nanoda_bin`, `con-leche`, `con-ron`)
+- Amalgamation (`dist/ConstellationCoreSingle.lean` v1.6.0): 12-module drop-in (SHA-256 `aa3d18ed...`), drift-guarded (`scripts/build_amalgamation.py --check --verify-compile`) & TempDir drop-in verified across 3 downstream repos
+- ReplayBench: 88.57% LOC cut across 12 tasks (224 vs. 1,959 LOC; gate >= 60%; `Bench12_BugCert`: 84.56%)
 - Golden vectors: 65 bit-exact vectors (6 `BugCert`, 6 `PairwiseWitness`, 6 `WireJson`+`sha256Hex`, 6 `Consensus`, 6 `MemLayout`, 6 `AbstractEqSat`, 5 `ByteSec`, 24 core) via `scripts/verify_golden_vectors.py`
-- 83-repo hypergraph: Law C4 (`>= 62` `SHIPPED_ZENODO`), 81/83 Lean repos, 1,904 files, 185,860 decls, 90,804 edges, 812 equiv classes, 519 canon maps (12 pillars), 0 taint leaks; out-of-repo SQLite FTS5
-- Controls & tests: 22/22 `lean/neg/` kernel refutations (`rc = 1`) + `TC1-TC19` pytest (22/22 pass)
+- 83-repo hypergraph: Law C4 (`>= 62` `SHIPPED_ZENODO`), 81/83 Lean repos, 1,904 files, 185,899 decls, 91,053 edges, 812 equiv classes, 519 canon maps (12 pillars), 0 taint leaks; out-of-repo SQLite FTS5
+- Controls & gates: 23/23 `lean/neg/` refutations (`rc = 1`), `beta_audit = 0.0000%`, `PASS_PREPUBLISH_READY`, `TC1-TC19` pytest
 
 ## Key Files
 - `lean/ConstellationCore/*.lean` & `lean/Challenge.lean`: 12-pillar canon & Palomar restatement

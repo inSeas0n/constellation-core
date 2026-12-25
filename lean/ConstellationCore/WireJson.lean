@@ -2,7 +2,7 @@
   ConstellationCore.WireJson — Pillar 10: Canonical Big-Endian Wire Codecs,
   Lowercase Hex Encoders & Deterministic Escape-Safe Golden-Vector JSON Emitters.
   Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero Quot.sound, zero sorryAx).
-  Axiom ceiling: strictly [] (0 axioms across all 26 public theorems).
+  Axiom ceiling: strictly <= {propext} (23 [], 10 [propext] across all 33 public theorems; 0 Quot.sound).
 -/
 import ConstellationCore.CertComb
 import ConstellationCore.CryptoPrim

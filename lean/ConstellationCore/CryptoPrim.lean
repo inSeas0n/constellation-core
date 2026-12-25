@@ -2,7 +2,7 @@
   ConstellationCore.CryptoPrim — Pillar 5: UInt32/UInt64 Overflow Guards, Multi-Limb
   Value Preservation & Executable Pure-Init SHA-256 (NIST FIPS 180-4).
   Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero sorryAx).
-  Axiom ceiling: strictly <= {propext, Quot.sound} (SHA-256 NIST proofs: literally []).
+  Axiom ceiling: strictly <= {propext} (5 [], 6 [propext]; sha256_empty_nist/sha256_abc_nist: [], sha256_448bit_nist: [propext]; 0 Quot.sound).
 -/
 
 namespace ConstellationCore.CryptoPrim

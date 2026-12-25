@@ -9,18 +9,18 @@ project:
     CryptoPrim, ByteSec, AbstractEqSat [arXiv:2612.00698], MemLayout, Consensus, WireJson
     [incl. sha256Hex NIST hex bridge], PairwiseWitness, BugCert [constructive disproof,
     ClauseResult/SlotSummary, symmetric TransSys violation observers & ParityRow combinators];
-    290 audited public theorems in lean/VerifyAxioms.lean, 72 flagship theorems restated and
+    296 audited public theorems in lean/VerifyAxioms.lean, 72 flagship theorems restated and
     axiom-pinned in lean/Challenge.lean, 0 sorryAx, 0 native_decide, 0 Lean.ofReduceBool, 0
-    grind). Axioms are strictly within {propext} (172 of 290 public theorems, 30 of 30
-    Consensus theorems, 23 of 33 WireJson theorems, 27 of 35 PairwiseWitness theorems, 29 of
-    29 BugCert theorems, and 39 of 72 flagship theorems are literally zero-axiom). Paired with
+    grind). Axioms are strictly within {propext} (178 of 296 public theorems, 30 of 30
+    Consensus theorems, 23 of 33 WireJson theorems, 27 of 35 PairwiseWitness theorems, 35 of
+    35 BugCert theorems, and 39 of 72 flagship theorems are literally zero-axiom). Paired with
     a deterministic zero-network 12-module single-file amalgamation
     (dist/ConstellationCoreSingle.lean), 65 bit-exact differential golden vectors checked
     against fractions.Fraction, NIST FIPS 180-4 hashlib.sha256, ASCII ByteSec, AbstractEqSat
     Sign/preorder, MemLayout alignment/shape/block/mmap, Consensus Raft/MVCC/Lease/RBAC,
     WireJson BE/hex/sha256Hex/JSON, PairwiseWitness shifted-Nat, and BugCert clause/slot/parity
-    oracles, 12 ReplayBench consumer proofs achieving 88.59% LOC reduction (223 vs. 1,955 LOC),
-    22 failing kernel negative controls (lean/neg/), an allowlisted 83-repo SHIPPED_ZENODO
+    oracles, 12 ReplayBench consumer proofs achieving 88.57% LOC reduction (224 vs. 1,959 LOC),
+    23 failing kernel negative controls (lean/neg/), an allowlisted 83-repo SHIPPED_ZENODO
     binder-modulo proof hypergraph miner (arXiv:2611.29603), and a portable out-of-repo
     SQLite + FTS5 proof graph.
   authors:
@@ -50,12 +50,14 @@ sources:
       - "Nada Amin"
     id: "https://arxiv.org/abs/2611.29603"
     type: "preprint"
-    location: "Binder-modulo equivalence hashing architecture adapted to 62-repo Pure-Init canon mining"
+    location: "Binder-modulo equivalence hashing architecture adapted to 83-repo Pure-Init canon mining"
     relationship: "background"
     note: "Grounding for scripts/mine_constellation_canon.py canonical signature hashing."
   - title: "Equality Saturation as an Abstract Interpretation"
     authors:
-      - "arXiv:2612.00698 Authors"
+      - "Russel Arbore"
+      - "Alvin Cheung"
+      - "Max Willsey"
     id: "https://arxiv.org/abs/2612.00698"
     type: "preprint"
     location: "Flow-sensitive abstract-interpretation equality saturation & preorder e-graph lifting"
@@ -68,7 +70,7 @@ related_formalizations:
     note: >-
       Structural alignment with the Palomar minimal-import Challenge.lean, formalization.yaml
       (v0.4), and comparator.json verification convention (arXiv:2611.21749); mathematically
-      independent 9-pillar Pure-Init Lean 4.37.0 shared proof library with zero Mathlib and
+      independent 12-pillar Pure-Init Lean 4.37.0 shared proof library with zero Mathlib and
       zero Classical.choice.
 
 automation:
@@ -77,7 +79,7 @@ automation:
       models:
         - "Gemini 4 Neon xHigh"
       framework: "Antigravity"
-      tool_setup: "Pure-Init Lean 4.37.0 Lake build, #guard_msgs exact axiom pinning (0 Classical.choice, 0 Quot.sound), 16/16 kernel negative controls, 9-module standalone amalgamation compile, 47 differential golden vectors, and agy-verify 5-kernel replay"
+      tool_setup: "Pure-Init Lean 4.37.0 Lake build, #guard_msgs exact axiom pinning (0 Classical.choice, 0 Quot.sound), 23/23 kernel negative controls, 12-module standalone amalgamation compile, 65 differential golden vectors, and agy-verify 5-kernel replay"
       cost:
         hardware: "CPU-only Lean 4.37.0 verification (0 B GPU)"
   notes: >-
@@ -96,9 +98,9 @@ status:
     ByteSec, AbstractEqSat, MemLayout, Consensus, WireJson, PairwiseWitness, BugCert), umbrella
     ConstellationCore.lean, Challenge.lean (72 curated flagship theorems with exact #guard_msgs
     axiom pinning strictly <= {propext}, zero Classical.choice, zero Quot.sound), VerifyAxioms.lean
-    (all 290 public theorems), EmitGoldenVectors.lean (65 golden vectors), 12 ReplayBench consumer
-    proofs + 12 inline baselines (88.59% LOC reduction), standalone dist/ConstellationCoreSingle.lean
-    v1.6.0, and 22 failing negative controls (lean/neg/).
+    (all 296 public theorems), EmitGoldenVectors.lean (65 golden vectors), 12 ReplayBench consumer
+    proofs + 12 inline baselines (88.57% LOC reduction), standalone dist/ConstellationCoreSingle.lean
+    v1.6.0, and 23 failing negative controls (lean/neg/).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:

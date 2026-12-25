@@ -19,8 +19,8 @@ structure ObsState (S : Type) where
   core : S
   violated : Bool
 
-def obsInit {S : Type} (initCore : S → Prop) : ObsState S → Prop :=
-  fun st => initCore st.core ∧ st.violated = false
+def obsInit {S : Type} (initCore : S → Prop) (viol : S → Bool) : ObsState S → Prop :=
+  fun st => initCore st.core ∧ st.violated = viol st.core
 
 def obsStep {S : Type} (rawStep : S → S → Prop) (viol : S → Bool) :
     ObsState S → ObsState S → Prop :=
@@ -28,7 +28,7 @@ def obsStep {S : Type} (rawStep : S → S → Prop) (viol : S → Bool) :
 
 def obsSys {S : Type} (initCore : S → Prop) (rawStep : S → S → Prop) (viol : S → Bool) :
     TransSys (ObsState S) :=
-  ⟨obsInit initCore, obsStep rawStep viol⟩
+  ⟨obsInit initCore viol, obsStep rawStep viol⟩
 
 def noViolation {S : Type} (st : ObsState S) : Prop :=
   st.violated = false
@@ -141,6 +141,7 @@ private theorem countParityMatches_eq_length (rows : List ParityRow)
 theorem baseline_bugcert_campaign_guard
     {S : Type} (initCore : S → Prop) (cleanStep buggyStep : S → S → Prop) (viol : S → Bool)
     (s0 s1 : S) (slots : List SlotSummary) (rows : List ParityRow)
+    (hInitClean : ∀ s, initCore s → viol s = false)
     (hClean : ∀ s s', cleanStep s s' → viol s' = false)
     (hInit : initCore s0) (hBug : buggyStep s0 s1) (hViol : viol s1 = true)
     (hSlots : allSlotsPass slots = true)
@@ -153,20 +154,23 @@ theorem baseline_bugcert_campaign_guard
   refine ⟨?_, ?_, ?_, ?_, countParityMatches_eq_length rows hParity⟩
   · intro st hr
     induction hr with
-    | init hi => exact hi.2
+    | init hi =>
+      show _ = false
+      rw [hi.2]
+      exact hInitClean _ hi.1
     | step _ hstep ih =>
       show _ = false
       rw [hstep.2, ih, hClean _ _ hstep.1]
       rfl
   · intro hall
-    let st0 : ObsState S := ⟨s0, false⟩
+    let st0 : ObsState S := ⟨s0, viol s0⟩
     let st1 : ObsState S := ⟨s1, true⟩
     have hr0 : Reachable (obsSys initCore buggyStep viol) st0 := Reachable.init ⟨hInit, rfl⟩
     have hobs : obsStep buggyStep viol st0 st1 := by
       refine ⟨hBug, ?_⟩
-      show true = (false || viol s1)
+      show true = (viol s0 || viol s1)
       rw [hViol]
-      rfl
+      cases viol s0 <;> rfl
     have hsafe : st1.violated = false := hall st1 (Reachable.step hr0 hobs)
     exact Bool.noConfusion hsafe
   · intro s hs c hc

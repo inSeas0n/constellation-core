@@ -18,7 +18,7 @@
 
 ## Architecture & Trust Boundary
 
-`ConstellationCore` consolidates recurring Pure-`Init` proof infrastructure distilled across 83 `SHIPPED_ZENODO` repos (`81` Lean-bearing, `1,904` `.lean` files, `185,860` declarations) into one zero-Mathlib, zero-`Classical.choice` Lean `4.37.0` package (`"lake_dir": "lean"`):
+`ConstellationCore` consolidates recurring Pure-`Init` proof infrastructure distilled across 83 `SHIPPED_ZENODO` repos (`81` Lean-bearing, `1,904` `.lean` files, `185,899` declarations) into one zero-Mathlib, zero-`Classical.choice` Lean `4.37.0` package (`"lake_dir": "lean"`):
 
 | Pillar | Module | Core Definitions & Certified Results | Axioms |
 | :--- | :--- | :--- | :--- |
@@ -33,17 +33,17 @@
 | **9. Distributed Consensus** | `ConstellationCore.Consensus` | Raft `VoteRecord`/`election_safety`/`quorumCheck_sound` (via `Protocol.quorum_intersection`), `LogValid`/`log_matching_prefix`, `LogPos`/`logUpToDate`, `commit_mono_no_rollback`, MVCC `RevPair`/`compactionAdmit`/`compaction_rejects_stale`, `LeaseState`/`lease_expired_after_ttl`, RBAC `KeyRange`/`rangeSubsumes_sound`/`range_empty_reject` (`30` thms) | `[]` (`30/30` zero-axiom) |
 | **10. Wire & JSON Serialization** | `ConstellationCore.WireJson` | Big-endian `writeBE16/32/64` & `readBE16/32/64` round-trips/short-buffer `none`, `wireSliceBE32Valid_sound`, `hexDigit_injective`, `byteToHexChars_length`, `u32ToHexChars_length/allLowerHex`, `bytesToHexChars_length/append/allLowerHex`, `digest256ToHex`/`sha256Hex` (64-char lowercase + NIST `""`/`"abc"` proofs), `jBoolChars_injective`, `escapeJsonChars_noRawCrLf`, `jNatList_nil` (`33` thms) | `<= {propext}` (`23` `[]`, `10` `[propext]`) |
 | **11. Pairwise Witness Certs** | `ConstellationCore.PairwiseWitness` | Strict upper-triangular `checkNatPairRow`/`checkAllNatPairs` (`sound`/`complete`/`iff`/`append_cons`/`sublist`/`mono`), paired `checkAllValid` (`length`/`sound`/`iff`/`append`), one-shot `checkWitnessCert`/`witness_valid_and_pairs_sound`/`witness_pairwise_lift`, shifted-Nat `dotShiftedInt_shift_identity`/`natPairBound_of_shifted_check`/`shiftedDot_bound_sound`/`shiftedDot_linear_lt_sound` (`35` thms) | `<= {propext}` (`27` `[]`, `8` `[propext]`) |
-| **12. Bug-Injection & Parity Certs** | `ConstellationCore.BugCert` | Constructive `not_forall_of_counterexample`/`buggy_not_safe_of_bool`/`disproof_forall_bool`/`nonvacuous_separates`/`nonvacuous_of_witness_pair`, multi-clause `ClauseResult`/`allClausesPass_iff`/`firstFailCode`/`SlotSummary`/`allSlotsPass`, symmetric `Protocol.TransSys` `ObsState`/`obsSys_clean_and_buggy_separate`, differential `ParityRow`/`allParityMatch_iff`/`countParityMatches` (`29` thms) | `[]` (`29/29` zero-axiom) |
+| **12. Bug-Injection & Parity Certs** | `ConstellationCore.BugCert` | Constructive `not_forall_of_counterexample`/`buggy_not_safe_of_bool`/`disproof_forall_bool`/`nonvacuous_separates`/`nonvacuous_of_witness_pair`, multi-clause `ClauseResult`/`clausePassed_eq_true_iff`/`allClausesPass_iff`/`firstFailCode_some_mem`/`firstFailCode_none_iff`/`SlotSummary`/`allSlotsPass_iff`, symmetric `Protocol.TransSys` `ObsState`/`obsInit`/`obsSys_buggy_refutes_safe_of_reach`/`obsSys_clean_and_buggy_separate`, differential `ParityRow`/`allParityMatch_iff`/`countParityMatches` (`35` thms) | `[]` (`35/35` zero-axiom) |
 
 ## Verification Receipts
 
-- **Axiom Ceiling (`lean/VerifyAxioms.lean`):** All **290 / 290** public theorems depend strictly on `<= {propext}` (`172` zero-axiom, `118` `[propext]`, **0 `Classical.choice`**, **0 `Quot.sound`**, **0 `sorryAx`**, **0 `native_decide`**, **0 `Lean.ofReduceBool`**, **0 `grind`**; `Consensus`: `30/30` `[]`; `WireJson`: `23` `[]` + `10` `[propext]`; `PairwiseWitness`: `27` `[]` + `8` `[propext]`; `BugCert`: `29/29` `[]`).
-- **Palomar 5/5 Multi-Kernel Replay (`lean/Challenge.lean` + `dist/ConstellationCoreSingle.lean`):** All **72** curated flagship theorems (`6`/pillar) plus **290** standalone theorems (`362` total) replay across **`lean-kernel-challenge`**, **`leanchecker-paranoid`**, **`nanoda_bin`**, **`con-leche`**, and **`con-ron`**.
-- **12-Module Amalgamation (`dist/ConstellationCoreSingle.lean`):** Topologically stitched (`RatQ -> ... -> PairwiseWitness -> BugCert`), SHA-256 `f520e238...`, verified via `scripts/build_amalgamation.py --check --verify-compile`.
+- **Axiom Ceiling (`lean/VerifyAxioms.lean`):** All **296 / 296** public theorems depend strictly on `<= {propext}` (`178` zero-axiom, `118` `[propext]`, **0 `Classical.choice`**, **0 `Quot.sound`**, **0 `sorryAx`**, **0 `native_decide`**, **0 `Lean.ofReduceBool`**, **0 `grind`**; `Consensus`: `30/30` `[]`; `WireJson`: `23` `[]` + `10` `[propext]`; `PairwiseWitness`: `27` `[]` + `8` `[propext]`; `BugCert`: `35/35` `[]`).
+- **Palomar 5/5 Multi-Kernel Replay (`lean/Challenge.lean` + `dist/ConstellationCoreSingle.lean`):** **368** kernel replay checks (**296** unique public theorems + **72** `Challenge.lean` flagship restatements, `6`/pillar) replay across **`lean-kernel-challenge`**, **`leanchecker-paranoid`**, **`nanoda_bin`**, **`con-leche`**, and **`con-ron`**.
+- **12-Module Amalgamation (`dist/ConstellationCoreSingle.lean`):** Topologically stitched (`RatQ -> ... -> PairwiseWitness -> BugCert`), SHA-256 `aa3d18ed...`, verified via `scripts/build_amalgamation.py --check --verify-compile` and drop-in `TemporaryDirectory()` `lake build` across `undici-codecert`, `hazardcert-frontier`, and `openssh-codecert` (`artifacts/downstream_compat_receipt.json`).
 - **Differential Refinement (`artifacts/golden_vectors.json`):** `65` golden vectors (`6` `BugCert` + `6` `PairwiseWitness` + `6` `WireJson` incl. `sha256Hex` + `6` `Consensus` + `6` `MemLayout` + `6` `AbstractEqSat` + `5` `ByteSec` + `24` core) verified bit-for-bit by `scripts/verify_golden_vectors.py`.
-- **Replay Compression (`lean/ReplayBench/`):** `12` consumer proofs achieve **`88.59%`** LOC cut (`223` vs. `1,955` LOC, gate `>= 60%`; `Bench12_BugCert`: `84.83%`).
-- **Negative Controls & Suite:** `22/22` kernel refutations (`lean/neg/neg_01..22_*.lean`, incl. `neg_21`/`neg_22` `BugCert` false clause pass & parity mismatch, `rc = 1`) + `TC1–TC19` offline `pytest`.
-- **83-Repo Hypergraph (`scripts/mine_constellation_canon.py`):** Enforces `Law C4` (`>= 62` `SHIPPED_ZENODO`; live `83` admitted / `81` Lean-bearing, `185,860` decls, `812` eq classes, `519` canon maps across all 12 pillars, `0` taint leaks) with out-of-repo SQLite FTS5 (`0` SQLite in git).
+- **Replay Compression (`lean/ReplayBench/`):** `12` consumer proofs achieve **`88.57%`** LOC cut (`224` vs. `1,959` LOC, gate `>= 60%`; `Bench12_BugCert`: `84.56%`).
+- **Negative Controls, Trust Boundary & Suite:** `23/23` kernel refutations (`lean/neg/neg_01..23_*.lean`, incl. `neg_21`–`neg_23` `BugCert` clause/parity/vacuous-separation refutations, `rc = 1`), `beta_audit = 0.0000%` (`PASS_BOUNDARY_WITHIN_BUDGET`), `PASS_PREPUBLISH_READY`, and `TC1–TC19` offline `pytest`.
+- **83-Repo Hypergraph (`scripts/mine_constellation_canon.py`):** Enforces `Law C4` (`>= 62` `SHIPPED_ZENODO`; live `83` admitted / `81` Lean-bearing, `185,899` decls, `812` eq classes, `519` canon maps across all 12 pillars, `0` taint leaks) with out-of-repo SQLite FTS5 (`0` SQLite in git).
 
 ## Quickstart
 
@@ -60,6 +60,13 @@ uv run python scripts/build_amalgamation.py --check --verify-compile
 uv run python -m pytest tests/test_constellation_core.py -v
 uv run ruff check scripts tests
 ```
+
+## References
+
+1. Leonardo de Moura and Sebastian Ullrich. *The Lean 4 Theorem Prover and Programming Language*. CADE 28, Lecture Notes in Computer Science, vol. 12699, pp. 625–635, 2021. DOI: `10.1007/978-3-030-79876-5_37`.
+2. National Institute of Standards and Technology (NIST). *Secure Hash Standard (SHS)*. Federal Information Processing Standards Publication FIPS 180-4, August 2015. DOI: `10.6028/NIST.FIPS.180-4`.
+3. Samuel Leßmann, Simon Henniger, Gabriel Poesia, and Nada Amin. *Hashing Theorems Modulo Rewrites and Binder Permutation Enables Equivalence Search over 200k Mathlib Theorems*. arXiv preprint arXiv:2611.29603, 2026. https://arxiv.org/abs/2611.29603.
+4. Russel Arbore, Alvin Cheung, and Max Willsey. *Equality Saturation as an Abstract Interpretation*. arXiv preprint arXiv:2612.00698, 2026. https://arxiv.org/abs/2612.00698.
 
 ## Attribution, License & Affiliation Disclaimer
 

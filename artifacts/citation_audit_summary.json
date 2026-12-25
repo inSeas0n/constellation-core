@@ -1,0 +1,62 @@
+{
+  "schema_version": "constellation-core-citation-audit-summary-v1",
+  "manuscript": "README.md",
+  "ok": true,
+  "status": "PASS_ALL_CITATIONS_VERIFIED",
+  "total_references": 4,
+  "verified_references": 4,
+  "correct_count": 4,
+  "minor_inconsistency": 0,
+  "major_inconsistency": 0,
+  "fabricated_references": 0,
+  "unresolved_count": 0,
+  "skipped_count": 0,
+  "matched_sources": {
+    "openalex_crossref": 3,
+    "web_search": 1
+  },
+  "fulltext_fact_check": {
+    "fulltext_matched": 1,
+    "claims_checked_total": 7,
+    "claims_supported": 1,
+    "claims_inconclusive": 0,
+    "claims_no_fulltext": 6
+  },
+  "references": [
+    {
+      "ref_id": "ref-1",
+      "citation": "de Moura & Ullrich (CADE 28, 2021)",
+      "doi": "10.1007/978-3-030-79876-5_37",
+      "openalex_id": "W3178506813",
+      "status": "CORRECT",
+      "matched_source": "openalex"
+    },
+    {
+      "ref_id": "ref-2",
+      "citation": "NIST FIPS 180-4 Secure Hash Standard (August 2015)",
+      "doi": "10.6028/NIST.FIPS.180-4",
+      "url": "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
+      "status": "CORRECT",
+      "matched_source": "web_search"
+    },
+    {
+      "ref_id": "ref-3",
+      "citation": "Leßmann, Henniger, Poesia & Amin (arXiv:2611.29603, 2026)",
+      "doi": "10.48550/arxiv.2611.29603",
+      "openalex_id": "W7239438537",
+      "arxiv_id": "2611.29603",
+      "status": "CORRECT",
+      "matched_source": "openalex"
+    },
+    {
+      "ref_id": "ref-4",
+      "citation": "Arbore, Cheung & Willsey (arXiv:2612.00698, 2026)",
+      "doi": "10.48550/arxiv.2612.00698",
+      "openalex_id": "W7242030340",
+      "arxiv_id": "2612.00698",
+      "status": "CORRECT",
+      "matched_source": "openalex",
+      "fulltext_source": "arxiv"
+    }
+  ]
+}

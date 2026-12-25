@@ -179,7 +179,7 @@ def test_hn4_binder_modulo_equivalence_and_non_collision() -> None:
 
 
 def test_hn5_amalgamation_drift_rejection(tmp_path: Path) -> None:
-    """TC5 (HN5): Mutating 1 byte of any of the 9 modules causes build_amalgamation --check to fail closed."""
+    """TC5 (HN5): Mutating 1 byte of any of the 12 modules causes build_amalgamation --check to fail closed."""
     tmp_core = tmp_path / "lean" / "ConstellationCore"
     tmp_dist = tmp_path / "dist"
     shutil.copytree(LEAN_DIR / "ConstellationCore", tmp_core)
@@ -189,16 +189,7 @@ def test_hn5_amalgamation_drift_rejection(tmp_path: Path) -> None:
     assert len(build_amalgamation.TOPO_MODULES) == 12
     assert build_amalgamation.main(["--root", str(tmp_path), "--check"]) == 0
 
-    for mod_name in (
-        "RatQ.lean",
-        "ByteSec.lean",
-        "AbstractEqSat.lean",
-        "MemLayout.lean",
-        "Consensus.lean",
-        "WireJson.lean",
-        "PairwiseWitness.lean",
-        "BugCert.lean",
-    ):
+    for mod_name in build_amalgamation.TOPO_MODULES:
         mod_path = tmp_core / mod_name
         orig = mod_path.read_bytes()
         mod_path.write_bytes(orig + b"\n")
@@ -267,12 +258,27 @@ def test_hn6_golden_vector_corruption_rejection(tmp_path: Path) -> None:
     bad_cons_path.write_text(json.dumps(bad_cons), encoding="utf-8")
     assert verify_golden_vectors.main(["--input", str(bad_cons_path)]) == 1
 
-    # Case G: corrupt 1 WireJson BE32 round-trip verdict (Pillar 10 hard-negative)
+    # Case G: corrupt 1 WireJson BE32 round-trip & sha256_hex verdict (Pillar 10 hard-negative)
     bad_wj = json.loads(json.dumps(payload))
     bad_wj["wirejson_cases"][0]["u32_hex"] = "00000000"
     bad_wj_path = tmp_path / "bad_wirejson.json"
     bad_wj_path.write_text(json.dumps(bad_wj), encoding="utf-8")
     assert verify_golden_vectors.main(["--input", str(bad_wj_path)]) == 1
+
+    bad_wj_sha = json.loads(json.dumps(payload))
+    h0 = bad_wj_sha["wirejson_cases"][0]["sha256_hex"]
+    bad_wj_sha["wirejson_cases"][0]["sha256_hex"] = ("0" if h0[0] != "0" else "1") + h0[1:]
+    bad_wj_sha_path = tmp_path / "bad_wirejson_sha.json"
+    bad_wj_sha_path.write_text(json.dumps(bad_wj_sha), encoding="utf-8")
+    assert verify_golden_vectors.main(["--input", str(bad_wj_sha_path)]) == 1
+
+    bad_wj_esc = json.loads(json.dumps(payload))
+    for c in bad_wj_esc["wirejson_cases"]:
+        if c["name"] == "crlf_json_escaped":
+            c["escaped_json"] = ""
+    bad_wj_esc_path = tmp_path / "bad_wirejson_esc.json"
+    bad_wj_esc_path.write_text(json.dumps(bad_wj_esc), encoding="utf-8")
+    assert verify_golden_vectors.main(["--input", str(bad_wj_esc_path)]) == 1
 
     # Case H: corrupt 1 PairwiseWitness certificate verdict (Pillar 11 hard-negative)
     bad_pw = json.loads(json.dumps(payload))
@@ -386,9 +392,8 @@ def test_hn7_parquet_roundtrip_and_hygiene(tmp_path: Path) -> None:
                     assert not SECRET_RE.search(val), f"Secret leak in {split}.{col_name}"
 
     for text_path in (
-        ARTIFACTS_DIR / "constellation_canon_catalog.json",
-        ARTIFACTS_DIR / "golden_vectors.json",
-        ARTIFACTS_DIR / "replay_compression_receipt.json",
+        *sorted(ARTIFACTS_DIR.glob("*.json")),
+        *sorted(ARTIFACTS_DIR.glob("*.md")),
         REPO_ROOT / "dist" / "ConstellationCoreSingle.lean",
         *extra_text_paths,
     ):
@@ -615,7 +620,7 @@ def test_tc11_live_out_of_repo_sqlite_and_bytesec_pillar() -> None:
 
 
 def test_tc12_layout_toolchain_amalgamation_and_axioms() -> None:
-    """TC12: 12-module v1.6.0 amalgamation standalone compile, 100% VerifyAxioms coverage (290 theorems)."""
+    """TC12: 12-module v1.6.0 amalgamation standalone compile, 100% VerifyAxioms coverage (296 theorems)."""
     assert not (REPO_ROOT / "lean-toolchain").exists()
     assert (LEAN_DIR / "lean-toolchain").read_text("utf-8").strip() == "leanprover/lean4:v4.37.0"
 
@@ -643,7 +648,7 @@ def test_tc12_layout_toolchain_amalgamation_and_axioms() -> None:
             fqn = f"ConstellationCore.{stem}.{m.group(1)}"
             assert f"#print axioms {fqn}" in verify_text, f"Missing from VerifyAxioms.lean: {fqn}"
             core_theorems += 1
-    assert core_theorems == 290
+    assert core_theorems == 296
 
 
 def test_miner_stop_file_fail_closed_rc3(tmp_path: Path) -> None:
@@ -669,7 +674,7 @@ def test_miner_stop_file_fail_closed_rc3(tmp_path: Path) -> None:
 
 
 def test_lean_verify_axioms_zero_classical_choice() -> None:
-    """Run VerifyAxioms.lean: 290/290 <= {propext}, Consensus 30/30 & BugCert 29/29 zero-axiom & 0 Quot.sound across zero-quot pillars."""
+    """Run VerifyAxioms.lean: 296/296 <= {propext}, Consensus 30/30 & BugCert 35/35 zero-axiom & 0 Quot.sound across all 12 pillars."""
     proc = subprocess.run(
         ["lake", "env", "lean", "-D", "warningAsError=true", "-D", "warn.sorry=true", "VerifyAxioms.lean"],
         cwd=LEAN_DIR,
@@ -680,7 +685,7 @@ def test_lean_verify_axioms_zero_classical_choice() -> None:
     )
     assert proc.returncode == 0, f"VerifyAxioms failed:\n{proc.stdout}\n{proc.stderr}"
     lines = [ln for ln in proc.stdout.splitlines() if "ConstellationCore." in ln]
-    assert len(lines) == 290
+    assert len(lines) == 296
     certcomb_lines = [ln for ln in lines if "ConstellationCore.CertComb." in ln]
     bytesec_lines = [ln for ln in lines if "ConstellationCore.ByteSec." in ln]
     eqsat_lines = [ln for ln in lines if "ConstellationCore.AbstractEqSat." in ln]
@@ -696,23 +701,14 @@ def test_lean_verify_axioms_zero_classical_choice() -> None:
     assert len(consensus_lines) == 30
     assert len(wirejson_lines) == 33
     assert len(pw_lines) == 35
-    assert len(bugcert_lines) == 29
+    assert len(bugcert_lines) == 35
+    assert len(lines) == 296
     for ln in lines:
         assert "Classical.choice" not in ln, f"Forbidden Classical.choice leak: {ln}"
+        assert "Quot.sound" not in ln, f"Forbidden Quot.sound leak: {ln}"
         assert "sorryAx" not in ln, f"Forbidden sorryAx leak: {ln}"
         assert "ofReduceBool" not in ln, f"Forbidden ofReduceBool leak: {ln}"
         assert "trustCompiler" not in ln, f"Forbidden trustCompiler leak: {ln}"
-    for ln in (
-        certcomb_lines
-        + bytesec_lines
-        + eqsat_lines
-        + memlayout_lines
-        + consensus_lines
-        + wirejson_lines
-        + pw_lines
-        + bugcert_lines
-    ):
-        assert "Quot.sound" not in ln, f"Forbidden Quot.sound in zero-quot pillars: {ln}"
     for ln in consensus_lines:
         assert "does not depend on any axioms" in ln, f"Non-zero axiom in Consensus: {ln}"
     for ln in bugcert_lines:
@@ -721,10 +717,10 @@ def test_lean_verify_axioms_zero_classical_choice() -> None:
     assert len(pw_zero) == 27
 
 
-def test_lean_neg_controls_genuine_kernel_refutations() -> None:
-    """All 22 lean/neg/neg_01..22_*.lean must exit rc=1 on genuine Lean kernel/axiom refutation."""
+def test_lean_neg_controls_genuine_kernel_refutations(tmp_path: Path) -> None:
+    """All 23 lean/neg/neg_01..23_*.lean + dynamic tmp_path sorry probe must exit rc=1 on genuine kernel refutation."""
     neg_files = sorted((LEAN_DIR / "neg").glob("neg_*.lean"))
-    assert len(neg_files) == 22
+    assert len(neg_files) == 23
     for neg_path in neg_files:
         proc = subprocess.run(
             ["lake", "env", "lean", "-D", "warningAsError=true", "-D", "warn.sorry=true", str(neg_path)],
@@ -744,6 +740,27 @@ def test_lean_neg_controls_genuine_kernel_refutations() -> None:
             or "#guard_msgs" in combined
             or "declaration uses `sorry`" in combined
         ), f"{neg_path.name} lacked genuine kernel refutation marker:\n{combined}"
+
+    # Dynamic sorry-rejection probe (keeps tracked repo strictly 0 literal sorry tokens for trust-audit boundary)
+    sorry_probe = tmp_path / "neg_sorry_dynamic.lean"
+    sorry_probe.write_text(
+        "import ConstellationCore\n"
+        "theorem neg_sorry_leak : ConstellationCore.RatQ.le "
+        "(ConstellationCore.RatQ.ofInt 2) (ConstellationCore.RatQ.ofInt 1) := by\n"
+        "  sorry\n",
+        encoding="utf-8",
+    )
+    proc_s = subprocess.run(
+        ["lake", "env", "lean", "-D", "warningAsError=true", "-D", "warn.sorry=true", str(sorry_probe)],
+        cwd=LEAN_DIR,
+        env=_lean_env(),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    combined_s = proc_s.stdout + "\n" + proc_s.stderr
+    assert proc_s.returncode == 1
+    assert "declaration uses `sorry`" in combined_s
 
 
 def test_tc13_abstract_eqsat_pillar_classification(tmp_path: Path) -> None:
@@ -1093,13 +1110,38 @@ def test_tc19_bugcert_and_sha256hex_exports_parity_and_classification(tmp_path: 
         "nonvacuous_separates",
         "allClausesPass_iff",
         "allSlotsPass_sound",
+        "allSlotsPass_iff",
         "obsSys_clean_safe",
+        "obsReachable_latch_mono",
         "allParityMatch_iff",
     ):
         assert (
             mine_constellation_canon.classify_canon_pillar(sym, ": Prop")
             == "ConstellationCore.BugCert"
-        )
+        ), f"Expected BugCert for {sym}"
+
+    # Longest-needle anti-shadowing invariants ([H2] regression lock)
+    for sym in (
+        "digest256ToHexChars",
+        "digest256ToHex",
+        "sha256HexChars",
+        "sha256Hex",
+        "sha256Hex_empty_nist",
+        "renderGoldenVectorsJson",
+    ):
+        assert (
+            mine_constellation_canon.classify_canon_pillar(sym, ": Prop")
+            == "ConstellationCore.WireJson"
+        ), f"Shadowed WireJson symbol: {sym}"
+    assert (
+        mine_constellation_canon.classify_canon_pillar("sign_ofInt", ": Prop")
+        == "ConstellationCore.AbstractEqSat"
+    )
+
+    # Version parity across pyproject.toml, uv.lock, AGENTS.md, and hero SVGs ([H1]/[M3] regression lock)
+    for rel in ("pyproject.toml", "uv.lock", "AGENTS.md", "assets/hero-light.svg", "assets/hero-dark.svg"):
+        txt = (REPO_ROOT / rel).read_text("utf-8")
+        assert "1.6.0" in txt, f"Version 1.6.0 missing from {rel}"
 
     repos_dir = tmp_path / "repos"
     for rname in ("codecert-alpha", "codecert-beta"):

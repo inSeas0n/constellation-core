@@ -4,19 +4,19 @@
   Axiom Ceiling: strictly <= {propext, Quot.sound} (ZERO Classical.choice, ZERO sorryAx)
   Author: Jordan D. Endres (Independent Researcher, Madison, WI; ORCID 0009-0007-1081-324X)
   License: MIT
-  sources_manifest_sha256: d223ef9cf044880308f2e66f91cf79beb92006fddd3b8c7563e643080688cca9
+  sources_manifest_sha256: f7873734aae8e97041dd9e545200a0e9b617562ea1d10e5f24204d290662f2f8
   source_sha256[lean/ConstellationCore/RatQ.lean]: 46d59ffe9d495e1af21f4cf90ce5a5a73b151626b59bdb14b413a33eaa5b795b
   source_sha256[lean/ConstellationCore/LinAlg.lean]: 1d812649403145a43fb50382ac3b50e34a2cb134c7c35d78107b331fa9d75b87
   source_sha256[lean/ConstellationCore/CertComb.lean]: 9104f497b502d1519e95ff243fbd993ef8a18f391b31b63bf79366134dcc49ce
   source_sha256[lean/ConstellationCore/Protocol.lean]: 2d7e0f52b7756870c0a2999ee96d8db4a5026ab349b7d9496e350d8a5c1112ab
-  source_sha256[lean/ConstellationCore/CryptoPrim.lean]: 7e820efdc25f03c0f32fe8b54868577960e60fa44c9c7a221c7e1ce24c59e756
+  source_sha256[lean/ConstellationCore/CryptoPrim.lean]: 19be69942b9f12ba0aecb8d8df9aff0c25e8760bc27f54b5865a2936b25d5b91
   source_sha256[lean/ConstellationCore/ByteSec.lean]: 1cd715a9e9df75ee5249dc197a718ef04a2ac45c2fcc46963daa321efc67a5eb
   source_sha256[lean/ConstellationCore/AbstractEqSat.lean]: 1a3c16ac2c596432d1faf7c2cf683b778f5d50b06cf53df3fe1c097e01d5abdd
   source_sha256[lean/ConstellationCore/MemLayout.lean]: ce0eb9d813cf07505390cd4d49114f8b81d3c6dddb280fdbdd66209df53214af
   source_sha256[lean/ConstellationCore/Consensus.lean]: fe3fb1926f1f4c96d698e40a0430a8d81d322bc9a1e004507d0f7e86291507be
-  source_sha256[lean/ConstellationCore/WireJson.lean]: d9068da44f9297d3d27ac788b81fbee3bd37d0f95b56465cc5a74555e06090c2
+  source_sha256[lean/ConstellationCore/WireJson.lean]: 4684286f29a8e8038ab3702f028004b9a0023368903a2858d994202b54766277
   source_sha256[lean/ConstellationCore/PairwiseWitness.lean]: 97b2299c16f1ed667ed8977ccada0b50ca8f6bce1ca8b9c90e81223bb4e3c345
-  source_sha256[lean/ConstellationCore/BugCert.lean]: ef22fa6bed3331410ee4024806387a7dea6f58925ebd25582deeb99966792740
+  source_sha256[lean/ConstellationCore/BugCert.lean]: 994ce6c138e3fa751de0292fbd809c6989b25a3c5f0d3b35e0a88b71fd392178
   Generated deterministically by scripts/build_amalgamation.py — DO NOT EDIT BY HAND.
 -/
 
@@ -1140,13 +1140,13 @@ end ConstellationCore.Protocol
 
 -- ============================================================================
 -- BEGIN AMALGAMATED MODULE: ConstellationCore.CryptoPrim (lean/ConstellationCore/CryptoPrim.lean)
--- sha256: 7e820efdc25f03c0f32fe8b54868577960e60fa44c9c7a221c7e1ce24c59e756
+-- sha256: 19be69942b9f12ba0aecb8d8df9aff0c25e8760bc27f54b5865a2936b25d5b91
 -- ============================================================================
 /-
   ConstellationCore.CryptoPrim — Pillar 5: UInt32/UInt64 Overflow Guards, Multi-Limb
   Value Preservation & Executable Pure-Init SHA-256 (NIST FIPS 180-4).
   Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero sorryAx).
-  Axiom ceiling: strictly <= {propext, Quot.sound} (SHA-256 NIST proofs: literally []).
+  Axiom ceiling: strictly <= {propext} (5 [], 6 [propext]; sha256_empty_nist/sha256_abc_nist: [], sha256_448bit_nist: [propext]; 0 Quot.sound).
 -/
 
 namespace ConstellationCore.CryptoPrim
@@ -4081,13 +4081,13 @@ end ConstellationCore.Consensus
 
 -- ============================================================================
 -- BEGIN AMALGAMATED MODULE: ConstellationCore.WireJson (lean/ConstellationCore/WireJson.lean)
--- sha256: d9068da44f9297d3d27ac788b81fbee3bd37d0f95b56465cc5a74555e06090c2
+-- sha256: 4684286f29a8e8038ab3702f028004b9a0023368903a2858d994202b54766277
 -- ============================================================================
 /-
   ConstellationCore.WireJson — Pillar 10: Canonical Big-Endian Wire Codecs,
   Lowercase Hex Encoders & Deterministic Escape-Safe Golden-Vector JSON Emitters.
   Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero Quot.sound, zero sorryAx).
-  Axiom ceiling: strictly [] (0 axioms across all 26 public theorems).
+  Axiom ceiling: strictly <= {propext} (23 [], 10 [propext] across all 33 public theorems; 0 Quot.sound).
 -/
 
 namespace ConstellationCore.WireJson
@@ -5108,7 +5108,7 @@ end ConstellationCore.PairwiseWitness
 
 -- ============================================================================
 -- BEGIN AMALGAMATED MODULE: ConstellationCore.BugCert (lean/ConstellationCore/BugCert.lean)
--- sha256: ef22fa6bed3331410ee4024806387a7dea6f58925ebd25582deeb99966792740
+-- sha256: 994ce6c138e3fa751de0292fbd809c6989b25a3c5f0d3b35e0a88b71fd392178
 -- ============================================================================
 /-
   ConstellationCore.BugCert — Pillar 12: Constructive Bug-Injection Disproof,
@@ -5187,11 +5187,17 @@ def clausePassed : ClauseResult → Bool
   | .pass => true
   | .fail _ => false
 
-/-- A multi-clause witness passes iff every clause returns `.pass`. -/
+theorem clausePassed_eq_true_iff (c : ClauseResult) :
+    clausePassed c = true ↔ c = ClauseResult.pass := by
+  cases c with
+  | pass => exact ⟨fun _ => rfl, fun _ => rfl⟩
+  | fail _ => exact ⟨fun h => False.elim (Bool.noConfusion h), fun h => False.elim (ClauseResult.noConfusion h)⟩
+
+/-- A multi-clause witness passes iff every clause returns `.pass` (vacuously `true` on `[]`;
+    callers requiring at least one executed clause should pair with `cs ≠ []`). -/
 def allClausesPass : List ClauseResult → Bool
   | [] => true
-  | .pass :: rest => allClausesPass rest
-  | .fail _ :: _ => false
+  | c :: rest => clausePassed c && allClausesPass rest
 
 /-- Extract the first failing clause code, or `none` if all clauses passed. -/
 def firstFailCode : List ClauseResult → Option Nat
@@ -5209,7 +5215,8 @@ deriving DecidableEq, Repr
 def slotSummaryOk (s : SlotSummary) : Bool :=
   allClausesPass s.clauses
 
-/-- Executable pass/fail predicate across all slots in a campaign. -/
+/-- Executable pass/fail predicate across all slots in a campaign (vacuously `true` on `[]`;
+    callers requiring at least one executed slot should pair with `slots ≠ []`). -/
 def allSlotsPass (slots : List SlotSummary) : Bool :=
   checkAll slotSummaryOk slots
 
@@ -5281,6 +5288,31 @@ theorem firstFailCode_some_implies_false (cs : List ClauseResult) (code : Nat)
     | pass => exact ih h
     | fail _ => rfl
 
+theorem firstFailCode_some_mem (cs : List ClauseResult) (code : Nat)
+    (h : firstFailCode cs = some code) :
+    ClauseResult.fail code ∈ cs := by
+  induction cs with
+  | nil => cases h
+  | cons hd tl ih =>
+    cases hd with
+    | pass => exact List.Mem.tail _ (ih h)
+    | fail c =>
+      have hc : c = code := Option.some.inj h
+      rw [hc]
+      exact List.Mem.head tl
+
+theorem firstFailCode_none_iff (cs : List ClauseResult) :
+    firstFailCode cs = none ↔ allClausesPass cs = true := by
+  constructor
+  · induction cs with
+    | nil => intro _; rfl
+    | cons hd tl ih =>
+      intro h
+      cases hd with
+      | pass => exact ih h
+      | fail _ => cases h
+  · exact firstFailCode_none_of_pass cs
+
 theorem slotSummary_fail_of_clause_fail (s : SlotSummary) (code : Nat)
     (hm : ClauseResult.fail code ∈ s.clauses) :
     slotSummaryOk s = false :=
@@ -5292,6 +5324,15 @@ theorem allSlotsPass_sound (slots : List SlotSummary)
   intro s hs c hc
   have hsok : slotSummaryOk s = true := checkAll_sound slotSummaryOk slots h s hs
   exact allClausesPass_sound s.clauses hsok c hc
+
+theorem allSlotsPass_complete (slots : List SlotSummary)
+    (h : ∀ s, s ∈ slots → ∀ c, c ∈ s.clauses → c = ClauseResult.pass) :
+    allSlotsPass slots = true :=
+  checkAll_complete slotSummaryOk slots (fun s hs => allClausesPass_complete s.clauses (h s hs))
+
+theorem allSlotsPass_iff (slots : List SlotSummary) :
+    allSlotsPass slots = true ↔ ∀ s, s ∈ slots → ∀ c, c ∈ s.clauses → c = ClauseResult.pass :=
+  ⟨allSlotsPass_sound slots, allSlotsPass_complete slots⟩
 
 theorem allSlotsPass_false_of_slot_fail (slots : List SlotSummary)
     (s : SlotSummary) (hs : s ∈ slots)
@@ -5307,9 +5348,10 @@ structure ObsState (S : Type u) where
   core : S
   violated : Bool
 
-/-- Initial predicate for an observed transition system: core satisfies `initCore` and latch is clear. -/
-def obsInit {S : Type u} (initCore : S → Prop) : ObsState S → Prop :=
-  fun st => initCore st.core ∧ st.violated = false
+/-- Initial predicate for an observed transition system: `core` satisfies `initCore` and the
+    violation latch is initialized honestly from `viol st.core` (closing any initial-state blind spot). -/
+def obsInit {S : Type u} (initCore : S → Prop) (viol : S → Bool) : ObsState S → Prop :=
+  fun st => initCore st.core ∧ st.violated = viol st.core
 
 /-- Observed transition step: advances `core` via `rawStep` and monotonically latches `viol`. -/
 def obsStep {S : Type u} (rawStep : S → S → Prop) (viol : S → Bool) :
@@ -5319,7 +5361,7 @@ def obsStep {S : Type u} (rawStep : S → S → Prop) (viol : S → Bool) :
 /-- Canonical `Protocol.TransSys` parameterized by a shared violation observer `viol`. -/
 def obsSys {S : Type u} (initCore : S → Prop) (rawStep : S → S → Prop) (viol : S → Bool) :
     TransSys (ObsState S) :=
-  ⟨obsInit initCore, obsStep rawStep viol⟩
+  ⟨obsInit initCore viol, obsStep rawStep viol⟩
 
 /-- Safety property on an observed state: no violation has latched along the execution trace. -/
 def noViolation {S : Type u} (st : ObsState S) : Prop :=
@@ -5343,11 +5385,14 @@ theorem obsReachable_latch_mono {S : Type u}
 
 theorem obsSys_clean_safe {S : Type u}
     {initCore : S → Prop} {rawStep : S → S → Prop} {viol : S → Bool}
+    (hinit : ∀ s, initCore s → viol s = false)
     (hclean : ∀ s s', rawStep s s' → viol s' = false) :
     ∀ st, Reachable (obsSys initCore rawStep viol) st → noViolation st := by
   refine inv_holds_all_reachable (obsSys initCore rawStep viol) noViolation ⟨?_, ?_⟩
-  · intro st hinit
-    exact hinit.2
+  · intro st hst
+    show st.violated = false
+    rw [hst.2]
+    exact hinit st.core hst.1
   · intro st st' hinv hstep
     show st'.violated = false
     rw [hstep.2, hinv, hclean st.core st'.core hstep.1]
@@ -5359,28 +5404,48 @@ theorem obsSys_buggy_refutes_safe {S : Type u}
     (hi : initCore s0) (hstep : rawStep s0 s1) (hviol : viol s1 = true) :
     ¬ (∀ st, Reachable (obsSys initCore rawStep viol) st → noViolation st) := by
   intro hall
-  let st0 : ObsState S := ⟨s0, false⟩
+  let st0 : ObsState S := ⟨s0, viol s0⟩
   let st1 : ObsState S := ⟨s1, true⟩
   have hr0 : Reachable (obsSys initCore rawStep viol) st0 :=
     Reachable.init ⟨hi, rfl⟩
   have hobs : obsStep rawStep viol st0 st1 := by
     refine ⟨hstep, ?_⟩
-    show true = (false || viol s1)
+    show true = (viol s0 || viol s1)
     rw [hviol]
-    rfl
+    cases viol s0 <;> rfl
   have hr1 : Reachable (obsSys initCore rawStep viol) st1 :=
     Reachable.step hr0 hobs
   have hsafe : st1.violated = false := hall st1 hr1
   exact Bool.noConfusion hsafe
 
+/-- Multi-step counterexample refutation using `obsReachable_latch_mono`: once a violation
+    latches at any reachable state `st1`, any further reachable suffix `st2` also refutes safety. -/
+theorem obsSys_buggy_refutes_safe_of_reach {S : Type u}
+    {initCore : S → Prop} {rawStep : S → S → Prop} {viol : S → Bool}
+    {st1 st2 : ObsState S}
+    (hr1 : Reachable (obsSys initCore rawStep viol) st1)
+    (hv1 : st1.violated = true)
+    (hsuf : ReachableFrom (obsSys initCore rawStep viol) st1 st2) :
+    ¬ (∀ st, Reachable (obsSys initCore rawStep viol) st → noViolation st) := by
+  intro hall
+  have hr2 : Reachable (obsSys initCore rawStep viol) st2 := by
+    induction hsuf with
+    | refl => exact hr1
+    | step _ hstep ih => exact Reachable.step ih hstep
+  have hv2 : st2.violated = true := obsReachable_latch_mono hsuf hv1
+  have hsafe : st2.violated = false := hall st2 hr2
+  rw [hv2] at hsafe
+  exact Bool.noConfusion hsafe
+
 theorem obsSys_clean_and_buggy_separate {S : Type u}
     {initCore : S → Prop} {cleanStep buggyStep : S → S → Prop} {viol : S → Bool}
     {s0 s1 : S}
+    (hinit : ∀ s, initCore s → viol s = false)
     (hclean : ∀ s s', cleanStep s s' → viol s' = false)
     (hi : initCore s0) (hbug : buggyStep s0 s1) (hviol : viol s1 = true) :
     (∀ st, Reachable (obsSys initCore cleanStep viol) st → noViolation st) ∧
     ¬ (∀ st, Reachable (obsSys initCore buggyStep viol) st → noViolation st) :=
-  ⟨obsSys_clean_safe hclean, obsSys_buggy_refutes_safe hi hbug hviol⟩
+  ⟨obsSys_clean_safe hinit hclean, obsSys_buggy_refutes_safe hi hbug hviol⟩
 
 /-! ### 4. Differential Parity Witness Combinators (`ParityRow`) -/
 
@@ -5395,7 +5460,8 @@ deriving DecidableEq, Repr
 def parityRowOk (r : ParityRow) : Bool :=
   r.leanAccept == r.implAccept
 
-/-- Check that every row in a golden-vector differential parity table agrees. -/
+/-- Check that every row in a golden-vector differential parity table agrees (vacuously `true` on `[]`;
+    callers requiring at least one vector row should pair with `rows ≠ []`). -/
 def allParityMatch (rows : List ParityRow) : Bool :=
   checkAll parityRowOk rows
 

@@ -7,6 +7,6 @@ import ConstellationCore
 
 open ConstellationCore.BugCert
 
-theorem neg_bugcert_vacuous_separation :
+theorem neg_bugcert_parity_mismatch :
     allParityMatch [⟨0, true, true⟩, ⟨1, true, false⟩] = true := by
   decide

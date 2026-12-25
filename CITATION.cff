@@ -38,12 +38,12 @@ abstract: >-
   lifting, and shifted-Nat inner-product bound bridges], BugCert [constructive disproof,
   buggy_not_safe, nonvacuous separation, ClauseResult/SlotSummary aggregation, symmetric
   Protocol.TransSys violation-observer latches, and ParityRow differential parity combinators];
-  290 audited public theorems, 72 Challenge theorems) with zero Mathlib and zero
+  296 audited public theorems, 72 Challenge theorems) with zero Mathlib and zero
   Classical.choice (axioms strictly subset of {propext}; 0 Quot.sound; 0 sorryAx), paired with
   a deterministic zero-network 12-module single-file amalgamation
   (dist/ConstellationCoreSingle.lean), 65 bit-exact differential golden vectors, 12 ReplayBench
-  proofs achieving 88.59% LOC reduction, 22 failing kernel negative controls, an allowlisted
-  83-repo binder-modulo proof hypergraph miner (185,860 declarations, 812 equivalence classes,
+  proofs achieving 88.57% LOC reduction, 23 failing kernel negative controls, an allowlisted
+  83-repo binder-modulo proof hypergraph miner (185,899 declarations, 812 equivalence classes,
   519 canon mappings), and a deterministic out-of-repo SQLite + FTS5 proof graph. Independent
   Researcher, Madison, WI (company: null). Affiliation Disclaimer: This work is independent
   research by Jordan D. Endres and is not affiliated with, endorsed by, sponsored by, or
