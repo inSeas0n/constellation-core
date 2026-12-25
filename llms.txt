@@ -8,7 +8,7 @@
 - Amalgamation (`dist/ConstellationCoreSingle.lean` v1.6.0): 12-module drop-in (SHA-256 `aa3d18ed...`), drift-guarded (`scripts/build_amalgamation.py --check --verify-compile`) & TempDir drop-in verified across 3 downstream repos
 - ReplayBench: 88.57% LOC cut across 12 tasks (224 vs. 1,959 LOC; gate >= 60%; `Bench12_BugCert`: 84.56%)
 - Golden vectors: 65 bit-exact vectors (6 `BugCert`, 6 `PairwiseWitness`, 6 `WireJson`+`sha256Hex`, 6 `Consensus`, 6 `MemLayout`, 6 `AbstractEqSat`, 5 `ByteSec`, 24 core) via `scripts/verify_golden_vectors.py`
-- 83-repo hypergraph: Law C4 (`>= 62` `SHIPPED_ZENODO`), 81/83 Lean repos, 1,904 files, 185,899 decls, 91,053 edges, 812 equiv classes, 519 canon maps (12 pillars), 0 taint leaks; out-of-repo SQLite FTS5
+- 83-repo hypergraph: Law C4 (`>= 62` `SHIPPED_ZENODO`), 81/83 Lean repos, 1,904 files, 185,899 decls, 90,997 edges, 812 equiv classes, 520 canon maps (12 pillars), 0 taint leaks; out-of-repo SQLite FTS5
 - Controls & gates: 23/23 `lean/neg/` refutations (`rc = 1`), `beta_audit = 0.0000%`, `PASS_PREPUBLISH_READY`, `TC1-TC19` pytest
 
 ## Key Files

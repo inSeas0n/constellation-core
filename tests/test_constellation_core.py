@@ -1173,3 +1173,29 @@ def test_tc19_bugcert_and_sha256hex_exports_parity_and_classification(tmp_path: 
     )
     assert rc == 0
     assert summary["pillar_summary"]["ConstellationCore.BugCert"]["mapped_classes"] >= 2
+
+
+def test_strip_lean_comments_char_literals_and_escaped_quotes() -> None:
+    """Ensure Lean char literals (`'\"'`, `'\\\\'`) and escaped quotes (`\"\\\\\"`) never desync comment stripping."""
+    sample = (
+        "def esc : List Char := ['\\\\', '\"']\n"
+        "-- sorry import Mathlib native_decide\n"
+        "def slash : String := \"\\\\\"\n"
+        "/- nested /- sorry -/ native_decide -/\n"
+        "def x' (a' : Nat) : Nat := a' -- sorry\n"
+        "def keep : String := \"-- not a comment\"\n"
+    )
+    cleaned = mine_constellation_canon.strip_lean_comments(sample)
+    assert "sorry" not in cleaned
+    assert "Mathlib" not in cleaned
+    assert "native_decide" not in cleaned
+    assert "def x' (a' : Nat) : Nat := a'" in cleaned
+    assert '"-- not a comment"' in cleaned
+
+    for rel in ("lean/ConstellationCore/WireJson.lean", "dist/ConstellationCoreSingle.lean"):
+        src = (REPO_ROOT / rel).read_text("utf-8")
+        stripped = mine_constellation_canon.strip_lean_comments(src)
+        assert not mine_constellation_canon._TAINT_BODY_RE.search(stripped), (
+            f"False taint token remained after strip_lean_comments in {rel}"
+        )
+

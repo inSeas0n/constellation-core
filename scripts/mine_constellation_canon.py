@@ -532,15 +532,34 @@ def strip_lean_comments(text: str) -> str:
     in_str = False
     while i < n:
         ch = text[i]
-        if depth == 0 and ch == '"' and (i == 0 or text[i - 1] != "\\"):
-            in_str = not in_str
-            out.append(ch)
-            i += 1
-            continue
         if in_str:
+            if ch == "\\" and i + 1 < n:
+                out.append(text[i : i + 2])
+                i += 2
+                continue
+            out.append(ch)
+            if ch == '"':
+                in_str = False
+            i += 1
+            continue
+        if depth == 0 and ch == '"':
+            in_str = True
             out.append(ch)
             i += 1
             continue
+        if (
+            depth == 0
+            and ch == "'"
+            and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_'"))
+        ):
+            if i + 3 < n and text[i + 1] == "\\" and text[i + 3] == "'":
+                out.append(text[i : i + 4])
+                i += 4
+                continue
+            if i + 2 < n and text[i + 1] not in ("'", "\n", "\\") and text[i + 2] == "'":
+                out.append(text[i : i + 3])
+                i += 3
+                continue
         if depth == 0 and text[i : i + 2] == "--":
             while i < n and text[i] != "\n":
                 i += 1

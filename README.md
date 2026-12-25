@@ -43,7 +43,7 @@
 - **Differential Refinement (`artifacts/golden_vectors.json`):** `65` golden vectors (`6` `BugCert` + `6` `PairwiseWitness` + `6` `WireJson` incl. `sha256Hex` + `6` `Consensus` + `6` `MemLayout` + `6` `AbstractEqSat` + `5` `ByteSec` + `24` core) verified bit-for-bit by `scripts/verify_golden_vectors.py`.
 - **Replay Compression (`lean/ReplayBench/`):** `12` consumer proofs achieve **`88.57%`** LOC cut (`224` vs. `1,959` LOC, gate `>= 60%`; `Bench12_BugCert`: `84.56%`).
 - **Negative Controls, Trust Boundary & Suite:** `23/23` kernel refutations (`lean/neg/neg_01..23_*.lean`, incl. `neg_21`–`neg_23` `BugCert` clause/parity/vacuous-separation refutations, `rc = 1`), `beta_audit = 0.0000%` (`PASS_BOUNDARY_WITHIN_BUDGET`), `PASS_PREPUBLISH_READY`, and `TC1–TC19` offline `pytest`.
-- **83-Repo Hypergraph (`scripts/mine_constellation_canon.py`):** Enforces `Law C4` (`>= 62` `SHIPPED_ZENODO`; live `83` admitted / `81` Lean-bearing, `185,899` decls, `812` eq classes, `519` canon maps across all 12 pillars, `0` taint leaks) with out-of-repo SQLite FTS5 (`0` SQLite in git).
+- **83-Repo Hypergraph (`scripts/mine_constellation_canon.py`):** Enforces `Law C4` (`>= 62` `SHIPPED_ZENODO`; live `83` admitted / `81` Lean-bearing, `185,899` decls, `90,997` edges, `812` eq classes, `520` canon maps across all 12 pillars, `0` taint leaks) with out-of-repo SQLite FTS5 (`0` SQLite in git).
 
 ## Quickstart
 
