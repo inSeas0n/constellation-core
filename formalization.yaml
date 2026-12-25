@@ -5,26 +5,28 @@ project:
   name: "ConstellationCore: Pure-Init Lean 4.37.0 13-Pillar Shared Proof Canon, RatInterval, BugCert, PairwiseWitness, WireJson, Consensus, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
   description: >-
     Pure Init-only Lean 4 (v4.37.0, 0 Mathlib, 0 Classical.choice, 0 Quot.sound) shared proof
-    library across thirteen curated pillars (RatQ [incl. ofIntDen, mkQ, mkNorm, le_of_lt,
-    minQ/maxQ], LinAlg, CertComb [incl. checkAllZip], Protocol, CryptoPrim, ByteSec,
+    library across thirteen curated pillars (RatQ [incl. ofIntDen, mkQ, mkNorm, reduce/half/clip,
+    divPos order iff, constructive zero-axiom isqrtNat, SublinearGrowth hConst/hSqrtInt/hLog2Int,
+    le_of_lt, minQ/maxQ], LinAlg, CertComb [incl. checkAllZip], Protocol, CryptoPrim, ByteSec,
     AbstractEqSat [arXiv:2612.00698], MemLayout, Consensus, WireJson [incl. sha256Hex NIST
     hex bridge, boolJson/natListJson/jRow], PairwiseWitness [incl. checkOneNatPair_sound,
-    witness_count_of_check, witness_all_nonzero_of_check], BugCert [disproof, buggy_not_safe,
+    witness_count_of_check, witness_all_nonzero_of_check, checkAllValid_mono, witness_valid_all,
+    witness_pairs_nat_ok, witness_cert_valid_and_pairs_lift], BugCert [disproof, buggy_not_safe,
     nonvacuous, ClauseResult/SlotSummary, symmetric TransSys violation observers & ParityRow],
     and RatInterval [exact outward QInterval enclosures, add/neg/sub/widenPad/hull soundness,
-    width_nonneg & decidable containment]; 344 audited public theorems in lean/VerifyAxioms.lean,
-    78 flagship theorems restated and axiom-pinned in lean/Challenge.lean, 0 sorryAx, 0
-    native_decide, 0 Lean.ofReduceBool, 0 grind). Axioms are strictly within {propext} (188 of
-    344 public theorems, 30 of 30 Consensus theorems, 26 of 37 WireJson theorems, 31 of 39
-    PairwiseWitness theorems, 38 of 38 BugCert theorems, and 39 of 78 flagship theorems are
+    width_nonneg & decidable containment]; 368 audited public theorems in lean/VerifyAxioms.lean,
+    89 flagship theorems restated and axiom-pinned in lean/Challenge.lean, 0 sorryAx, 0
+    native_decide, 0 Lean.ofReduceBool, 0 grind). Axioms are strictly within {propext} (200 of
+    368 public theorems, 30 of 30 Consensus theorems, 26 of 37 WireJson theorems, 35 of 43
+    PairwiseWitness theorems, 38 of 38 BugCert theorems, and 45 of 89 flagship theorems are
     literally zero-axiom). Paired with a deterministic zero-network 13-module single-file
-    amalgamation (dist/ConstellationCoreSingle.lean), 71 bit-exact differential golden vectors
-    checked against fractions.Fraction, NIST FIPS 180-4 hashlib.sha256, ASCII ByteSec,
+    amalgamation (dist/ConstellationCoreSingle.lean), 75 bit-exact differential golden vectors
+    checked against fractions.Fraction, math.isqrt, NIST FIPS 180-4 hashlib.sha256, ASCII ByteSec,
     AbstractEqSat Sign/preorder, MemLayout alignment/shape/block/mmap, Consensus
     Raft/MVCC/Lease/RBAC, WireJson BE/hex/sha256Hex/JSON, PairwiseWitness shifted-Nat,
     BugCert clause/slot/parity, and RatInterval outward-interval oracles, 13 ReplayBench
-    consumer proofs achieving 88.45% LOC reduction (247 vs. 2,139 LOC), 25 failing kernel
-    negative controls (lean/neg/), an allowlisted 87-repo SHIPPED_ZENODO binder-modulo proof
+    consumer proofs achieving 88.45% LOC reduction (247 vs. 2,139 LOC), 27 failing kernel
+    negative controls (lean/neg/), an allowlisted 91-repo SHIPPED_ZENODO binder-modulo proof
     hypergraph miner (arXiv:2611.29603), and a portable out-of-repo SQLite + FTS5 proof graph.
   authors:
     - "Jordan D. Endres"
@@ -53,7 +55,7 @@ sources:
       - "Nada Amin"
     id: "https://arxiv.org/abs/2611.29603"
     type: "preprint"
-    location: "Binder-modulo equivalence hashing architecture adapted to 87-repo Pure-Init canon mining"
+    location: "Binder-modulo equivalence hashing architecture adapted to 91-repo Pure-Init canon mining"
     relationship: "background"
     note: "Grounding for scripts/mine_constellation_canon.py canonical signature hashing."
   - title: "Equality Saturation as an Abstract Interpretation"
@@ -82,7 +84,7 @@ automation:
       models:
         - "Gemini 4 Neon xHigh"
       framework: "Antigravity"
-      tool_setup: "Pure-Init Lean 4.37.0 Lake build, #guard_msgs exact axiom pinning (0 Classical.choice, 0 Quot.sound), 25/25 kernel negative controls, 13-module standalone amalgamation compile, 71 differential golden vectors, and agy-verify 5-kernel replay"
+      tool_setup: "Pure-Init Lean 4.37.0 Lake build, #guard_msgs exact axiom pinning (0 Classical.choice, 0 Quot.sound), 27/27 kernel negative controls, 13-module standalone amalgamation compile, 75 differential golden vectors, and agy-verify 5-kernel replay"
       cost:
         hardware: "CPU-only Lean 4.37.0 verification (0 B GPU)"
   notes: >-
@@ -99,11 +101,11 @@ status:
   scope: >-
     Covers 13 core Pure-Init Lean 4.37.0 modules (RatQ, LinAlg, CertComb, Protocol, CryptoPrim,
     ByteSec, AbstractEqSat, MemLayout, Consensus, WireJson, PairwiseWitness, BugCert,
-    RatInterval), umbrella ConstellationCore.lean, Challenge.lean (78 curated flagship theorems
+    RatInterval), umbrella ConstellationCore.lean, Challenge.lean (89 curated flagship theorems
     with exact #guard_msgs axiom pinning strictly <= {propext}, zero Classical.choice, zero
-    Quot.sound), VerifyAxioms.lean (all 344 public theorems), EmitGoldenVectors.lean (71 golden
+    Quot.sound), VerifyAxioms.lean (all 368 public theorems), EmitGoldenVectors.lean (75 golden
     vectors), 13 ReplayBench consumer proofs + 13 inline baselines (88.45% LOC reduction),
-    standalone dist/ConstellationCoreSingle.lean v1.7.0, and 25 failing negative controls
+    standalone dist/ConstellationCoreSingle.lean v1.8.0, and 27 failing negative controls
     (lean/neg/).
   sorry_count: 0
   sorry_in_definitions: 0
@@ -502,4 +504,59 @@ status:
       file: "lean/ConstellationCore/RatInterval.lean"
       sorry_count: 0
       axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.reduce_eqv"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.clip_eqv_self"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.divPos_le_iff"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.isqrtNat_mono"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.isqrtNat_sq_le"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.isqrtNat_lt_succ_sq"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.hSqrtInt_sublinear"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.hLog2Int_sublinear"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PairwiseWitness.witness_valid_all"
+      file: "lean/ConstellationCore/PairwiseWitness.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PairwiseWitness.witness_pairs_nat_ok"
+      file: "lean/ConstellationCore/PairwiseWitness.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PairwiseWitness.witness_cert_valid_and_pairs_lift"
+      file: "lean/ConstellationCore/PairwiseWitness.lean"
+      sorry_count: 0
+      axioms: []
       comparator_config: "comparator.json"

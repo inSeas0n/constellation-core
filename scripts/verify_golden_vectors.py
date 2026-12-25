@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import struct
 import sys
 from fractions import Fraction
@@ -51,7 +52,7 @@ def _py_path_safe(bs: list[int]) -> bool:
 
 
 def verify_payload(data: dict[str, Any]) -> dict[str, int]:
-    """Verify all 13 pillars (71 vectors) in golden_vectors.json; raise ValueError on mismatch."""
+    """Verify all 13 pillars + v1.8.0 bridges (75 vectors) in golden_vectors.json; raise ValueError on mismatch."""
     if data.get("schema") != "constellation_core.golden_vectors.v1":
         raise ValueError(f"Unexpected schema: {data.get('schema')!r}")
     if data.get("lean_toolchain") != "leanprover/lean4:v4.37.0":
@@ -601,6 +602,30 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
                     f"RATINTERVAL_BOOL_MISMATCH[{name}.{field}]: got {case.get(field)!r} != {expected_bool!r}"
                 )
 
+    # 14. v1.8.0 RatQ reduce/half/clip/isqrtNat differential verification
+    ratq_v18_cases = data.get("ratq_v18_cases", [])
+    if len(ratq_v18_cases) < 4:
+        raise ValueError(f"Expected >= 4 ratq_v18_cases, got {len(ratq_v18_cases)}")
+    for case in ratq_v18_cases:
+        name = str(case["name"])
+        fx = _to_fraction(case["x"], f"{name}.x")
+        flo = _to_fraction(case["lo"], f"{name}.lo")
+        fhi = _to_fraction(case["hi"], f"{name}.hi")
+        n_val = int(case["n"])
+        red_obj = case["reduce"]
+        fred = _to_fraction(red_obj, f"{name}.reduce")
+        if fred != fx or red_obj["num"] != fx.numerator or red_obj["den"] != fx.denominator:
+            raise ValueError(f"RATQ_V18_REDUCE_MISMATCH[{name}]: got {red_obj} != {fx.numerator}/{fx.denominator}")
+        fhalf = _to_fraction(case["half"], f"{name}.half")
+        if fhalf != fx / 2:
+            raise ValueError(f"RATQ_V18_HALF_MISMATCH[{name}]: got {fhalf} != {fx / 2}")
+        fclip = _to_fraction(case["clip"], f"{name}.clip")
+        exp_clip = min(fhi, max(flo, fx))
+        if fclip != exp_clip:
+            raise ValueError(f"RATQ_V18_CLIP_MISMATCH[{name}]: got {fclip} != {exp_clip}")
+        if int(case["isqrt"]) != math.isqrt(n_val):
+            raise ValueError(f"RATQ_V18_ISQRT_MISMATCH[{name}]: got {case['isqrt']} != {math.isqrt(n_val)}")
+
     return {
         "ratq_cases": len(ratq_cases),
         "linalg_cases": len(linalg_cases),
@@ -615,6 +640,7 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         "pairwise_witness_cases": len(pw_cases),
         "bugcert_cases": len(bugcert_cases),
         "ratinterval_cases": len(ratinterval_cases),
+        "ratq_v18_cases": len(ratq_v18_cases),
     }
 
 

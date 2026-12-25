@@ -1,7 +1,7 @@
 /-
   ConstellationCore.RatQ — Pillar 1: Division-Free Ordered Rationals & Int Inequalities
-  Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero sorryAx).
-  Axiom ceiling: strictly <= {propext, Quot.sound}.
+  Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero Quot.sound, zero sorryAx).
+  Axiom ceiling: strictly <= {propext}.
 -/
 
 namespace ConstellationCore
@@ -517,6 +517,373 @@ theorem right_le_maxQ (a b : RatQ) : le b (maxQ a b) := by
 
 theorem minQ_le_maxQ (a b : RatQ) : le (minQ a b) (maxQ a b) :=
   le_trans (minQ_le_left a b) (left_le_maxQ a b)
+
+/-! ### Constructive Reduction, Halving, Clipping, Division Order, `isqrtNat` & Sublinear Envelopes (`v1.8.0`) -/
+
+/-- Ergonomic GCD-normalizing wrapper over `mkNorm` preventing iterative denominator blowup. -/
+def reduce (a : RatQ) : RatQ := mkNorm a.num a.den
+
+theorem reduce_eqv (a : RatQ) : eqv (reduce a) a :=
+  mkNorm_eqv a.num a.den a.den_pos
+
+/-- Exact halving `a / 2` without constructing a literal denominator. -/
+def half (a : RatQ) : RatQ :=
+  ⟨a.num, 2 * a.den, Nat.mul_pos (by decide) a.den_pos⟩
+
+theorem half_nonneg {a : RatQ} (ha : le zero a) : le zero (half a) := by
+  rw [zero_le_iff] at ha ⊢
+  exact ha
+
+theorem half_add_half_eqv (a : RatQ) : eqv (add (half a) (half a)) a := by
+  show (a.num * ((2 * a.den : Nat) : Int) + a.num * ((2 * a.den : Nat) : Int)) * (a.den : Int) =
+       a.num * (((2 * a.den) * (2 * a.den) : Nat) : Int)
+  rw [Int.natCast_mul, Int.natCast_mul, Int.natCast_mul]
+  have h2 : (2 : Int) * (a.den : Int) + (2 : Int) * (a.den : Int) =
+      ((2 : Int) * (2 : Int)) * (a.den : Int) := by
+    rw [← Int.add_mul]
+    rfl
+  calc
+    (a.num * ((2 : Int) * (a.den : Int)) + a.num * ((2 : Int) * (a.den : Int))) * (a.den : Int)
+        = (a.num * ((2 : Int) * (a.den : Int) + (2 : Int) * (a.den : Int))) * (a.den : Int) := by
+          rw [← Int.mul_add]
+    _ = (a.num * (((2 : Int) * (2 : Int)) * (a.den : Int))) * (a.den : Int) := by
+          rw [h2]
+    _ = a.num * (((2 : Int) * (2 : Int)) * ((a.den : Int) * (a.den : Int))) := by
+          rw [Int.mul_assoc, Int.mul_assoc]
+    _ = a.num * (((2 : Int) * (a.den : Int)) * ((2 : Int) * (a.den : Int))) := by
+          rw [int_mul4 (2 : Int) (2 : Int) (a.den : Int) (a.den : Int)]
+
+/-- Exact rational clamp `min(hi, max(lo, x))` for bounded scorecasters and action filters. -/
+def clip (x lo hi : RatQ) : RatQ := minQ hi (maxQ lo x)
+
+theorem clip_le_hi (x lo hi : RatQ) : le (clip x lo hi) hi :=
+  minQ_le_left hi (maxQ lo x)
+
+theorem le_clip_of_le (x : RatQ) {lo hi : RatQ} (hlohi : le lo hi) : le lo (clip x lo hi) := by
+  unfold clip minQ
+  cases h : bleRat hi (maxQ lo x) with
+  | true => exact hlohi
+  | false => exact left_le_maxQ lo x
+
+theorem clip_eqv_self {x lo hi : RatQ} (hlo : le lo x) (hhi : le x hi) :
+    eqv (clip x lo hi) x := by
+  have hmax : maxQ lo x = x := by
+    unfold maxQ
+    have ht : bleRat lo x = true := (bleRat_iff lo x).mpr hlo
+    rw [ht]
+    rfl
+  unfold clip
+  rw [hmax]
+  unfold minQ
+  cases h : bleRat hi x with
+  | true =>
+    have hle : le hi x := (bleRat_iff hi x).mp h
+    exact Int.le_antisymm hle hhi
+  | false => exact eqv_refl x
+
+theorem divPos_nonneg {a b : RatQ} (ha : le zero a) (hb : lt zero b) :
+    le zero (divPos a b hb) := by
+  rw [zero_le_iff] at ha ⊢
+  exact int_mul_nonneg ha (den_int_nonneg b)
+
+theorem divPos_le_iff (a b c : RatQ) (hb : lt zero b) :
+    le (divPos a b hb) c ↔ le a (mul c b) := by
+  have hbnum : (0 : Int) < b.num := pos_num_of_zero_lt hb
+  have hto : (b.num.toNat : Int) = b.num := Int.toNat_of_nonneg (Int.le_of_lt hbnum)
+  show (a.num * (b.den : Int)) * (c.den : Int) ≤ c.num * ((a.den * b.num.toNat : Nat) : Int) ↔
+       a.num * ((c.den * b.den : Nat) : Int) ≤ (c.num * b.num) * (a.den : Int)
+  rw [Int.natCast_mul, Int.natCast_mul, hto]
+  have hl : (a.num * (b.den : Int)) * (c.den : Int) = a.num * ((c.den : Int) * (b.den : Int)) := by
+    rw [Int.mul_assoc, Int.mul_comm (b.den : Int) (c.den : Int)]
+  have hr : c.num * ((a.den : Int) * b.num) = (c.num * b.num) * (a.den : Int) := by
+    rw [Int.mul_comm (a.den : Int) b.num, ← Int.mul_assoc]
+  rw [hl, hr]
+
+theorem le_divPos_iff (a b c : RatQ) (hb : lt zero b) :
+    le c (divPos a b hb) ↔ le (mul c b) a := by
+  have hbnum : (0 : Int) < b.num := pos_num_of_zero_lt hb
+  have hto : (b.num.toNat : Int) = b.num := Int.toNat_of_nonneg (Int.le_of_lt hbnum)
+  show c.num * ((a.den * b.num.toNat : Nat) : Int) ≤ (a.num * (b.den : Int)) * (c.den : Int) ↔
+       (c.num * b.num) * (a.den : Int) ≤ a.num * ((c.den * b.den : Nat) : Int)
+  rw [Int.natCast_mul, Int.natCast_mul, hto]
+  have hl : (a.num * (b.den : Int)) * (c.den : Int) = a.num * ((c.den : Int) * (b.den : Int)) := by
+    rw [Int.mul_assoc, Int.mul_comm (b.den : Int) (c.den : Int)]
+  have hr : c.num * ((a.den : Int) * b.num) = (c.num * b.num) * (a.den : Int) := by
+    rw [Int.mul_comm (a.den : Int) b.num, ← Int.mul_assoc]
+  rw [hl, hr]
+
+/-- Tail-recursive `O(√n)` structural-fuel integer square root loop avoiding `Nat.sqrt_le` `Classical.choice` and kernel zeta-expansion blowup. -/
+def isqrtLoop : Nat → Nat → Nat → Nat
+  | 0, r, _ => r
+  | fuel + 1, r, n =>
+    if (r + 1) * (r + 1) ≤ n then isqrtLoop fuel (r + 1) n else r
+
+/-- Constructive structural-fuel integer square root starting from `0`. -/
+def isqrtAux (fuel n : Nat) : Nat := isqrtLoop fuel 0 n
+
+/-- Constructive zero-axiom floor integer square root `⌊√n⌋`. -/
+def isqrtNat (n : Nat) : Nat := isqrtLoop n 0 n
+
+theorem isqrtNat_zero : isqrtNat 0 = 0 := rfl
+
+theorem isqrtNat_one : isqrtNat 1 = 1 := rfl
+
+private theorem isqrtLoop_ge_r : ∀ (fuel r n : Nat), r ≤ isqrtLoop fuel r n
+  | 0, r, _ => Nat.le_refl r
+  | fuel + 1, r, n => by
+    show r ≤ (if (r + 1) * (r + 1) ≤ n then isqrtLoop fuel (r + 1) n else r)
+    cases Nat.decLe ((r + 1) * (r + 1)) n with
+    | isTrue h =>
+      rw [ite_eq_left h]
+      exact Nat.le_trans (Nat.le_succ r) (isqrtLoop_ge_r fuel (r + 1) n)
+    | isFalse h =>
+      rw [ite_eq_right h]
+      exact Nat.le_refl r
+
+private theorem isqrtLoop_mono_fuel :
+    ∀ (fuel r n : Nat), isqrtLoop fuel r n ≤ isqrtLoop (fuel + 1) r n
+  | 0, r, n => isqrtLoop_ge_r 1 r n
+  | fuel + 1, r, n => by
+    show (if (r + 1) * (r + 1) ≤ n then isqrtLoop fuel (r + 1) n else r) ≤
+         (if (r + 1) * (r + 1) ≤ n then isqrtLoop (fuel + 1) (r + 1) n else r)
+    cases Nat.decLe ((r + 1) * (r + 1)) n with
+    | isTrue h =>
+      rw [ite_eq_left h, ite_eq_left h]
+      exact isqrtLoop_mono_fuel fuel (r + 1) n
+    | isFalse h =>
+      rw [ite_eq_right h, ite_eq_right h]
+      exact Nat.le_refl r
+
+private theorem isqrtLoop_mono_n :
+    ∀ (fuel r n : Nat), isqrtLoop fuel r n ≤ isqrtLoop fuel r (n + 1)
+  | 0, r, _ => Nat.le_refl r
+  | fuel + 1, r, n => by
+    show (if (r + 1) * (r + 1) ≤ n then isqrtLoop fuel (r + 1) n else r) ≤
+         (if (r + 1) * (r + 1) ≤ n + 1 then isqrtLoop fuel (r + 1) (n + 1) else r)
+    cases Nat.decLe ((r + 1) * (r + 1)) n with
+    | isTrue h =>
+      have h2 : (r + 1) * (r + 1) ≤ n + 1 := Nat.le_trans h (Nat.le_succ n)
+      rw [ite_eq_left h, ite_eq_left h2]
+      exact isqrtLoop_mono_n fuel (r + 1) n
+    | isFalse h =>
+      rw [ite_eq_right h]
+      cases Nat.decLe ((r + 1) * (r + 1)) (n + 1) with
+      | isTrue h2 =>
+        rw [ite_eq_left h2]
+        exact Nat.le_trans (Nat.le_succ r) (isqrtLoop_ge_r fuel (r + 1) (n + 1))
+      | isFalse h2 =>
+        rw [ite_eq_right h2]
+        exact Nat.le_refl r
+
+private theorem isqrtLoop_sq_le :
+    ∀ (fuel r n : Nat), r * r ≤ n → isqrtLoop fuel r n * isqrtLoop fuel r n ≤ n
+  | 0, _, _, hr => hr
+  | fuel + 1, r, n, hr => by
+    show (if (r + 1) * (r + 1) ≤ n then isqrtLoop fuel (r + 1) n else r) *
+         (if (r + 1) * (r + 1) ≤ n then isqrtLoop fuel (r + 1) n else r) ≤ n
+    cases Nat.decLe ((r + 1) * (r + 1)) n with
+    | isTrue h =>
+      rw [ite_eq_left h]
+      exact isqrtLoop_sq_le fuel (r + 1) n h
+    | isFalse h =>
+      rw [ite_eq_right h]
+      exact hr
+
+private theorem isqrtLoop_lt_succ_sq :
+    ∀ (fuel r n : Nat), n < (r + fuel + 1) * (r + fuel + 1) →
+      n < (isqrtLoop fuel r n + 1) * (isqrtLoop fuel r n + 1)
+  | 0, _, _, h => h
+  | fuel + 1, r, n, h => by
+    show n < ((if (r + 1) * (r + 1) ≤ n then isqrtLoop fuel (r + 1) n else r) + 1) *
+             ((if (r + 1) * (r + 1) ≤ n then isqrtLoop fuel (r + 1) n else r) + 1)
+    cases Nat.decLe ((r + 1) * (r + 1)) n with
+    | isTrue hle =>
+      rw [ite_eq_left hle]
+      have heq : r + 1 + fuel + 1 = r + (fuel + 1) + 1 := by
+        rw [Nat.add_assoc r 1 fuel, Nat.add_comm 1 fuel, ← Nat.add_assoc]
+      have h' : n < (r + 1 + fuel + 1) * (r + 1 + fuel + 1) := by
+        rw [heq]
+        exact h
+      exact isqrtLoop_lt_succ_sq fuel (r + 1) n h'
+    | isFalse hlt =>
+      rw [ite_eq_right hlt]
+      exact Nat.lt_of_not_le hlt
+
+theorem isqrtAux_step_ge (fuel n : Nat) : isqrtAux fuel n ≤ isqrtAux (fuel + 1) n :=
+  isqrtLoop_mono_fuel fuel 0 n
+
+theorem isqrtAux_mono_n (fuel n : Nat) : isqrtAux fuel n ≤ isqrtAux fuel (n + 1) :=
+  isqrtLoop_mono_n fuel 0 n
+
+theorem isqrtNat_mono (t : Nat) : isqrtNat t ≤ isqrtNat (t + 1) :=
+  Nat.le_trans (isqrtLoop_mono_n t 0 t) (isqrtLoop_mono_fuel t 0 (t + 1))
+
+theorem isqrtAux_sq_le (fuel n : Nat) : isqrtAux fuel n * isqrtAux fuel n ≤ n :=
+  isqrtLoop_sq_le fuel 0 n (Nat.zero_le n)
+
+theorem isqrtNat_sq_le (n : Nat) : isqrtNat n * isqrtNat n ≤ n :=
+  isqrtLoop_sq_le n 0 n (Nat.zero_le n)
+
+theorem isqrtNat_lt_succ_sq (n : Nat) : n < (isqrtNat n + 1) * (isqrtNat n + 1) := by
+  apply isqrtLoop_lt_succ_sq n 0 n
+  rw [Nat.zero_add]
+  have h1 : n < n + 1 := Nat.lt_succ_self n
+  have h2 : n + 1 ≤ (n + 1) * (n + 1) := Nat.le_mul_of_pos_right (n + 1) (Nat.succ_pos n)
+  exact Nat.lt_of_lt_of_le h1 h2
+
+/-- Constructive ε-N sublinearity predicate `h(T) / T → 0` for online control & regret bounds. -/
+def SublinearGrowth (h : Nat → RatQ) : Prop :=
+  ∀ eps : RatQ, lt zero eps →
+    ∃ N : Nat, 1 ≤ N ∧ ∀ T : Nat, N ≤ T → le (h T) (mul eps (ofNat T))
+
+def hConst (b : RatQ) (_ : Nat) : RatQ := b
+
+def hSqrtInt (t : Nat) : RatQ := ofNat (isqrtNat t + 1)
+
+def hLog2Int (t : Nat) : RatQ := ofNat (Nat.log2 (t + 1) + 1)
+
+private theorem ofNat_le_eps_mul_T {eps : RatQ} (heps : lt zero eps)
+    {k T : Nat} (hkT : k * eps.den ≤ T) :
+    le (ofNat k) (mul eps (ofNat T)) := by
+  have hnumPos : (0 : Int) < eps.num := pos_num_of_zero_lt heps
+  have h1le : (1 : Int) ≤ eps.num := Int.add_one_le_iff.mpr hnumPos
+  show (k : Int) * ((eps.den * 1 : Nat) : Int) ≤ (eps.num * (T : Int)) * ((1 : Nat) : Int)
+  rw [Nat.mul_one, Int.natCast_one, Int.mul_one]
+  have hnat : (k : Int) * (eps.den : Int) ≤ (T : Int) := by
+    rw [← Int.natCast_mul]
+    exact Int.ofNat_le.mpr hkT
+  have hTnn : (0 : Int) ≤ (T : Int) := Int.natCast_nonneg T
+  have hmul := int_mul_le_mul_of_nonneg_right h1le hTnn
+  rw [Int.one_mul] at hmul
+  exact Int.le_trans hnat hmul
+
+private theorem nat_sq_le_pow2_add2 : ∀ m : Nat, m * m ≤ 2 ^ (m + 2)
+  | 0 => by decide
+  | 1 => by decide
+  | 2 => by decide
+  | 3 => by decide
+  | k + 4 => by
+    have ih := nat_sq_le_pow2_add2 (k + 3)
+    have h1 : (k + 4) * (k + 4) ≤ 2 * ((k + 3) * (k + 3)) := by
+      have hexp : (k + 4) * (k + 4) = (k + 3) * (k + 3) + ((k + 3) + (k + 3) + 1) := by
+        show ((k + 3) + 1) * ((k + 3) + 1) = (k + 3) * (k + 3) + ((k + 3) + (k + 3) + 1)
+        rw [Nat.mul_add, Nat.add_mul, Nat.mul_one, Nat.one_mul]
+        simp only [Nat.add_assoc]
+      have h1le : 1 ≤ k + 3 := Nat.le_trans (by decide : 1 ≤ 3) (Nat.le_add_left 3 k)
+      have h3le : 3 ≤ k + 3 := Nat.le_add_left 3 k
+      have htail : (k + 3) + (k + 3) + 1 ≤ (k + 3) * (k + 3) := by
+        have ha : (k + 3) + (k + 3) + 1 ≤ (k + 3) + (k + 3) + (k + 3) :=
+          Nat.add_le_add_left h1le ((k + 3) + (k + 3))
+        have hb : (k + 3) + (k + 3) + (k + 3) = (k + 3) * 3 := by
+          rw [Nat.mul_succ, Nat.mul_succ, Nat.mul_one]
+        have hc : (k + 3) * 3 ≤ (k + 3) * (k + 3) := Nat.mul_le_mul_left (k + 3) h3le
+        exact Nat.le_trans ha (Nat.le_trans (Nat.le_of_eq hb) hc)
+      rw [hexp, Nat.two_mul]
+      exact Nat.add_le_add_left htail ((k + 3) * (k + 3))
+    exact Nat.le_trans h1 (Nat.le_trans (Nat.mul_le_mul_left 2 ih) (by
+      rw [Nat.pow_succ, Nat.mul_comm]; exact Nat.le_refl _))
+
+theorem hConst_sublinear {b : RatQ} (hb : le zero b) : SublinearGrowth (hConst b) := by
+  intro eps heps
+  have hbnn : (0 : Int) ≤ b.num := (zero_le_iff b).mp hb
+  let k := b.num.toNat + 1
+  refine ⟨k * eps.den + 1, Nat.succ_le_succ (Nat.zero_le _), ?_⟩
+  intro T hT
+  have hbLeK : le b (ofNat k) := by
+    show b.num * ((1 : Nat) : Int) ≤ (k : Int) * (b.den : Int)
+    rw [Int.natCast_one, Int.mul_one]
+    have hto : (b.num.toNat : Int) = b.num := Int.toNat_of_nonneg hbnn
+    have hle1 : b.num ≤ (k : Int) := by
+      rw [← hto]
+      exact Int.ofNat_le.mpr (Nat.le_succ _)
+    have hden1 : (1 : Int) ≤ (b.den : Int) := Int.ofNat_le.mpr b.den_pos
+    have hknn : (0 : Int) ≤ (k : Int) := Int.natCast_nonneg k
+    have hmul := int_mul_le_mul_of_nonneg_left hden1 hknn
+    rw [Int.mul_one] at hmul
+    exact Int.le_trans hle1 hmul
+  have hkT : k * eps.den ≤ T := Nat.le_trans (Nat.le_succ _) hT
+  exact le_trans hbLeK (ofNat_le_eps_mul_T heps hkT)
+
+theorem hSqrtInt_sublinear : SublinearGrowth hSqrtInt := by
+  intro eps heps
+  let d := eps.den
+  let M := 2 * d + 1
+  refine ⟨M * M + 1, Nat.succ_le_succ (Nat.zero_le _), ?_⟩
+  intro T hT
+  unfold hSqrtInt
+  apply ofNat_le_eps_mul_T heps
+  cases Nat.decLe (isqrtNat T) (2 * d) with
+  | isTrue hle =>
+    have h1 : (isqrtNat T + 1) * d ≤ M * d := Nat.mul_le_mul_right d (Nat.add_le_add_right hle 1)
+    have h2 : d ≤ M := Nat.le_trans (Nat.le_mul_of_pos_left d (by decide)) (Nat.le_succ _)
+    have h3 : M * d ≤ M * M := Nat.mul_le_mul_left M h2
+    exact Nat.le_trans h1 (Nat.le_trans h3 (Nat.le_trans (Nat.le_succ _) hT))
+  | isFalse hnot =>
+    have hgt : 2 * d + 1 ≤ isqrtNat T := Nat.lt_of_not_le hnot
+    have h2dLe : 2 * d ≤ isqrtNat T := Nat.le_trans (Nat.le_succ _) hgt
+    have h1Le : 1 ≤ isqrtNat T := Nat.le_trans (Nat.succ_le_succ (Nat.zero_le _)) hgt
+    have hr1 : isqrtNat T + 1 ≤ 2 * isqrtNat T := by
+      rw [Nat.two_mul]
+      exact Nat.add_le_add_left h1Le (isqrtNat T)
+    have hmul1 : (isqrtNat T + 1) * d ≤ (2 * isqrtNat T) * d := Nat.mul_le_mul_right d hr1
+    have hmul2 : (2 * isqrtNat T) * d = isqrtNat T * (2 * d) := by
+      rw [Nat.mul_comm 2 (isqrtNat T), Nat.mul_assoc]
+    have hmul3 : isqrtNat T * (2 * d) ≤ isqrtNat T * isqrtNat T :=
+      Nat.mul_le_mul_left (isqrtNat T) h2dLe
+    rw [hmul2] at hmul1
+    exact Nat.le_trans hmul1 (Nat.le_trans hmul3 (isqrtNat_sq_le T))
+
+theorem hLog2Int_sublinear : SublinearGrowth hLog2Int := by
+  intro eps heps
+  let d := eps.den
+  let M := 8 * d + 8
+  refine ⟨M * M + 1, Nat.succ_le_succ (Nat.zero_le _), ?_⟩
+  intro T hT
+  unfold hLog2Int
+  apply ofNat_le_eps_mul_T heps
+  let m := Nat.log2 (T + 1)
+  cases Nat.decLe m M with
+  | isTrue hle =>
+    have h1 : (m + 1) * d ≤ (M + 1) * d := Nat.mul_le_mul_right d (Nat.add_le_add_right hle 1)
+    have h2 : (M + 1) * d ≤ M * M := by
+      have hMd : M * d + d ≤ M * (8 * d) + M * 8 := by
+        have ha : M * d ≤ M * (8 * d) :=
+          Nat.mul_le_mul_left M (Nat.le_mul_of_pos_left d (by decide))
+        have hb : d ≤ M * 8 := Nat.le_trans (Nat.le_mul_of_pos_left d (by decide))
+          (Nat.le_trans (Nat.le_add_right (8 * d) 8) (Nat.le_mul_of_pos_right M (by decide)))
+        exact Nat.add_le_add ha hb
+      rw [Nat.add_mul, Nat.one_mul]
+      rw [← Nat.mul_add] at hMd
+      exact hMd
+    exact Nat.le_trans h1 (Nat.le_trans h2 (Nat.le_trans (Nat.le_succ _) hT))
+  | isFalse hnot =>
+    have hMle : M ≤ m := Nat.le_trans (Nat.le_succ M) (Nat.lt_of_not_le hnot)
+    have hTpos : 1 ≤ T := Nat.le_trans (Nat.succ_le_succ (Nat.zero_le _)) hT
+    have hpow : 2 ^ m ≤ T + 1 := (Nat.le_log2 (Nat.succ_ne_zero T)).mp (Nat.le_refl m)
+    have hsq : m * m ≤ 2 ^ (m + 2) := nat_sq_le_pow2_add2 m
+    have h4pow : 2 ^ (m + 2) = 4 * 2 ^ m := by
+      rw [Nat.pow_succ, Nat.pow_succ, Nat.mul_assoc, Nat.mul_comm (2 ^ m) 4]
+    have h8T : 4 * (T + 1) ≤ 8 * T := by
+      have h2T : T + 1 ≤ 2 * T := by rw [Nat.two_mul]; exact Nat.add_le_add_left hTpos T
+      have hmul := Nat.mul_le_mul_left 4 h2T
+      rw [← Nat.mul_assoc] at hmul
+      exact hmul
+    have hmsq : m * m ≤ 8 * T := by
+      rw [h4pow] at hsq
+      exact Nat.le_trans hsq (Nat.le_trans (Nat.mul_le_mul_left 4 hpow) h8T)
+    have h8dLe : 8 * d ≤ 8 * m := by
+      have hdM : d ≤ M := Nat.le_trans (Nat.le_mul_of_pos_left d (by decide)) (Nat.le_add_right _ 8)
+      exact Nat.mul_le_mul_left 8 (Nat.le_trans hdM hMle)
+    have hlhs : 8 * ((m + 1) * d) ≤ m * m := by
+      have heq1 : 8 * ((m + 1) * d) = 8 * d * m + 8 * d := by
+        rw [Nat.add_mul, Nat.one_mul, Nat.mul_add, Nat.mul_comm m d, ← Nat.mul_assoc]
+      have hstep : 8 * d * m + 8 * d ≤ 8 * d * m + 8 * m := Nat.add_le_add_left h8dLe (8 * d * m)
+      have heq2 : 8 * d * m + 8 * m = M * m := by
+        rw [← Nat.add_mul]
+      rw [heq1]
+      exact Nat.le_trans hstep (Nat.le_trans (Nat.le_of_eq heq2) (Nat.mul_le_mul_right m hMle))
+    have hcomb : 8 * ((m + 1) * d) ≤ 8 * T := Nat.le_trans hlhs hmsq
+    exact Nat.le_of_mul_le_mul_left hcomb (by decide)
 
 end RatQ
 

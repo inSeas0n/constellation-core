@@ -43,7 +43,7 @@ import duckdb
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-CONSTELLATION_CORE_VERSION = "1.7.0"
+CONSTELLATION_CORE_VERSION = "1.8.0"
 DEFAULT_MIN_SHIPPED_REPOS = 62
 FTS5_LATENCY_GATE_MS = 5.0
 REPO_ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -130,6 +130,22 @@ CANON_PILLAR_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
             "int_mul",
             "int_sub_sq",
             "absint",
+            "reduce_eqv",
+            "half_nonneg",
+            "half_add_half",
+            "clip_le_hi",
+            "le_clip_of_le",
+            "clip_eqv",
+            "divpos_nonneg",
+            "divpos_le",
+            "le_divpos",
+            "isqrtnat",
+            "isqrtaux",
+            "isqrtloop",
+            "sublineargrowth",
+            "hconst_sublinear",
+            "hsqrtint",
+            "hlog2int",
         ),
     ),
     (
@@ -179,6 +195,10 @@ CANON_PILLAR_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
             "checkallpositivenorm",
             "witnesscountok",
             "witness_count",
+            "checkallvalid",
+            "checkallvalid_mono",
+            "witness_valid_all",
+            "witness_cert_valid_and_pairs",
         ),
     ),
     (
@@ -242,13 +262,11 @@ CANON_PILLAR_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
         (
             "checkall",
             "checkallzip",
-            "checkallvalid",
             "checkcoset",
             "checkcut",
             "checkexploration",
             "witnessall",
             "witness_all",
-            "witness_valid_all",
             "checkmargin",
             "check_margin",
             "valid_sound",

@@ -70,6 +70,23 @@ private def jsonRatIntervalCase (name : String) (iv1 iv2 : QInterval)
   "      \"subset_1_hull\": " ++ jsonBool sub1Hull ++ "\n" ++
   "    }"
 
+private def jsonRatV18Case (name : String) (x lo hi : RatQ) (n : Nat) : String :=
+  let red := RatQ.reduce x
+  let hlf := RatQ.half x
+  let clp := RatQ.clip x lo hi
+  let isq := RatQ.isqrtNat n
+  "    {\n" ++
+  "      \"name\": \"" ++ name ++ "\",\n" ++
+  "      \"x\": " ++ jsonRat x ++ ",\n" ++
+  "      \"lo\": " ++ jsonRat lo ++ ",\n" ++
+  "      \"hi\": " ++ jsonRat hi ++ ",\n" ++
+  "      \"n\": " ++ toString n ++ ",\n" ++
+  "      \"reduce\": " ++ jsonRat red ++ ",\n" ++
+  "      \"half\": " ++ jsonRat hlf ++ ",\n" ++
+  "      \"clip\": " ++ jsonRat clp ++ ",\n" ++
+  "      \"isqrt\": " ++ toString isq ++ "\n" ++
+  "    }"
+
 private def jsonRatCase (name : String) (a b : RatQ) : String :=
   let sumR := RatQ.add a b
   let diffR := RatQ.sub a b
@@ -558,6 +575,12 @@ private def buildPayload : String :=
       ⟨mkQ 1 3, mkQ 2 3, by decide⟩ ⟨mkQ 0 1, mkQ 1 1, by decide⟩
       (mkQ 1 12) (mkQ 5 6) (by decide)
   ]
+  let ratV18Cases := String.intercalate ",\n" [
+    jsonRatV18Case "reduce_and_clip_high" (mkQ 18 24) (mkQ (-1) 2) (mkQ 1 2) 15,
+    jsonRatV18Case "reduce_negative_and_clip_low" (mkQ (-36) 12) (mkQ (-1) 1) (mkQ 1 1) 64,
+    jsonRatV18Case "interior_unchanged_and_zero_sqrt" (mkQ 6 15) (mkQ 0 1) (mkQ 1 1) 0,
+    jsonRatV18Case "zero_reduce_and_large_sqrt" (mkQ 0 42) (mkQ (-5) 2) (mkQ 5 2) 255
+  ]
   "{\n" ++
   "  \"schema\": \"constellation_core.golden_vectors.v1\",\n" ++
   "  \"lean_toolchain\": \"leanprover/lean4:v4.37.0\",\n" ++
@@ -587,7 +610,8 @@ private def buildPayload : String :=
   "  \"wirejson_cases\": [\n" ++ wirejsonCases ++ "\n  ],\n" ++
   "  \"pairwise_witness_cases\": [\n" ++ pairwiseWitnessCases ++ "\n  ],\n" ++
   "  \"bugcert_cases\": [\n" ++ bugcertCases ++ "\n  ],\n" ++
-  "  \"ratinterval_cases\": [\n" ++ ratIntervalCases ++ "\n  ]\n" ++
+  "  \"ratinterval_cases\": [\n" ++ ratIntervalCases ++ "\n  ],\n" ++
+  "  \"ratq_v18_cases\": [\n" ++ ratV18Cases ++ "\n  ]\n" ++
   "}\n"
 
 def main : IO Unit := do

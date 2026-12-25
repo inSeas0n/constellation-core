@@ -1101,5 +1101,51 @@
       "subset_1_2": true,
       "subset_1_hull": true
     }
+  ],
+  "ratq_v18_cases": [
+    {
+      "name": "reduce_and_clip_high",
+      "x": {"num": 18, "den": 24},
+      "lo": {"num": -1, "den": 2},
+      "hi": {"num": 1, "den": 2},
+      "n": 15,
+      "reduce": {"num": 3, "den": 4},
+      "half": {"num": 18, "den": 48},
+      "clip": {"num": 1, "den": 2},
+      "isqrt": 3
+    },
+    {
+      "name": "reduce_negative_and_clip_low",
+      "x": {"num": -36, "den": 12},
+      "lo": {"num": -1, "den": 1},
+      "hi": {"num": 1, "den": 1},
+      "n": 64,
+      "reduce": {"num": -3, "den": 1},
+      "half": {"num": -36, "den": 24},
+      "clip": {"num": -1, "den": 1},
+      "isqrt": 8
+    },
+    {
+      "name": "interior_unchanged_and_zero_sqrt",
+      "x": {"num": 6, "den": 15},
+      "lo": {"num": 0, "den": 1},
+      "hi": {"num": 1, "den": 1},
+      "n": 0,
+      "reduce": {"num": 2, "den": 5},
+      "half": {"num": 6, "den": 30},
+      "clip": {"num": 6, "den": 15},
+      "isqrt": 0
+    },
+    {
+      "name": "zero_reduce_and_large_sqrt",
+      "x": {"num": 0, "den": 42},
+      "lo": {"num": -5, "den": 2},
+      "hi": {"num": 5, "den": 2},
+      "n": 255,
+      "reduce": {"num": 0, "den": 1},
+      "half": {"num": 0, "den": 84},
+      "clip": {"num": 0, "den": 42},
+      "isqrt": 15
+    }
   ]
 }

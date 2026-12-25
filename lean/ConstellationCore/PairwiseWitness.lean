@@ -529,4 +529,61 @@ theorem witness_all_nonzero_of_check {α : Type u} (normSq : α → Nat) :
   | _ :: tl, h, i + 1, hi =>
     witness_all_nonzero_of_check normSq tl (bool_and_right h) i (Nat.lt_of_succ_lt_succ hi)
 
+/-! ### 5. `E8` Proof-Motif Canonical Lift Bridges (`witness_valid_all`, `witness_pairs_nat_ok`, `v1.8.0`) -/
+
+/-- Monotonicity lift across weakened paired frame-witness validators (`0` axioms). -/
+theorem checkAllValid_mono {α : Type u} {β : Type v} (v1 v2 : α → β → Bool)
+    (himp : ∀ a b, v1 a b = true → v2 a b = true) :
+    ∀ (xs : List α) (ys : List β), checkAllValid v1 xs ys = true → checkAllValid v2 xs ys = true
+  | [], [], _ => rfl
+  | [], _ :: _, h => Bool.noConfusion h
+  | _ :: _, [], h => Bool.noConfusion h
+  | x :: xs, y :: ys, h => by
+    show (v2 x y && checkAllValid v2 xs ys) = true
+    rw [himp x y (bool_and_left h), checkAllValid_mono v1 v2 himp xs ys (bool_and_right h)]
+    rfl
+
+/-- Canonical `E8` motif theorem `witness_valid_all`: lifts a decidable paired frame-witness
+    check (`checkAllValid valid frames shifted = true`) into an arbitrary `Prop` invariant `P`
+    over every aligned index (`0` axioms). -/
+theorem witness_valid_all {α : Type u} {β : Type v}
+    (valid : α → β → Bool) (P : α → β → Prop)
+    (frames : List α) (shifted : List β)
+    (hchk : checkAllValid valid frames shifted = true)
+    (hlift : ∀ f s, valid f s = true → P f s) :
+    frames.length = shifted.length ∧
+    ∀ (i : Nat) (hf : i < frames.length) (hs : i < shifted.length),
+      P frames[i] shifted[i] := by
+  have ⟨hlen, hall⟩ := checkAllValid_sound valid frames shifted hchk
+  exact ⟨hlen, fun i hf hs => hlift frames[i] shifted[i] (hall i hf hs)⟩
+
+/-- Canonical `E8` motif theorem `witness_pairs_nat_ok`: lifts a decidable upper-triangular
+    pairwise check (`checkAllNatPairs pairOk shifted = true`) into an arbitrary `Prop` relation
+    `R` across all strict pairs `i < j` (`0` axioms). -/
+theorem witness_pairs_nat_ok {β : Type v}
+    (pairOk : β → β → Bool) (R : β → β → Prop)
+    (shifted : List β)
+    (hchk : checkAllNatPairs pairOk shifted = true)
+    (hlift : ∀ s1 s2, pairOk s1 s2 = true → R s1 s2) :
+    ∀ (i j : Nat) (hi : i < shifted.length) (hj : j < shifted.length),
+      i < j → R shifted[i] shifted[j] := by
+  intro i j hi hj hij
+  exact hlift shifted[i] shifted[j] (checkAllNatPairs_sound pairOk shifted hchk i j hi hj hij)
+
+/-- Unified one-shot `E8` lift combining `witness_valid_all` and `witness_pairs_nat_ok` from a
+    single `checkWitnessCert valid pairOk frames shifted = true` decision (`0` axioms). -/
+theorem witness_cert_valid_and_pairs_lift {α : Type u} {β : Type v}
+    (valid : α → β → Bool) (pairOk : β → β → Bool)
+    (P : α → β → Prop) (R : β → β → Prop)
+    (frames : List α) (shifted : List β)
+    (hchk : checkWitnessCert valid pairOk frames shifted = true)
+    (hP : ∀ f s, valid f s = true → P f s)
+    (hR : ∀ s1 s2, pairOk s1 s2 = true → R s1 s2) :
+    frames.length = shifted.length ∧
+    (∀ (i : Nat) (hf : i < frames.length) (hs : i < shifted.length), P frames[i] shifted[i]) ∧
+    (∀ (i j : Nat) (hi : i < shifted.length) (hj : j < shifted.length),
+      i < j → R shifted[i] shifted[j]) := by
+  have ⟨hlen, hval⟩ := witness_valid_all valid P frames shifted (bool_and_left hchk) hP
+  exact ⟨hlen, hval, witness_pairs_nat_ok pairOk R shifted (bool_and_right hchk) hR⟩
+
 end ConstellationCore.PairwiseWitness

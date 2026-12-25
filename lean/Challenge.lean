@@ -7,9 +7,10 @@ import ConstellationCore
 convention (Pure `Init`-only Lean 4.37.0, `0` Mathlib, `0` external libraries):
 - Definitional `example`s verify by `rfl` how every core structure and operator unfolds into
   primitive Lean `Init` types (`Nat`, `Int`, `Bool`, `Fin`, `List`, `UInt32`, `UInt64`).
-- 78 curated flagship theorems (6 per pillar across `RatQ`, `LinAlg`, `CertComb`, `Protocol`,
+- 88 curated flagship theorems (spanning `RatQ`, `LinAlg`, `CertComb`, `Protocol`,
   `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`, `WireJson`,
-  `PairwiseWitness`, `BugCert`, `RatInterval`) are restated as anonymous `example`s with full un-abbreviated types.
+  `PairwiseWitness`, `BugCert`, `RatInterval`, including `v1.8.0` constructive `isqrtNat`,
+  `reduce`, `clip`, sublinear envelopes, and `E8` motif bridges) are restated as anonymous `example`s with full un-abbreviated types.
 - Every `#guard_msgs` block pins the exact live axiom footprint strictly within
   `{propext}` (subset of `{propext, Quot.sound}`; ZERO `Classical.choice`, ZERO `sorryAx`,
   ZERO `Lean.ofReduceBool`, ZERO `Lean.trustCompiler`, ZERO custom axioms).
@@ -121,6 +122,9 @@ example (iv1 iv2 : QInterval) :
       ⟨RatQ.add iv1.lo iv2.lo, RatQ.add iv1.hi iv2.hi, RatQ.add_le_add iv1.valid iv2.valid⟩ := rfl
 example (iv1 iv2 : QInterval) :
     RatInterval.sub iv1 iv2 = RatInterval.add iv1 (RatInterval.neg iv2) := rfl
+example (a : RatQ) : RatQ.reduce a = RatQ.mkNorm a.num a.den := rfl
+example (x lo hi : RatQ) : RatQ.clip x lo hi = RatQ.minQ hi (RatQ.maxQ lo x) := rfl
+example (n : Nat) : RatQ.isqrtNat n = RatQ.isqrtAux n n := rfl
 
 /-! ## Pillar 1: `ConstellationCore.RatQ` (6 Flagship Theorems) -/
 
@@ -811,5 +815,109 @@ example (iv : QInterval) : RatQ.le RatQ.zero (RatInterval.width iv) :=
 /-- info: 'ConstellationCore.RatInterval.width_nonneg' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ConstellationCore.RatInterval.width_nonneg
+
+/-! ## `v1.8.0` Canon Extensions: Constructive `RatQ` Reduction/Clipping/`isqrtNat`/Sublinearity & `E8` Motif Bridges (11 Flagship Theorems) -/
+
+example (a : RatQ) : RatQ.eqv (RatQ.reduce a) a :=
+  RatQ.reduce_eqv a
+
+example {x lo hi : RatQ} (hlo : RatQ.le lo x) (hhi : RatQ.le x hi) :
+    RatQ.eqv (RatQ.clip x lo hi) x :=
+  RatQ.clip_eqv_self hlo hhi
+
+example (a b c : RatQ) (hb : RatQ.lt RatQ.zero b) :
+    RatQ.le (RatQ.divPos a b hb) c ↔ RatQ.le a (RatQ.mul c b) :=
+  RatQ.divPos_le_iff a b c hb
+
+example (t : Nat) : RatQ.isqrtNat t ≤ RatQ.isqrtNat (t + 1) :=
+  RatQ.isqrtNat_mono t
+
+example (n : Nat) : RatQ.isqrtNat n * RatQ.isqrtNat n ≤ n :=
+  RatQ.isqrtNat_sq_le n
+
+example (n : Nat) : n < (RatQ.isqrtNat n + 1) * (RatQ.isqrtNat n + 1) :=
+  RatQ.isqrtNat_lt_succ_sq n
+
+example : RatQ.SublinearGrowth RatQ.hSqrtInt :=
+  RatQ.hSqrtInt_sublinear
+
+example : RatQ.SublinearGrowth RatQ.hLog2Int :=
+  RatQ.hLog2Int_sublinear
+
+example {α : Type u} {β : Type v}
+    (valid : α → β → Bool) (P : α → β → Prop)
+    (frames : List α) (shifted : List β)
+    (hchk : checkAllValid valid frames shifted = true)
+    (hlift : ∀ f s, valid f s = true → P f s) :
+    frames.length = shifted.length ∧
+    ∀ (i : Nat) (hf : i < frames.length) (hs : i < shifted.length),
+      P frames[i] shifted[i] :=
+  PairwiseWitness.witness_valid_all valid P frames shifted hchk hlift
+
+example {β : Type v}
+    (pairOk : β → β → Bool) (R : β → β → Prop)
+    (shifted : List β)
+    (hchk : checkAllNatPairs pairOk shifted = true)
+    (hlift : ∀ s1 s2, pairOk s1 s2 = true → R s1 s2) :
+    ∀ (i j : Nat) (hi : i < shifted.length) (hj : j < shifted.length),
+      i < j → R shifted[i] shifted[j] :=
+  PairwiseWitness.witness_pairs_nat_ok pairOk R shifted hchk hlift
+
+example {α : Type u} {β : Type v}
+    (valid : α → β → Bool) (pairOk : β → β → Bool)
+    (P : α → β → Prop) (R : β → β → Prop)
+    (frames : List α) (shifted : List β)
+    (hchk : checkWitnessCert valid pairOk frames shifted = true)
+    (hP : ∀ f s, valid f s = true → P f s)
+    (hR : ∀ s1 s2, pairOk s1 s2 = true → R s1 s2) :
+    frames.length = shifted.length ∧
+    (∀ (i : Nat) (hf : i < frames.length) (hs : i < shifted.length), P frames[i] shifted[i]) ∧
+    (∀ (i j : Nat) (hi : i < shifted.length) (hj : j < shifted.length),
+      i < j → R shifted[i] shifted[j]) :=
+  PairwiseWitness.witness_cert_valid_and_pairs_lift valid pairOk P R frames shifted hchk hP hR
+
+/-- info: 'ConstellationCore.RatQ.reduce_eqv' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.reduce_eqv
+
+/-- info: 'ConstellationCore.RatQ.clip_eqv_self' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.clip_eqv_self
+
+/-- info: 'ConstellationCore.RatQ.divPos_le_iff' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.divPos_le_iff
+
+/-- info: 'ConstellationCore.RatQ.isqrtNat_mono' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.isqrtNat_mono
+
+/-- info: 'ConstellationCore.RatQ.isqrtNat_sq_le' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.isqrtNat_sq_le
+
+/-- info: 'ConstellationCore.RatQ.isqrtNat_lt_succ_sq' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.isqrtNat_lt_succ_sq
+
+/-- info: 'ConstellationCore.RatQ.hSqrtInt_sublinear' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.hSqrtInt_sublinear
+
+/-- info: 'ConstellationCore.RatQ.hLog2Int_sublinear' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.hLog2Int_sublinear
+
+/-- info: 'ConstellationCore.PairwiseWitness.witness_valid_all' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PairwiseWitness.witness_valid_all
+
+/-- info: 'ConstellationCore.PairwiseWitness.witness_pairs_nat_ok' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PairwiseWitness.witness_pairs_nat_ok
+
+/-- info: 'ConstellationCore.PairwiseWitness.witness_cert_valid_and_pairs_lift' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PairwiseWitness.witness_cert_valid_and_pairs_lift
 
 end ConstellationCore.Challenge
