@@ -1,11 +1,11 @@
 /-
   ConstellationCoreSingle.lean — Deterministic Zero-Network Single-File Amalgamation
-  Version: 1.6.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)
-  Axiom Ceiling: strictly <= {propext, Quot.sound} (ZERO Classical.choice, ZERO sorryAx)
+  Version: 1.7.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)
+  Axiom Ceiling: strictly <= {propext} (ZERO Classical.choice, ZERO Quot.sound, ZERO sorryAx)
   Author: Jordan D. Endres (Independent Researcher, Madison, WI; ORCID 0009-0007-1081-324X)
   License: MIT
-  sources_manifest_sha256: f7873734aae8e97041dd9e545200a0e9b617562ea1d10e5f24204d290662f2f8
-  source_sha256[lean/ConstellationCore/RatQ.lean]: 46d59ffe9d495e1af21f4cf90ce5a5a73b151626b59bdb14b413a33eaa5b795b
+  sources_manifest_sha256: f11a5f5f5892db2fa8ed881d4d564a63ded2faf930d55ebc08112f316db91bf3
+  source_sha256[lean/ConstellationCore/RatQ.lean]: b2172e92a2276002fe9aa353391077c4e44bc59a0d055ea07255220f104553ec
   source_sha256[lean/ConstellationCore/LinAlg.lean]: 1d812649403145a43fb50382ac3b50e34a2cb134c7c35d78107b331fa9d75b87
   source_sha256[lean/ConstellationCore/CertComb.lean]: 9104f497b502d1519e95ff243fbd993ef8a18f391b31b63bf79366134dcc49ce
   source_sha256[lean/ConstellationCore/Protocol.lean]: 2d7e0f52b7756870c0a2999ee96d8db4a5026ab349b7d9496e350d8a5c1112ab
@@ -14,15 +14,16 @@
   source_sha256[lean/ConstellationCore/AbstractEqSat.lean]: 1a3c16ac2c596432d1faf7c2cf683b778f5d50b06cf53df3fe1c097e01d5abdd
   source_sha256[lean/ConstellationCore/MemLayout.lean]: ce0eb9d813cf07505390cd4d49114f8b81d3c6dddb280fdbdd66209df53214af
   source_sha256[lean/ConstellationCore/Consensus.lean]: fe3fb1926f1f4c96d698e40a0430a8d81d322bc9a1e004507d0f7e86291507be
-  source_sha256[lean/ConstellationCore/WireJson.lean]: 4684286f29a8e8038ab3702f028004b9a0023368903a2858d994202b54766277
-  source_sha256[lean/ConstellationCore/PairwiseWitness.lean]: 97b2299c16f1ed667ed8977ccada0b50ca8f6bce1ca8b9c90e81223bb4e3c345
-  source_sha256[lean/ConstellationCore/BugCert.lean]: 994ce6c138e3fa751de0292fbd809c6989b25a3c5f0d3b35e0a88b71fd392178
+  source_sha256[lean/ConstellationCore/WireJson.lean]: 7f6744bff78f58fd437b11f0cf8f1d9734ef64f8f11fd427c1c986dc82275226
+  source_sha256[lean/ConstellationCore/PairwiseWitness.lean]: cb8c0667e01344e844411fdba1cff9e0e921ffa19d4a8ed29e96b163a61103dc
+  source_sha256[lean/ConstellationCore/BugCert.lean]: 0de1ad4572f9c30822e2d962132243571bd52b84529f402b8307f6db9d8116b2
+  source_sha256[lean/ConstellationCore/RatInterval.lean]: d93aec7a1b80afe9dafb858021999fed06aeda257d3c6e3716acf6e75f4c3a88
   Generated deterministically by scripts/build_amalgamation.py — DO NOT EDIT BY HAND.
 -/
 
 -- ============================================================================
 -- BEGIN AMALGAMATED MODULE: ConstellationCore.RatQ (lean/ConstellationCore/RatQ.lean)
--- sha256: 46d59ffe9d495e1af21f4cf90ce5a5a73b151626b59bdb14b413a33eaa5b795b
+-- sha256: b2172e92a2276002fe9aa353391077c4e44bc59a0d055ea07255220f104553ec
 -- ============================================================================
 /-
   ConstellationCore.RatQ — Pillar 1: Division-Free Ordered Rationals & Int Inequalities
@@ -401,6 +402,148 @@ theorem lt_add_of_pos_right (a gap : RatQ) (hpos : lt zero gap) : lt a (add a ga
   have hlt := Int.add_lt_add_left hterm (a.num * (gap.den : Int) * (a.den : Int))
   rw [Int.add_zero] at hlt
   exact hlt
+
+/-! ### Cross-Repo Constructors, Order Extremes & Boolean Reflection Bridges (`v1.7.0`) -/
+
+private theorem negSucc_not_pos (k : Nat) (h : (0 : Int) < Int.negSucc k) : False :=
+  Int.lt_asymm h (Int.negSucc_lt_zero k)
+
+def ofNat (n : Nat) : RatQ := ⟨(n : Int), 1, Nat.zero_lt_one⟩
+
+/-- Constructive bridge constructor for callers holding `d : Int` with `0 < d`. -/
+def ofIntDen (n : Int) : (d : Int) → (0 < d) → RatQ
+  | Int.ofNat 0, hd => False.elim (Int.lt_irrefl 0 hd)
+  | Int.ofNat (k + 1), _ => ⟨n, k + 1, Nat.zero_lt_succ k⟩
+  | Int.negSucc k, hd => False.elim (negSucc_not_pos k hd)
+
+/-- Ergonomic positive-denominator rational constructor unifying cross-repo `mkQ` helpers. -/
+def mkQ (n : Int) (d : Nat) (hd : 0 < d := by decide) : RatQ :=
+  ⟨n, d, hd⟩
+
+/-- Safe GCD-normalizing constructor (`d = 0` or `n = 0` maps deterministically to `zero`).
+    Uses decidable divisibility & positivity guards so `mkNorm` stays strictly `<= {propext}`
+    with zero `Classical.choice` and zero `Quot.sound`. -/
+def mkNorm (n : Int) (d : Nat) : RatQ :=
+  if h : 0 < d then
+    if n = 0 then zero
+    else
+      let g := Nat.gcd n.natAbs d
+      if hok : 0 < g ∧ n % (g : Int) = 0 ∧ d % g = 0 ∧ 0 < d / g then
+        ⟨n / (g : Int), d / g, hok.2.2.2⟩
+      else ⟨n, d, h⟩
+  else zero
+
+def minQ (a b : RatQ) : RatQ := if bleRat a b then a else b
+
+def maxQ (a b : RatQ) : RatQ := if bleRat a b then b else a
+
+theorem ofIntDen_den_eq (n : Int) : ∀ (d : Int) (hd : 0 < d), ((ofIntDen n d hd).den : Int) = d
+  | Int.ofNat 0, hd => False.elim (Int.lt_irrefl 0 hd)
+  | Int.ofNat (_ + 1), _ => rfl
+  | Int.negSucc k, hd => False.elim (negSucc_not_pos k hd)
+
+theorem mkQ_eqv_ofIntDen (n : Int) (d : Nat) (hd : 0 < d) :
+    eqv (mkQ n d hd) (ofIntDen n (d : Int) (Int.ofNat_lt.mpr hd)) := by
+  cases d with
+  | zero => exact False.elim (Nat.lt_irrefl 0 hd)
+  | succ k => rfl
+
+theorem mkNorm_eqv (n : Int) (d : Nat) (hd : 0 < d) :
+    eqv (mkNorm n d) ⟨n, d, hd⟩ := by
+  unfold mkNorm
+  split
+  · split
+    · rename_i _ hn0
+      subst hn0
+      show (0 : Int) * (d : Int) = (0 : Int) * ((1 : Nat) : Int)
+      rw [Int.zero_mul, Int.zero_mul]
+    · dsimp only
+      split
+      · rename_i _ _ hok
+        have hremN : n % ((Nat.gcd n.natAbs d : Nat) : Int) = 0 := hok.2.1
+        have hremD : d % Nat.gcd n.natAbs d = 0 := hok.2.2.1
+        have hmulD : Nat.gcd n.natAbs d * (d / Nat.gcd n.natAbs d) = d := by
+          have hdm := Nat.div_add_mod d (Nat.gcd n.natAbs d)
+          rw [hremD, Nat.add_zero] at hdm
+          exact hdm
+        have hmulN :
+            ((Nat.gcd n.natAbs d : Nat) : Int) * (n / ((Nat.gcd n.natAbs d : Nat) : Int)) = n := by
+          have hdm := Int.mul_ediv_add_emod n ((Nat.gcd n.natAbs d : Nat) : Int)
+          rw [hremN, Int.add_zero] at hdm
+          exact hdm
+        show (n / ((Nat.gcd n.natAbs d : Nat) : Int)) * (d : Int) =
+             n * ((d / Nat.gcd n.natAbs d : Nat) : Int)
+        calc
+          (n / ((Nat.gcd n.natAbs d : Nat) : Int)) * (d : Int)
+              = (n / ((Nat.gcd n.natAbs d : Nat) : Int)) *
+                  ((Nat.gcd n.natAbs d * (d / Nat.gcd n.natAbs d) : Nat) : Int) := by
+                rw [hmulD]
+          _ = (n / ((Nat.gcd n.natAbs d : Nat) : Int)) *
+                (((Nat.gcd n.natAbs d : Nat) : Int) * ((d / Nat.gcd n.natAbs d : Nat) : Int)) := by
+                rw [Int.natCast_mul]
+          _ = (((Nat.gcd n.natAbs d : Nat) : Int) * (n / ((Nat.gcd n.natAbs d : Nat) : Int))) *
+                ((d / Nat.gcd n.natAbs d : Nat) : Int) := by
+                rw [← Int.mul_assoc, Int.mul_comm (n / ((Nat.gcd n.natAbs d : Nat) : Int))
+                  ((Nat.gcd n.natAbs d : Nat) : Int)]
+          _ = n * ((d / Nat.gcd n.natAbs d : Nat) : Int) := by
+                rw [hmulN]
+      · exact eqv_refl ⟨n, d, hd⟩
+  · rename_i hnd
+    exact False.elim (hnd hd)
+
+theorem le_of_lt {a b : RatQ} (h : lt a b) : le a b :=
+  Int.le_of_lt h
+
+theorem neg_le_neg {a b : RatQ} (h : le a b) : le (neg b) (neg a) := by
+  show (-b.num) * (a.den : Int) ≤ (-a.num) * (b.den : Int)
+  rw [Int.neg_mul, Int.neg_mul]
+  exact Int.neg_le_neg h
+
+theorem beqRat_iff (a b : RatQ) : beqRat a b = true ↔ eqv a b :=
+  decide_eq_true_iff
+
+theorem bleRat_iff (a b : RatQ) : bleRat a b = true ↔ le a b :=
+  decide_eq_true_iff
+
+theorem bltRat_iff (a b : RatQ) : bltRat a b = true ↔ lt a b :=
+  decide_eq_true_iff
+
+theorem minQ_le_left (a b : RatQ) : le (minQ a b) a := by
+  unfold minQ
+  cases h : bleRat a b with
+  | true => exact le_refl a
+  | false =>
+    have hnot : ¬ (a.num * (b.den : Int) ≤ b.num * (a.den : Int)) := by
+      intro hle
+      have ht : bleRat a b = true := (bleRat_iff a b).mpr hle
+      exact Bool.noConfusion (h.symm.trans ht)
+    exact Int.le_of_lt (Int.not_le.mp hnot)
+
+theorem minQ_le_right (a b : RatQ) : le (minQ a b) b := by
+  unfold minQ
+  cases h : bleRat a b with
+  | true => exact (bleRat_iff a b).mp h
+  | false => exact le_refl b
+
+theorem left_le_maxQ (a b : RatQ) : le a (maxQ a b) := by
+  unfold maxQ
+  cases h : bleRat a b with
+  | true => exact (bleRat_iff a b).mp h
+  | false => exact le_refl a
+
+theorem right_le_maxQ (a b : RatQ) : le b (maxQ a b) := by
+  unfold maxQ
+  cases h : bleRat a b with
+  | true => exact le_refl b
+  | false =>
+    have hnot : ¬ (a.num * (b.den : Int) ≤ b.num * (a.den : Int)) := by
+      intro hle
+      have ht : bleRat a b = true := (bleRat_iff a b).mpr hle
+      exact Bool.noConfusion (h.symm.trans ht)
+    exact Int.le_of_lt (Int.not_le.mp hnot)
+
+theorem minQ_le_maxQ (a b : RatQ) : le (minQ a b) (maxQ a b) :=
+  le_trans (minQ_le_left a b) (left_le_maxQ a b)
 
 end RatQ
 
@@ -4081,13 +4224,13 @@ end ConstellationCore.Consensus
 
 -- ============================================================================
 -- BEGIN AMALGAMATED MODULE: ConstellationCore.WireJson (lean/ConstellationCore/WireJson.lean)
--- sha256: 4684286f29a8e8038ab3702f028004b9a0023368903a2858d994202b54766277
+-- sha256: 7f6744bff78f58fd437b11f0cf8f1d9734ef64f8f11fd427c1c986dc82275226
 -- ============================================================================
 /-
   ConstellationCore.WireJson — Pillar 10: Canonical Big-Endian Wire Codecs,
   Lowercase Hex Encoders & Deterministic Escape-Safe Golden-Vector JSON Emitters.
   Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero Quot.sound, zero sorryAx).
-  Axiom ceiling: strictly <= {propext} (23 [], 10 [propext] across all 33 public theorems; 0 Quot.sound).
+  Axiom ceiling: strictly <= {propext} (26 [], 11 [propext] across all 37 public theorems; 0 Quot.sound).
 -/
 
 namespace ConstellationCore.WireJson
@@ -4603,12 +4746,41 @@ theorem escapeJsonChars_noRawCrLf (cs : List Char) :
 
 theorem jNatList_nil : jNatList [] = "[]" := rfl
 
+/-! ### 4. Cross-Repo Canonical JSON Aliases & Golden-Vector Row Emitters (`v1.7.0`) -/
+
+/-- Canonical alias matching downstream `boolJson` golden-vector emitters. -/
+def boolJson (b : Bool) : String := jBool b
+
+/-- Canonical alias matching downstream `natListJson` golden-vector emitters. -/
+def natListJson (xs : List Nat) : String := jNatList xs
+
+/-- Deterministic single-line JSON golden-vector row emitter unifying downstream `mkRow` helpers. -/
+def jRow (id label : String) (expected : Bool) (paramsJson : String) : String :=
+  jObj [
+    jField "id" (jStr id),
+    jField "label" (jStr label),
+    jField "expected" (boolJson expected),
+    jField "params" paramsJson
+  ]
+
+/-- Deterministic multi-line LF JSON array emitter for golden-vector artifacts. -/
+def renderJsonArray (rows : List String) : String :=
+  "[\n" ++ String.intercalate ",\n" rows ++ "\n]"
+
+theorem boolJson_eq_jBool (b : Bool) : boolJson b = jBool b := rfl
+
+theorem boolJson_true : boolJson true = "true" := rfl
+
+theorem boolJson_false : boolJson false = "false" := rfl
+
+theorem natListJson_eq_jNatList (xs : List Nat) : natListJson xs = jNatList xs := rfl
+
 end ConstellationCore.WireJson
 -- END AMALGAMATED MODULE: ConstellationCore.WireJson
 
 -- ============================================================================
 -- BEGIN AMALGAMATED MODULE: ConstellationCore.PairwiseWitness (lean/ConstellationCore/PairwiseWitness.lean)
--- sha256: 97b2299c16f1ed667ed8977ccada0b50ca8f6bce1ca8b9c90e81223bb4e3c345
+-- sha256: cb8c0667e01344e844411fdba1cff9e0e921ffa19d4a8ed29e96b163a61103dc
 -- ============================================================================
 /-
   ConstellationCore.PairwiseWitness — Pillar 11: Strict Upper-Triangular Pairwise
@@ -5103,12 +5275,49 @@ theorem shiftedDot_linear_lt_sound (si sj qScale pBound : Nat) (xs ys : List Nat
     (dotShiftedInt_shift_identity si sj xs ys hlen)
     hchk
 
+/-! ### 4. Cross-Repo `checkOneNatPair`, `witness_count` & `witness_all_nonzero` Lift Combinators (`v1.7.0`) -/
+
+/-- Canonical single-element-against-tail checker unifying downstream `checkOneNatPair` helpers. -/
+def checkOneNatPair {α : Type u} (p : α → α → Bool) (x : α) (ys : List α) : Bool :=
+  checkNatPairRow p x ys
+
+theorem checkOneNatPair_sound {α : Type u} (p : α → α → Bool) (x : α) (ys : List α)
+    (h : checkOneNatPair p x ys = true) :
+    ∀ (j : Nat) (hj : j < ys.length), p x ys[j] = true :=
+  checkNatPairRow_getElem_sound p x ys h
+
+/-- Decidable exact witness-count gate unifying cross-repo `witness_count` certificates. -/
+def witnessCountOk {α : Type u} (xs : List α) (n : Nat) : Bool :=
+  decide (xs.length = n)
+
+theorem witness_count_of_check {α : Type u} (xs : List α) (n : Nat)
+    (h : witnessCountOk xs n = true) : xs.length = n :=
+  of_decide_eq_true h
+
+/-- Decidable all-positive squared-norm gate unifying cross-repo `witness_all_nonzero` certificates. -/
+def checkAllPositiveNorm {α : Type u} (normSq : α → Nat) (xs : List α) : Bool :=
+  checkAll (fun v => Nat.blt 0 (normSq v)) xs
+
+theorem witness_all_nonzero_mem {α : Type u} (normSq : α → Nat) (xs : List α)
+    (h : checkAllPositiveNorm normSq xs = true) :
+    ∀ v, v ∈ xs → 0 < normSq v := by
+  intro v hv
+  exact nat_lt_of_blt_true (checkAll_sound (fun w => Nat.blt 0 (normSq w)) xs h v hv)
+
+theorem witness_all_nonzero_of_check {α : Type u} (normSq : α → Nat) :
+    ∀ (xs : List α), checkAllPositiveNorm normSq xs = true →
+    ∀ (i : Nat) (hi : i < xs.length), 0 < normSq xs[i]
+  | [], _, _, hi => False.elim (Nat.not_lt_zero _ hi)
+  | _ :: _, h, 0, _ => nat_lt_of_blt_true (bool_and_left h)
+  | _ :: tl, h, i + 1, hi =>
+    witness_all_nonzero_of_check normSq tl (bool_and_right h) i (Nat.lt_of_succ_lt_succ hi)
+
 end ConstellationCore.PairwiseWitness
 -- END AMALGAMATED MODULE: ConstellationCore.PairwiseWitness
 
 -- ============================================================================
 -- BEGIN AMALGAMATED MODULE: ConstellationCore.BugCert (lean/ConstellationCore/BugCert.lean)
--- sha256: 994ce6c138e3fa751de0292fbd809c6989b25a3c5f0d3b35e0a88b71fd392178
+-- sha256: 0de1ad4572f9c30822e2d962132243571bd52b84529f402b8307f6db9d8116b2
 -- ============================================================================
 /-
   ConstellationCore.BugCert — Pillar 12: Constructive Bug-Injection Disproof,
@@ -5521,5 +5730,239 @@ theorem countParityMatches_eq_length_of_allMatch (rows : List ParityRow)
     rw [hhd, ih htl, Nat.add_comm]
     rfl
 
+/-! ### 5. Cross-Repo Short-Name Bug-Disproof Combinators (`v1.7.0`) -/
+
+/-- Short-name canonical disproof combinator unifying downstream `disproof` theorems. -/
+theorem disproof {α : Type u} (safe : α → Bool) (w : α)
+    (h : safe w = false) : ¬ (∀ x, safe x = true) :=
+  disproof_forall_bool safe w h
+
+/-- Short-name canonical point-refutation combinator unifying downstream `buggy_not_safe` theorems. -/
+theorem buggy_not_safe {α : Type u} (safe : α → Bool) (w : α)
+    (h : safe w = false) : ¬ (safe w = true) :=
+  buggy_not_safe_of_bool safe w h
+
+/-- Short-name canonical non-vacuity combinator unifying downstream `nonvacuous` theorems. -/
+theorem nonvacuous {α : Type u} {β : Type v}
+    {P : β → Prop} {clean buggy : α → β} (w : α)
+    (hc : P (clean w)) (hb : ¬ P (buggy w)) :
+    P (clean w) ∧ ¬ P (buggy w) ∧ clean ≠ buggy :=
+  nonvacuous_of_witness_pair w hc hb
+
 end ConstellationCore.BugCert
 -- END AMALGAMATED MODULE: ConstellationCore.BugCert
+
+-- ============================================================================
+-- BEGIN AMALGAMATED MODULE: ConstellationCore.RatInterval (lean/ConstellationCore/RatInterval.lean)
+-- sha256: d93aec7a1b80afe9dafb858021999fed06aeda257d3c6e3716acf6e75f4c3a88
+-- ============================================================================
+/-
+  ConstellationCore.RatInterval — Pillar 13: Exact Outward Rational Interval Enclosures,
+  Sound Interval Arithmetic (Add / Neg / Sub / Pad / Hull) & Decidable Containment Gates.
+  Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero Quot.sound, zero sorryAx).
+  Axiom ceiling: strictly <= {propext} (ZERO Classical.choice, ZERO Quot.sound).
+-/
+
+namespace ConstellationCore.RatInterval
+
+open ConstellationCore
+open ConstellationCore.RatQ
+open ConstellationCore.CertComb
+
+/-- Closed exact rational interval `[lo, hi]` with constructive validity `lo ≤ hi`. -/
+structure QInterval where
+  lo : RatQ
+  hi : RatQ
+  valid : RatQ.le lo hi
+
+/-- Semantic membership `x ∈ [iv.lo, iv.hi]`. -/
+def contains (iv : QInterval) (x : RatQ) : Prop :=
+  RatQ.le iv.lo x ∧ RatQ.le x iv.hi
+
+/-- Interval inclusion `[iv1.lo, iv1.hi] ⊆ [iv2.lo, iv2.hi]`. -/
+def subset (iv1 iv2 : QInterval) : Prop :=
+  RatQ.le iv2.lo iv1.lo ∧ RatQ.le iv1.hi iv2.hi
+
+/-- Decidable Boolean membership gate for `x ∈ [iv.lo, iv.hi]`. -/
+def checkContains (iv : QInterval) (x : RatQ) : Bool :=
+  RatQ.bleRat iv.lo x && RatQ.bleRat x iv.hi
+
+/-- Decidable Boolean inclusion gate for `iv1 ⊆ iv2`. -/
+def checkSubset (iv1 iv2 : QInterval) : Bool :=
+  RatQ.bleRat iv2.lo iv1.lo && RatQ.bleRat iv1.hi iv2.hi
+
+/-- Degenerate exact point interval `[x, x]`. -/
+def singleton (x : RatQ) : QInterval :=
+  ⟨x, x, RatQ.le_refl x⟩
+
+/-- Exact interval width `hi - lo`. -/
+def width (iv : QInterval) : RatQ :=
+  RatQ.sub iv.hi iv.lo
+
+/-- Exact negated interval `[-hi, -lo]`. -/
+def neg (iv : QInterval) : QInterval :=
+  ⟨RatQ.neg iv.hi, RatQ.neg iv.lo, RatQ.neg_le_neg iv.valid⟩
+
+/-- Exact Minkowski interval sum `[lo1 + lo2, hi1 + hi2]`. -/
+def add (iv1 iv2 : QInterval) : QInterval :=
+  ⟨RatQ.add iv1.lo iv2.lo, RatQ.add iv1.hi iv2.hi, RatQ.add_le_add iv1.valid iv2.valid⟩
+
+/-- Exact interval difference `[lo1 - hi2, hi1 - lo2]`. -/
+def sub (iv1 iv2 : QInterval) : QInterval :=
+  add iv1 (neg iv2)
+
+private theorem le_add_of_nonneg_right {a p : RatQ} (hp : RatQ.le RatQ.zero p) :
+    RatQ.le a (RatQ.add a p) := by
+  have hpnum : (0 : Int) ≤ p.num := (RatQ.zero_le_iff p).mp hp
+  show a.num * ((a.den * p.den : Nat) : Int) ≤
+       (a.num * (p.den : Int) + p.num * (a.den : Int)) * (a.den : Int)
+  rw [Int.natCast_mul, Int.add_mul]
+  have heq : a.num * ((a.den : Int) * (p.den : Int)) =
+             a.num * (p.den : Int) * (a.den : Int) := by
+    rw [Int.mul_comm (a.den : Int) (p.den : Int), ← Int.mul_assoc]
+  rw [heq]
+  have hterm : (0 : Int) ≤ p.num * (a.den : Int) * (a.den : Int) :=
+    RatQ.int_mul_nonneg (RatQ.int_mul_nonneg hpnum (RatQ.den_int_nonneg a)) (RatQ.den_int_nonneg a)
+  have hle := Int.add_le_add_left hterm (a.num * (p.den : Int) * (a.den : Int))
+  rw [Int.add_zero] at hle
+  exact hle
+
+private theorem sub_le_of_nonneg_right {a p : RatQ} (hp : RatQ.le RatQ.zero p) :
+    RatQ.le (RatQ.sub a p) a := by
+  have hpnum : (0 : Int) ≤ p.num := (RatQ.zero_le_iff p).mp hp
+  show (a.num * (p.den : Int) + (-p.num) * (a.den : Int)) * (a.den : Int) ≤
+       a.num * ((a.den * p.den : Nat) : Int)
+  rw [Int.natCast_mul, Int.add_mul]
+  have heq : a.num * ((a.den : Int) * (p.den : Int)) =
+             a.num * (p.den : Int) * (a.den : Int) := by
+    rw [Int.mul_comm (a.den : Int) (p.den : Int), ← Int.mul_assoc]
+  rw [heq]
+  have hpos : (0 : Int) ≤ p.num * (a.den : Int) * (a.den : Int) :=
+    RatQ.int_mul_nonneg (RatQ.int_mul_nonneg hpnum (RatQ.den_int_nonneg a)) (RatQ.den_int_nonneg a)
+  have hneg : (-p.num) * (a.den : Int) * (a.den : Int) ≤ 0 := by
+    rw [Int.neg_mul, Int.neg_mul]
+    have h0 := Int.neg_le_neg hpos
+    exact h0
+  have hle := Int.add_le_add_left hneg (a.num * (p.den : Int) * (a.den : Int))
+  rw [Int.add_zero] at hle
+  exact hle
+
+/-- Symmetric outward interval widening `[lo - pad, hi + pad]` for `0 ≤ pad`. -/
+def widenPad (iv : QInterval) (pad : RatQ) (hpad : RatQ.le RatQ.zero pad) : QInterval :=
+  ⟨RatQ.sub iv.lo pad, RatQ.add iv.hi pad,
+    RatQ.le_trans (sub_le_of_nonneg_right hpad) (RatQ.le_trans iv.valid (le_add_of_nonneg_right hpad))⟩
+
+/-- Convex interval hull `[min(lo1, lo2), max(hi1, hi2)]`. -/
+def hull (iv1 iv2 : QInterval) : QInterval :=
+  ⟨RatQ.minQ iv1.lo iv2.lo, RatQ.maxQ iv1.hi iv2.hi,
+    RatQ.le_trans (RatQ.minQ_le_left iv1.lo iv2.lo)
+      (RatQ.le_trans iv1.valid (RatQ.left_le_maxQ iv1.hi iv2.hi))⟩
+
+/-! ### Soundness, Completeness & Enclosure Theorems -/
+
+theorem contains_lo (iv : QInterval) : contains iv iv.lo :=
+  ⟨RatQ.le_refl iv.lo, iv.valid⟩
+
+theorem contains_hi (iv : QInterval) : contains iv iv.hi :=
+  ⟨iv.valid, RatQ.le_refl iv.hi⟩
+
+theorem singleton_contains (x : RatQ) : contains (singleton x) x :=
+  ⟨RatQ.le_refl x, RatQ.le_refl x⟩
+
+theorem singleton_contains_iff (x y : RatQ) : contains (singleton x) y ↔ RatQ.eqv x y := by
+  constructor
+  · intro ⟨hlo, hhi⟩
+    exact RatQ.le_antisymm_eqv hlo hhi
+  · intro heqv
+    exact ⟨RatQ.le_of_eqv heqv, RatQ.le_of_eqv (RatQ.eqv_symm heqv)⟩
+
+theorem checkContains_sound (iv : QInterval) (x : RatQ)
+    (h : checkContains iv x = true) : contains iv x :=
+  ⟨(RatQ.bleRat_iff iv.lo x).mp (bool_and_left h),
+   (RatQ.bleRat_iff x iv.hi).mp (bool_and_right h)⟩
+
+theorem checkContains_complete (iv : QInterval) (x : RatQ)
+    (h : contains iv x) : checkContains iv x = true := by
+  show (RatQ.bleRat iv.lo x && RatQ.bleRat x iv.hi) = true
+  rw [(RatQ.bleRat_iff iv.lo x).mpr h.1, (RatQ.bleRat_iff x iv.hi).mpr h.2]
+  rfl
+
+theorem checkContains_iff (iv : QInterval) (x : RatQ) :
+    checkContains iv x = true ↔ contains iv x :=
+  ⟨checkContains_sound iv x, checkContains_complete iv x⟩
+
+theorem checkSubset_sound (iv1 iv2 : QInterval)
+    (h : checkSubset iv1 iv2 = true) : subset iv1 iv2 :=
+  ⟨(RatQ.bleRat_iff iv2.lo iv1.lo).mp (bool_and_left h),
+   (RatQ.bleRat_iff iv1.hi iv2.hi).mp (bool_and_right h)⟩
+
+theorem checkSubset_complete (iv1 iv2 : QInterval)
+    (h : subset iv1 iv2) : checkSubset iv1 iv2 = true := by
+  show (RatQ.bleRat iv2.lo iv1.lo && RatQ.bleRat iv1.hi iv2.hi) = true
+  rw [(RatQ.bleRat_iff iv2.lo iv1.lo).mpr h.1, (RatQ.bleRat_iff iv1.hi iv2.hi).mpr h.2]
+  rfl
+
+theorem checkSubset_iff (iv1 iv2 : QInterval) :
+    checkSubset iv1 iv2 = true ↔ subset iv1 iv2 :=
+  ⟨checkSubset_sound iv1 iv2, checkSubset_complete iv1 iv2⟩
+
+theorem subset_refl (iv : QInterval) : subset iv iv :=
+  ⟨RatQ.le_refl iv.lo, RatQ.le_refl iv.hi⟩
+
+theorem subset_trans {a b c : QInterval} (hab : subset a b) (hbc : subset b c) :
+    subset a c :=
+  ⟨RatQ.le_trans hbc.1 hab.1, RatQ.le_trans hab.2 hbc.2⟩
+
+theorem contains_of_subset {iv1 iv2 : QInterval} {x : RatQ}
+    (hsub : subset iv1 iv2) (hx : contains iv1 x) : contains iv2 x :=
+  ⟨RatQ.le_trans hsub.1 hx.1, RatQ.le_trans hx.2 hsub.2⟩
+
+theorem widen_contains {iv : QInterval} {lo' hi' x : RatQ}
+    (hlo : RatQ.le lo' iv.lo) (hhi : RatQ.le iv.hi hi') (hx : contains iv x) :
+    RatQ.le lo' x ∧ RatQ.le x hi' :=
+  ⟨RatQ.le_trans hlo hx.1, RatQ.le_trans hx.2 hhi⟩
+
+theorem widenPad_subset (iv : QInterval) (pad : RatQ) (hpad : RatQ.le RatQ.zero pad) :
+    subset iv (widenPad iv pad hpad) :=
+  ⟨sub_le_of_nonneg_right hpad, le_add_of_nonneg_right hpad⟩
+
+theorem widenPad_contains (iv : QInterval) (pad : RatQ) (hpad : RatQ.le RatQ.zero pad)
+    {x : RatQ} (hx : contains iv x) : contains (widenPad iv pad hpad) x :=
+  contains_of_subset (widenPad_subset iv pad hpad) hx
+
+theorem neg_contains {iv : QInterval} {x : RatQ} (hx : contains iv x) :
+    contains (neg iv) (RatQ.neg x) :=
+  ⟨RatQ.neg_le_neg hx.2, RatQ.neg_le_neg hx.1⟩
+
+theorem add_contains {iv1 iv2 : QInterval} {x y : RatQ}
+    (hx : contains iv1 x) (hy : contains iv2 y) :
+    contains (add iv1 iv2) (RatQ.add x y) :=
+  ⟨RatQ.add_le_add hx.1 hy.1, RatQ.add_le_add hx.2 hy.2⟩
+
+theorem sub_contains {iv1 iv2 : QInterval} {x y : RatQ}
+    (hx : contains iv1 x) (hy : contains iv2 y) :
+    contains (sub iv1 iv2) (RatQ.sub x y) :=
+  add_contains hx (neg_contains hy)
+
+theorem hull_subset_left (iv1 iv2 : QInterval) : subset iv1 (hull iv1 iv2) :=
+  ⟨RatQ.minQ_le_left iv1.lo iv2.lo, RatQ.left_le_maxQ iv1.hi iv2.hi⟩
+
+theorem hull_subset_right (iv1 iv2 : QInterval) : subset iv2 (hull iv1 iv2) :=
+  ⟨RatQ.minQ_le_right iv1.lo iv2.lo, RatQ.right_le_maxQ iv1.hi iv2.hi⟩
+
+theorem hull_contains_left {iv1 iv2 : QInterval} {x : RatQ} (hx : contains iv1 x) :
+    contains (hull iv1 iv2) x :=
+  contains_of_subset (hull_subset_left iv1 iv2) hx
+
+theorem hull_contains_right {iv1 iv2 : QInterval} {x : RatQ} (hx : contains iv2 x) :
+    contains (hull iv1 iv2) x :=
+  contains_of_subset (hull_subset_right iv1 iv2) hx
+
+theorem width_nonneg (iv : QInterval) : RatQ.le RatQ.zero (width iv) := by
+  rw [RatQ.zero_le_iff]
+  show (0 : Int) ≤ iv.hi.num * (iv.lo.den : Int) + (-iv.lo.num) * (iv.hi.den : Int)
+  rw [Int.neg_mul, ← Int.sub_eq_add_neg]
+  exact Int.sub_nonneg.mpr iv.valid
+
+end ConstellationCore.RatInterval
+-- END AMALGAMATED MODULE: ConstellationCore.RatInterval

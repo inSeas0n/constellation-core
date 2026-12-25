@@ -411,4 +411,23 @@ theorem countParityMatches_eq_length_of_allMatch (rows : List ParityRow)
     rw [hhd, ih htl, Nat.add_comm]
     rfl
 
+/-! ### 5. Cross-Repo Short-Name Bug-Disproof Combinators (`v1.7.0`) -/
+
+/-- Short-name canonical disproof combinator unifying downstream `disproof` theorems. -/
+theorem disproof {α : Type u} (safe : α → Bool) (w : α)
+    (h : safe w = false) : ¬ (∀ x, safe x = true) :=
+  disproof_forall_bool safe w h
+
+/-- Short-name canonical point-refutation combinator unifying downstream `buggy_not_safe` theorems. -/
+theorem buggy_not_safe {α : Type u} (safe : α → Bool) (w : α)
+    (h : safe w = false) : ¬ (safe w = true) :=
+  buggy_not_safe_of_bool safe w h
+
+/-- Short-name canonical non-vacuity combinator unifying downstream `nonvacuous` theorems. -/
+theorem nonvacuous {α : Type u} {β : Type v}
+    {P : β → Prop} {clean buggy : α → β} (w : α)
+    (hc : P (clean w)) (hb : ¬ P (buggy w)) :
+    P (clean w) ∧ ¬ P (buggy w) ∧ clean ≠ buggy :=
+  nonvacuous_of_witness_pair w hc hb
+
 end ConstellationCore.BugCert

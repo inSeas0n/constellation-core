@@ -1,12 +1,12 @@
 /-
   ConstellationCore — Exhaustive `#print axioms` Audit Gate (100% of Public Theorems).
-  Verifies all 296 public theorems across all 12 core modules depend STRICTLY on
+  Verifies all 344 public theorems across all 13 core modules depend STRICTLY on
   axioms <= {propext} (subset of {propext, Quot.sound}; ZERO Classical.choice, ZERO Quot.sound,
   ZERO sorryAx, ZERO Lean.ofReduceBool, ZERO Lean.trustCompiler, ZERO Mathlib).
 -/
 import ConstellationCore
 
--- Pillar 1: ConstellationCore.RatQ (36 theorems)
+-- Pillar 1: ConstellationCore.RatQ (49 public theorems: 36 core + 13 v1.7.0 bridges)
 #print axioms ConstellationCore.RatQ.int_mul4
 #print axioms ConstellationCore.RatQ.int_mul_mul_mul_comm
 #print axioms ConstellationCore.RatQ.int_sq_nonneg
@@ -289,7 +289,7 @@ import ConstellationCore
 #print axioms ConstellationCore.PairwiseWitness.shiftedDot_bound_sound
 #print axioms ConstellationCore.PairwiseWitness.shiftedDot_linear_lt_sound
 
--- Pillar 12: ConstellationCore.BugCert (35 public theorems: 35/35 literally zero-axiom [], 0 Quot.sound)
+-- Pillar 12: ConstellationCore.BugCert (38 public theorems: 38/38 literally zero-axiom [], 0 Quot.sound)
 #print axioms ConstellationCore.BugCert.not_forall_of_counterexample
 #print axioms ConstellationCore.BugCert.buggy_not_safe_of_bool
 #print axioms ConstellationCore.BugCert.disproof_forall_bool
@@ -325,3 +325,59 @@ import ConstellationCore
 #print axioms ConstellationCore.BugCert.allParityMatch_iff
 #print axioms ConstellationCore.BugCert.parity_witness_refutes_mismatch
 #print axioms ConstellationCore.BugCert.countParityMatches_eq_length_of_allMatch
+#print axioms ConstellationCore.BugCert.disproof
+#print axioms ConstellationCore.BugCert.buggy_not_safe
+#print axioms ConstellationCore.BugCert.nonvacuous
+
+-- Pillar 1 (`v1.7.0` Cross-Repo RatQ Bridges: +13 public theorems)
+#print axioms ConstellationCore.RatQ.ofIntDen_den_eq
+#print axioms ConstellationCore.RatQ.mkQ_eqv_ofIntDen
+#print axioms ConstellationCore.RatQ.mkNorm_eqv
+#print axioms ConstellationCore.RatQ.le_of_lt
+#print axioms ConstellationCore.RatQ.neg_le_neg
+#print axioms ConstellationCore.RatQ.beqRat_iff
+#print axioms ConstellationCore.RatQ.bleRat_iff
+#print axioms ConstellationCore.RatQ.bltRat_iff
+#print axioms ConstellationCore.RatQ.minQ_le_left
+#print axioms ConstellationCore.RatQ.minQ_le_right
+#print axioms ConstellationCore.RatQ.left_le_maxQ
+#print axioms ConstellationCore.RatQ.right_le_maxQ
+#print axioms ConstellationCore.RatQ.minQ_le_maxQ
+
+-- Pillar 10 (`v1.7.0` WireJson Canonical Aliases: +4 public theorems)
+#print axioms ConstellationCore.WireJson.boolJson_eq_jBool
+#print axioms ConstellationCore.WireJson.boolJson_true
+#print axioms ConstellationCore.WireJson.boolJson_false
+#print axioms ConstellationCore.WireJson.natListJson_eq_jNatList
+
+-- Pillar 11 (`v1.7.0` PairwiseWitness E8 Motif Lift Combinators: +4 public theorems)
+#print axioms ConstellationCore.PairwiseWitness.checkOneNatPair_sound
+#print axioms ConstellationCore.PairwiseWitness.witness_count_of_check
+#print axioms ConstellationCore.PairwiseWitness.witness_all_nonzero_mem
+#print axioms ConstellationCore.PairwiseWitness.witness_all_nonzero_of_check
+
+-- Pillar 13: ConstellationCore.RatInterval (24 public theorems: <= {propext}, 0 Choice, 0 Quot.sound)
+#print axioms ConstellationCore.RatInterval.contains_lo
+#print axioms ConstellationCore.RatInterval.contains_hi
+#print axioms ConstellationCore.RatInterval.singleton_contains
+#print axioms ConstellationCore.RatInterval.singleton_contains_iff
+#print axioms ConstellationCore.RatInterval.checkContains_sound
+#print axioms ConstellationCore.RatInterval.checkContains_complete
+#print axioms ConstellationCore.RatInterval.checkContains_iff
+#print axioms ConstellationCore.RatInterval.checkSubset_sound
+#print axioms ConstellationCore.RatInterval.checkSubset_complete
+#print axioms ConstellationCore.RatInterval.checkSubset_iff
+#print axioms ConstellationCore.RatInterval.subset_refl
+#print axioms ConstellationCore.RatInterval.subset_trans
+#print axioms ConstellationCore.RatInterval.contains_of_subset
+#print axioms ConstellationCore.RatInterval.widen_contains
+#print axioms ConstellationCore.RatInterval.widenPad_subset
+#print axioms ConstellationCore.RatInterval.widenPad_contains
+#print axioms ConstellationCore.RatInterval.neg_contains
+#print axioms ConstellationCore.RatInterval.add_contains
+#print axioms ConstellationCore.RatInterval.sub_contains
+#print axioms ConstellationCore.RatInterval.hull_subset_left
+#print axioms ConstellationCore.RatInterval.hull_subset_right
+#print axioms ConstellationCore.RatInterval.hull_contains_left
+#print axioms ConstellationCore.RatInterval.hull_contains_right
+#print axioms ConstellationCore.RatInterval.width_nonneg

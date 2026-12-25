@@ -1,85 +1,29 @@
 {
-  "schema": "constellation_core.downstream_compat_receipt.v1",
-  "version": "1.6.0",
-  "lean_toolchain": "leanprover/lean4:v4.37.0",
-  "single_file": "dist/ConstellationCoreSingle.lean",
-  "single_file_bytes": 246695,
-  "single_file_sha256": "aa3d18ed6de75b19050bd8e0b7acca3351fb356badb751b01542c44d2dffefe1",
-  "generated_utc": "2026-12-25T17:52:09Z",
+  "schema": "constellation_core.downstream_compat.v1",
+  "version": "1.7.0",
+  "single_file_sha256": "f1261bfb6b39d71161e673a1c447171d803416b15adb33073d1473a6ceac169b",
   "all_passed": true,
-  "drop_in_matrix": [
+  "consumers": [
     {
       "repo": "undici-codecert",
-      "kind": "CodeCert (JS/TS)",
-      "pinned_version": "1.5.0",
-      "pinned_sha256": "81612c0a66d0f6a78d5bf24e82d7f6deb6fae7819a8c57b4f40f1d01357256fc",
-      "tested_v16_sha256": "aa3d18ed6de75b19050bd8e0b7acca3351fb356badb751b01542c44d2dffefe1",
-      "lake_build_rc": 0,
-      "verify_axioms_rc": 0,
-      "challenge_rc": 0,
-      "elapsed_sec": 46.77,
-      "live_repo_unchanged": true
+      "vendor_rel": "Vendor/ConstellationCoreSingle.lean",
+      "returncode": 0,
+      "elapsed_sec": 25.1,
+      "ok": true
     },
     {
       "repo": "hazardcert-frontier",
-      "kind": "Frontier (Math)",
-      "pinned_version": "1.5.0",
-      "pinned_sha256": "81612c0a66d0f6a78d5bf24e82d7f6deb6fae7819a8c57b4f40f1d01357256fc",
-      "tested_v16_sha256": "aa3d18ed6de75b19050bd8e0b7acca3351fb356badb751b01542c44d2dffefe1",
-      "lake_build_rc": 0,
-      "verify_axioms_rc": 0,
-      "challenge_rc": 0,
-      "elapsed_sec": 85.99,
-      "live_repo_unchanged": true
+      "vendor_rel": "Vendor/ConstellationCoreSingle.lean",
+      "returncode": 0,
+      "elapsed_sec": 16.92,
+      "ok": true
     },
     {
       "repo": "openssh-codecert",
-      "kind": "CodeCert (C, 2-minor jump)",
-      "pinned_version": "1.4.0",
-      "pinned_sha256": "7cff7b5aa04aeda8a9879a4b6f2dfd53acd5d7cc4a79c8c634dce6f159ba145d",
-      "tested_v16_sha256": "aa3d18ed6de75b19050bd8e0b7acca3351fb356badb751b01542c44d2dffefe1",
-      "lake_build_rc": 0,
-      "verify_axioms_rc": 0,
-      "challenge_rc": 0,
-      "elapsed_sec": 38.45,
-      "live_repo_unchanged": true
+      "vendor_rel": "Vendor/ConstellationCoreSingle.lean",
+      "returncode": 0,
+      "elapsed_sec": 13.92,
+      "ok": true
     }
-  ],
-  "live_bugcert_refactor_proof": {
-    "repo": "undici-codecert",
-    "files_refactored": [
-      {
-        "file": "UndiciCodeCert/BugInjection/Historical/H07/Disproof.lean",
-        "orig_nonblank_loc": 47,
-        "refactored_nonblank_loc": 33,
-        "delta_loc": -14
-      },
-      {
-        "file": "UndiciCodeCert/BugInjection/Historical/H11/Disproof.lean",
-        "orig_nonblank_loc": 23,
-        "refactored_nonblank_loc": 22,
-        "delta_loc": -1
-      },
-      {
-        "file": "UndiciCodeCert/BugInjection/Historical/H12/Disproof.lean",
-        "orig_nonblank_loc": 21,
-        "refactored_nonblank_loc": 19,
-        "delta_loc": -2
-      }
-    ],
-    "orig_nonblank_loc_total": 91,
-    "refactored_nonblank_loc_total": 74,
-    "loc_reduction_pct": 18.68,
-    "lake_build_rc": 0,
-    "verify_axioms_rc": 0,
-    "challenge_rc": 0,
-    "bugcert_smoke_rc": 0,
-    "bugcert_smoke_axioms": [
-      "'UndiciCodeCert.V16BugCertSmoke.h07_clean_and_buggy_separated' does not depend on any axioms",
-      "'UndiciCodeCert.V16BugCertSmoke.undici_all_slots_pass' does not depend on any axioms",
-      "'UndiciCodeCert.V16BugCertSmoke.undici_sha256_hex_len' does not depend on any axioms"
-    ],
-    "elapsed_sec": 69.21,
-    "live_repo_unchanged": true
-  }
+  ]
 }

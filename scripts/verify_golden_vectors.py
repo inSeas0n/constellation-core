@@ -51,7 +51,7 @@ def _py_path_safe(bs: list[int]) -> bool:
 
 
 def verify_payload(data: dict[str, Any]) -> dict[str, int]:
-    """Verify all 12 pillars (65 vectors) in golden_vectors.json; raise ValueError on mismatch."""
+    """Verify all 13 pillars (71 vectors) in golden_vectors.json; raise ValueError on mismatch."""
     if data.get("schema") != "constellation_core.golden_vectors.v1":
         raise ValueError(f"Unexpected schema: {data.get('schema')!r}")
     if data.get("lean_toolchain") != "leanprover/lean4:v4.37.0":
@@ -553,6 +553,54 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
                     f"BUGCERT_MISMATCH[{name}.{field}]: got {case.get(field)!r} != {expected_bool!r}"
                 )
 
+    # 13. RatInterval differential verification against independent Python fractions.Fraction oracle
+    ratinterval_cases = data.get("ratinterval_cases", [])
+    if len(ratinterval_cases) < 6:
+        raise ValueError(f"Expected >= 6 ratinterval_cases, got {len(ratinterval_cases)}")
+    for case in ratinterval_cases:
+        name = str(case["name"])
+        iv1_lo = _to_fraction(case["iv1"]["lo"], f"{name}.iv1.lo")
+        iv1_hi = _to_fraction(case["iv1"]["hi"], f"{name}.iv1.hi")
+        iv2_lo = _to_fraction(case["iv2"]["lo"], f"{name}.iv2.lo")
+        iv2_hi = _to_fraction(case["iv2"]["hi"], f"{name}.iv2.hi")
+        pad = _to_fraction(case["pad"], f"{name}.pad")
+        x = _to_fraction(case["x"], f"{name}.x")
+        if iv1_lo > iv1_hi or iv2_lo > iv2_hi or pad < 0:
+            raise ValueError(f"RATINTERVAL_INVALID_INPUT[{name}]")
+
+        for label, got_iv, exp_lo, exp_hi in (
+            ("add", case["add"], iv1_lo + iv2_lo, iv1_hi + iv2_hi),
+            ("sub", case["sub"], iv1_lo - iv2_hi, iv1_hi - iv2_lo),
+            ("neg", case["neg"], -iv1_hi, -iv1_lo),
+            ("widen", case["widen"], iv1_lo - pad, iv1_hi + pad),
+            ("hull", case["hull"], min(iv1_lo, iv2_lo), max(iv1_hi, iv2_hi)),
+        ):
+            got_lo = _to_fraction(got_iv["lo"], f"{name}.{label}.lo")
+            got_hi = _to_fraction(got_iv["hi"], f"{name}.{label}.hi")
+            if got_lo != exp_lo or got_hi != exp_hi:
+                raise ValueError(
+                    f"RATINTERVAL_ARITH_MISMATCH[{name}.{label}]: "
+                    f"[{got_lo}, {got_hi}] != [{exp_lo}, {exp_hi}]"
+                )
+        got_width = _to_fraction(case["width"], f"{name}.width")
+        if got_width != iv1_hi - iv1_lo:
+            raise ValueError(f"RATINTERVAL_WIDTH_MISMATCH[{name}]: {got_width} != {iv1_hi - iv1_lo}")
+
+        exp_c1 = iv1_lo <= x <= iv1_hi
+        exp_cw = (iv1_lo - pad) <= x <= (iv1_hi + pad)
+        exp_sub12 = iv2_lo <= iv1_lo and iv1_hi <= iv2_hi
+        exp_sub1h = min(iv1_lo, iv2_lo) <= iv1_lo and iv1_hi <= max(iv1_hi, iv2_hi)
+        for field, expected_bool in (
+            ("contains_iv1", exp_c1),
+            ("contains_widen", exp_cw),
+            ("subset_1_2", exp_sub12),
+            ("subset_1_hull", exp_sub1h),
+        ):
+            if case.get(field) is not expected_bool:
+                raise ValueError(
+                    f"RATINTERVAL_BOOL_MISMATCH[{name}.{field}]: got {case.get(field)!r} != {expected_bool!r}"
+                )
+
     return {
         "ratq_cases": len(ratq_cases),
         "linalg_cases": len(linalg_cases),
@@ -566,6 +614,7 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         "wirejson_cases": len(wirejson_cases),
         "pairwise_witness_cases": len(pw_cases),
         "bugcert_cases": len(bugcert_cases),
+        "ratinterval_cases": len(ratinterval_cases),
     }
 
 

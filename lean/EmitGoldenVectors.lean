@@ -20,6 +20,7 @@ open ConstellationCore.Consensus
 open ConstellationCore.WireJson
 open ConstellationCore.PairwiseWitness
 open ConstellationCore.BugCert
+open ConstellationCore.RatInterval
 
 private def jsonBool (b : Bool) : String :=
   if b then "true" else "false"
@@ -35,6 +36,39 @@ private def jsonNatList (xs : List Nat) : String :=
 
 private def asciiBytes (s : String) : List Nat :=
   s.toUTF8.toList.map (fun b => b.toNat)
+
+private def jsonRatInterval (iv : QInterval) : String :=
+  "{\"lo\": " ++ jsonRat iv.lo ++ ", \"hi\": " ++ jsonRat iv.hi ++ "}"
+
+private def jsonRatIntervalCase (name : String) (iv1 iv2 : QInterval)
+    (pad x : RatQ) (hpad : RatQ.le RatQ.zero pad) : String :=
+  let sumIv := RatInterval.add iv1 iv2
+  let diffIv := RatInterval.sub iv1 iv2
+  let negIv := RatInterval.neg iv1
+  let wideIv := RatInterval.widenPad iv1 pad hpad
+  let hullIv := RatInterval.hull iv1 iv2
+  let w1 := RatInterval.width iv1
+  let c1 := RatInterval.checkContains iv1 x
+  let cWide := RatInterval.checkContains wideIv x
+  let sub12 := RatInterval.checkSubset iv1 iv2
+  let sub1Hull := RatInterval.checkSubset iv1 hullIv
+  "    {\n" ++
+  "      \"name\": \"" ++ name ++ "\",\n" ++
+  "      \"iv1\": " ++ jsonRatInterval iv1 ++ ",\n" ++
+  "      \"iv2\": " ++ jsonRatInterval iv2 ++ ",\n" ++
+  "      \"pad\": " ++ jsonRat pad ++ ",\n" ++
+  "      \"x\": " ++ jsonRat x ++ ",\n" ++
+  "      \"add\": " ++ jsonRatInterval sumIv ++ ",\n" ++
+  "      \"sub\": " ++ jsonRatInterval diffIv ++ ",\n" ++
+  "      \"neg\": " ++ jsonRatInterval negIv ++ ",\n" ++
+  "      \"widen\": " ++ jsonRatInterval wideIv ++ ",\n" ++
+  "      \"hull\": " ++ jsonRatInterval hullIv ++ ",\n" ++
+  "      \"width\": " ++ jsonRat w1 ++ ",\n" ++
+  "      \"contains_iv1\": " ++ jsonBool c1 ++ ",\n" ++
+  "      \"contains_widen\": " ++ jsonBool cWide ++ ",\n" ++
+  "      \"subset_1_2\": " ++ jsonBool sub12 ++ ",\n" ++
+  "      \"subset_1_hull\": " ++ jsonBool sub1Hull ++ "\n" ++
+  "    }"
 
 private def jsonRatCase (name : String) (a b : RatQ) : String :=
   let sumR := RatQ.add a b
@@ -504,6 +538,26 @@ private def buildPayload : String :=
       [⟨1, [.pass]⟩, ⟨2, [.pass, .pass]⟩, ⟨3, [.pass, .fail 999]⟩]
       [⟨0, false, false⟩, ⟨1, true, true⟩]
   ]
+  let ratIntervalCases := String.intercalate ",\n" [
+    jsonRatIntervalCase "unit_sum_inside"
+      ⟨mkQ 1 2, mkQ 3 2, by decide⟩ ⟨mkQ (-1) 4, mkQ 5 4, by decide⟩
+      (mkQ 1 8) (mkQ 1 1) (by decide),
+    jsonRatIntervalCase "negative_range_sub"
+      ⟨mkQ (-7) 3, mkQ (-1) 3, by decide⟩ ⟨mkQ (-5) 2, mkQ (-1) 2, by decide⟩
+      (mkQ 1 6) (mkQ (-2) 1) (by decide),
+    jsonRatIntervalCase "zero_pad_singleton"
+      (RatInterval.singleton (mkQ 5 7)) ⟨mkQ 0 1, mkQ 1 1, by decide⟩
+      RatQ.zero (mkQ 10 14) (by decide),
+    jsonRatIntervalCase "disjoint_hull_bridge"
+      ⟨mkQ (-3) 1, mkQ (-2) 1, by decide⟩ ⟨mkQ 4 1, mkQ 5 1, by decide⟩
+      (mkQ 1 2) (mkQ 0 1) (by decide),
+    jsonRatIntervalCase "outside_captured_by_pad"
+      ⟨mkQ 1 4, mkQ 3 4, by decide⟩ ⟨mkQ 0 1, mkQ 1 1, by decide⟩
+      (mkQ 1 4) (mkQ 1 1) (by decide),
+    jsonRatIntervalCase "strict_nested_subset"
+      ⟨mkQ 1 3, mkQ 2 3, by decide⟩ ⟨mkQ 0 1, mkQ 1 1, by decide⟩
+      (mkQ 1 12) (mkQ 5 6) (by decide)
+  ]
   "{\n" ++
   "  \"schema\": \"constellation_core.golden_vectors.v1\",\n" ++
   "  \"lean_toolchain\": \"leanprover/lean4:v4.37.0\",\n" ++
@@ -532,7 +586,8 @@ private def buildPayload : String :=
   "  \"consensus_cases\": [\n" ++ consensusCases ++ "\n  ],\n" ++
   "  \"wirejson_cases\": [\n" ++ wirejsonCases ++ "\n  ],\n" ++
   "  \"pairwise_witness_cases\": [\n" ++ pairwiseWitnessCases ++ "\n  ],\n" ++
-  "  \"bugcert_cases\": [\n" ++ bugcertCases ++ "\n  ]\n" ++
+  "  \"bugcert_cases\": [\n" ++ bugcertCases ++ "\n  ],\n" ++
+  "  \"ratinterval_cases\": [\n" ++ ratIntervalCases ++ "\n  ]\n" ++
   "}\n"
 
 def main : IO Unit := do

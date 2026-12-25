@@ -1,7 +1,7 @@
 [project]
 name = "constellation-core"
-version = "1.6.0"
-description = "ConstellationCore: 12-pillar Pure-Init Lean 4.37.0 shared proof canon (incl. ByteSec, AbstractEqSat, MemLayout, Consensus, WireJson [sha256Hex], PairwiseWitness & BugCert), offline amalgamation, differential verifier, SQLite FTS5 proof graph, and binder-modulo proof hypergraph."
+version = "1.7.0"
+description = "ConstellationCore: 13-pillar Pure-Init Lean 4.37.0 shared proof canon (incl. ByteSec, AbstractEqSat, MemLayout, Consensus, WireJson [sha256Hex], PairwiseWitness, BugCert & RatInterval), offline amalgamation, differential verifier, SQLite FTS5 proof graph, and binder-modulo proof hypergraph."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [

@@ -492,4 +492,41 @@ theorem shiftedDot_linear_lt_sound (si sj qScale pBound : Nat) (xs ys : List Nat
     (dotShiftedInt_shift_identity si sj xs ys hlen)
     hchk
 
+/-! ### 4. Cross-Repo `checkOneNatPair`, `witness_count` & `witness_all_nonzero` Lift Combinators (`v1.7.0`) -/
+
+/-- Canonical single-element-against-tail checker unifying downstream `checkOneNatPair` helpers. -/
+def checkOneNatPair {α : Type u} (p : α → α → Bool) (x : α) (ys : List α) : Bool :=
+  checkNatPairRow p x ys
+
+theorem checkOneNatPair_sound {α : Type u} (p : α → α → Bool) (x : α) (ys : List α)
+    (h : checkOneNatPair p x ys = true) :
+    ∀ (j : Nat) (hj : j < ys.length), p x ys[j] = true :=
+  checkNatPairRow_getElem_sound p x ys h
+
+/-- Decidable exact witness-count gate unifying cross-repo `witness_count` certificates. -/
+def witnessCountOk {α : Type u} (xs : List α) (n : Nat) : Bool :=
+  decide (xs.length = n)
+
+theorem witness_count_of_check {α : Type u} (xs : List α) (n : Nat)
+    (h : witnessCountOk xs n = true) : xs.length = n :=
+  of_decide_eq_true h
+
+/-- Decidable all-positive squared-norm gate unifying cross-repo `witness_all_nonzero` certificates. -/
+def checkAllPositiveNorm {α : Type u} (normSq : α → Nat) (xs : List α) : Bool :=
+  checkAll (fun v => Nat.blt 0 (normSq v)) xs
+
+theorem witness_all_nonzero_mem {α : Type u} (normSq : α → Nat) (xs : List α)
+    (h : checkAllPositiveNorm normSq xs = true) :
+    ∀ v, v ∈ xs → 0 < normSq v := by
+  intro v hv
+  exact nat_lt_of_blt_true (checkAll_sound (fun w => Nat.blt 0 (normSq w)) xs h v hv)
+
+theorem witness_all_nonzero_of_check {α : Type u} (normSq : α → Nat) :
+    ∀ (xs : List α), checkAllPositiveNorm normSq xs = true →
+    ∀ (i : Nat) (hi : i < xs.length), 0 < normSq xs[i]
+  | [], _, _, hi => False.elim (Nat.not_lt_zero _ hi)
+  | _ :: _, h, 0, _ => nat_lt_of_blt_true (bool_and_left h)
+  | _ :: tl, h, i + 1, hi =>
+    witness_all_nonzero_of_check normSq tl (bool_and_right h) i (Nat.lt_of_succ_lt_succ hi)
+
 end ConstellationCore.PairwiseWitness

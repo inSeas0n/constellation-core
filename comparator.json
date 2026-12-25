@@ -74,7 +74,13 @@
     "ConstellationCore.BugCert.allClausesPass_iff",
     "ConstellationCore.BugCert.allSlotsPass_false_of_slot_fail",
     "ConstellationCore.BugCert.obsSys_clean_and_buggy_separate",
-    "ConstellationCore.BugCert.allParityMatch_iff"
+    "ConstellationCore.BugCert.allParityMatch_iff",
+    "ConstellationCore.RatInterval.checkContains_iff",
+    "ConstellationCore.RatInterval.widenPad_contains",
+    "ConstellationCore.RatInterval.add_contains",
+    "ConstellationCore.RatInterval.sub_contains",
+    "ConstellationCore.RatInterval.hull_contains_left",
+    "ConstellationCore.RatInterval.width_nonneg"
   ],
   "permitted_axioms": [
     "propext",
@@ -84,11 +90,11 @@
   "lake_dir": "lean",
   "lean_toolchain": "leanprover/lean4:v4.37.0",
   "challenge_file": "lean/Challenge.lean",
-  "comparator_hash": "0b395a3ebc65653431e53ba81aeaa105abe48cef936ac93e3a967aca27db5eee",
+  "comparator_hash": "63de0e7f6ccbcdd077846cfaa45db3c70d216269459308ce6fa681f4552eb95d",
   "file_sha256": {
-    "lean/Challenge.lean": "9a8f71fa13c3b058bd3259478e7a6d4c4d8d8fac757d9d3c58b5cf804c28416c",
-    "lean/ConstellationCore.lean": "fb631015328c3d678c400365a4992bdab182d940eaa3bb172acfe32fd9439486",
-    "lean/ConstellationCore/RatQ.lean": "46d59ffe9d495e1af21f4cf90ce5a5a73b151626b59bdb14b413a33eaa5b795b",
+    "lean/Challenge.lean": "0a9bc4791f2d830093e9c674523a23a48722eca140b7e31676f764daef17ebd9",
+    "lean/ConstellationCore.lean": "873271de9b1daa1ec69046468a5b5c2dcb19c824d328560d06127e5017ac49f6",
+    "lean/ConstellationCore/RatQ.lean": "b2172e92a2276002fe9aa353391077c4e44bc59a0d055ea07255220f104553ec",
     "lean/ConstellationCore/LinAlg.lean": "1d812649403145a43fb50382ac3b50e34a2cb134c7c35d78107b331fa9d75b87",
     "lean/ConstellationCore/CertComb.lean": "9104f497b502d1519e95ff243fbd993ef8a18f391b31b63bf79366134dcc49ce",
     "lean/ConstellationCore/Protocol.lean": "2d7e0f52b7756870c0a2999ee96d8db4a5026ab349b7d9496e350d8a5c1112ab",
@@ -97,11 +103,12 @@
     "lean/ConstellationCore/AbstractEqSat.lean": "1a3c16ac2c596432d1faf7c2cf683b778f5d50b06cf53df3fe1c097e01d5abdd",
     "lean/ConstellationCore/MemLayout.lean": "ce0eb9d813cf07505390cd4d49114f8b81d3c6dddb280fdbdd66209df53214af",
     "lean/ConstellationCore/Consensus.lean": "fe3fb1926f1f4c96d698e40a0430a8d81d322bc9a1e004507d0f7e86291507be",
-    "lean/ConstellationCore/WireJson.lean": "4684286f29a8e8038ab3702f028004b9a0023368903a2858d994202b54766277",
-    "lean/ConstellationCore/PairwiseWitness.lean": "97b2299c16f1ed667ed8977ccada0b50ca8f6bce1ca8b9c90e81223bb4e3c345",
-    "lean/ConstellationCore/BugCert.lean": "994ce6c138e3fa751de0292fbd809c6989b25a3c5f0d3b35e0a88b71fd392178",
+    "lean/ConstellationCore/WireJson.lean": "7f6744bff78f58fd437b11f0cf8f1d9734ef64f8f11fd427c1c986dc82275226",
+    "lean/ConstellationCore/PairwiseWitness.lean": "cb8c0667e01344e844411fdba1cff9e0e921ffa19d4a8ed29e96b163a61103dc",
+    "lean/ConstellationCore/BugCert.lean": "0de1ad4572f9c30822e2d962132243571bd52b84529f402b8307f6db9d8116b2",
+    "lean/ConstellationCore/RatInterval.lean": "d93aec7a1b80afe9dafb858021999fed06aeda257d3c6e3716acf6e75f4c3a88",
     "lean/lean-toolchain": "32041a819f6cae66777e74d0192fe085aca70cf6933c88130ce8a5a15166341e",
-    "lean/lakefile.toml": "893a2134dce6b520f7c4919e6f010c1d3ada59c5107167f5ec6cd5c960717e07",
+    "lean/lakefile.toml": "b9dcf0f8086d17388d3092a62ab8eab2e11f56c84b352b7a0ea29d424820bb0b",
     "lean/lake-manifest.json": "17ac5b36d208dc3fbe4cbd7f605af67439c9669c61a7740b679c622460d5fce8"
   },
   "paranoid_kernel_receipt": {
@@ -117,7 +124,7 @@
       "lean4lean:incompatible_olean_header_v4.37.0",
       "lean4lean:incompatible_olean_header_v4.37.1"
     ],
-    "paranoid_theorems_checked": 72,
+    "paranoid_theorems_checked": 78,
     "note": "100% Pure-Init Lean 4.37.0 across 12 pillars incl. ByteSec, AbstractEqSat, MemLayout, Consensus, WireJson [sha256Hex], PairwiseWitness & BugCert (0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx, 0 native_decide; 39 zero-axiom, 33 [propext] in Challenge.lean, 178 zero-axiom + 118 [propext] across 296 theorems, all strictly <= {propext}; Pillar 9 Consensus is 30/30 zero-axiom, Pillar 10 WireJson is 23/33 zero-axiom + 10/33 [propext], Pillar 11 PairwiseWitness is 27/35 zero-axiom + 8/35 [propext], Pillar 12 BugCert is 35/35 zero-axiom); full NDJSON export of all 72 Challenge.lean theorems and 296 standalone theorems replays cleanly across leanchecker-paranoid, nanoda_bin, con-leche, and con-ron.",
     "verify_command": "agy-verify publish-audit --repo constellation-core --site-root \"\" --paranoid --palomar-ready --pretty"
   }

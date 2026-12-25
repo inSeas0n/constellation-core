@@ -376,6 +376,148 @@ theorem lt_add_of_pos_right (a gap : RatQ) (hpos : lt zero gap) : lt a (add a ga
   rw [Int.add_zero] at hlt
   exact hlt
 
+/-! ### Cross-Repo Constructors, Order Extremes & Boolean Reflection Bridges (`v1.7.0`) -/
+
+private theorem negSucc_not_pos (k : Nat) (h : (0 : Int) < Int.negSucc k) : False :=
+  Int.lt_asymm h (Int.negSucc_lt_zero k)
+
+def ofNat (n : Nat) : RatQ := ⟨(n : Int), 1, Nat.zero_lt_one⟩
+
+/-- Constructive bridge constructor for callers holding `d : Int` with `0 < d`. -/
+def ofIntDen (n : Int) : (d : Int) → (0 < d) → RatQ
+  | Int.ofNat 0, hd => False.elim (Int.lt_irrefl 0 hd)
+  | Int.ofNat (k + 1), _ => ⟨n, k + 1, Nat.zero_lt_succ k⟩
+  | Int.negSucc k, hd => False.elim (negSucc_not_pos k hd)
+
+/-- Ergonomic positive-denominator rational constructor unifying cross-repo `mkQ` helpers. -/
+def mkQ (n : Int) (d : Nat) (hd : 0 < d := by decide) : RatQ :=
+  ⟨n, d, hd⟩
+
+/-- Safe GCD-normalizing constructor (`d = 0` or `n = 0` maps deterministically to `zero`).
+    Uses decidable divisibility & positivity guards so `mkNorm` stays strictly `<= {propext}`
+    with zero `Classical.choice` and zero `Quot.sound`. -/
+def mkNorm (n : Int) (d : Nat) : RatQ :=
+  if h : 0 < d then
+    if n = 0 then zero
+    else
+      let g := Nat.gcd n.natAbs d
+      if hok : 0 < g ∧ n % (g : Int) = 0 ∧ d % g = 0 ∧ 0 < d / g then
+        ⟨n / (g : Int), d / g, hok.2.2.2⟩
+      else ⟨n, d, h⟩
+  else zero
+
+def minQ (a b : RatQ) : RatQ := if bleRat a b then a else b
+
+def maxQ (a b : RatQ) : RatQ := if bleRat a b then b else a
+
+theorem ofIntDen_den_eq (n : Int) : ∀ (d : Int) (hd : 0 < d), ((ofIntDen n d hd).den : Int) = d
+  | Int.ofNat 0, hd => False.elim (Int.lt_irrefl 0 hd)
+  | Int.ofNat (_ + 1), _ => rfl
+  | Int.negSucc k, hd => False.elim (negSucc_not_pos k hd)
+
+theorem mkQ_eqv_ofIntDen (n : Int) (d : Nat) (hd : 0 < d) :
+    eqv (mkQ n d hd) (ofIntDen n (d : Int) (Int.ofNat_lt.mpr hd)) := by
+  cases d with
+  | zero => exact False.elim (Nat.lt_irrefl 0 hd)
+  | succ k => rfl
+
+theorem mkNorm_eqv (n : Int) (d : Nat) (hd : 0 < d) :
+    eqv (mkNorm n d) ⟨n, d, hd⟩ := by
+  unfold mkNorm
+  split
+  · split
+    · rename_i _ hn0
+      subst hn0
+      show (0 : Int) * (d : Int) = (0 : Int) * ((1 : Nat) : Int)
+      rw [Int.zero_mul, Int.zero_mul]
+    · dsimp only
+      split
+      · rename_i _ _ hok
+        have hremN : n % ((Nat.gcd n.natAbs d : Nat) : Int) = 0 := hok.2.1
+        have hremD : d % Nat.gcd n.natAbs d = 0 := hok.2.2.1
+        have hmulD : Nat.gcd n.natAbs d * (d / Nat.gcd n.natAbs d) = d := by
+          have hdm := Nat.div_add_mod d (Nat.gcd n.natAbs d)
+          rw [hremD, Nat.add_zero] at hdm
+          exact hdm
+        have hmulN :
+            ((Nat.gcd n.natAbs d : Nat) : Int) * (n / ((Nat.gcd n.natAbs d : Nat) : Int)) = n := by
+          have hdm := Int.mul_ediv_add_emod n ((Nat.gcd n.natAbs d : Nat) : Int)
+          rw [hremN, Int.add_zero] at hdm
+          exact hdm
+        show (n / ((Nat.gcd n.natAbs d : Nat) : Int)) * (d : Int) =
+             n * ((d / Nat.gcd n.natAbs d : Nat) : Int)
+        calc
+          (n / ((Nat.gcd n.natAbs d : Nat) : Int)) * (d : Int)
+              = (n / ((Nat.gcd n.natAbs d : Nat) : Int)) *
+                  ((Nat.gcd n.natAbs d * (d / Nat.gcd n.natAbs d) : Nat) : Int) := by
+                rw [hmulD]
+          _ = (n / ((Nat.gcd n.natAbs d : Nat) : Int)) *
+                (((Nat.gcd n.natAbs d : Nat) : Int) * ((d / Nat.gcd n.natAbs d : Nat) : Int)) := by
+                rw [Int.natCast_mul]
+          _ = (((Nat.gcd n.natAbs d : Nat) : Int) * (n / ((Nat.gcd n.natAbs d : Nat) : Int))) *
+                ((d / Nat.gcd n.natAbs d : Nat) : Int) := by
+                rw [← Int.mul_assoc, Int.mul_comm (n / ((Nat.gcd n.natAbs d : Nat) : Int))
+                  ((Nat.gcd n.natAbs d : Nat) : Int)]
+          _ = n * ((d / Nat.gcd n.natAbs d : Nat) : Int) := by
+                rw [hmulN]
+      · exact eqv_refl ⟨n, d, hd⟩
+  · rename_i hnd
+    exact False.elim (hnd hd)
+
+theorem le_of_lt {a b : RatQ} (h : lt a b) : le a b :=
+  Int.le_of_lt h
+
+theorem neg_le_neg {a b : RatQ} (h : le a b) : le (neg b) (neg a) := by
+  show (-b.num) * (a.den : Int) ≤ (-a.num) * (b.den : Int)
+  rw [Int.neg_mul, Int.neg_mul]
+  exact Int.neg_le_neg h
+
+theorem beqRat_iff (a b : RatQ) : beqRat a b = true ↔ eqv a b :=
+  decide_eq_true_iff
+
+theorem bleRat_iff (a b : RatQ) : bleRat a b = true ↔ le a b :=
+  decide_eq_true_iff
+
+theorem bltRat_iff (a b : RatQ) : bltRat a b = true ↔ lt a b :=
+  decide_eq_true_iff
+
+theorem minQ_le_left (a b : RatQ) : le (minQ a b) a := by
+  unfold minQ
+  cases h : bleRat a b with
+  | true => exact le_refl a
+  | false =>
+    have hnot : ¬ (a.num * (b.den : Int) ≤ b.num * (a.den : Int)) := by
+      intro hle
+      have ht : bleRat a b = true := (bleRat_iff a b).mpr hle
+      exact Bool.noConfusion (h.symm.trans ht)
+    exact Int.le_of_lt (Int.not_le.mp hnot)
+
+theorem minQ_le_right (a b : RatQ) : le (minQ a b) b := by
+  unfold minQ
+  cases h : bleRat a b with
+  | true => exact (bleRat_iff a b).mp h
+  | false => exact le_refl b
+
+theorem left_le_maxQ (a b : RatQ) : le a (maxQ a b) := by
+  unfold maxQ
+  cases h : bleRat a b with
+  | true => exact (bleRat_iff a b).mp h
+  | false => exact le_refl a
+
+theorem right_le_maxQ (a b : RatQ) : le b (maxQ a b) := by
+  unfold maxQ
+  cases h : bleRat a b with
+  | true => exact le_refl b
+  | false =>
+    have hnot : ¬ (a.num * (b.den : Int) ≤ b.num * (a.den : Int)) := by
+      intro hle
+      have ht : bleRat a b = true := (bleRat_iff a b).mpr hle
+      exact Bool.noConfusion (h.symm.trans ht)
+    exact Int.le_of_lt (Int.not_le.mp hnot)
+
+theorem minQ_le_maxQ (a b : RatQ) : le (minQ a b) (maxQ a b) :=
+  le_trans (minQ_le_left a b) (left_le_maxQ a b)
+
 end RatQ
 
 end ConstellationCore

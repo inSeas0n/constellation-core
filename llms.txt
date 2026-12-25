@@ -1,18 +1,18 @@
-# ConstellationCore v1.6.0 — 83-Repo 12-Pillar Pure-Init Lean 4.37.0 Shared Proof Canon
-> Zero-Mathlib, zero-Classical.choice Lean 4.37.0 library (12 pillars incl. WireJson [sha256Hex], PairwiseWitness & BugCert), 12-module amalgamation, SQLite FTS5 proof graph & hypergraph (arXiv:2611.29603). DOI: 10.5281/zenodo.25638756 (Concept zenodo.25448872).
+# ConstellationCore v1.7.0 — 87-Repo 13-Pillar Pure-Init Lean 4.37.0 Shared Proof Canon
+> Zero-Mathlib, zero-Classical.choice Lean 4.37.0 library (13 pillars incl. WireJson, PairwiseWitness, BugCert & RatInterval), 13-module amalgamation, SQLite FTS5 graph & hypergraph (arXiv:2611.29603). Concept DOI: 10.5281/zenodo.25448872 (prior v1.6.0: 25638756).
 > Author: Jordan D. Endres (Independent Researcher, ORCID 0009-0007-1081-324X, https://jordanendres.com). AI assistance: Gemini 4 Neon xHigh. Independent research; not affiliated with Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.
 
 ## Verified Metrics
-- Lean 4.37.0 (`lake_dir = "lean"`): 12 pillars (`RatQ`, `LinAlg`, `CertComb`, `Protocol`, `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`, `WireJson`, `PairwiseWitness`, `BugCert`), 296 public theorems, axioms <= {propext} (178 `[]`, 118 `[propext]`, 0 `Classical.choice`/`Quot.sound`/`sorryAx`/`native_decide`/`grind`; `Consensus`: 30/30 `[]`; `BugCert`: 35/35 `[]`)
-- Palomar 5-kernel replay (`lean/Challenge.lean` + `Single`): 368 kernel replay checks (296 unique public + 72 flagship restatements, 6/pillar) pass 5/5 kernels (`lean-kernel-challenge`, `leanchecker-paranoid`, `nanoda_bin`, `con-leche`, `con-ron`)
-- Amalgamation (`dist/ConstellationCoreSingle.lean` v1.6.0): 12-module drop-in (SHA-256 `aa3d18ed...`), drift-guarded (`scripts/build_amalgamation.py --check --verify-compile`) & TempDir drop-in verified across 3 downstream repos
-- ReplayBench: 88.57% LOC cut across 12 tasks (224 vs. 1,959 LOC; gate >= 60%; `Bench12_BugCert`: 84.56%)
-- Golden vectors: 65 bit-exact vectors (6 `BugCert`, 6 `PairwiseWitness`, 6 `WireJson`+`sha256Hex`, 6 `Consensus`, 6 `MemLayout`, 6 `AbstractEqSat`, 5 `ByteSec`, 24 core) via `scripts/verify_golden_vectors.py`
-- 83-repo hypergraph: Law C4 (`>= 62` `SHIPPED_ZENODO`), 81/83 Lean repos, 1,904 files, 185,899 decls, 90,997 edges, 812 equiv classes, 520 canon maps (12 pillars), 0 taint leaks; out-of-repo SQLite FTS5
-- Controls & gates: 23/23 `lean/neg/` refutations (`rc = 1`), `beta_audit = 0.0000%`, `PASS_PREPUBLISH_READY`, `TC1-TC19` pytest
+- Lean 4.37.0 (`lake_dir = "lean"`): 13 pillars (`RatQ`, `LinAlg`, `CertComb`, `Protocol`, `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`, `WireJson`, `PairwiseWitness`, `BugCert`, `RatInterval`), 344 public theorems, axioms <= {propext} (188 `[]`, 156 `[propext]`, 0 Choice/Quot/sorry/native_decide/grind; `RatQ.mkNorm`: `[]`; `Consensus`: 30/30 `[]`; `BugCert`: 38/38 `[]`)
+- Palomar 5/5 replay (`lean/Challenge.lean` + `Single`): 422 checks (344 public + 78 flagship, 6/pillar) pass `lean-kernel-challenge`, `leanchecker-paranoid`, `nanoda_bin`, `con-leche`, `con-ron`
+- Amalgamation (`dist/ConstellationCoreSingle.lean` v1.7.0): 13-module drop-in (4,806 code LOC, SHA-256 `f1261bfb...`), drift-guarded (`build_amalgamation.py --check --verify-compile`) & TempDir verified across 3 downstream repos
+- ReplayBench: 88.45% LOC cut across 13 tasks (247 vs 2,139 LOC; `Bench13_RatInterval`: 87.22%)
+- Golden vectors: 71 bit-exact vectors across 13 pillars (`scripts/verify_golden_vectors.py`)
+- 87-repo hypergraph: Law C4 (`>= 62` `SHIPPED_ZENODO`), 85/87 Lean repos, 1,967 files, 189,153 decls, 99,115 edges, 855 equiv classes, 555 canon maps (`RatInterval: 4`), 0 taint leaks; out-of-repo SQLite FTS5
+- Controls & gates: 25/25 `lean/neg/` refutations (`rc = 1`), `beta_audit = 0.0000%`, `PASS_PREPUBLISH_READY`, `TC1-TC20` pytest
 
 ## Key Files
-- `lean/ConstellationCore/*.lean` & `lean/Challenge.lean`: 12-pillar canon & Palomar restatement
-- `dist/ConstellationCoreSingle.lean`: Air-gapped 12-module single-file amalgamation
+- `lean/ConstellationCore/*.lean` & `lean/Challenge.lean`: 13-pillar canon & Palomar restatement
+- `dist/ConstellationCoreSingle.lean`: Air-gapped 13-module single-file amalgamation
 - `scripts/mine_constellation_canon.py`, `build_amalgamation.py`, `verify_golden_vectors.py`: Miner, drift guard & verifier
-- `tests/test_constellation_core.py`: Offline `TC1-TC19` hard-negative suite
+- `tests/test_constellation_core.py`: Offline `TC1-TC20` hard-negative suite

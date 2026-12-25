@@ -7,9 +7,9 @@ import ConstellationCore
 convention (Pure `Init`-only Lean 4.37.0, `0` Mathlib, `0` external libraries):
 - Definitional `example`s verify by `rfl` how every core structure and operator unfolds into
   primitive Lean `Init` types (`Nat`, `Int`, `Bool`, `Fin`, `List`, `UInt32`, `UInt64`).
-- 72 curated flagship theorems (6 per pillar across `RatQ`, `LinAlg`, `CertComb`, `Protocol`,
+- 78 curated flagship theorems (6 per pillar across `RatQ`, `LinAlg`, `CertComb`, `Protocol`,
   `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`, `WireJson`,
-  `PairwiseWitness`, `BugCert`) are restated as anonymous `example`s with full un-abbreviated types.
+  `PairwiseWitness`, `BugCert`, `RatInterval`) are restated as anonymous `example`s with full un-abbreviated types.
 - Every `#guard_msgs` block pins the exact live axiom footprint strictly within
   `{propext}` (subset of `{propext, Quot.sound}`; ZERO `Classical.choice`, ZERO `sorryAx`,
   ZERO `Lean.ofReduceBool`, ZERO `Lean.trustCompiler`, ZERO custom axioms).
@@ -28,6 +28,7 @@ open ConstellationCore.Consensus
 open ConstellationCore.WireJson
 open ConstellationCore.PairwiseWitness
 open ConstellationCore.BugCert
+open ConstellationCore.RatInterval
 
 namespace ConstellationCore.Challenge
 
@@ -106,6 +107,20 @@ example {S : Type u} (initCore : S → Prop) (rawStep : S → S → Prop) (viol 
     obsSys initCore rawStep viol = ⟨obsInit initCore viol, obsStep rawStep viol⟩ := rfl
 example {S : Type u} (st : ObsState S) : noViolation st = (st.violated = false) := rfl
 example (r : ParityRow) : parityRowOk r = (r.leanAccept == r.implAccept) := rfl
+example (iv : QInterval) (x : RatQ) :
+    contains iv x = (RatQ.le iv.lo x ∧ RatQ.le x iv.hi) := rfl
+example (iv1 iv2 : QInterval) :
+    subset iv1 iv2 = (RatQ.le iv2.lo iv1.lo ∧ RatQ.le iv1.hi iv2.hi) := rfl
+example (iv : QInterval) (x : RatQ) :
+    checkContains iv x = (RatQ.bleRat iv.lo x && RatQ.bleRat x iv.hi) := rfl
+example (iv1 iv2 : QInterval) :
+    checkSubset iv1 iv2 = (RatQ.bleRat iv2.lo iv1.lo && RatQ.bleRat iv1.hi iv2.hi) := rfl
+example (iv : QInterval) : RatInterval.width iv = RatQ.sub iv.hi iv.lo := rfl
+example (iv1 iv2 : QInterval) :
+    RatInterval.add iv1 iv2 =
+      ⟨RatQ.add iv1.lo iv2.lo, RatQ.add iv1.hi iv2.hi, RatQ.add_le_add iv1.valid iv2.valid⟩ := rfl
+example (iv1 iv2 : QInterval) :
+    RatInterval.sub iv1 iv2 = RatInterval.add iv1 (RatInterval.neg iv2) := rfl
 
 /-! ## Pillar 1: `ConstellationCore.RatQ` (6 Flagship Theorems) -/
 
@@ -744,5 +759,57 @@ example (rows : List ParityRow) :
 /-- info: 'ConstellationCore.BugCert.allParityMatch_iff' does not depend on any axioms -/
 #guard_msgs (whitespace := lax) in
 #print axioms ConstellationCore.BugCert.allParityMatch_iff
+
+/-! ## Pillar 13: `ConstellationCore.RatInterval` (6 Flagship Theorems) -/
+
+example (iv : QInterval) (x : RatQ) :
+    checkContains iv x = true ↔ contains iv x :=
+  RatInterval.checkContains_iff iv x
+
+example (iv : QInterval) (pad : RatQ) (hpad : RatQ.le RatQ.zero pad)
+    {x : RatQ} (hx : contains iv x) :
+    contains (widenPad iv pad hpad) x :=
+  RatInterval.widenPad_contains iv pad hpad hx
+
+example {iv1 iv2 : QInterval} {x y : RatQ}
+    (hx : contains iv1 x) (hy : contains iv2 y) :
+    contains (RatInterval.add iv1 iv2) (RatQ.add x y) :=
+  RatInterval.add_contains hx hy
+
+example {iv1 iv2 : QInterval} {x y : RatQ}
+    (hx : contains iv1 x) (hy : contains iv2 y) :
+    contains (RatInterval.sub iv1 iv2) (RatQ.sub x y) :=
+  RatInterval.sub_contains hx hy
+
+example {iv1 iv2 : QInterval} {x : RatQ} (hx : contains iv1 x) :
+    contains (RatInterval.hull iv1 iv2) x :=
+  RatInterval.hull_contains_left hx
+
+example (iv : QInterval) : RatQ.le RatQ.zero (RatInterval.width iv) :=
+  RatInterval.width_nonneg iv
+
+/-- info: 'ConstellationCore.RatInterval.checkContains_iff' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatInterval.checkContains_iff
+
+/-- info: 'ConstellationCore.RatInterval.widenPad_contains' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatInterval.widenPad_contains
+
+/-- info: 'ConstellationCore.RatInterval.add_contains' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatInterval.add_contains
+
+/-- info: 'ConstellationCore.RatInterval.sub_contains' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatInterval.sub_contains
+
+/-- info: 'ConstellationCore.RatInterval.hull_contains_left' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatInterval.hull_contains_left
+
+/-- info: 'ConstellationCore.RatInterval.width_nonneg' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatInterval.width_nonneg
 
 end ConstellationCore.Challenge

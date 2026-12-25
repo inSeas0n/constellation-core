@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use ConstellationCore or its Pure-Init Lean 4.37.0 proof canon, single-file amalgamation, or binder-modulo proof hypergraph, please cite this work."
-title: "ConstellationCore: Pure-Init Lean 4.37.0 12-Pillar Shared Proof Canon, ByteSec, AbstractEqSat, MemLayout, Consensus, WireJson, PairwiseWitness, BugCert, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
-version: "1.6.0"
+title: "ConstellationCore: Pure-Init Lean 4.37.0 13-Pillar Shared Proof Canon, ByteSec, AbstractEqSat, MemLayout, Consensus, WireJson, PairwiseWitness, BugCert, RatInterval, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
+version: "1.7.0"
 date-released: "2026-12-25"
-doi: "10.5281/zenodo.25638756"
+doi: "10.5281/zenodo.25448872"
 type: software
 authors:
   - family-names: "Endres"
@@ -17,11 +17,11 @@ url: "https://jordanendres.com"
 repository-code: "https://github.com/inSeas0n/constellation-core"
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.25638756"
-    description: "Zenodo archival DOI for v1.6.0 release"
-  - type: doi
     value: "10.5281/zenodo.25448872"
     description: "Zenodo concept DOI representing all versions (latest release)"
+  - type: doi
+    value: "10.5281/zenodo.25638756"
+    description: "Zenodo prior v1.6.0 version archive"
   - type: doi
     value: "10.5281/zenodo.25631974"
     description: "Zenodo prior v1.5.0 version archive"
@@ -33,27 +33,27 @@ identifiers:
     description: "Zenodo prior v1.1.0 version archive"
 license: MIT
 abstract: >-
-  ConstellationCore v1.6.0 is a 12-pillar Pure-Init Lean 4.37.0 shared proof canon (RatQ,
-  LinAlg, CertComb [incl. checkAllZip], Protocol, CryptoPrim, ByteSec, AbstractEqSat
-  [arXiv:2612.00698], MemLayout, Consensus, WireJson [big-endian BE16/32/64 codecs, lower-hex
-  encoding, sha256Hex NIST bridge, and JSON escaping/golden-vector emission], PairwiseWitness
-  [strict upper-triangular checkAllNatPairs, paired checkAllValid, one-shot checkWitnessCert
-  lifting, and shifted-Nat inner-product bound bridges], BugCert [constructive disproof,
-  buggy_not_safe, nonvacuous separation, ClauseResult/SlotSummary aggregation, symmetric
-  Protocol.TransSys violation-observer latches, and ParityRow differential parity combinators];
-  296 audited public theorems, 72 Challenge theorems) with zero Mathlib and zero
-  Classical.choice (axioms strictly subset of {propext}; 0 Quot.sound; 0 sorryAx), paired with
-  a deterministic zero-network 12-module single-file amalgamation
-  (dist/ConstellationCoreSingle.lean), 65 bit-exact differential golden vectors, 12 ReplayBench
-  proofs achieving 88.57% LOC reduction, 23 failing kernel negative controls, an allowlisted
-  83-repo binder-modulo proof hypergraph miner (185,899 declarations, 812 equivalence classes,
-  519 canon mappings), and a deterministic out-of-repo SQLite + FTS5 proof graph. Independent
-  Researcher, Madison, WI (company: null). Affiliation Disclaimer: This work is independent
-  research by Jordan D. Endres and is not affiliated with, endorsed by, sponsored by, or
-  officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature /
-  Nature Portfolio. Preprints are self-published independent technical reports; any references
-  to Gemini or Google products denote third-party tools used or evaluated, and all trademarks
-  belong to their respective owners.
+  ConstellationCore v1.7.0 is a 13-pillar Pure-Init Lean 4.37.0 shared proof canon (RatQ
+  [incl. ofIntDen, mkQ, mkNorm, le_of_lt, minQ/maxQ], LinAlg, CertComb [incl. checkAllZip],
+  Protocol, CryptoPrim, ByteSec, AbstractEqSat [arXiv:2612.00698], MemLayout, Consensus,
+  WireJson [BE16/32/64 codecs, lower-hex, sha256Hex NIST bridge, boolJson/natListJson/jRow
+  golden-vector emitters], PairwiseWitness [checkAllNatPairs, checkOneNatPair_sound,
+  witness_count_of_check, witness_all_nonzero_of_check, shifted-Nat inner-product bounds],
+  BugCert [disproof, buggy_not_safe, nonvacuous, ClauseResult/SlotSummary, symmetric TransSys
+  observers, ParityRow combinators], and RatInterval [exact outward QInterval enclosures,
+  add/neg/sub/widenPad/hull soundness & decidable containment]; 344 audited public theorems,
+  78 Challenge theorems) with zero Mathlib and zero Classical.choice (axioms strictly subset
+  of {propext}; 0 Quot.sound; 0 sorryAx), paired with a deterministic zero-network 13-module
+  single-file amalgamation (dist/ConstellationCoreSingle.lean), 71 bit-exact differential
+  golden vectors, 13 ReplayBench proofs achieving 88.45% LOC reduction, 25 failing kernel
+  negative controls, an allowlisted 87-repo binder-modulo proof hypergraph miner (189,153
+  declarations, 855 equivalence classes, 555 canon mappings), and a deterministic out-of-repo
+  SQLite + FTS5 proof graph. Independent Researcher, Madison, WI (company: null). Affiliation
+  Disclaimer: This work is independent research by Jordan D. Endres and is not affiliated
+  with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind,
+  Alphabet Inc., or Springer Nature / Nature Portfolio. Preprints are self-published
+  independent technical reports; any references to Gemini or Google products denote
+  third-party tools used or evaluated, and all trademarks belong to their respective owners.
 keywords:
   - lean4
   - pure-init

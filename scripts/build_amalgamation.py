@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Deterministic zero-network single-file amalgamator for ConstellationCore v1.6.0.
+"""Deterministic zero-network single-file amalgamator for ConstellationCore v1.7.0.
 
-Topologically merges the 12 Pure-Init Lean 4.37.0 modules:
+Topologically merges the 13 Pure-Init Lean 4.37.0 modules:
   RatQ.lean -> LinAlg.lean -> CertComb.lean -> Protocol.lean -> CryptoPrim.lean ->
   ByteSec.lean -> AbstractEqSat.lean -> MemLayout.lean -> Consensus.lean -> WireJson.lean ->
-  PairwiseWitness.lean -> BugCert.lean
+  PairwiseWitness.lean -> BugCert.lean -> RatInterval.lean
 into `dist/ConstellationCoreSingle.lean` with a SHA-256 manifest header, drift
 checking (`--check`), standalone compilation check (`--verify-compile`), and
 ReplayBench LOC compression receipt emission (`--write-replay-receipt`).
@@ -34,6 +34,7 @@ TOPO_MODULES: tuple[str, ...] = (
     "WireJson.lean",
     "PairwiseWitness.lean",
     "BugCert.lean",
+    "RatInterval.lean",
 )
 
 REPLAY_PAIRS: tuple[tuple[str, str, str], ...] = (
@@ -49,6 +50,7 @@ REPLAY_PAIRS: tuple[tuple[str, str, str], ...] = (
     ("Bench10_WireJson", "Bench10_WireJson.lean", "Baseline10_WireJson.lean"),
     ("Bench11_PairwiseWitness", "Bench11_PairwiseWitness.lean", "Baseline11_PairwiseWitness.lean"),
     ("Bench12_BugCert", "Bench12_BugCert.lean", "Baseline12_BugCert.lean"),
+    ("Bench13_RatInterval", "Bench13_RatInterval.lean", "Baseline13_RatInterval.lean"),
 )
 
 _INTERNAL_IMPORT_RE = re.compile(r"^\s*import\s+ConstellationCore(?:\.[A-Za-z0-9_]+)?\s*$")
@@ -85,8 +87,8 @@ def render_amalgamation(repo_root: Path) -> tuple[str, str, dict[str, str]]:
     header_lines = [
         "/-",
         "  ConstellationCoreSingle.lean — Deterministic Zero-Network Single-File Amalgamation",
-        "  Version: 1.6.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)",
-        "  Axiom Ceiling: strictly <= {propext, Quot.sound} (ZERO Classical.choice, ZERO sorryAx)",
+        "  Version: 1.7.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)",
+        "  Axiom Ceiling: strictly <= {propext} (ZERO Classical.choice, ZERO Quot.sound, ZERO sorryAx)",
         "  Author: Jordan D. Endres (Independent Researcher, Madison, WI; ORCID 0009-0007-1081-324X)",
         "  License: MIT",
         f"  sources_manifest_sha256: {manifest_sha}",
@@ -156,7 +158,7 @@ def count_lean_code_loc(text: str) -> int:
 
 
 def measure_replay_compression(repo_root: Path) -> dict[str, object]:
-    """Compute exact non-comment Lean LOC compression across all 6 ReplayBench tasks."""
+    """Compute exact non-comment Lean LOC compression across all 13 ReplayBench tasks."""
     replay_dir = repo_root / "lean" / "ReplayBench"
     tasks: list[dict[str, object]] = []
     total_bench = 0

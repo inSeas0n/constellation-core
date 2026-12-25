@@ -2,7 +2,7 @@
   ConstellationCore.WireJson — Pillar 10: Canonical Big-Endian Wire Codecs,
   Lowercase Hex Encoders & Deterministic Escape-Safe Golden-Vector JSON Emitters.
   Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero Quot.sound, zero sorryAx).
-  Axiom ceiling: strictly <= {propext} (23 [], 10 [propext] across all 33 public theorems; 0 Quot.sound).
+  Axiom ceiling: strictly <= {propext} (26 [], 11 [propext] across all 37 public theorems; 0 Quot.sound).
 -/
 import ConstellationCore.CertComb
 import ConstellationCore.CryptoPrim
@@ -520,5 +520,34 @@ theorem escapeJsonChars_noRawCrLf (cs : List Char) :
       (escapeJsonChar_noRawCrLf c) ih
 
 theorem jNatList_nil : jNatList [] = "[]" := rfl
+
+/-! ### 4. Cross-Repo Canonical JSON Aliases & Golden-Vector Row Emitters (`v1.7.0`) -/
+
+/-- Canonical alias matching downstream `boolJson` golden-vector emitters. -/
+def boolJson (b : Bool) : String := jBool b
+
+/-- Canonical alias matching downstream `natListJson` golden-vector emitters. -/
+def natListJson (xs : List Nat) : String := jNatList xs
+
+/-- Deterministic single-line JSON golden-vector row emitter unifying downstream `mkRow` helpers. -/
+def jRow (id label : String) (expected : Bool) (paramsJson : String) : String :=
+  jObj [
+    jField "id" (jStr id),
+    jField "label" (jStr label),
+    jField "expected" (boolJson expected),
+    jField "params" paramsJson
+  ]
+
+/-- Deterministic multi-line LF JSON array emitter for golden-vector artifacts. -/
+def renderJsonArray (rows : List String) : String :=
+  "[\n" ++ String.intercalate ",\n" rows ++ "\n]"
+
+theorem boolJson_eq_jBool (b : Bool) : boolJson b = jBool b := rfl
+
+theorem boolJson_true : boolJson true = "true" := rfl
+
+theorem boolJson_false : boolJson false = "false" := rfl
+
+theorem natListJson_eq_jNatList (xs : List Nat) : natListJson xs = jNatList xs := rfl
 
 end ConstellationCore.WireJson

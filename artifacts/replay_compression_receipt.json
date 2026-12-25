@@ -1,11 +1,11 @@
 {
   "schema": "constellation_core.replay_compression_receipt.v1",
   "lean_toolchain": "leanprover/lean4:v4.37.0",
-  "task_count": 12,
-  "total_consumer_loc": 224,
-  "total_baseline_loc": 1959,
-  "total_loc_saved": 1735,
-  "overall_reduction_pct": 88.57,
+  "task_count": 13,
+  "total_consumer_loc": 247,
+  "total_baseline_loc": 2139,
+  "total_loc_saved": 1892,
+  "overall_reduction_pct": 88.45,
   "min_task_reduction_pct": 77.78,
   "gate_threshold_pct": 60.0,
   "gate_passed": true,
@@ -128,6 +128,16 @@
       "baseline_loc": 149,
       "loc_saved": 126,
       "reduction_pct": 84.56,
+      "meets_60pct_gate": true
+    },
+    {
+      "task_id": "Bench13_RatInterval",
+      "consumer_file": "lean/ReplayBench/Bench13_RatInterval.lean",
+      "baseline_file": "lean/ReplayBench/Baseline13_RatInterval.lean",
+      "consumer_loc": 23,
+      "baseline_loc": 180,
+      "loc_saved": 157,
+      "reduction_pct": 87.22,
       "meets_60pct_gate": true
     }
   ]
