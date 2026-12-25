@@ -1,6 +1,6 @@
 /-
   ConstellationCore — Exhaustive `#print axioms` Audit Gate (100% of Public Theorems).
-  Verifies all 254 public theorems across all 11 core modules depend STRICTLY on
+  Verifies all 290 public theorems across all 12 core modules depend STRICTLY on
   axioms <= {propext} (subset of {propext, Quot.sound}; ZERO Classical.choice, ZERO Quot.sound,
   ZERO sorryAx, ZERO Lean.ofReduceBool, ZERO Lean.trustCompiler, ZERO Mathlib).
 -/
@@ -217,7 +217,7 @@ import ConstellationCore
 #print axioms ConstellationCore.Consensus.range_empty_reject
 #print axioms ConstellationCore.Consensus.keyInRangeBool_empty_false
 
--- Pillar 10: ConstellationCore.WireJson (26 public theorems)
+-- Pillar 10: ConstellationCore.WireJson (33 public theorems)
 #print axioms ConstellationCore.WireJson.writeBE16_length
 #print axioms ConstellationCore.WireJson.writeBE32_length
 #print axioms ConstellationCore.WireJson.writeBE64_length
@@ -239,6 +239,13 @@ import ConstellationCore
 #print axioms ConstellationCore.WireJson.bytesToHexChars_length
 #print axioms ConstellationCore.WireJson.bytesToHexChars_append
 #print axioms ConstellationCore.WireJson.bytesToHexChars_allLowerHex
+#print axioms ConstellationCore.WireJson.u32ToHexChars_allLowerHex
+#print axioms ConstellationCore.WireJson.digest256ToHexChars_length
+#print axioms ConstellationCore.WireJson.digest256ToHexChars_allLowerHex
+#print axioms ConstellationCore.WireJson.sha256HexChars_length
+#print axioms ConstellationCore.WireJson.sha256HexChars_allLowerHex
+#print axioms ConstellationCore.WireJson.sha256Hex_empty_nist
+#print axioms ConstellationCore.WireJson.sha256Hex_abc_nist
 #print axioms ConstellationCore.WireJson.jBool_true
 #print axioms ConstellationCore.WireJson.jBool_false
 #print axioms ConstellationCore.WireJson.jBoolChars_injective
@@ -281,3 +288,34 @@ import ConstellationCore
 #print axioms ConstellationCore.PairwiseWitness.natPairBound_of_shifted_check
 #print axioms ConstellationCore.PairwiseWitness.shiftedDot_bound_sound
 #print axioms ConstellationCore.PairwiseWitness.shiftedDot_linear_lt_sound
+
+-- Pillar 12: ConstellationCore.BugCert (29 public theorems: strictly <= {propext}, 0 Quot.sound)
+#print axioms ConstellationCore.BugCert.not_forall_of_counterexample
+#print axioms ConstellationCore.BugCert.buggy_not_safe_of_bool
+#print axioms ConstellationCore.BugCert.disproof_forall_bool
+#print axioms ConstellationCore.BugCert.nonvacuous_separates
+#print axioms ConstellationCore.BugCert.clean_ne_buggy_of_bool_witness
+#print axioms ConstellationCore.BugCert.nonvacuous_of_witness_pair
+#print axioms ConstellationCore.BugCert.disproof_of_proj_ne
+#print axioms ConstellationCore.BugCert.allClausesPass_sound
+#print axioms ConstellationCore.BugCert.allClausesPass_complete
+#print axioms ConstellationCore.BugCert.allClausesPass_iff
+#print axioms ConstellationCore.BugCert.allClausesPass_false_of_fail_mem
+#print axioms ConstellationCore.BugCert.allClausesPass_append
+#print axioms ConstellationCore.BugCert.firstFailCode_none_of_pass
+#print axioms ConstellationCore.BugCert.firstFailCode_some_implies_false
+#print axioms ConstellationCore.BugCert.slotSummary_fail_of_clause_fail
+#print axioms ConstellationCore.BugCert.allSlotsPass_sound
+#print axioms ConstellationCore.BugCert.allSlotsPass_false_of_slot_fail
+#print axioms ConstellationCore.BugCert.obsStep_latch_mono
+#print axioms ConstellationCore.BugCert.obsReachable_latch_mono
+#print axioms ConstellationCore.BugCert.obsSys_clean_safe
+#print axioms ConstellationCore.BugCert.obsSys_buggy_refutes_safe
+#print axioms ConstellationCore.BugCert.obsSys_clean_and_buggy_separate
+#print axioms ConstellationCore.BugCert.parityRowOk_sound
+#print axioms ConstellationCore.BugCert.parityRowOk_complete
+#print axioms ConstellationCore.BugCert.allParityMatch_sound
+#print axioms ConstellationCore.BugCert.allParityMatch_complete
+#print axioms ConstellationCore.BugCert.allParityMatch_iff
+#print axioms ConstellationCore.BugCert.parity_witness_refutes_mismatch
+#print axioms ConstellationCore.BugCert.countParityMatches_eq_length_of_allMatch

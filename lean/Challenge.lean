@@ -7,9 +7,9 @@ import ConstellationCore
 convention (Pure `Init`-only Lean 4.37.0, `0` Mathlib, `0` external libraries):
 - Definitional `example`s verify by `rfl` how every core structure and operator unfolds into
   primitive Lean `Init` types (`Nat`, `Int`, `Bool`, `Fin`, `List`, `UInt32`, `UInt64`).
-- 66 curated flagship theorems (6 per pillar across `RatQ`, `LinAlg`, `CertComb`, `Protocol`,
+- 72 curated flagship theorems (6 per pillar across `RatQ`, `LinAlg`, `CertComb`, `Protocol`,
   `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`, `WireJson`,
-  `PairwiseWitness`) are restated as anonymous `example`s with full un-abbreviated types.
+  `PairwiseWitness`, `BugCert`) are restated as anonymous `example`s with full un-abbreviated types.
 - Every `#guard_msgs` block pins the exact live axiom footprint strictly within
   `{propext}` (subset of `{propext, Quot.sound}`; ZERO `Classical.choice`, ZERO `sorryAx`,
   ZERO `Lean.ofReduceBool`, ZERO `Lean.trustCompiler`, ZERO custom axioms).
@@ -27,6 +27,7 @@ open ConstellationCore.MemLayout
 open ConstellationCore.Consensus
 open ConstellationCore.WireJson
 open ConstellationCore.PairwiseWitness
+open ConstellationCore.BugCert
 
 namespace ConstellationCore.Challenge
 
@@ -92,6 +93,11 @@ example {α : Type u} {β : Type v} (valid : α → β → Bool) (pairOk : β �
 example (qScale pBound rawNat shiftNat : Nat) :
     checkShiftedLinearLt qScale pBound rawNat shiftNat =
       Nat.blt (qScale * rawNat) (pBound + qScale * shiftNat) := rfl
+example (bs : List Nat) : sha256Hex bs = digest256ToHex (sha256Bytes bs) := rfl
+example (cs : List ClauseResult) :
+    allClausesPass (ClauseResult.pass :: cs) = allClausesPass cs := rfl
+example (s : SlotSummary) : slotSummaryOk s = allClausesPass s.clauses := rfl
+example (r : ParityRow) : parityRowOk r = (r.leanAccept == r.implAccept) := rfl
 
 /-! ## Pillar 1: `ConstellationCore.RatQ` (6 Flagship Theorems) -/
 
@@ -673,5 +679,61 @@ example (si sj qScale pBound : Nat) (xs ys : List Nat) (hlen : xs.length = ys.le
 /-- info: 'ConstellationCore.PairwiseWitness.shiftedDot_linear_lt_sound' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ConstellationCore.PairwiseWitness.shiftedDot_linear_lt_sound
+
+/-! ## Pillar 12: `ConstellationCore.BugCert` (6 Flagship Theorems) -/
+
+example {α : Type u} (safe : α → Bool) (w : α) (h : safe w = false) :
+    ¬ (∀ x, safe x = true) :=
+  BugCert.disproof_forall_bool safe w h
+
+example {α : Type u} {β : Type v} {P : β → Prop} {clean buggy : α → β} (w : α)
+    (hc : P (clean w)) (hb : ¬ P (buggy w)) :
+    P (clean w) ∧ ¬ P (buggy w) ∧ clean ≠ buggy :=
+  BugCert.nonvacuous_of_witness_pair w hc hb
+
+example (cs : List ClauseResult) :
+    allClausesPass cs = true ↔ ∀ c, c ∈ cs → c = ClauseResult.pass :=
+  BugCert.allClausesPass_iff cs
+
+example (slots : List SlotSummary) (s : SlotSummary) (hs : s ∈ slots)
+    (code : Nat) (hc : ClauseResult.fail code ∈ s.clauses) :
+    allSlotsPass slots = false :=
+  BugCert.allSlotsPass_false_of_slot_fail slots s hs code hc
+
+example {S : Type u} {initCore : S → Prop} {cleanStep buggyStep : S → S → Prop} {viol : S → Bool}
+    {s0 s1 : S}
+    (hclean : ∀ s s', cleanStep s s' → viol s' = false)
+    (hi : initCore s0) (hbug : buggyStep s0 s1) (hviol : viol s1 = true) :
+    (∀ st, Reachable (obsSys initCore cleanStep viol) st → noViolation st) ∧
+    ¬ (∀ st, Reachable (obsSys initCore buggyStep viol) st → noViolation st) :=
+  BugCert.obsSys_clean_and_buggy_separate hclean hi hbug hviol
+
+example (rows : List ParityRow) :
+    allParityMatch rows = true ↔ ∀ r, r ∈ rows → r.leanAccept = r.implAccept :=
+  BugCert.allParityMatch_iff rows
+
+/-- info: 'ConstellationCore.BugCert.disproof_forall_bool' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.BugCert.disproof_forall_bool
+
+/-- info: 'ConstellationCore.BugCert.nonvacuous_of_witness_pair' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.BugCert.nonvacuous_of_witness_pair
+
+/-- info: 'ConstellationCore.BugCert.allClausesPass_iff' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.BugCert.allClausesPass_iff
+
+/-- info: 'ConstellationCore.BugCert.allSlotsPass_false_of_slot_fail' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.BugCert.allSlotsPass_false_of_slot_fail
+
+/-- info: 'ConstellationCore.BugCert.obsSys_clean_and_buggy_separate' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.BugCert.obsSys_clean_and_buggy_separate
+
+/-- info: 'ConstellationCore.BugCert.allParityMatch_iff' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.BugCert.allParityMatch_iff
 
 end ConstellationCore.Challenge

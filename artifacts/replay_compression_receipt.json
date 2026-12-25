@@ -1,11 +1,11 @@
 {
   "schema": "constellation_core.replay_compression_receipt.v1",
   "lean_toolchain": "leanprover/lean4:v4.37.0",
-  "task_count": 11,
-  "total_consumer_loc": 201,
-  "total_baseline_loc": 1810,
-  "total_loc_saved": 1609,
-  "overall_reduction_pct": 88.9,
+  "task_count": 12,
+  "total_consumer_loc": 223,
+  "total_baseline_loc": 1955,
+  "total_loc_saved": 1732,
+  "overall_reduction_pct": 88.59,
   "min_task_reduction_pct": 77.78,
   "gate_threshold_pct": 60.0,
   "gate_passed": true,
@@ -118,6 +118,16 @@
       "baseline_loc": 238,
       "loc_saved": 208,
       "reduction_pct": 87.39,
+      "meets_60pct_gate": true
+    },
+    {
+      "task_id": "Bench12_BugCert",
+      "consumer_file": "lean/ReplayBench/Bench12_BugCert.lean",
+      "baseline_file": "lean/ReplayBench/Baseline12_BugCert.lean",
+      "consumer_loc": 22,
+      "baseline_loc": 145,
+      "loc_saved": 123,
+      "reduction_pct": 84.83,
       "meets_60pct_gate": true
     }
   ]

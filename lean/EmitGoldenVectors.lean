@@ -19,6 +19,7 @@ open ConstellationCore.MemLayout
 open ConstellationCore.Consensus
 open ConstellationCore.WireJson
 open ConstellationCore.PairwiseWitness
+open ConstellationCore.BugCert
 
 private def jsonBool (b : Bool) : String :=
   if b then "true" else "false"
@@ -258,7 +259,8 @@ private def jsonWireJsonCase (name : String)
   "      \"wire_slice_be32_valid\": " ++ jsonBool (wireSliceBE32Valid off cap) ++ ",\n" ++
   "      \"u32_hex\": \"" ++ u32ToHex v32 ++ "\",\n" ++
   "      \"bytes_hex\": \"" ++ bytesToHex rawBytes ++ "\",\n" ++
-  "      \"all_lower_hex\": " ++ jsonBool (allLowerHex (bytesToHexChars rawBytes)) ++ ",\n" ++
+  "      \"sha256_hex\": \"" ++ sha256Hex rawBytes ++ "\",\n" ++
+  "      \"all_lower_hex\": " ++ jsonBool (allLowerHex (bytesToHexChars rawBytes) && allLowerHex (sha256HexChars rawBytes)) ++ ",\n" ++
   "      \"escaped_json\": " ++ jStr rawText ++ ",\n" ++
   "      \"no_raw_crlf\": " ++ jsonBool (noRawCrLfChars escChars) ++ "\n" ++
   "    }"
@@ -302,6 +304,33 @@ private def jsonPairwiseWitnessCase (name : String)
   "      \"dot_shifted_asym\": " ++ toString (dotShiftedInt (shiftA : Int) (shiftB : Int) probeX probeY) ++ ",\n" ++
   "      \"check_shifted_sq_lt\": " ++ jsonBool (checkShiftedSqLt qSq rhsBound rawSym shSym) ++ ",\n" ++
   "      \"check_shifted_linear_lt\": " ++ jsonBool (checkShiftedLinearLt qScale pBound rawAsym shAsym) ++ "\n" ++
+  "    }"
+
+private def jsonClause (c : ClauseResult) : String :=
+  match c with
+  | .pass => "null"
+  | .fail code => toString code
+
+private def jsonSlot (s : SlotSummary) : String :=
+  "{\"slot_id\": " ++ toString s.slotId ++ ", \"clause_codes\": [" ++
+    String.intercalate ", " (s.clauses.map jsonClause) ++ "]}"
+
+private def jsonParityRow (r : ParityRow) : String :=
+  "{\"row_id\": " ++ toString r.rowId ++ ", \"lean_accept\": " ++ jsonBool r.leanAccept ++
+    ", \"impl_accept\": " ++ jsonBool r.implAccept ++ "}"
+
+private def jsonBugCertCase (name : String)
+    (clauses : List ClauseResult) (slots : List SlotSummary) (rows : List ParityRow) : String :=
+  "    {\n" ++
+  "      \"name\": \"" ++ name ++ "\",\n" ++
+  "      \"clause_codes\": [" ++ String.intercalate ", " (clauses.map jsonClause) ++ "],\n" ++
+  "      \"slots\": [" ++ String.intercalate ", " (slots.map jsonSlot) ++ "],\n" ++
+  "      \"parity_rows\": [" ++ String.intercalate ", " (rows.map jsonParityRow) ++ "],\n" ++
+  "      \"all_clauses_pass\": " ++ jsonBool (allClausesPass clauses) ++ ",\n" ++
+  "      \"first_fail_code\": " ++ jsonOptNat (firstFailCode clauses) ++ ",\n" ++
+  "      \"all_slots_pass\": " ++ jsonBool (allSlotsPass slots) ++ ",\n" ++
+  "      \"all_parity_match\": " ++ jsonBool (allParityMatch rows) ++ ",\n" ++
+  "      \"count_parity_matches\": " ++ toString (countParityMatches rows) ++ "\n" ++
   "    }"
 
 private def buildPayload : String :=
@@ -451,6 +480,30 @@ private def buildPayload : String :=
       [[11, 10], [10, 11]]
       [11, 10] [10, 11]
   ]
+  let bugcertCases := String.intercalate ",\n" [
+    jsonBugCertCase "all_slots_and_parity_pass"
+      [.pass, .pass, .pass]
+      [⟨1, [.pass, .pass]⟩, ⟨2, [.pass]⟩]
+      [⟨0, true, true⟩, ⟨1, false, false⟩, ⟨2, true, true⟩],
+    jsonBugCertCase "single_clause_fail_403"
+      [.pass, .fail 403, .pass]
+      [⟨1, [.pass, .fail 403]⟩, ⟨2, [.pass]⟩]
+      [⟨0, true, true⟩, ⟨1, false, false⟩],
+    jsonBugCertCase "first_fail_extracts_earliest"
+      [.pass, .fail 101, .fail 202]
+      [⟨1, [.pass]⟩, ⟨2, [.fail 101, .fail 202]⟩]
+      [⟨0, true, false⟩, ⟨1, false, false⟩],
+    jsonBugCertCase "parity_mismatch_detected"
+      [.pass, .pass]
+      [⟨1, [.pass, .pass]⟩]
+      [⟨0, true, true⟩, ⟨1, true, false⟩, ⟨2, false, true⟩],
+    jsonBugCertCase "empty_clauses_slots_parity_pass"
+      [] [] [],
+    jsonBugCertCase "multi_slot_tail_fail_999"
+      [.pass, .pass, .pass, .fail 999]
+      [⟨1, [.pass]⟩, ⟨2, [.pass, .pass]⟩, ⟨3, [.pass, .fail 999]⟩]
+      [⟨0, false, false⟩, ⟨1, true, true⟩]
+  ]
   "{\n" ++
   "  \"schema\": \"constellation_core.golden_vectors.v1\",\n" ++
   "  \"lean_toolchain\": \"leanprover/lean4:v4.37.0\",\n" ++
@@ -478,7 +531,8 @@ private def buildPayload : String :=
   "  \"memlayout_cases\": [\n" ++ memlayoutCases ++ "\n  ],\n" ++
   "  \"consensus_cases\": [\n" ++ consensusCases ++ "\n  ],\n" ++
   "  \"wirejson_cases\": [\n" ++ wirejsonCases ++ "\n  ],\n" ++
-  "  \"pairwise_witness_cases\": [\n" ++ pairwiseWitnessCases ++ "\n  ]\n" ++
+  "  \"pairwise_witness_cases\": [\n" ++ pairwiseWitnessCases ++ "\n  ],\n" ++
+  "  \"bugcert_cases\": [\n" ++ bugcertCases ++ "\n  ]\n" ++
   "}\n"
 
 def main : IO Unit := do

@@ -410,6 +410,7 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         exp_slice = (off + 4) <= cap
         exp_u32_hex = f"{v32 & 0xFFFFFFFF:08x}"
         exp_bytes_hex = bytes(b & 0xFF for b in raw_bytes).hex()
+        exp_sha256_hex = hashlib.sha256(bytes(b & 0xFF for b in raw_bytes)).hexdigest()
 
         if case.get("be16_bytes") != exp_be16:
             raise ValueError(f"WIREJSON_BE16_MISMATCH[{name}]: {case.get('be16_bytes')} != {exp_be16}")
@@ -431,6 +432,8 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
             raise ValueError(f"WIREJSON_U32HEX_MISMATCH[{name}]: {case.get('u32_hex')} != {exp_u32_hex}")
         if case.get("bytes_hex") != exp_bytes_hex:
             raise ValueError(f"WIREJSON_BYTESHEX_MISMATCH[{name}]: {case.get('bytes_hex')} != {exp_bytes_hex}")
+        if case.get("sha256_hex") != exp_sha256_hex:
+            raise ValueError(f"WIREJSON_SHA256HEX_MISMATCH[{name}]: {case.get('sha256_hex')} != {exp_sha256_hex}")
         if case.get("all_lower_hex") is not True or case.get("no_raw_crlf") is not True:
             raise ValueError(f"WIREJSON_HYGIENE_MISMATCH[{name}]")
 
@@ -495,6 +498,42 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
                     f"PAIRWISE_WITNESS_MISMATCH[{name}.{field}]: got {case.get(field)!r} != {expected_bool!r}"
                 )
 
+    # 12. BugCert differential verification against independent Python clause/slot/parity oracle
+    bugcert_cases = data.get("bugcert_cases", [])
+    if len(bugcert_cases) < 6:
+        raise ValueError(f"Expected >= 6 bugcert_cases, got {len(bugcert_cases)}")
+    for case in bugcert_cases:
+        name = str(case["name"])
+        clause_codes = list(case["clause_codes"])
+        slots = list(case["slots"])
+        parity_rows = list(case["parity_rows"])
+
+        exp_all_clauses = all(c is None for c in clause_codes)
+        exp_first_fail = next((int(c) for c in clause_codes if c is not None), None)
+        exp_all_slots = all(all(c is None for c in s["clause_codes"]) for s in slots)
+        exp_all_parity = all(bool(r["lean_accept"]) == bool(r["impl_accept"]) for r in parity_rows)
+        exp_count_parity = sum(
+            1 for r in parity_rows if bool(r["lean_accept"]) == bool(r["impl_accept"])
+        )
+
+        if case.get("first_fail_code") != exp_first_fail:
+            raise ValueError(
+                f"BUGCERT_FIRST_FAIL_MISMATCH[{name}]: {case.get('first_fail_code')} != {exp_first_fail}"
+            )
+        if int(case["count_parity_matches"]) != exp_count_parity:
+            raise ValueError(
+                f"BUGCERT_COUNT_PARITY_MISMATCH[{name}]: {case['count_parity_matches']} != {exp_count_parity}"
+            )
+        for field, expected_bool in (
+            ("all_clauses_pass", exp_all_clauses),
+            ("all_slots_pass", exp_all_slots),
+            ("all_parity_match", exp_all_parity),
+        ):
+            if case.get(field) is not expected_bool:
+                raise ValueError(
+                    f"BUGCERT_MISMATCH[{name}.{field}]: got {case.get(field)!r} != {expected_bool!r}"
+                )
+
     return {
         "ratq_cases": len(ratq_cases),
         "linalg_cases": len(linalg_cases),
@@ -507,6 +546,7 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         "consensus_cases": len(consensus_cases),
         "wirejson_cases": len(wirejson_cases),
         "pairwise_witness_cases": len(pw_cases),
+        "bugcert_cases": len(bugcert_cases),
     }
 
 

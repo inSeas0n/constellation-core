@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Deterministic zero-network single-file amalgamator for ConstellationCore v1.5.0.
+"""Deterministic zero-network single-file amalgamator for ConstellationCore v1.6.0.
 
-Topologically merges the 11 Pure-Init Lean 4.37.0 modules:
+Topologically merges the 12 Pure-Init Lean 4.37.0 modules:
   RatQ.lean -> LinAlg.lean -> CertComb.lean -> Protocol.lean -> CryptoPrim.lean ->
   ByteSec.lean -> AbstractEqSat.lean -> MemLayout.lean -> Consensus.lean -> WireJson.lean ->
-  PairwiseWitness.lean
+  PairwiseWitness.lean -> BugCert.lean
 into `dist/ConstellationCoreSingle.lean` with a SHA-256 manifest header, drift
 checking (`--check`), standalone compilation check (`--verify-compile`), and
 ReplayBench LOC compression receipt emission (`--write-replay-receipt`).
@@ -33,6 +33,7 @@ TOPO_MODULES: tuple[str, ...] = (
     "Consensus.lean",
     "WireJson.lean",
     "PairwiseWitness.lean",
+    "BugCert.lean",
 )
 
 REPLAY_PAIRS: tuple[tuple[str, str, str], ...] = (
@@ -47,6 +48,7 @@ REPLAY_PAIRS: tuple[tuple[str, str, str], ...] = (
     ("Bench09_Consensus", "Bench09_Consensus.lean", "Baseline09_Consensus.lean"),
     ("Bench10_WireJson", "Bench10_WireJson.lean", "Baseline10_WireJson.lean"),
     ("Bench11_PairwiseWitness", "Bench11_PairwiseWitness.lean", "Baseline11_PairwiseWitness.lean"),
+    ("Bench12_BugCert", "Bench12_BugCert.lean", "Baseline12_BugCert.lean"),
 )
 
 _INTERNAL_IMPORT_RE = re.compile(r"^\s*import\s+ConstellationCore(?:\.[A-Za-z0-9_]+)?\s*$")
@@ -83,7 +85,7 @@ def render_amalgamation(repo_root: Path) -> tuple[str, str, dict[str, str]]:
     header_lines = [
         "/-",
         "  ConstellationCoreSingle.lean — Deterministic Zero-Network Single-File Amalgamation",
-        "  Version: 1.5.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)",
+        "  Version: 1.6.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)",
         "  Axiom Ceiling: strictly <= {propext, Quot.sound} (ZERO Classical.choice, ZERO sorryAx)",
         "  Author: Jordan D. Endres (Independent Researcher, Madison, WI; ORCID 0009-0007-1081-324X)",
         "  License: MIT",

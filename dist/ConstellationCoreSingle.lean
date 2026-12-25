@@ -1,10 +1,10 @@
 /-
   ConstellationCoreSingle.lean — Deterministic Zero-Network Single-File Amalgamation
-  Version: 1.5.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)
+  Version: 1.6.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)
   Axiom Ceiling: strictly <= {propext, Quot.sound} (ZERO Classical.choice, ZERO sorryAx)
   Author: Jordan D. Endres (Independent Researcher, Madison, WI; ORCID 0009-0007-1081-324X)
   License: MIT
-  sources_manifest_sha256: 8721ffca3c64816998cdc5faf513ce329f918dc03668fd286b24a8616981e11e
+  sources_manifest_sha256: d223ef9cf044880308f2e66f91cf79beb92006fddd3b8c7563e643080688cca9
   source_sha256[lean/ConstellationCore/RatQ.lean]: 46d59ffe9d495e1af21f4cf90ce5a5a73b151626b59bdb14b413a33eaa5b795b
   source_sha256[lean/ConstellationCore/LinAlg.lean]: 1d812649403145a43fb50382ac3b50e34a2cb134c7c35d78107b331fa9d75b87
   source_sha256[lean/ConstellationCore/CertComb.lean]: 9104f497b502d1519e95ff243fbd993ef8a18f391b31b63bf79366134dcc49ce
@@ -14,8 +14,9 @@
   source_sha256[lean/ConstellationCore/AbstractEqSat.lean]: 1a3c16ac2c596432d1faf7c2cf683b778f5d50b06cf53df3fe1c097e01d5abdd
   source_sha256[lean/ConstellationCore/MemLayout.lean]: ce0eb9d813cf07505390cd4d49114f8b81d3c6dddb280fdbdd66209df53214af
   source_sha256[lean/ConstellationCore/Consensus.lean]: fe3fb1926f1f4c96d698e40a0430a8d81d322bc9a1e004507d0f7e86291507be
-  source_sha256[lean/ConstellationCore/WireJson.lean]: 6ab1e0aa2f401570a7c3bbce65f2d7c061e59ca722aa81d99e141887407fe21d
+  source_sha256[lean/ConstellationCore/WireJson.lean]: d9068da44f9297d3d27ac788b81fbee3bd37d0f95b56465cc5a74555e06090c2
   source_sha256[lean/ConstellationCore/PairwiseWitness.lean]: 97b2299c16f1ed667ed8977ccada0b50ca8f6bce1ca8b9c90e81223bb4e3c345
+  source_sha256[lean/ConstellationCore/BugCert.lean]: ef22fa6bed3331410ee4024806387a7dea6f58925ebd25582deeb99966792740
   Generated deterministically by scripts/build_amalgamation.py — DO NOT EDIT BY HAND.
 -/
 
@@ -4080,7 +4081,7 @@ end ConstellationCore.Consensus
 
 -- ============================================================================
 -- BEGIN AMALGAMATED MODULE: ConstellationCore.WireJson (lean/ConstellationCore/WireJson.lean)
--- sha256: 6ab1e0aa2f401570a7c3bbce65f2d7c061e59ca722aa81d99e141887407fe21d
+-- sha256: d9068da44f9297d3d27ac788b81fbee3bd37d0f95b56465cc5a74555e06090c2
 -- ============================================================================
 /-
   ConstellationCore.WireJson — Pillar 10: Canonical Big-Endian Wire Codecs,
@@ -4400,6 +4401,93 @@ theorem bytesToHexChars_allLowerHex (bs : List Nat) :
          (isLowerHexChar (hexDigit b) && allLowerHex (bytesToHexChars tl))) = true
     rw [isLowerHexChar_hexDigit, isLowerHexChar_hexDigit, ih]
     rfl
+
+/-! ### 2b. Canonical SHA-256 Lowercase Hex Bridge (`digest256ToHexChars`, `sha256Hex`) -/
+
+private theorem allLowerHex_append (xs ys : List Char)
+    (hx : allLowerHex xs = true) (hy : allLowerHex ys = true) :
+    allLowerHex (xs ++ ys) = true := by
+  induction xs with
+  | nil => exact hy
+  | cons c tl ih =>
+    show (isLowerHexChar c && allLowerHex (tl ++ ys)) = true
+    have hc : isLowerHexChar c = true := CertComb.bool_and_left hx
+    have htl : allLowerHex tl = true := CertComb.bool_and_right hx
+    rw [hc, ih htl]
+    rfl
+
+/-- Encode a 256-bit SHA-256 digest (`8 × Word32`) as 64 big-endian lowercase hex characters. -/
+def digest256ToHexChars (d : Digest256) : List Char :=
+  u32ToHexChars d.h0 ++ u32ToHexChars d.h1 ++ u32ToHexChars d.h2 ++ u32ToHexChars d.h3 ++
+  u32ToHexChars d.h4 ++ u32ToHexChars d.h5 ++ u32ToHexChars d.h6 ++ u32ToHexChars d.h7
+
+/-- Canonical 64-character lowercase hex string for a `Digest256`. -/
+def digest256ToHex (d : Digest256) : String :=
+  String.ofList (digest256ToHexChars d)
+
+/-- Compute the 64 canonical lowercase hex characters of `SHA-256(bs)`. -/
+def sha256HexChars (bs : List Nat) : List Char :=
+  digest256ToHexChars (sha256Bytes bs)
+
+/-- Compute the canonical 64-character lowercase SHA-256 hex digest of a byte list. -/
+def sha256Hex (bs : List Nat) : String :=
+  digest256ToHex (sha256Bytes bs)
+
+theorem u32ToHexChars_allLowerHex (w : Nat) :
+    allLowerHex (u32ToHexChars w) = true := by
+  show (isLowerHexChar (hexDigit (w / 268435456)) &&
+       (isLowerHexChar (hexDigit (w / 16777216)) &&
+       (isLowerHexChar (hexDigit (w / 1048576)) &&
+       (isLowerHexChar (hexDigit (w / 65536)) &&
+       (isLowerHexChar (hexDigit (w / 4096)) &&
+       (isLowerHexChar (hexDigit (w / 256)) &&
+       (isLowerHexChar (hexDigit (w / 16)) &&
+       (isLowerHexChar (hexDigit w) && true)))))))) = true
+  rw [isLowerHexChar_hexDigit, isLowerHexChar_hexDigit, isLowerHexChar_hexDigit,
+      isLowerHexChar_hexDigit, isLowerHexChar_hexDigit, isLowerHexChar_hexDigit,
+      isLowerHexChar_hexDigit, isLowerHexChar_hexDigit]
+  rfl
+
+theorem digest256ToHexChars_length (d : Digest256) :
+    (digest256ToHexChars d).length = 64 := rfl
+
+theorem digest256ToHexChars_allLowerHex (d : Digest256) :
+    allLowerHex (digest256ToHexChars d) = true :=
+  allLowerHex_append _ _
+    (allLowerHex_append _ _
+      (allLowerHex_append _ _
+        (allLowerHex_append _ _
+          (allLowerHex_append _ _
+            (allLowerHex_append _ _
+              (allLowerHex_append _ _
+                (u32ToHexChars_allLowerHex d.h0)
+                (u32ToHexChars_allLowerHex d.h1))
+              (u32ToHexChars_allLowerHex d.h2))
+            (u32ToHexChars_allLowerHex d.h3))
+          (u32ToHexChars_allLowerHex d.h4))
+        (u32ToHexChars_allLowerHex d.h5))
+      (u32ToHexChars_allLowerHex d.h6))
+    (u32ToHexChars_allLowerHex d.h7)
+
+theorem sha256HexChars_length (bs : List Nat) :
+    (sha256HexChars bs).length = 64 :=
+  digest256ToHexChars_length (sha256Bytes bs)
+
+theorem sha256HexChars_allLowerHex (bs : List Nat) :
+    allLowerHex (sha256HexChars bs) = true :=
+  digest256ToHexChars_allLowerHex (sha256Bytes bs)
+
+theorem sha256Hex_empty_nist :
+    sha256Hex [] = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" := by
+  unfold sha256Hex
+  rw [sha256_empty_nist]
+  rfl
+
+theorem sha256Hex_abc_nist :
+    sha256Hex nistAbcBytes = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad" := by
+  unfold sha256Hex
+  rw [sha256_abc_nist]
+  rfl
 
 /-! ### 3. Deterministic LF-Safe Golden-Vector JSON Emitters (`jBool`, `jNat`, `jStr`, `jNatList`) -/
 
@@ -5017,3 +5105,355 @@ theorem shiftedDot_linear_lt_sound (si sj qScale pBound : Nat) (xs ys : List Nat
 
 end ConstellationCore.PairwiseWitness
 -- END AMALGAMATED MODULE: ConstellationCore.PairwiseWitness
+
+-- ============================================================================
+-- BEGIN AMALGAMATED MODULE: ConstellationCore.BugCert (lean/ConstellationCore/BugCert.lean)
+-- sha256: ef22fa6bed3331410ee4024806387a7dea6f58925ebd25582deeb99966792740
+-- ============================================================================
+/-
+  ConstellationCore.BugCert — Pillar 12: Constructive Bug-Injection Disproof,
+  Non-Vacuity Separation, Multi-Clause Witness Aggregation, Symmetric Transition-System
+  Violation Observers & Differential Parity Witness Combinators.
+  Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero Quot.sound, zero sorryAx).
+  Axiom ceiling: strictly <= {propext} (ZERO Classical.choice, ZERO Quot.sound).
+-/
+
+namespace ConstellationCore.BugCert
+
+open ConstellationCore
+open ConstellationCore.CertComb
+open ConstellationCore.Protocol
+
+/-! ### 1. Constructive Disproof, `buggy_not_safe`, & Non-Vacuity Combinators -/
+
+/-- A single counterexample witness constructively refutes a universal safety claim. -/
+theorem not_forall_of_counterexample {α : Type u} {P : α → Prop}
+    (w : α) (hw : ¬ P w) : ¬ (∀ x, P x) :=
+  fun hall => hw (hall w)
+
+/-- If a decidable safety evaluator returns `false` on witness `w`, `safe w = true` is refuted. -/
+theorem buggy_not_safe_of_bool {α : Type u} (safe : α → Bool) (w : α)
+    (h : safe w = false) : ¬ (safe w = true) := by
+  intro ht
+  rw [h] at ht
+  exact Bool.noConfusion ht
+
+/-- Universal Boolean safety disproof from a single `false` counterexample witness. -/
+theorem disproof_forall_bool {α : Type u} (safe : α → Bool) (w : α)
+    (h : safe w = false) : ¬ (∀ x, safe x = true) :=
+  not_forall_of_counterexample w (buggy_not_safe_of_bool safe w h)
+
+/-- Non-vacuity separation: distinct outputs on a single witness prove `clean ≠ buggy`. -/
+theorem nonvacuous_separates {α : Type u} {β : Type v}
+    (clean buggy : α → β) (w : α) (hne : clean w ≠ buggy w) :
+    clean ≠ buggy :=
+  fun heq => hne (congrArg (fun f => f w) heq)
+
+/-- Boolean non-vacuity separation: `clean w = true` and `buggy w = false` prove `clean ≠ buggy`. -/
+theorem clean_ne_buggy_of_bool_witness {α : Type u}
+    (clean buggy : α → Bool) (w : α)
+    (hc : clean w = true) (hb : buggy w = false) :
+    clean ≠ buggy := by
+  refine nonvacuous_separates clean buggy w ?_
+  intro heq
+  rw [hc, hb] at heq
+  exact Bool.noConfusion heq
+
+/-- Paired non-vacuity certificate: clean satisfies `P`, buggy violates `P`, and `clean ≠ buggy`. -/
+theorem nonvacuous_of_witness_pair {α : Type u} {β : Type v}
+    {P : β → Prop} {clean buggy : α → β} (w : α)
+    (hc : P (clean w)) (hb : ¬ P (buggy w)) :
+    P (clean w) ∧ ¬ P (buggy w) ∧ clean ≠ buggy := by
+  refine ⟨hc, hb, nonvacuous_separates clean buggy w ?_⟩
+  intro heq
+  rw [heq] at hc
+  exact hb hc
+
+/-- Projection refutation helper: differing observable projections prove `x ≠ y`. -/
+theorem disproof_of_proj_ne {α : Type u} {β : Type v}
+    (proj : α → β) {x y : α} (h : proj x ≠ proj y) : x ≠ y :=
+  fun heq => h (congrArg proj heq)
+
+/-! ### 2. Multi-Clause Security Witness & Slot-Summary Aggregation -/
+
+/-- Outcome of an individual clause inside a multi-clause security witness. -/
+inductive ClauseResult where
+  | pass
+  | fail (code : Nat)
+deriving DecidableEq, Repr
+
+/-- Boolean projection of a single clause outcome. -/
+def clausePassed : ClauseResult → Bool
+  | .pass => true
+  | .fail _ => false
+
+/-- A multi-clause witness passes iff every clause returns `.pass`. -/
+def allClausesPass : List ClauseResult → Bool
+  | [] => true
+  | .pass :: rest => allClausesPass rest
+  | .fail _ :: _ => false
+
+/-- Extract the first failing clause code, or `none` if all clauses passed. -/
+def firstFailCode : List ClauseResult → Option Nat
+  | [] => none
+  | .pass :: rest => firstFailCode rest
+  | .fail code :: _ => some code
+
+/-- Aggregated verification summary for one SMAT security slot. -/
+structure SlotSummary where
+  slotId : Nat
+  clauses : List ClauseResult
+deriving DecidableEq, Repr
+
+/-- Executable pass/fail predicate for a single slot summary. -/
+def slotSummaryOk (s : SlotSummary) : Bool :=
+  allClausesPass s.clauses
+
+/-- Executable pass/fail predicate across all slots in a campaign. -/
+def allSlotsPass (slots : List SlotSummary) : Bool :=
+  checkAll slotSummaryOk slots
+
+theorem allClausesPass_sound (cs : List ClauseResult)
+    (h : allClausesPass cs = true) :
+    ∀ c, c ∈ cs → c = ClauseResult.pass := by
+  induction cs with
+  | nil =>
+    intro c hc
+    cases hc
+  | cons hd tl ih =>
+    cases hd with
+    | pass =>
+      intro c hc
+      cases hc with
+      | head => rfl
+      | tail _ hmem => exact ih h c hmem
+    | fail code =>
+      exact False.elim (Bool.noConfusion h)
+
+theorem allClausesPass_complete (cs : List ClauseResult)
+    (h : ∀ c, c ∈ cs → c = ClauseResult.pass) :
+    allClausesPass cs = true := by
+  induction cs with
+  | nil => rfl
+  | cons hd tl ih =>
+    have hhd : hd = ClauseResult.pass := h hd (List.Mem.head tl)
+    rw [hhd]
+    exact ih (fun c hc => h c (List.Mem.tail hd hc))
+
+theorem allClausesPass_iff (cs : List ClauseResult) :
+    allClausesPass cs = true ↔ ∀ c, c ∈ cs → c = ClauseResult.pass :=
+  ⟨allClausesPass_sound cs, allClausesPass_complete cs⟩
+
+theorem allClausesPass_false_of_fail_mem (cs : List ClauseResult) (code : Nat)
+    (hm : ClauseResult.fail code ∈ cs) :
+    allClausesPass cs = false :=
+  bool_eq_false_of_not_true fun htrue =>
+    ClauseResult.noConfusion (allClausesPass_sound cs htrue (ClauseResult.fail code) hm)
+
+theorem allClausesPass_append (cs1 cs2 : List ClauseResult) :
+    allClausesPass (cs1 ++ cs2) = (allClausesPass cs1 && allClausesPass cs2) := by
+  induction cs1 with
+  | nil =>
+    show allClausesPass cs2 = (true && allClausesPass cs2)
+    cases allClausesPass cs2 <;> rfl
+  | cons hd tl ih =>
+    cases hd with
+    | pass => exact ih
+    | fail code => rfl
+
+theorem firstFailCode_none_of_pass (cs : List ClauseResult)
+    (h : allClausesPass cs = true) :
+    firstFailCode cs = none := by
+  induction cs with
+  | nil => rfl
+  | cons hd tl ih =>
+    cases hd with
+    | pass => exact ih h
+    | fail code => exact False.elim (Bool.noConfusion h)
+
+theorem firstFailCode_some_implies_false (cs : List ClauseResult) (code : Nat)
+    (h : firstFailCode cs = some code) :
+    allClausesPass cs = false := by
+  induction cs with
+  | nil => cases h
+  | cons hd tl ih =>
+    cases hd with
+    | pass => exact ih h
+    | fail _ => rfl
+
+theorem slotSummary_fail_of_clause_fail (s : SlotSummary) (code : Nat)
+    (hm : ClauseResult.fail code ∈ s.clauses) :
+    slotSummaryOk s = false :=
+  allClausesPass_false_of_fail_mem s.clauses code hm
+
+theorem allSlotsPass_sound (slots : List SlotSummary)
+    (h : allSlotsPass slots = true) :
+    ∀ s, s ∈ slots → ∀ c, c ∈ s.clauses → c = ClauseResult.pass := by
+  intro s hs c hc
+  have hsok : slotSummaryOk s = true := checkAll_sound slotSummaryOk slots h s hs
+  exact allClausesPass_sound s.clauses hsok c hc
+
+theorem allSlotsPass_false_of_slot_fail (slots : List SlotSummary)
+    (s : SlotSummary) (hs : s ∈ slots)
+    (code : Nat) (hc : ClauseResult.fail code ∈ s.clauses) :
+    allSlotsPass slots = false :=
+  bool_eq_false_of_not_true fun htrue =>
+    ClauseResult.noConfusion (allSlotsPass_sound slots htrue s hs (ClauseResult.fail code) hc)
+
+/-! ### 3. Symmetric `Protocol.TransSys` Violation-Observer Latch (Anti-Question-Begging) -/
+
+/-- State augmented with a monotone boolean violation latch shared by clean and buggy models. -/
+structure ObsState (S : Type u) where
+  core : S
+  violated : Bool
+
+/-- Initial predicate for an observed transition system: core satisfies `initCore` and latch is clear. -/
+def obsInit {S : Type u} (initCore : S → Prop) : ObsState S → Prop :=
+  fun st => initCore st.core ∧ st.violated = false
+
+/-- Observed transition step: advances `core` via `rawStep` and monotonically latches `viol`. -/
+def obsStep {S : Type u} (rawStep : S → S → Prop) (viol : S → Bool) :
+    ObsState S → ObsState S → Prop :=
+  fun st st' => rawStep st.core st'.core ∧ st'.violated = (st.violated || viol st'.core)
+
+/-- Canonical `Protocol.TransSys` parameterized by a shared violation observer `viol`. -/
+def obsSys {S : Type u} (initCore : S → Prop) (rawStep : S → S → Prop) (viol : S → Bool) :
+    TransSys (ObsState S) :=
+  ⟨obsInit initCore, obsStep rawStep viol⟩
+
+/-- Safety property on an observed state: no violation has latched along the execution trace. -/
+def noViolation {S : Type u} (st : ObsState S) : Prop :=
+  st.violated = false
+
+theorem obsStep_latch_mono {S : Type u} {rawStep : S → S → Prop} {viol : S → Bool}
+    {st st' : ObsState S} (hstep : obsStep rawStep viol st st') (hv : st.violated = true) :
+    st'.violated = true := by
+  rw [hstep.2, hv]
+  rfl
+
+theorem obsReachable_latch_mono {S : Type u}
+    {initCore : S → Prop} {rawStep : S → S → Prop} {viol : S → Bool}
+    {st0 st : ObsState S}
+    (hr : ReachableFrom (obsSys initCore rawStep viol) st0 st)
+    (hv : st0.violated = true) :
+    st.violated = true := by
+  induction hr with
+  | refl => exact hv
+  | step _ hstep ih => exact obsStep_latch_mono hstep ih
+
+theorem obsSys_clean_safe {S : Type u}
+    {initCore : S → Prop} {rawStep : S → S → Prop} {viol : S → Bool}
+    (hclean : ∀ s s', rawStep s s' → viol s' = false) :
+    ∀ st, Reachable (obsSys initCore rawStep viol) st → noViolation st := by
+  refine inv_holds_all_reachable (obsSys initCore rawStep viol) noViolation ⟨?_, ?_⟩
+  · intro st hinit
+    exact hinit.2
+  · intro st st' hinv hstep
+    show st'.violated = false
+    rw [hstep.2, hinv, hclean st.core st'.core hstep.1]
+    rfl
+
+theorem obsSys_buggy_refutes_safe {S : Type u}
+    {initCore : S → Prop} {rawStep : S → S → Prop} {viol : S → Bool}
+    {s0 s1 : S}
+    (hi : initCore s0) (hstep : rawStep s0 s1) (hviol : viol s1 = true) :
+    ¬ (∀ st, Reachable (obsSys initCore rawStep viol) st → noViolation st) := by
+  intro hall
+  let st0 : ObsState S := ⟨s0, false⟩
+  let st1 : ObsState S := ⟨s1, true⟩
+  have hr0 : Reachable (obsSys initCore rawStep viol) st0 :=
+    Reachable.init ⟨hi, rfl⟩
+  have hobs : obsStep rawStep viol st0 st1 := by
+    refine ⟨hstep, ?_⟩
+    show true = (false || viol s1)
+    rw [hviol]
+    rfl
+  have hr1 : Reachable (obsSys initCore rawStep viol) st1 :=
+    Reachable.step hr0 hobs
+  have hsafe : st1.violated = false := hall st1 hr1
+  exact Bool.noConfusion hsafe
+
+theorem obsSys_clean_and_buggy_separate {S : Type u}
+    {initCore : S → Prop} {cleanStep buggyStep : S → S → Prop} {viol : S → Bool}
+    {s0 s1 : S}
+    (hclean : ∀ s s', cleanStep s s' → viol s' = false)
+    (hi : initCore s0) (hbug : buggyStep s0 s1) (hviol : viol s1 = true) :
+    (∀ st, Reachable (obsSys initCore cleanStep viol) st → noViolation st) ∧
+    ¬ (∀ st, Reachable (obsSys initCore buggyStep viol) st → noViolation st) :=
+  ⟨obsSys_clean_safe hclean, obsSys_buggy_refutes_safe hi hbug hviol⟩
+
+/-! ### 4. Differential Parity Witness Combinators (`ParityRow`) -/
+
+/-- One row comparing the Lean reference verdict against a live upstream implementation verdict. -/
+structure ParityRow where
+  rowId : Nat
+  leanAccept : Bool
+  implAccept : Bool
+deriving DecidableEq, Repr
+
+/-- Exact boolean agreement predicate for a single parity vector row. -/
+def parityRowOk (r : ParityRow) : Bool :=
+  r.leanAccept == r.implAccept
+
+/-- Check that every row in a golden-vector differential parity table agrees. -/
+def allParityMatch (rows : List ParityRow) : Bool :=
+  checkAll parityRowOk rows
+
+/-- Exact count of matching rows in a differential parity table. -/
+def countParityMatches : List ParityRow → Nat
+  | [] => 0
+  | r :: rest => (if parityRowOk r then 1 else 0) + countParityMatches rest
+
+theorem parityRowOk_sound (r : ParityRow) (h : parityRowOk r = true) :
+    r.leanAccept = r.implAccept := by
+  cases ha : r.leanAccept <;> cases hb : r.implAccept
+  · rfl
+  · unfold parityRowOk at h
+    rw [ha, hb] at h
+    exact False.elim (Bool.noConfusion h)
+  · unfold parityRowOk at h
+    rw [ha, hb] at h
+    exact False.elim (Bool.noConfusion h)
+  · rfl
+
+theorem parityRowOk_complete (r : ParityRow) (h : r.leanAccept = r.implAccept) :
+    parityRowOk r = true := by
+  unfold parityRowOk
+  rw [h]
+  cases r.implAccept <;> rfl
+
+theorem allParityMatch_sound (rows : List ParityRow)
+    (h : allParityMatch rows = true) :
+    ∀ r, r ∈ rows → r.leanAccept = r.implAccept := by
+  intro r hr
+  exact parityRowOk_sound r (checkAll_sound parityRowOk rows h r hr)
+
+theorem allParityMatch_complete (rows : List ParityRow)
+    (h : ∀ r, r ∈ rows → r.leanAccept = r.implAccept) :
+    allParityMatch rows = true :=
+  checkAll_complete parityRowOk rows (fun r hr => parityRowOk_complete r (h r hr))
+
+theorem allParityMatch_iff (rows : List ParityRow) :
+    allParityMatch rows = true ↔ ∀ r, r ∈ rows → r.leanAccept = r.implAccept :=
+  ⟨allParityMatch_sound rows, allParityMatch_complete rows⟩
+
+theorem parity_witness_refutes_mismatch (rows : List ParityRow)
+    (r : ParityRow) (hm : r ∈ rows) (hne : r.leanAccept ≠ r.implAccept) :
+    allParityMatch rows = false :=
+  bool_eq_false_of_not_true fun htrue =>
+    hne (allParityMatch_sound rows htrue r hm)
+
+theorem countParityMatches_eq_length_of_allMatch (rows : List ParityRow)
+    (h : allParityMatch rows = true) :
+    countParityMatches rows = rows.length := by
+  induction rows with
+  | nil => rfl
+  | cons hd tl ih =>
+    have hhd : parityRowOk hd = true := bool_and_left h
+    have htl : allParityMatch tl = true := bool_and_right h
+    show (if parityRowOk hd then 1 else 0) + countParityMatches tl = tl.length + 1
+    rw [hhd, ih htl, Nat.add_comm]
+    rfl
+
+end ConstellationCore.BugCert
+-- END AMALGAMATED MODULE: ConstellationCore.BugCert

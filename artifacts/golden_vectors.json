@@ -687,6 +687,7 @@
       "wire_slice_be32_valid": true,
       "u32_hex": "deadbeef",
       "bytes_hex": "deadbeef",
+      "sha256_hex": "5f78c33274e43fa9de5659265c1d917e25c03722dcb0b8d27db8d5feaa813953",
       "all_lower_hex": true,
       "escaped_json": "hello",
       "no_raw_crlf": true
@@ -709,6 +710,7 @@
       "wire_slice_be32_valid": true,
       "u32_hex": "00000000",
       "bytes_hex": "00000000",
+      "sha256_hex": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
       "all_lower_hex": true,
       "escaped_json": "",
       "no_raw_crlf": true
@@ -731,6 +733,7 @@
       "wire_slice_be32_valid": true,
       "u32_hex": "ffffffff",
       "bytes_hex": "ffffffff",
+      "sha256_hex": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
       "all_lower_hex": true,
       "escaped_json": "max",
       "no_raw_crlf": true
@@ -753,6 +756,7 @@
       "wire_slice_be32_valid": false,
       "u32_hex": "00010203",
       "bytes_hex": "010203",
+      "sha256_hex": "039058c6f2c0cb492c533b0a4d14ef77cc0f78abccced5287d84a1a2011cfb81",
       "all_lower_hex": true,
       "escaped_json": "short",
       "no_raw_crlf": true
@@ -775,6 +779,7 @@
       "wire_slice_be32_valid": true,
       "u32_hex": "01020304",
       "bytes_hex": "01020304",
+      "sha256_hex": "9f64a747e1b97f131fabb6b447296c9b6f0201e79fb3c5356e6c77e89b6a806a",
       "all_lower_hex": true,
       "escaped_json": "line1\r\nline2",
       "no_raw_crlf": true
@@ -797,6 +802,7 @@
       "wire_slice_be32_valid": false,
       "u32_hex": "00001f90",
       "bytes_hex": "abcd",
+      "sha256_hex": "123d4c7ef2d1600a1b3a0f6addc60a10f05a3495c9409f2ecbf4cc095d000a6b",
       "all_lower_hex": true,
       "escaped_json": "a\"b\\c\td",
       "no_raw_crlf": true
@@ -922,6 +928,74 @@
       "dot_shifted_asym": 0,
       "check_shifted_sq_lt": true,
       "check_shifted_linear_lt": true
+    }
+  ],
+  "bugcert_cases": [
+    {
+      "name": "all_slots_and_parity_pass",
+      "clause_codes": [null, null, null],
+      "slots": [{"slot_id": 1, "clause_codes": [null, null]}, {"slot_id": 2, "clause_codes": [null]}],
+      "parity_rows": [{"row_id": 0, "lean_accept": true, "impl_accept": true}, {"row_id": 1, "lean_accept": false, "impl_accept": false}, {"row_id": 2, "lean_accept": true, "impl_accept": true}],
+      "all_clauses_pass": true,
+      "first_fail_code": null,
+      "all_slots_pass": true,
+      "all_parity_match": true,
+      "count_parity_matches": 3
+    },
+    {
+      "name": "single_clause_fail_403",
+      "clause_codes": [null, 403, null],
+      "slots": [{"slot_id": 1, "clause_codes": [null, 403]}, {"slot_id": 2, "clause_codes": [null]}],
+      "parity_rows": [{"row_id": 0, "lean_accept": true, "impl_accept": true}, {"row_id": 1, "lean_accept": false, "impl_accept": false}],
+      "all_clauses_pass": false,
+      "first_fail_code": 403,
+      "all_slots_pass": false,
+      "all_parity_match": true,
+      "count_parity_matches": 2
+    },
+    {
+      "name": "first_fail_extracts_earliest",
+      "clause_codes": [null, 101, 202],
+      "slots": [{"slot_id": 1, "clause_codes": [null]}, {"slot_id": 2, "clause_codes": [101, 202]}],
+      "parity_rows": [{"row_id": 0, "lean_accept": true, "impl_accept": false}, {"row_id": 1, "lean_accept": false, "impl_accept": false}],
+      "all_clauses_pass": false,
+      "first_fail_code": 101,
+      "all_slots_pass": false,
+      "all_parity_match": false,
+      "count_parity_matches": 1
+    },
+    {
+      "name": "parity_mismatch_detected",
+      "clause_codes": [null, null],
+      "slots": [{"slot_id": 1, "clause_codes": [null, null]}],
+      "parity_rows": [{"row_id": 0, "lean_accept": true, "impl_accept": true}, {"row_id": 1, "lean_accept": true, "impl_accept": false}, {"row_id": 2, "lean_accept": false, "impl_accept": true}],
+      "all_clauses_pass": true,
+      "first_fail_code": null,
+      "all_slots_pass": true,
+      "all_parity_match": false,
+      "count_parity_matches": 1
+    },
+    {
+      "name": "empty_clauses_slots_parity_pass",
+      "clause_codes": [],
+      "slots": [],
+      "parity_rows": [],
+      "all_clauses_pass": true,
+      "first_fail_code": null,
+      "all_slots_pass": true,
+      "all_parity_match": true,
+      "count_parity_matches": 0
+    },
+    {
+      "name": "multi_slot_tail_fail_999",
+      "clause_codes": [null, null, null, 999],
+      "slots": [{"slot_id": 1, "clause_codes": [null]}, {"slot_id": 2, "clause_codes": [null, null]}, {"slot_id": 3, "clause_codes": [null, 999]}],
+      "parity_rows": [{"row_id": 0, "lean_accept": false, "impl_accept": false}, {"row_id": 1, "lean_accept": true, "impl_accept": true}],
+      "all_clauses_pass": false,
+      "first_fail_code": 999,
+      "all_slots_pass": false,
+      "all_parity_match": true,
+      "count_parity_matches": 2
     }
   ]
 }

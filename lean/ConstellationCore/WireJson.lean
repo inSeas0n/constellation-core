@@ -320,6 +320,93 @@ theorem bytesToHexChars_allLowerHex (bs : List Nat) :
     rw [isLowerHexChar_hexDigit, isLowerHexChar_hexDigit, ih]
     rfl
 
+/-! ### 2b. Canonical SHA-256 Lowercase Hex Bridge (`digest256ToHexChars`, `sha256Hex`) -/
+
+private theorem allLowerHex_append (xs ys : List Char)
+    (hx : allLowerHex xs = true) (hy : allLowerHex ys = true) :
+    allLowerHex (xs ++ ys) = true := by
+  induction xs with
+  | nil => exact hy
+  | cons c tl ih =>
+    show (isLowerHexChar c && allLowerHex (tl ++ ys)) = true
+    have hc : isLowerHexChar c = true := CertComb.bool_and_left hx
+    have htl : allLowerHex tl = true := CertComb.bool_and_right hx
+    rw [hc, ih htl]
+    rfl
+
+/-- Encode a 256-bit SHA-256 digest (`8 × Word32`) as 64 big-endian lowercase hex characters. -/
+def digest256ToHexChars (d : Digest256) : List Char :=
+  u32ToHexChars d.h0 ++ u32ToHexChars d.h1 ++ u32ToHexChars d.h2 ++ u32ToHexChars d.h3 ++
+  u32ToHexChars d.h4 ++ u32ToHexChars d.h5 ++ u32ToHexChars d.h6 ++ u32ToHexChars d.h7
+
+/-- Canonical 64-character lowercase hex string for a `Digest256`. -/
+def digest256ToHex (d : Digest256) : String :=
+  String.ofList (digest256ToHexChars d)
+
+/-- Compute the 64 canonical lowercase hex characters of `SHA-256(bs)`. -/
+def sha256HexChars (bs : List Nat) : List Char :=
+  digest256ToHexChars (sha256Bytes bs)
+
+/-- Compute the canonical 64-character lowercase SHA-256 hex digest of a byte list. -/
+def sha256Hex (bs : List Nat) : String :=
+  digest256ToHex (sha256Bytes bs)
+
+theorem u32ToHexChars_allLowerHex (w : Nat) :
+    allLowerHex (u32ToHexChars w) = true := by
+  show (isLowerHexChar (hexDigit (w / 268435456)) &&
+       (isLowerHexChar (hexDigit (w / 16777216)) &&
+       (isLowerHexChar (hexDigit (w / 1048576)) &&
+       (isLowerHexChar (hexDigit (w / 65536)) &&
+       (isLowerHexChar (hexDigit (w / 4096)) &&
+       (isLowerHexChar (hexDigit (w / 256)) &&
+       (isLowerHexChar (hexDigit (w / 16)) &&
+       (isLowerHexChar (hexDigit w) && true)))))))) = true
+  rw [isLowerHexChar_hexDigit, isLowerHexChar_hexDigit, isLowerHexChar_hexDigit,
+      isLowerHexChar_hexDigit, isLowerHexChar_hexDigit, isLowerHexChar_hexDigit,
+      isLowerHexChar_hexDigit, isLowerHexChar_hexDigit]
+  rfl
+
+theorem digest256ToHexChars_length (d : Digest256) :
+    (digest256ToHexChars d).length = 64 := rfl
+
+theorem digest256ToHexChars_allLowerHex (d : Digest256) :
+    allLowerHex (digest256ToHexChars d) = true :=
+  allLowerHex_append _ _
+    (allLowerHex_append _ _
+      (allLowerHex_append _ _
+        (allLowerHex_append _ _
+          (allLowerHex_append _ _
+            (allLowerHex_append _ _
+              (allLowerHex_append _ _
+                (u32ToHexChars_allLowerHex d.h0)
+                (u32ToHexChars_allLowerHex d.h1))
+              (u32ToHexChars_allLowerHex d.h2))
+            (u32ToHexChars_allLowerHex d.h3))
+          (u32ToHexChars_allLowerHex d.h4))
+        (u32ToHexChars_allLowerHex d.h5))
+      (u32ToHexChars_allLowerHex d.h6))
+    (u32ToHexChars_allLowerHex d.h7)
+
+theorem sha256HexChars_length (bs : List Nat) :
+    (sha256HexChars bs).length = 64 :=
+  digest256ToHexChars_length (sha256Bytes bs)
+
+theorem sha256HexChars_allLowerHex (bs : List Nat) :
+    allLowerHex (sha256HexChars bs) = true :=
+  digest256ToHexChars_allLowerHex (sha256Bytes bs)
+
+theorem sha256Hex_empty_nist :
+    sha256Hex [] = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" := by
+  unfold sha256Hex
+  rw [sha256_empty_nist]
+  rfl
+
+theorem sha256Hex_abc_nist :
+    sha256Hex nistAbcBytes = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad" := by
+  unfold sha256Hex
+  rw [sha256_abc_nist]
+  rfl
+
 /-! ### 3. Deterministic LF-Safe Golden-Vector JSON Emitters (`jBool`, `jNat`, `jStr`, `jNatList`) -/
 
 /-- Character-level Bool JSON token (`"true"` / `"false"`). -/
