@@ -1,5 +1,5 @@
 # ConstellationCore v1.6.0 — 83-Repo 12-Pillar Pure-Init Lean 4.37.0 Shared Proof Canon
-> Zero-Mathlib, zero-Classical.choice Lean 4.37.0 library (12 pillars incl. WireJson [sha256Hex], PairwiseWitness & BugCert), 12-module amalgamation, SQLite FTS5 proof graph & hypergraph (arXiv:2611.29603). Concept DOI: 10.5281/zenodo.25448872.
+> Zero-Mathlib, zero-Classical.choice Lean 4.37.0 library (12 pillars incl. WireJson [sha256Hex], PairwiseWitness & BugCert), 12-module amalgamation, SQLite FTS5 proof graph & hypergraph (arXiv:2611.29603). DOI: 10.5281/zenodo.25638756 (Concept zenodo.25448872).
 > Author: Jordan D. Endres (Independent Researcher, ORCID 0009-0007-1081-324X, https://jordanendres.com). AI assistance: Gemini 4 Neon xHigh. Independent research; not affiliated with Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.
 
 ## Verified Metrics
