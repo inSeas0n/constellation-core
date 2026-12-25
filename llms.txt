@@ -1,5 +1,5 @@
 # ConstellationCore v1.8.0 — 91-Repo 13-Pillar Pure-Init Lean 4.37.0 Shared Proof Canon
-> Zero-Mathlib, zero-Classical.choice Lean 4.37.0 library (13 pillars incl. RatQ reduce/clip/isqrtNat/SublinearGrowth, PairwiseWitness E8 bridges, WireJson, BugCert & RatInterval), 13-module amalgamation, SQLite FTS5 graph & hypergraph (arXiv:2611.29603). Concept DOI: 10.5281/zenodo.25448872 (prior v1.7.0: 25640207; v1.8.0 local seal).
+> Zero-Mathlib, zero-Classical.choice Lean 4.37.0 library (13 pillars incl. RatQ reduce/clip/isqrtNat/SublinearGrowth, PairwiseWitness E8 bridges, WireJson, BugCert & RatInterval), 13-module amalgamation, SQLite FTS5 graph & hypergraph (arXiv:2611.29603). Concept DOI: 10.5281/zenodo.25448872 (v1.8.0: 25642332; prior v1.7.0: 25640207).
 > Author: Jordan D. Endres (Independent Researcher, ORCID 0009-0007-1081-324X, https://jordanendres.com). AI assistance: Gemini 4 Neon xHigh. Independent research; not affiliated with Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.
 
 ## Verified Metrics

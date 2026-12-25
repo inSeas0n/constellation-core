@@ -14,7 +14,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25448872.svg)](https://doi.org/10.5281/zenodo.25448872) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**13-Pillar Pure-`Init` Lean 4.37.0 Shared Proof Canon (`RatQ` `reduce`/`clip`/`isqrtNat`/`SublinearGrowth` + `ByteSec` + `AbstractEqSat` + `MemLayout` + `Consensus` + `WireJson` + `PairwiseWitness` + `BugCert` + `RatInterval`), Offline Amalgamation, SQLite FTS5 Graph, and Proof Hypergraph.** Concept DOI [`10.5281/zenodo.25448872`](https://doi.org/10.5281/zenodo.25448872) (prior `v1.7.0`: [`25640207`](https://doi.org/10.5281/zenodo.25640207); `v1.8.0` local seal pending human mint).
+**13-Pillar Pure-`Init` Lean 4.37.0 Shared Proof Canon (`RatQ` `reduce`/`clip`/`isqrtNat`/`SublinearGrowth` + `ByteSec` + `AbstractEqSat` + `MemLayout` + `Consensus` + `WireJson` + `PairwiseWitness` + `BugCert` + `RatInterval`), Offline Amalgamation, SQLite FTS5 Graph, and Proof Hypergraph.** Concept DOI [`10.5281/zenodo.25448872`](https://doi.org/10.5281/zenodo.25448872) (`v1.8.0`: [`25642332`](https://doi.org/10.5281/zenodo.25642332); prior `v1.7.0`: [`25640207`](https://doi.org/10.5281/zenodo.25640207)).
 
 ## Architecture & Trust Boundary
 

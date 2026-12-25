@@ -3,7 +3,7 @@ message: "If you use ConstellationCore or its Pure-Init Lean 4.37.0 proof canon,
 title: "ConstellationCore: Pure-Init Lean 4.37.0 13-Pillar Shared Proof Canon, ByteSec, AbstractEqSat, MemLayout, Consensus, WireJson, PairwiseWitness, BugCert, RatInterval, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
 version: "1.8.0"
 date-released: "2026-12-25"
-doi: "10.5281/zenodo.25448872"
+doi: "10.5281/zenodo.25642332"
 type: software
 authors:
   - family-names: "Endres"
@@ -16,6 +16,9 @@ authors:
 url: "https://jordanendres.com"
 repository-code: "https://github.com/inSeas0n/constellation-core"
 identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25642332"
+    description: "Zenodo archival DOI for v1.8.0 release"
   - type: doi
     value: "10.5281/zenodo.25448872"
     description: "Zenodo concept DOI representing all versions (v1.8.0 pre-mint local seal)"
