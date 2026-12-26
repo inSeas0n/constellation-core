@@ -2,7 +2,7 @@
   ConstellationCore.CryptoPrim — Pillar 5: UInt32/UInt64 Overflow Guards, Multi-Limb
   Value Preservation & Executable Pure-Init SHA-256 (NIST FIPS 180-4).
   Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero sorryAx).
-  Axiom ceiling: strictly <= {propext} (5 [], 6 [propext]; sha256_empty_nist/sha256_abc_nist: [], sha256_448bit_nist: [propext]; 0 Quot.sound).
+  Axiom ceiling: strictly <= {propext} (6 [], 8 [propext] across all 14 public theorems; sha256_empty_nist/sha256_abc_nist/padSha256_eq_sha256Pad: [], sha256_448bit_nist/padSha256_len_mod_64: [propext]; 0 Quot.sound).
 -/
 
 namespace ConstellationCore.CryptoPrim
@@ -920,5 +920,68 @@ theorem sha256_448bit_nist : sha256Bytes nist448BitBytes = nist448BitDigest := b
     rfl
   rw [hblk, hmid, compressBlock_of_trace nist448Mid0 nist448Block1 nist448WExt1 nist448States1 rfl rfl]
   rfl
+
+/-! ### Cross-Repo `padSha256` Alias & Block-Alignment Theorems (`v1.9.0`) -/
+
+/-- Canonical SHA-256 padding alias matching downstream `padSha256` proof motifs. -/
+def padSha256 (msg : List Nat) : List Nat := sha256Pad msg
+
+private theorem mkZeroBytes_length : ∀ n : Nat, (mkZeroBytes n).length = n
+  | 0 => rfl
+  | n + 1 => congrArg Nat.succ (mkZeroBytes_length n)
+
+private theorem uint64BigEndianBytes_length (v : Nat) :
+    (uint64BigEndianBytes v).length = 8 := rfl
+
+theorem padSha256_eq_sha256Pad (msg : List Nat) : padSha256 msg = sha256Pad msg := rfl
+
+theorem padSha256_nonempty (msg : List Nat) : 0 < (padSha256 msg).length := by
+  unfold padSha256 sha256Pad
+  rw [List.length_append, List.length_cons]
+  exact Nat.add_pos_right _ (Nat.succ_pos _)
+
+private theorem add_mod64_zero_of_eq {k m : Nat} (h : k = 64 * m) : k % 64 = 0 := by
+  rw [h, Nat.mul_comm 64 m]
+  exact Nat.mul_mod_left m 64
+
+theorem padSha256_len_mod_64 (msg : List Nat) : (padSha256 msg).length % 64 = 0 := by
+  unfold padSha256 sha256Pad
+  rw [List.length_append, List.length_cons, List.length_append,
+      mkZeroBytes_length, uint64BigEndianBytes_length]
+  have hre : msg.length + ((if (msg.length + 1) % 64 ≤ 56 then 56 - (msg.length + 1) % 64 else 120 - (msg.length + 1) % 64) + 8 + 1) =
+      (msg.length + 1) + (if (msg.length + 1) % 64 ≤ 56 then 56 - (msg.length + 1) % 64 else 120 - (msg.length + 1) % 64) + 8 := by
+    rw [Nat.add_comm ((if (msg.length + 1) % 64 ≤ 56 then 56 - (msg.length + 1) % 64 else 120 - (msg.length + 1) % 64) + 8) 1,
+        ← Nat.add_assoc msg.length 1, ← Nat.add_assoc]
+  rw [hre]
+  have hdiv : msg.length + 1 = 64 * ((msg.length + 1) / 64) + (msg.length + 1) % 64 :=
+    (Nat.div_add_mod (msg.length + 1) 64).symm
+  have hr : (msg.length + 1) % 64 < 64 := Nat.mod_lt _ (by decide)
+  split
+  · rename_i hle
+    apply add_mod64_zero_of_eq (m := (msg.length + 1) / 64 + 1)
+    calc
+      msg.length + 1 + (56 - (msg.length + 1) % 64) + 8
+          = (64 * ((msg.length + 1) / 64) + (msg.length + 1) % 64) +
+              (56 - (msg.length + 1) % 64) + 8 := by
+            exact congrArg (fun x => x + (56 - (msg.length + 1) % 64) + 8) hdiv
+      _ = 64 * ((msg.length + 1) / 64) +
+            ((msg.length + 1) % 64 + (56 - (msg.length + 1) % 64)) + 8 := by
+            rw [Nat.add_assoc (64 * ((msg.length + 1) / 64))]
+      _ = 64 * ((msg.length + 1) / 64) + 56 + 8 := by rw [Nat.add_sub_of_le hle]
+      _ = 64 * ((msg.length + 1) / 64) + 64 := by rw [Nat.add_assoc]
+      _ = 64 * ((msg.length + 1) / 64 + 1) := (Nat.mul_succ 64 ((msg.length + 1) / 64)).symm
+  · have hr120 : (msg.length + 1) % 64 ≤ 120 := Nat.le_trans (Nat.le_of_lt hr) (by decide)
+    apply add_mod64_zero_of_eq (m := (msg.length + 1) / 64 + 2)
+    calc
+      msg.length + 1 + (120 - (msg.length + 1) % 64) + 8
+          = (64 * ((msg.length + 1) / 64) + (msg.length + 1) % 64) +
+              (120 - (msg.length + 1) % 64) + 8 := by
+            exact congrArg (fun x => x + (120 - (msg.length + 1) % 64) + 8) hdiv
+      _ = 64 * ((msg.length + 1) / 64) +
+            ((msg.length + 1) % 64 + (120 - (msg.length + 1) % 64)) + 8 := by
+            rw [Nat.add_assoc (64 * ((msg.length + 1) / 64))]
+      _ = 64 * ((msg.length + 1) / 64) + 120 + 8 := by rw [Nat.add_sub_of_le hr120]
+      _ = 64 * ((msg.length + 1) / 64) + 64 * 2 := by rw [Nat.add_assoc]
+      _ = 64 * ((msg.length + 1) / 64 + 2) := (Nat.mul_add 64 ((msg.length + 1) / 64) 2).symm
 
 end ConstellationCore.CryptoPrim

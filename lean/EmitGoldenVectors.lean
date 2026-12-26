@@ -10,6 +10,7 @@ import ConstellationCore
 open ConstellationCore
 open ConstellationCore.RatQ
 open ConstellationCore.LinAlg
+open ConstellationCore.FinSum
 open ConstellationCore.CertComb
 open ConstellationCore.Protocol
 open ConstellationCore.CryptoPrim
@@ -28,7 +29,7 @@ private def jsonBool (b : Bool) : String :=
 private def jsonRat (r : RatQ) : String :=
   "{\"num\": " ++ toString r.num ++ ", \"den\": " ++ toString r.den ++ "}"
 
-private def jsonIntList (xs : List Int) : String :=
+private def emitIntList (xs : List Int) : String :=
   "[" ++ String.intercalate ", " (xs.map toString) ++ "]"
 
 private def jsonNatList (xs : List Nat) : String :=
@@ -118,9 +119,9 @@ private def jsonLinAlgCase (name : String) (u v : List Int) : String :=
   let csMargin := nu * nv - d * d
   "    {\n" ++
   "      \"name\": \"" ++ name ++ "\",\n" ++
-  "      \"u\": " ++ jsonIntList u ++ ",\n" ++
-  "      \"v\": " ++ jsonIntList v ++ ",\n" ++
-  "      \"vec_add\": " ++ jsonIntList va ++ ",\n" ++
+  "      \"u\": " ++ emitIntList u ++ ",\n" ++
+  "      \"v\": " ++ emitIntList v ++ ",\n" ++
+  "      \"vec_add\": " ++ emitIntList va ++ ",\n" ++
   "      \"dot\": " ++ toString d ++ ",\n" ++
   "      \"norm_sq_u\": " ++ toString nu ++ ",\n" ++
   "      \"norm_sq_v\": " ++ toString nv ++ ",\n" ++
@@ -317,7 +318,7 @@ private def jsonWireJsonCase (name : String)
   "    }"
 
 private def jsonIntMat (xs : List (List Int)) : String :=
-  "[" ++ String.intercalate ", " (xs.map jsonIntList) ++ "]"
+  "[" ++ String.intercalate ", " (xs.map emitIntList) ++ "]"
 
 private def jsonNatMat (xs : List (List Nat)) : String :=
   "[" ++ String.intercalate ", " (xs.map jsonNatList) ++ "]"
@@ -581,6 +582,51 @@ private def buildPayload : String :=
     jsonRatV18Case "interior_unchanged_and_zero_sqrt" (mkQ 6 15) (mkQ 0 1) (mkQ 1 1) 0,
     jsonRatV18Case "zero_reduce_and_large_sqrt" (mkQ 0 42) (mkQ (-5) 2) (mkQ 5 2) 255
   ]
+  let mkFinSumV19Case (name : String) (xs : List Int) (scale : Int)
+      (a b c : RatQ) (gvId gvLabel : String) (gvExp : Bool) (safeBytes msgBytes : List Nat) : String :=
+    let row := WireJson.Golden.mkRow gvId gvLabel gvExp (WireJson.Golden.jsonIntList xs)
+    let fRange : Nat → Int := fun i => (xs.getD i 0) * scale
+    let fFin : Fin xs.length → Int := fun i => xs[i]
+    let padLen := (CryptoPrim.padSha256 msgBytes).length
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"xs\": " ++ emitIntList xs ++ ",\n" ++
+    "      \"scale\": " ++ toString scale ++ ",\n" ++
+    "      \"list_sum\": " ++ toString (FinSum.listSum xs) ++ ",\n" ++
+    "      \"list_sum_scaled\": " ++ toString (FinSum.listSum (xs.map (fun x => scale * x))) ++ ",\n" ++
+    "      \"fin_sum\": " ++ toString (FinSum.finSum xs.length fFin) ++ ",\n" ++
+    "      \"sum_range_scaled\": " ++ toString (FinSum.sumRange xs.length fRange) ++ ",\n" ++
+    "      \"a\": " ++ jsonRat a ++ ",\n" ++
+    "      \"b\": " ++ jsonRat b ++ ",\n" ++
+    "      \"c\": " ++ jsonRat c ++ ",\n" ++
+    "      \"mul_add_lhs\": " ++ jsonRat (RatQ.mul a (RatQ.add b c)) ++ ",\n" ++
+    "      \"mul_add_rhs\": " ++ jsonRat (RatQ.add (RatQ.mul a b) (RatQ.mul a c)) ++ ",\n" ++
+    "      \"evalue_half_avg\": " ++ jsonRat (RatQ.half (RatQ.add b c)) ++ ",\n" ++
+    "      \"gv_id\": \"" ++ gvId ++ "\",\n" ++
+    "      \"gv_label\": \"" ++ gvLabel ++ "\",\n" ++
+    "      \"gv_expected\": " ++ jsonBool gvExp ++ ",\n" ++
+    "      \"wire_json_int_list\": " ++ WireJson.jStr (WireJson.Golden.jsonIntList xs) ++ ",\n" ++
+    "      \"rendered_row\": " ++ WireJson.jStr (WireJson.Golden.renderJson row) ++ ",\n" ++
+    "      \"safe_bytes\": " ++ jsonNatList safeBytes ++ ",\n" ++
+    "      \"check_json_safe_bytes\": " ++ jsonBool (WireJson.Golden.checkJsonSafeBytes safeBytes) ++ ",\n" ++
+    "      \"msg_len\": " ++ toString msgBytes.length ++ ",\n" ++
+    "      \"pad_sha256_len\": " ++ toString padLen ++ ",\n" ++
+    "      \"pad_sha256_mod64\": " ++ toString (padLen % 64) ++ "\n" ++
+    "    }"
+  let finsumV19Cases := String.intercalate ",\n" [
+    mkFinSumV19Case "positive_scaled_safe_short" [3, 5, 7, 11] 4
+      (mkQ 2 3) (mkQ 1 4) (mkQ 3 4) "gv-01" "accept_sum" true [65, 66, 95, 48] [97, 98, 99],
+    mkFinSumV19Case "mixed_signed_quote_rejected" [-8, 12, -4, 9, -3] (-2)
+      (mkQ (-3) 5) (mkQ 7 2) (mkQ (-1) 6) "gv-02" "quote_guard" false [65, 34, 66] (List.replicate 55 0x61),
+    mkFinSumV19Case "empty_list_56byte_boundary" [] 7
+      (mkQ 5 7) (mkQ 0 1) (mkQ 1 1) "gv-03" "empty_56b" true [] (List.replicate 56 0x62),
+    mkFinSumV19Case "backslash_rejected_64byte_msg" [10, -10, 25] 3
+      (mkQ 1 2) (mkQ 2 5) (mkQ 3 5) "gv-04" "bslash_64b" false [97, 92, 98] (List.replicate 64 0x63),
+    mkFinSumV19Case "ctrl_char_rejected_empty_msg" [100, -40, 20, -15] 5
+      (mkQ 4 9) (mkQ 1 3) (mkQ 5 6) "gv-05" "ctrl_0b" false [65, 10, 66] [],
+    mkFinSumV19Case "singleton_large_120byte_msg" [42] (-3)
+      (mkQ 7 8) (mkQ (-2) 3) (mkQ 4 3) "gv-06" "single_120b" true [32, 126, 45] (List.replicate 120 0x7a)
+  ]
   "{\n" ++
   "  \"schema\": \"constellation_core.golden_vectors.v1\",\n" ++
   "  \"lean_toolchain\": \"leanprover/lean4:v4.37.0\",\n" ++
@@ -611,7 +657,8 @@ private def buildPayload : String :=
   "  \"pairwise_witness_cases\": [\n" ++ pairwiseWitnessCases ++ "\n  ],\n" ++
   "  \"bugcert_cases\": [\n" ++ bugcertCases ++ "\n  ],\n" ++
   "  \"ratinterval_cases\": [\n" ++ ratIntervalCases ++ "\n  ],\n" ++
-  "  \"ratq_v18_cases\": [\n" ++ ratV18Cases ++ "\n  ]\n" ++
+  "  \"ratq_v18_cases\": [\n" ++ ratV18Cases ++ "\n  ],\n" ++
+  "  \"finsum_v19_cases\": [\n" ++ finsumV19Cases ++ "\n  ]\n" ++
   "}\n"
 
 def main : IO Unit := do

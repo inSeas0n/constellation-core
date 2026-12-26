@@ -2,7 +2,7 @@
   ConstellationCore.WireJson — Pillar 10: Canonical Big-Endian Wire Codecs,
   Lowercase Hex Encoders & Deterministic Escape-Safe Golden-Vector JSON Emitters.
   Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero Quot.sound, zero sorryAx).
-  Axiom ceiling: strictly <= {propext} (26 [], 11 [propext] across all 37 public theorems; 0 Quot.sound).
+  Axiom ceiling: strictly <= {propext} (34 [], 12 [propext] across all 46 public theorems; 0 Quot.sound).
 -/
 import ConstellationCore.CertComb
 import ConstellationCore.CryptoPrim
@@ -549,5 +549,149 @@ theorem boolJson_true : boolJson true = "true" := rfl
 theorem boolJson_false : boolJson false = "false" := rfl
 
 theorem natListJson_eq_jNatList (xs : List Nat) : natListJson xs = jNatList xs := rfl
+
+/-! ### 5. Cross-Repo `GoldenVector`, `mkRow`, `jsonIntList`, `renderJson` & Safe-Byte Guards (`v1.9.0`) -/
+
+-- Scoped sub-namespace avoiding identifier collisions in consumers that `open ConstellationCore.WireJson`.
+namespace Golden
+
+/-- Canonical structured golden-vector record unifying cross-repo `GoldenVector` motifs. -/
+structure GoldenVector where
+  id : String
+  label : String
+  expected : Bool
+  payload : String
+  deriving Repr, DecidableEq
+
+/-- Canonical integer-list JSON array serializer matching downstream `jsonIntList`. -/
+def jsonIntList (xs : List Int) : String :=
+  "[" ++ String.intercalate "," (xs.map jInt) ++ "]"
+
+/-- Canonical golden-vector row constructor unifying downstream `mkRow` helpers. -/
+def mkRow (id label : String) (expected : Bool) (payload : String) : GoldenVector :=
+  ⟨id, label, expected, payload⟩
+
+/-- IO/emitter-only single-row `String` JSON serializer matching cross-repo `renderJson`
+    (calls `jStr` -> `String.toList`; for zero-axiom `[]` proofs use `renderRowChars`). -/
+def renderJson (row : GoldenVector) : String :=
+  jRow row.id row.label row.expected row.payload
+
+/-- IO/emitter-only multi-row `String` JSON array serializer matching `renderGoldenVectorsJson`
+    (calls `jStr` -> `String.toList`; for zero-axiom `[]` proofs use `renderRowChars`). -/
+def renderGoldenVectorsJson (rows : List GoldenVector) : String :=
+  renderJsonArray (rows.map renderJson)
+
+/-- Zero-axiom ASCII JSON-safe byte predicate (printable ASCII excluding `"` and `\`). -/
+def checkJsonSafeBytes : List Nat → Bool
+  | [] => true
+  | b :: bs =>
+    decide (32 ≤ b) && decide (b ≤ 126) && decide (b ≠ 34) && decide (b ≠ 92) &&
+      checkJsonSafeBytes bs
+
+theorem jsonIntList_nil : jsonIntList [] = "[]" := rfl
+
+theorem mkRow_id (id label : String) (expected : Bool) (payload : String) :
+    (mkRow id label expected payload).id = id := rfl
+
+theorem mkRow_label (id label : String) (expected : Bool) (payload : String) :
+    (mkRow id label expected payload).label = label := rfl
+
+theorem mkRow_expected (id label : String) (expected : Bool) (payload : String) :
+    (mkRow id label expected payload).expected = expected := rfl
+
+theorem mkRow_payload (id label : String) (expected : Bool) (payload : String) :
+    (mkRow id label expected payload).payload = payload := rfl
+
+private def jRowCharsPrefix1 : List Char :=
+  ['{', '"', 'i', 'd', '"', ':', ' ', '"']
+
+private def jRowCharsMid1 : List Char :=
+  ['"', ',', ' ', '"', 'l', 'a', 'b', 'e', 'l', '"', ':', ' ', '"']
+
+private def jRowCharsMid2 : List Char :=
+  ['"', ',', ' ', '"', 'e', 'x', 'p', 'e', 'c', 't', 'e', 'd', '"', ':', ' ']
+
+private def jRowCharsMid3 : List Char :=
+  [',', ' ', '"', 'p', 'a', 'r', 'a', 'm', 's', '"', ':', ' ']
+
+private def jRowCharsSuffix : List Char := ['}']
+
+/-- Zero-axiom character-level golden-vector JSON object serializer matching `jRow`/`renderJson`
+    byte-for-byte: `{"id": "...", "label": "...", "expected": true/false, "params": ...}`. -/
+def renderRowChars (idChars labelChars : List Char) (expected : Bool)
+    (payloadChars : List Char) : List Char :=
+  jRowCharsPrefix1 ++ escapeJsonChars idChars ++
+    jRowCharsMid1 ++ escapeJsonChars labelChars ++
+    jRowCharsMid2 ++ jBoolChars expected ++
+    jRowCharsMid3 ++ payloadChars ++ jRowCharsSuffix
+
+private theorem jBoolChars_noRawCrLf (b : Bool) : noRawCrLfChars (jBoolChars b) = true := by
+  cases b <;> rfl
+
+theorem renderRowChars_noRawCrLf (idChars labelChars : List Char) (expected : Bool)
+    (payloadChars : List Char) (hp : noRawCrLfChars payloadChars = true) :
+    noRawCrLfChars (renderRowChars idChars labelChars expected payloadChars) = true := by
+  unfold renderRowChars
+  exact noRawCrLfChars_append _ _
+    (noRawCrLfChars_append _ _
+      (noRawCrLfChars_append _ _
+        (noRawCrLfChars_append _ _
+          (noRawCrLfChars_append _ _
+            (noRawCrLfChars_append _ _
+              (noRawCrLfChars_append _ _
+                (noRawCrLfChars_append _ _ rfl (escapeJsonChars_noRawCrLf idChars))
+                rfl)
+              (escapeJsonChars_noRawCrLf labelChars))
+            rfl)
+          (jBoolChars_noRawCrLf expected))
+        rfl)
+      hp)
+    rfl
+
+theorem checkJsonSafeBytes_nil : checkJsonSafeBytes [] = true := rfl
+
+theorem checkJsonSafeBytes_append (xs ys : List Nat) :
+    checkJsonSafeBytes (xs ++ ys) = (checkJsonSafeBytes xs && checkJsonSafeBytes ys) := by
+  induction xs with
+  | nil => rfl
+  | cons b bs ih =>
+    show (decide (32 ≤ b) && decide (b ≤ 126) && decide (b ≠ 34) && decide (b ≠ 92) &&
+          checkJsonSafeBytes (bs ++ ys)) =
+         ((decide (32 ≤ b) && decide (b ≤ 126) && decide (b ≠ 34) && decide (b ≠ 92) &&
+          checkJsonSafeBytes bs) && checkJsonSafeBytes ys)
+    rw [ih]
+    cases decide (32 ≤ b) <;> cases decide (b ≤ 126) <;>
+      cases decide (b ≠ 34) <;> cases decide (b ≠ 92) <;>
+      cases checkJsonSafeBytes bs <;> cases checkJsonSafeBytes ys <;> rfl
+
+private theorem bool_and_true_elim {a b : Bool} (h : (a && b) = true) :
+    a = true ∧ b = true := by
+  cases a with
+  | false => exact Bool.noConfusion h
+  | true =>
+    cases b with
+    | false => exact Bool.noConfusion h
+    | true => exact ⟨rfl, rfl⟩
+
+theorem checkJsonSafeBytes_sound {bs : List Nat} (h : checkJsonSafeBytes bs = true) :
+    ∀ b, b ∈ bs → 32 ≤ b ∧ b ≤ 126 ∧ b ≠ 34 ∧ b ≠ 92 := by
+  induction bs with
+  | nil =>
+    intro _ hb
+    cases hb
+  | cons x xs ih =>
+    have h1 := bool_and_true_elim h
+    have h2 := bool_and_true_elim h1.1
+    have h3 := bool_and_true_elim h2.1
+    have h4 := bool_and_true_elim h3.1
+    intro b hb
+    cases hb with
+    | head =>
+      exact ⟨of_decide_eq_true h4.1, of_decide_eq_true h4.2,
+        of_decide_eq_true h3.2, of_decide_eq_true h2.2⟩
+    | tail _ hmem =>
+      exact ih h1.2 b hmem
+
+end Golden
 
 end ConstellationCore.WireJson

@@ -52,7 +52,7 @@ def _py_path_safe(bs: list[int]) -> bool:
 
 
 def verify_payload(data: dict[str, Any]) -> dict[str, int]:
-    """Verify all 13 pillars + v1.8.0 bridges (75 vectors) in golden_vectors.json; raise ValueError on mismatch."""
+    """Verify all 14 pillars + v1.8.0/v1.9.0 bridges (81 vectors) in golden_vectors.json; raise ValueError on mismatch."""
     if data.get("schema") != "constellation_core.golden_vectors.v1":
         raise ValueError(f"Unexpected schema: {data.get('schema')!r}")
     if data.get("lean_toolchain") != "leanprover/lean4:v4.37.0":
@@ -626,6 +626,52 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         if int(case["isqrt"]) != math.isqrt(n_val):
             raise ValueError(f"RATQ_V18_ISQRT_MISMATCH[{name}]: got {case['isqrt']} != {math.isqrt(n_val)}")
 
+    # 15. v1.9.0 Pillar 14 FinSum, RatQ ring-hom/eValue, WireJson GoldenVector/renderJson & CryptoPrim.padSha256
+    finsum_v19_cases = data.get("finsum_v19_cases", [])
+    if len(finsum_v19_cases) < 6:
+        raise ValueError(f"Expected >= 6 finsum_v19_cases, got {len(finsum_v19_cases)}")
+    for case in finsum_v19_cases:
+        name = str(case["name"])
+        xs = [int(v) for v in case["xs"]]
+        scale = int(case["scale"])
+        exp_sum = sum(xs)
+        exp_scaled = sum(scale * v for v in xs)
+        if int(case["list_sum"]) != exp_sum or int(case["fin_sum"]) != exp_sum:
+            raise ValueError(f"FINSUM_V19_SUM_MISMATCH[{name}]: {case['list_sum']}/{case['fin_sum']} != {exp_sum}")
+        if int(case["list_sum_scaled"]) != exp_scaled or int(case["sum_range_scaled"]) != exp_scaled:
+            raise ValueError(f"FINSUM_V19_SCALED_MISMATCH[{name}]: {case['list_sum_scaled']}/{case['sum_range_scaled']} != {exp_scaled}")
+        fa = _to_fraction(case["a"], f"{name}.a")
+        fb = _to_fraction(case["b"], f"{name}.b")
+        fc = _to_fraction(case["c"], f"{name}.c")
+        flhs = _to_fraction(case["mul_add_lhs"], f"{name}.mul_add_lhs")
+        frhs = _to_fraction(case["mul_add_rhs"], f"{name}.mul_add_rhs")
+        if flhs != fa * (fb + fc) or frhs != fa * fb + fa * fc or flhs != frhs:
+            raise ValueError(f"FINSUM_V19_DISTRIB_MISMATCH[{name}]: {flhs} vs {frhs}")
+        favg = _to_fraction(case["evalue_half_avg"], f"{name}.evalue_half_avg")
+        if favg != (fb + fc) / 2:
+            raise ValueError(f"FINSUM_V19_AVG_MISMATCH[{name}]: {favg} != {(fb + fc) / 2}")
+        exp_int_list = "[" + ",".join(str(v) for v in xs) + "]"
+        if case["wire_json_int_list"] != exp_int_list:
+            raise ValueError(f"FINSUM_V19_INTLIST_MISMATCH[{name}]: {case['wire_json_int_list']!r} != {exp_int_list!r}")
+        gv_obj = json.loads(str(case["rendered_row"]))
+        if (
+            gv_obj.get("id") != case["gv_id"]
+            or gv_obj.get("label") != case["gv_label"]
+            or gv_obj.get("expected") is not bool(case["gv_expected"])
+            or gv_obj.get("params") != xs
+        ):
+            raise ValueError(f"FINSUM_V19_RENDER_ROW_MISMATCH[{name}]: {gv_obj!r}")
+        safe_bytes = [int(b) for b in case["safe_bytes"]]
+        exp_safe = all(32 <= b <= 126 and b not in (34, 92) for b in safe_bytes)
+        if case.get("check_json_safe_bytes") is not exp_safe:
+            raise ValueError(f"FINSUM_V19_SAFEBYTES_MISMATCH[{name}]: {case.get('check_json_safe_bytes')!r} != {exp_safe!r}")
+        msg_len = int(case["msg_len"])
+        rem = (msg_len + 1) % 64
+        pad_zeros = (56 - rem) if rem <= 56 else (120 - rem)
+        exp_pad_len = msg_len + 1 + pad_zeros + 8
+        if int(case["pad_sha256_len"]) != exp_pad_len or int(case["pad_sha256_mod64"]) != 0:
+            raise ValueError(f"FINSUM_V19_PADSHA256_MISMATCH[{name}]: {case['pad_sha256_len']} != {exp_pad_len}")
+
     return {
         "ratq_cases": len(ratq_cases),
         "linalg_cases": len(linalg_cases),
@@ -641,6 +687,7 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         "bugcert_cases": len(bugcert_cases),
         "ratinterval_cases": len(ratinterval_cases),
         "ratq_v18_cases": len(ratq_v18_cases),
+        "finsum_v19_cases": len(finsum_v19_cases),
     }
 
 

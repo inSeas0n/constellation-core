@@ -2,32 +2,38 @@
 version: "v0.4"
 
 project:
-  name: "ConstellationCore: Pure-Init Lean 4.37.0 13-Pillar Shared Proof Canon, RatInterval, BugCert, PairwiseWitness, WireJson, Consensus, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
+  name: "ConstellationCore: Pure-Init Lean 4.37.0 14-Pillar Shared Proof Canon, FinSum, RatInterval, BugCert, PairwiseWitness, WireJson, Consensus, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
   description: >-
     Pure Init-only Lean 4 (v4.37.0, 0 Mathlib, 0 Classical.choice, 0 Quot.sound) shared proof
-    library across thirteen curated pillars (RatQ [incl. ofIntDen, mkQ, mkNorm, reduce/half/clip,
+    library across fourteen curated pillars (RatQ [incl. ofIntDen, mkQ, mkNorm, reduce/half/clip,
     divPos order iff, constructive zero-axiom isqrtNat, SublinearGrowth hConst/hSqrtInt/hLog2Int,
-    le_of_lt, minQ/maxQ], LinAlg, CertComb [incl. checkAllZip], Protocol, CryptoPrim, ByteSec,
-    AbstractEqSat [arXiv:2612.00698], MemLayout, Consensus, WireJson [incl. sha256Hex NIST
-    hex bridge, boolJson/natListJson/jRow], PairwiseWitness [incl. checkOneNatPair_sound,
+    le_of_lt, minQ/maxQ, equiv/ring-hom add_zero_eqv/add_assoc_eqv/add_eqv_congr/le_congr/
+    mul_assoc_eqv/mul_add_eqv, eValue_convex_avg_le & cbf_discrete_margin_preserve], LinAlg,
+    FinSum [zero-choice finSum, sumRange, listSum, exhaustive listLe & pointwise/scaled/
+    cardinality bounds], CertComb [incl. checkAllZip], Protocol, CryptoPrim [incl. padSha256 &
+    64-byte alignment], ByteSec, AbstractEqSat [arXiv:2612.00698], MemLayout, Consensus,
+    WireJson [incl. sha256Hex NIST hex bridge, boolJson/natListJson/jRow, plus scoped
+    WireJson.Golden GoldenVector/mkRow/jsonIntList/renderJson/renderGoldenVectorsJson/
+    renderRowChars/checkJsonSafeBytes], PairwiseWitness [incl. checkOneNatPair_sound,
     witness_count_of_check, witness_all_nonzero_of_check, checkAllValid_mono, witness_valid_all,
     witness_pairs_nat_ok, witness_cert_valid_and_pairs_lift], BugCert [disproof, buggy_not_safe,
     nonvacuous, ClauseResult/SlotSummary, symmetric TransSys violation observers & ParityRow],
     and RatInterval [exact outward QInterval enclosures, add/neg/sub/widenPad/hull soundness,
-    width_nonneg & decidable containment]; 368 audited public theorems in lean/VerifyAxioms.lean,
-    89 flagship theorems restated and axiom-pinned in lean/Challenge.lean, 0 sorryAx, 0
-    native_decide, 0 Lean.ofReduceBool, 0 grind). Axioms are strictly within {propext} (200 of
-    368 public theorems, 30 of 30 Consensus theorems, 26 of 37 WireJson theorems, 35 of 43
-    PairwiseWitness theorems, 38 of 38 BugCert theorems, and 45 of 89 flagship theorems are
-    literally zero-axiom). Paired with a deterministic zero-network 13-module single-file
-    amalgamation (dist/ConstellationCoreSingle.lean), 75 bit-exact differential golden vectors
-    checked against fractions.Fraction, math.isqrt, NIST FIPS 180-4 hashlib.sha256, ASCII ByteSec,
-    AbstractEqSat Sign/preorder, MemLayout alignment/shape/block/mmap, Consensus
-    Raft/MVCC/Lease/RBAC, WireJson BE/hex/sha256Hex/JSON, PairwiseWitness shifted-Nat,
-    BugCert clause/slot/parity, and RatInterval outward-interval oracles, 13 ReplayBench
-    consumer proofs achieving 88.45% LOC reduction (247 vs. 2,139 LOC), 27 failing kernel
-    negative controls (lean/neg/), an allowlisted 91-repo SHIPPED_ZENODO binder-modulo proof
-    hypergraph miner (arXiv:2611.29603), and a portable out-of-repo SQLite + FTS5 proof graph.
+    width_nonneg & decidable containment]; 420 audited public theorems in lean/VerifyAxioms.lean,
+    102 flagship theorems restated and axiom-pinned in lean/Challenge.lean, 0 sorryAx, 0
+    native_decide, 0 Lean.ofReduceBool, 0 grind). Axioms are strictly within {propext} (218 of
+    420 public theorems, 30 of 30 Consensus theorems, 34 of 46 WireJson theorems, 35 of 43
+    PairwiseWitness theorems, 38 of 38 BugCert theorems, 8 of 23 FinSum theorems, and 47 of 102
+    flagship theorems are literally zero-axiom). Paired with a deterministic zero-network
+    14-module single-file amalgamation (dist/ConstellationCoreSingle.lean), 81 bit-exact
+    differential golden vectors checked against fractions.Fraction, math.isqrt, NIST FIPS 180-4
+    hashlib.sha256, ASCII ByteSec, AbstractEqSat Sign/preorder, MemLayout alignment/shape/block/
+    mmap, Consensus Raft/MVCC/Lease/RBAC, WireJson BE/hex/sha256Hex/JSON, PairwiseWitness
+    shifted-Nat, BugCert clause/slot/parity, RatInterval outward-interval, and FinSum/v1.9.0
+    oracles, 14 ReplayBench consumer proofs achieving 88.37% LOC reduction (276 vs. 2,374 LOC),
+    30 failing kernel negative controls (lean/neg/), an allowlisted 96-repo SHIPPED_ZENODO
+    binder-modulo proof hypergraph miner (arXiv:2611.29603), and a portable out-of-repo
+    SQLite + FTS5 proof graph.
   authors:
     - "Jordan D. Endres"
   responsible_maintainers:
@@ -55,7 +61,7 @@ sources:
       - "Nada Amin"
     id: "https://arxiv.org/abs/2611.29603"
     type: "preprint"
-    location: "Binder-modulo equivalence hashing architecture adapted to 91-repo Pure-Init canon mining"
+    location: "Binder-modulo equivalence hashing architecture adapted to 96-repo Pure-Init canon mining"
     relationship: "background"
     note: "Grounding for scripts/mine_constellation_canon.py canonical signature hashing."
   - title: "Equality Saturation as an Abstract Interpretation"
@@ -75,7 +81,7 @@ related_formalizations:
     note: >-
       Structural alignment with the Palomar minimal-import Challenge.lean, formalization.yaml
       (v0.4), and comparator.json verification convention (arXiv:2611.21749); mathematically
-      independent 13-pillar Pure-Init Lean 4.37.0 shared proof library with zero Mathlib and
+      independent 14-pillar Pure-Init Lean 4.37.0 shared proof library with zero Mathlib and
       zero Classical.choice.
 
 automation:
@@ -84,7 +90,7 @@ automation:
       models:
         - "Gemini 4 Neon xHigh"
       framework: "Antigravity"
-      tool_setup: "Pure-Init Lean 4.37.0 Lake build, #guard_msgs exact axiom pinning (0 Classical.choice, 0 Quot.sound), 27/27 kernel negative controls, 13-module standalone amalgamation compile, 75 differential golden vectors, and agy-verify 5-kernel replay"
+      tool_setup: "Pure-Init Lean 4.37.0 Lake build, #guard_msgs exact axiom pinning (0 Classical.choice, 0 Quot.sound), 30/30 kernel negative controls, 14-module standalone amalgamation compile, 81 differential golden vectors, and agy-verify 5-kernel replay"
       cost:
         hardware: "CPU-only Lean 4.37.0 verification (0 B GPU)"
   notes: >-
@@ -99,13 +105,13 @@ automation:
 
 status:
   scope: >-
-    Covers 13 core Pure-Init Lean 4.37.0 modules (RatQ, LinAlg, CertComb, Protocol, CryptoPrim,
-    ByteSec, AbstractEqSat, MemLayout, Consensus, WireJson, PairwiseWitness, BugCert,
-    RatInterval), umbrella ConstellationCore.lean, Challenge.lean (89 curated flagship theorems
-    with exact #guard_msgs axiom pinning strictly <= {propext}, zero Classical.choice, zero
-    Quot.sound), VerifyAxioms.lean (all 368 public theorems), EmitGoldenVectors.lean (75 golden
-    vectors), 13 ReplayBench consumer proofs + 13 inline baselines (88.45% LOC reduction),
-    standalone dist/ConstellationCoreSingle.lean v1.8.0, and 27 failing negative controls
+    Covers 14 core Pure-Init Lean 4.37.0 modules (RatQ, LinAlg, FinSum, CertComb, Protocol,
+    CryptoPrim, ByteSec, AbstractEqSat, MemLayout, Consensus, WireJson, PairwiseWitness,
+    BugCert, RatInterval), umbrella ConstellationCore.lean, Challenge.lean (102 curated flagship
+    theorems with exact #guard_msgs axiom pinning strictly <= {propext}, zero Classical.choice,
+    zero Quot.sound), VerifyAxioms.lean (all 420 public theorems), EmitGoldenVectors.lean (81
+    golden vectors), 14 ReplayBench consumer proofs + 14 inline baselines (88.37% LOC reduction),
+    standalone dist/ConstellationCoreSingle.lean v1.9.0, and 30 failing negative controls
     (lean/neg/).
   sorry_count: 0
   sorry_in_definitions: 0
@@ -559,4 +565,69 @@ status:
       file: "lean/ConstellationCore/PairwiseWitness.lean"
       sorry_count: 0
       axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.add_assoc_eqv"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.mul_add_eqv"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.mul_assoc_eqv"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.le_congr"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.eValue_convex_avg_le"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.cbf_discrete_margin_preserve"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.FinSum.finSum_le_mul_card"
+      file: "lean/ConstellationCore/FinSum.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.FinSum.sumRange_le_of_pointwise"
+      file: "lean/ConstellationCore/FinSum.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.FinSum.listSum_le_of_listLe"
+      file: "lean/ConstellationCore/FinSum.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.FinSum.listSum_le_mul_len"
+      file: "lean/ConstellationCore/FinSum.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WireJson.Golden.checkJsonSafeBytes_sound"
+      file: "lean/ConstellationCore/WireJson.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WireJson.Golden.renderRowChars_noRawCrLf"
+      file: "lean/ConstellationCore/WireJson.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CryptoPrim.padSha256_len_mod_64"
+      file: "lean/ConstellationCore/CryptoPrim.lean"
+      sorry_count: 0
+      axioms: ["propext"]
       comparator_config: "comparator.json"

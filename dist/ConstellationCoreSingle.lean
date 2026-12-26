@@ -1,20 +1,21 @@
 /-
   ConstellationCoreSingle.lean — Deterministic Zero-Network Single-File Amalgamation
-  Version: 1.8.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)
+  Version: 1.9.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)
   Axiom Ceiling: strictly <= {propext} (ZERO Classical.choice, ZERO Quot.sound, ZERO sorryAx)
   Author: Jordan D. Endres (Independent Researcher, Madison, WI; ORCID 0009-0007-1081-324X)
   License: MIT
-  sources_manifest_sha256: f30aec082bf75b1344221be03a61657bfba01ca0e158042b4feb207811db8820
-  source_sha256[lean/ConstellationCore/RatQ.lean]: c8f32bef85f3d19d6259af08e2319184d8201a6a8823b6e0b69004e8d390d555
+  sources_manifest_sha256: 8a2498680b477769c5dce728d94bee815ff6fa11984f5c5bab984a9771700145
+  source_sha256[lean/ConstellationCore/RatQ.lean]: 6f36453667f32e04b9b5301e2c2124368be1abd5010f834cad334f164483d06d
   source_sha256[lean/ConstellationCore/LinAlg.lean]: 1d812649403145a43fb50382ac3b50e34a2cb134c7c35d78107b331fa9d75b87
+  source_sha256[lean/ConstellationCore/FinSum.lean]: 11f788991af73a9efda51ce78794cd50fef9f6a815629567c3ad22a1b50fe3f2
   source_sha256[lean/ConstellationCore/CertComb.lean]: 9104f497b502d1519e95ff243fbd993ef8a18f391b31b63bf79366134dcc49ce
   source_sha256[lean/ConstellationCore/Protocol.lean]: 2d7e0f52b7756870c0a2999ee96d8db4a5026ab349b7d9496e350d8a5c1112ab
-  source_sha256[lean/ConstellationCore/CryptoPrim.lean]: 19be69942b9f12ba0aecb8d8df9aff0c25e8760bc27f54b5865a2936b25d5b91
+  source_sha256[lean/ConstellationCore/CryptoPrim.lean]: b67d0cf5ed8a6b904b222eab16d3c84d9010689c7d0580ad9a56968ae0202101
   source_sha256[lean/ConstellationCore/ByteSec.lean]: 1cd715a9e9df75ee5249dc197a718ef04a2ac45c2fcc46963daa321efc67a5eb
   source_sha256[lean/ConstellationCore/AbstractEqSat.lean]: 1a3c16ac2c596432d1faf7c2cf683b778f5d50b06cf53df3fe1c097e01d5abdd
   source_sha256[lean/ConstellationCore/MemLayout.lean]: ce0eb9d813cf07505390cd4d49114f8b81d3c6dddb280fdbdd66209df53214af
   source_sha256[lean/ConstellationCore/Consensus.lean]: fe3fb1926f1f4c96d698e40a0430a8d81d322bc9a1e004507d0f7e86291507be
-  source_sha256[lean/ConstellationCore/WireJson.lean]: 7f6744bff78f58fd437b11f0cf8f1d9734ef64f8f11fd427c1c986dc82275226
+  source_sha256[lean/ConstellationCore/WireJson.lean]: 37a31583fafc9267e7c3e70b2e01292b1b7a47febc6d1423c271fa4aff0997b4
   source_sha256[lean/ConstellationCore/PairwiseWitness.lean]: fe2e905fb40a6a8a1b77f6e75e1dbdee7e9b286b2da5fb348039a24315ead531
   source_sha256[lean/ConstellationCore/BugCert.lean]: 0de1ad4572f9c30822e2d962132243571bd52b84529f402b8307f6db9d8116b2
   source_sha256[lean/ConstellationCore/RatInterval.lean]: d93aec7a1b80afe9dafb858021999fed06aeda257d3c6e3716acf6e75f4c3a88
@@ -23,7 +24,7 @@
 
 -- ============================================================================
 -- BEGIN AMALGAMATED MODULE: ConstellationCore.RatQ (lean/ConstellationCore/RatQ.lean)
--- sha256: c8f32bef85f3d19d6259af08e2319184d8201a6a8823b6e0b69004e8d390d555
+-- sha256: 6f36453667f32e04b9b5301e2c2124368be1abd5010f834cad334f164483d06d
 -- ============================================================================
 /-
   ConstellationCore.RatQ — Pillar 1: Division-Free Ordered Rationals & Int Inequalities
@@ -912,6 +913,145 @@ theorem hLog2Int_sublinear : SublinearGrowth hLog2Int := by
     have hcomb : 8 * ((m + 1) * d) ≤ 8 * T := Nat.le_trans hlhs hmsq
     exact Nat.le_of_mul_le_mul_left hcomb (by decide)
 
+/-! ### Equivalence-Relation Ring-Hom Laws, Convex Averages & Discrete CBF Margins (`v1.9.0`) -/
+
+/-- Canonical equivalence alias matching cross-repo `equiv` proof motifs. -/
+def equiv (a b : RatQ) : Prop := eqv a b
+
+instance instDecidableEquiv (a b : RatQ) : Decidable (equiv a b) :=
+  instDecidableEqv a b
+
+theorem equiv_iff_eqv (a b : RatQ) : equiv a b ↔ eqv a b := Iff.rfl
+
+theorem add_zero_eqv (a : RatQ) : eqv (add a zero) a := by
+  show (a.num * ((1 : Nat) : Int) + 0 * (a.den : Int)) * (a.den : Int) =
+       a.num * ((a.den * 1 : Nat) : Int)
+  rw [Int.natCast_one, Int.mul_one, Int.zero_mul, Int.add_zero, Nat.mul_one]
+
+theorem zero_add_eqv (a : RatQ) : eqv (add zero a) a :=
+  eqv_trans (add_comm_eqv zero a) (add_zero_eqv a)
+
+theorem add_assoc_eqv (a b c : RatQ) : eqv (add (add a b) c) (add a (add b c)) := by
+  show ((a.num * (b.den : Int) + b.num * (a.den : Int)) * (c.den : Int) +
+        c.num * ((a.den * b.den : Nat) : Int)) * ((a.den * (b.den * c.den) : Nat) : Int) =
+       (a.num * ((b.den * c.den : Nat) : Int) +
+        (b.num * (c.den : Int) + c.num * (b.den : Int)) * (a.den : Int)) *
+       (((a.den * b.den) * c.den : Nat) : Int)
+  have hnum :
+      (a.num * (b.den : Int) + b.num * (a.den : Int)) * (c.den : Int) +
+        c.num * ((a.den * b.den : Nat) : Int) =
+      a.num * ((b.den * c.den : Nat) : Int) +
+        (b.num * (c.den : Int) + c.num * (b.den : Int)) * (a.den : Int) := by
+    rw [Int.add_mul, Int.add_mul, Int.natCast_mul, Int.natCast_mul]
+    have ht1 : a.num * (b.den : Int) * (c.den : Int) = a.num * ((b.den : Int) * (c.den : Int)) :=
+      Int.mul_assoc a.num (b.den : Int) (c.den : Int)
+    have ht2 : b.num * (a.den : Int) * (c.den : Int) = b.num * (c.den : Int) * (a.den : Int) := by
+      rw [Int.mul_assoc, Int.mul_comm (a.den : Int) (c.den : Int), ← Int.mul_assoc]
+    have ht3 : c.num * ((a.den : Int) * (b.den : Int)) = c.num * (b.den : Int) * (a.den : Int) := by
+      rw [Int.mul_comm (a.den : Int) (b.den : Int), ← Int.mul_assoc]
+    rw [ht1, ht2, ht3, Int.add_assoc]
+  rw [hnum, Nat.mul_assoc a.den b.den c.den]
+
+theorem add_eqv_congr {a b c d : RatQ} (hab : eqv a b) (hcd : eqv c d) :
+    eqv (add a c) (add b d) :=
+  le_antisymm_eqv
+    (add_le_add (le_of_eqv hab) (le_of_eqv hcd))
+    (add_le_add (le_of_eqv (eqv_symm hab)) (le_of_eqv (eqv_symm hcd)))
+
+theorem add_eqv_add {a b c d : RatQ} (hab : eqv a b) (hcd : eqv c d) :
+    eqv (add a c) (add b d) :=
+  add_eqv_congr hab hcd
+
+theorem le_congr {a b c d : RatQ} (hab : eqv a b) (hcd : eqv c d) (hac : le a c) :
+    le b d :=
+  le_trans (le_of_eqv (eqv_symm hab)) (le_trans hac (le_of_eqv hcd))
+
+theorem mul_one_eqv (a : RatQ) : eqv (mul a one) a := by
+  show (a.num * 1) * (a.den : Int) = a.num * ((a.den * 1 : Nat) : Int)
+  rw [Int.mul_one, Nat.mul_one]
+
+theorem one_mul_eqv (a : RatQ) : eqv (mul one a) a :=
+  eqv_trans (mul_comm_eqv one a) (mul_one_eqv a)
+
+theorem mul_assoc_eqv (a b c : RatQ) : eqv (mul (mul a b) c) (mul a (mul b c)) := by
+  show (a.num * b.num * c.num) * ((a.den * (b.den * c.den) : Nat) : Int) =
+       (a.num * (b.num * c.num)) * (((a.den * b.den) * c.den : Nat) : Int)
+  rw [Int.mul_assoc a.num b.num c.num, Nat.mul_assoc a.den b.den c.den]
+
+theorem mul_add_eqv (a b c : RatQ) : eqv (mul a (add b c)) (add (mul a b) (mul a c)) := by
+  show (a.num * (b.num * (c.den : Int) + c.num * (b.den : Int))) *
+         (((a.den * b.den) * (a.den * c.den) : Nat) : Int) =
+       ((a.num * b.num) * ((a.den * c.den : Nat) : Int) +
+        (a.num * c.num) * ((a.den * b.den : Nat) : Int)) *
+         ((a.den * (b.den * c.den) : Nat) : Int)
+  have hnum :
+      (a.num * b.num) * ((a.den * c.den : Nat) : Int) +
+        (a.num * c.num) * ((a.den * b.den : Nat) : Int) =
+      (a.den : Int) * (a.num * (b.num * (c.den : Int) + c.num * (b.den : Int))) := by
+    rw [Int.natCast_mul, Int.natCast_mul, Int.mul_add, Int.mul_add]
+    have ht1 : (a.num * b.num) * ((a.den : Int) * (c.den : Int)) =
+               (a.den : Int) * (a.num * (b.num * (c.den : Int))) := by
+      rw [Int.mul_assoc a.num b.num ((a.den : Int) * (c.den : Int)),
+          Int.mul_left_comm b.num (a.den : Int) (c.den : Int),
+          Int.mul_left_comm a.num (a.den : Int) (b.num * (c.den : Int))]
+    have ht2 : (a.num * c.num) * ((a.den : Int) * (b.den : Int)) =
+               (a.den : Int) * (a.num * (c.num * (b.den : Int))) := by
+      rw [Int.mul_assoc a.num c.num ((a.den : Int) * (b.den : Int)),
+          Int.mul_left_comm c.num (a.den : Int) (b.den : Int),
+          Int.mul_left_comm a.num (a.den : Int) (c.num * (b.den : Int))]
+    rw [ht1, ht2]
+  have hden : (a.den * b.den) * (a.den * c.den) = a.den * (a.den * (b.den * c.den)) := by
+    rw [Nat.mul_assoc a.den b.den (a.den * c.den),
+        Nat.mul_left_comm b.den a.den c.den,
+        Nat.mul_left_comm a.den a.den (b.den * c.den)]
+  rw [hnum, hden, Int.natCast_mul, Int.mul_left_comm, ← Int.mul_assoc]
+
+theorem add_mul_eqv (a b c : RatQ) : eqv (mul (add a b) c) (add (mul a c) (mul b c)) :=
+  eqv_trans (mul_comm_eqv (add a b) c)
+    (eqv_trans (mul_add_eqv c a b)
+      (add_eqv_congr (mul_comm_eqv c a) (mul_comm_eqv c b)))
+
+theorem mul_eqv_congr {a b c d : RatQ} (hab : eqv a b) (hcd : eqv c d) :
+    eqv (mul a c) (mul b d) := by
+  show (a.num * c.num) * ((b.den * d.den : Nat) : Int) =
+       (b.num * d.num) * ((a.den * c.den : Nat) : Int)
+  rw [Int.natCast_mul, Int.natCast_mul]
+  calc
+    a.num * c.num * ((b.den : Int) * (d.den : Int))
+        = (a.num * (b.den : Int)) * (c.num * (d.den : Int)) := by
+          rw [Int.mul_assoc a.num c.num, Int.mul_left_comm c.num (b.den : Int), ← Int.mul_assoc]
+    _ = (b.num * (a.den : Int)) * (d.num * (c.den : Int)) := by rw [hab, hcd]
+    _ = b.num * d.num * ((a.den : Int) * (c.den : Int)) := by
+          rw [Int.mul_assoc b.num (a.den : Int), Int.mul_left_comm (a.den : Int) d.num, ← Int.mul_assoc]
+
+theorem half_le_half {a b : RatQ} (h : le a b) : le (half a) (half b) := by
+  show a.num * ((2 * b.den : Nat) : Int) ≤ b.num * ((2 * a.den : Nat) : Int)
+  rw [Int.natCast_mul, Int.natCast_mul, Int.mul_left_comm a.num, Int.mul_left_comm b.num]
+  exact int_mul_le_mul_of_nonneg_left h (by decide : (0 : Int) ≤ (2 : Nat))
+
+theorem half_add_self_eqv (a : RatQ) : eqv (half (add a a)) a := by
+  show (a.num * (a.den : Int) + a.num * (a.den : Int)) * (a.den : Int) =
+       a.num * ((2 * (a.den * a.den) : Nat) : Int)
+  rw [Int.natCast_mul, Int.natCast_mul]
+  have h2 : a.num * (a.den : Int) + a.num * (a.den : Int) =
+      ((2 : Nat) : Int) * (a.num * (a.den : Int)) := by
+    show a.num * (a.den : Int) + a.num * (a.den : Int) =
+      (1 + 1 : Int) * (a.num * (a.den : Int))
+    rw [Int.add_mul, Int.one_mul]
+  rw [h2, Int.mul_assoc, Int.mul_assoc a.num (a.den : Int) (a.den : Int),
+      Int.mul_left_comm ((2 : Nat) : Int) a.num]
+
+/-- Convex average of two e-values bounded by `b` remains bounded by `b`. -/
+theorem eValue_convex_avg_le {e1 e2 b : RatQ} (h1 : le e1 b) (h2 : le e2 b) :
+    le (half (add e1 e2)) b :=
+  le_trans (half_le_half (add_le_add h1 h2)) (le_of_eqv (half_add_self_eqv b))
+
+/-- Discrete-time CBF forward-invariance step preserving nonnegativity of `h`. -/
+theorem cbf_discrete_margin_preserve {hNext hCurr gamma : RatQ}
+    (hgamma : le zero gamma) (hCurrNn : le zero hCurr)
+    (hstep : le (mul gamma hCurr) hNext) : le zero hNext :=
+  le_trans (mul_nonneg hgamma hCurrNn) hstep
+
 end RatQ
 
 end ConstellationCore
@@ -1223,6 +1363,224 @@ theorem matMul_scale_left {m k n : Nat} (c : Int)
 
 end ConstellationCore.LinAlg
 -- END AMALGAMATED MODULE: ConstellationCore.LinAlg
+
+-- ============================================================================
+-- BEGIN AMALGAMATED MODULE: ConstellationCore.FinSum (lean/ConstellationCore/FinSum.lean)
+-- sha256: 11f788991af73a9efda51ce78794cd50fef9f6a815629567c3ad22a1b50fe3f2
+-- ============================================================================
+/-
+  ConstellationCore.FinSum — Pillar 14: Zero-Choice Finite Index, Range & List Sums
+  Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero Quot.sound, zero sorryAx).
+  Axiom ceiling: strictly <= {propext}.
+
+  Distills cross-repo `finSum`, `sumRange`, `listSum`, and pointwise/scaled order-preservation
+  lemmas across Grassmannian, complex-projective, conformal, and control frontier repositories.
+-/
+
+namespace ConstellationCore.FinSum
+
+open ConstellationCore
+open ConstellationCore.LinAlg
+
+/-! ### 1. Canonical Finite Index, Range & List Summation Definitions -/
+
+/-- Explicit-cardinality finite sum over `Fin n`, unifying cross-repo `finSum` motifs. -/
+def finSum (n : Nat) (f : Fin n → Int) : Int :=
+  LinAlg.sumFin f
+
+/-- Finite prefix sum `∑_{i=0}^{n-1} f i` over natural indices. -/
+def sumRange : Nat → (Nat → Int) → Int
+  | 0, _ => 0
+  | n + 1, f => sumRange n f + f n
+
+/-- Canonical list sum unifying cross-repo `listSum` motifs with `LinAlg.sumInt`. -/
+def listSum (xs : List Int) : Int :=
+  LinAlg.sumInt xs
+
+/-- Exhaustive 4-constructor pointwise list inequality (zero wildcards => zero `Classical.choice`). -/
+def listLe : List Int → List Int → Prop
+  | [], [] => True
+  | [], _ :: _ => False
+  | _ :: _, [] => False
+  | x :: xs, y :: ys => x ≤ y ∧ listLe xs ys
+
+/-! ### 2. `finSum` Algebraic & Order Laws -/
+
+theorem finSum_zero (f : Fin 0 → Int) : finSum 0 f = 0 := rfl
+
+theorem finSum_succ (n : Nat) (f : Fin (n + 1) → Int) :
+    finSum (n + 1) f =
+      finSum n (fun i : Fin n => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩) +
+        f ⟨n, Nat.lt_succ_self n⟩ := rfl
+
+theorem finSum_congr {n : Nat} {f g : Fin n → Int} (h : ∀ i, f i = g i) :
+    finSum n f = finSum n g :=
+  LinAlg.sumFin_congr h
+
+theorem finSum_add {n : Nat} (f g : Fin n → Int) :
+    finSum n (fun i => f i + g i) = finSum n f + finSum n g :=
+  LinAlg.sumFin_add f g
+
+theorem finSum_sub {n : Nat} (f g : Fin n → Int) :
+    finSum n (fun i => f i - g i) = finSum n f - finSum n g :=
+  LinAlg.sumFin_sub f g
+
+theorem finSum_scale {n : Nat} (c : Int) (f : Fin n → Int) :
+    finSum n (fun i => c * f i) = c * finSum n f :=
+  LinAlg.sumFin_mul_left c f
+
+theorem finSum_nonneg {n : Nat} {f : Fin n → Int} (h : ∀ i, (0 : Int) ≤ f i) :
+    (0 : Int) ≤ finSum n f :=
+  LinAlg.sumFin_nonneg h
+
+theorem finSum_le_of_pointwise {n : Nat} {f g : Fin n → Int} (h : ∀ i, f i ≤ g i) :
+    finSum n f ≤ finSum n g :=
+  LinAlg.sumFin_le_sum h
+
+theorem finSum_le_mul_card {n : Nat} {f : Fin n → Int} {bound : Int}
+    (h : ∀ i, f i ≤ bound) :
+    finSum n f ≤ bound * (n : Int) := by
+  induction n with
+  | zero =>
+    show (0 : Int) ≤ bound * ((0 : Nat) : Int)
+    rw [Int.natCast_zero, Int.mul_zero]
+    exact Int.le_refl 0
+  | succ n ih =>
+    rw [finSum_succ]
+    have hprev := ih (fun i => h ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)
+    have hlast := h ⟨n, Nat.lt_succ_self n⟩
+    have hstep : finSum n (fun i : Fin n => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩) +
+        f ⟨n, Nat.lt_succ_self n⟩ ≤ bound * (n : Int) + bound :=
+      Int.add_le_add hprev hlast
+    have hrhs : bound * ((n + 1 : Nat) : Int) = bound * (n : Int) + bound := by
+      rw [Int.natCast_succ, Int.mul_add, Int.mul_one]
+    rw [hrhs]
+    exact hstep
+
+/-! ### 3. `sumRange` Algebraic & Order Laws -/
+
+theorem sumRange_zero (f : Nat → Int) : sumRange 0 f = 0 := rfl
+
+theorem sumRange_succ (n : Nat) (f : Nat → Int) :
+    sumRange (n + 1) f = sumRange n f + f n := rfl
+
+theorem sumRange_congr {n : Nat} {f g : Nat → Int} (h : ∀ i, i < n → f i = g i) :
+    sumRange n f = sumRange n g := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [sumRange_succ, sumRange_succ,
+        ih (fun i hi => h i (Nat.lt_succ_of_lt hi)),
+        h n (Nat.lt_succ_self n)]
+
+theorem sumRange_add (n : Nat) (f g : Nat → Int) :
+    sumRange n (fun i => f i + g i) = sumRange n f + sumRange n g := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [sumRange_succ, sumRange_succ, sumRange_succ, ih]
+    rw [Int.add_assoc, Int.add_left_comm (sumRange n g), ← Int.add_assoc, ← Int.add_assoc]
+
+theorem sumRange_scale (n : Nat) (c : Int) (f : Nat → Int) :
+    sumRange n (fun i => c * f i) = c * sumRange n f := by
+  induction n with
+  | zero =>
+    show (0 : Int) = c * 0
+    rw [Int.mul_zero]
+  | succ n ih =>
+    rw [sumRange_succ, sumRange_succ, ih, Int.mul_add]
+
+theorem sumRange_nonneg {n : Nat} {f : Nat → Int} (h : ∀ i, i < n → (0 : Int) ≤ f i) :
+    (0 : Int) ≤ sumRange n f := by
+  induction n with
+  | zero => exact Int.le_refl 0
+  | succ n ih =>
+    rw [sumRange_succ]
+    have hsum := Int.add_le_add (ih (fun i hi => h i (Nat.lt_succ_of_lt hi)))
+      (h n (Nat.lt_succ_self n))
+    rw [Int.add_zero] at hsum
+    exact hsum
+
+theorem sumRange_le_of_pointwise {n : Nat} {f g : Nat → Int}
+    (h : ∀ i, i < n → f i ≤ g i) :
+    sumRange n f ≤ sumRange n g := by
+  induction n with
+  | zero => exact Int.le_refl 0
+  | succ n ih =>
+    rw [sumRange_succ, sumRange_succ]
+    exact Int.add_le_add (ih (fun i hi => h i (Nat.lt_succ_of_lt hi)))
+      (h n (Nat.lt_succ_self n))
+
+/-! ### 4. `listSum` Algebraic & Order Laws -/
+
+theorem listSum_nil : listSum [] = 0 := rfl
+
+theorem listSum_cons (x : Int) (xs : List Int) : listSum (x :: xs) = x + listSum xs := rfl
+
+theorem listSum_append (xs ys : List Int) :
+    listSum (xs ++ ys) = listSum xs + listSum ys :=
+  LinAlg.sumInt_append xs ys
+
+theorem listSum_scale (c : Int) (xs : List Int) :
+    listSum (xs.map (fun x => c * x)) = c * listSum xs := by
+  induction xs with
+  | nil =>
+    show (0 : Int) = c * 0
+    rw [Int.mul_zero]
+  | cons x xs ih =>
+    show c * x + listSum (xs.map (fun y => c * y)) = c * (x + listSum xs)
+    rw [ih, Int.mul_add]
+
+theorem listSum_nonneg {xs : List Int} (h : ∀ x, x ∈ xs → (0 : Int) ≤ x) :
+    (0 : Int) ≤ listSum xs := by
+  induction xs with
+  | nil => exact Int.le_refl 0
+  | cons x xs ih =>
+    rw [listSum_cons]
+    have hx : (0 : Int) ≤ x := h x (List.Mem.head xs)
+    have hxs : (0 : Int) ≤ listSum xs := ih (fun y hy => h y (List.Mem.tail x hy))
+    have hsum := Int.add_le_add hx hxs
+    rw [Int.add_zero] at hsum
+    exact hsum
+
+theorem listSum_le_of_listLe {xs ys : List Int} (h : listLe xs ys) :
+    listSum xs ≤ listSum ys := by
+  induction xs generalizing ys with
+  | nil =>
+    cases ys with
+    | nil => exact Int.le_refl 0
+    | cons _ _ => exact False.elim h
+  | cons x xs ih =>
+    cases ys with
+    | nil => exact False.elim h
+    | cons y ys =>
+      rw [listSum_cons, listSum_cons]
+      exact Int.add_le_add h.1 (ih h.2)
+
+theorem listSum_le_mul_len {xs : List Int} {bound : Int}
+    (h : ∀ x, x ∈ xs → x ≤ bound) :
+    listSum xs ≤ bound * (xs.length : Int) := by
+  induction xs with
+  | nil =>
+    show (0 : Int) ≤ bound * ((0 : Nat) : Int)
+    rw [Int.natCast_zero, Int.mul_zero]
+    exact Int.le_refl 0
+  | cons x xs ih =>
+    rw [listSum_cons]
+    have hx : x ≤ bound := h x (List.Mem.head xs)
+    have hxs : listSum xs ≤ bound * (xs.length : Int) :=
+      ih (fun y hy => h y (List.Mem.tail x hy))
+    have hstep : x + listSum xs ≤ bound + bound * (xs.length : Int) :=
+      Int.add_le_add hx hxs
+    have hrhs : bound * (((x :: xs).length : Nat) : Int) =
+        bound + bound * (xs.length : Int) := by
+      show bound * ((xs.length + 1 : Nat) : Int) = bound + bound * (xs.length : Int)
+      rw [Int.natCast_succ, Int.mul_add, Int.mul_one, Int.add_comm]
+    rw [hrhs]
+    exact hstep
+
+end ConstellationCore.FinSum
+-- END AMALGAMATED MODULE: ConstellationCore.FinSum
 
 -- ============================================================================
 -- BEGIN AMALGAMATED MODULE: ConstellationCore.CertComb (lean/ConstellationCore/CertComb.lean)
@@ -1650,13 +2008,13 @@ end ConstellationCore.Protocol
 
 -- ============================================================================
 -- BEGIN AMALGAMATED MODULE: ConstellationCore.CryptoPrim (lean/ConstellationCore/CryptoPrim.lean)
--- sha256: 19be69942b9f12ba0aecb8d8df9aff0c25e8760bc27f54b5865a2936b25d5b91
+-- sha256: b67d0cf5ed8a6b904b222eab16d3c84d9010689c7d0580ad9a56968ae0202101
 -- ============================================================================
 /-
   ConstellationCore.CryptoPrim — Pillar 5: UInt32/UInt64 Overflow Guards, Multi-Limb
   Value Preservation & Executable Pure-Init SHA-256 (NIST FIPS 180-4).
   Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero sorryAx).
-  Axiom ceiling: strictly <= {propext} (5 [], 6 [propext]; sha256_empty_nist/sha256_abc_nist: [], sha256_448bit_nist: [propext]; 0 Quot.sound).
+  Axiom ceiling: strictly <= {propext} (6 [], 8 [propext] across all 14 public theorems; sha256_empty_nist/sha256_abc_nist/padSha256_eq_sha256Pad: [], sha256_448bit_nist/padSha256_len_mod_64: [propext]; 0 Quot.sound).
 -/
 
 namespace ConstellationCore.CryptoPrim
@@ -2574,6 +2932,69 @@ theorem sha256_448bit_nist : sha256Bytes nist448BitBytes = nist448BitDigest := b
     rfl
   rw [hblk, hmid, compressBlock_of_trace nist448Mid0 nist448Block1 nist448WExt1 nist448States1 rfl rfl]
   rfl
+
+/-! ### Cross-Repo `padSha256` Alias & Block-Alignment Theorems (`v1.9.0`) -/
+
+/-- Canonical SHA-256 padding alias matching downstream `padSha256` proof motifs. -/
+def padSha256 (msg : List Nat) : List Nat := sha256Pad msg
+
+private theorem mkZeroBytes_length : ∀ n : Nat, (mkZeroBytes n).length = n
+  | 0 => rfl
+  | n + 1 => congrArg Nat.succ (mkZeroBytes_length n)
+
+private theorem uint64BigEndianBytes_length (v : Nat) :
+    (uint64BigEndianBytes v).length = 8 := rfl
+
+theorem padSha256_eq_sha256Pad (msg : List Nat) : padSha256 msg = sha256Pad msg := rfl
+
+theorem padSha256_nonempty (msg : List Nat) : 0 < (padSha256 msg).length := by
+  unfold padSha256 sha256Pad
+  rw [List.length_append, List.length_cons]
+  exact Nat.add_pos_right _ (Nat.succ_pos _)
+
+private theorem add_mod64_zero_of_eq {k m : Nat} (h : k = 64 * m) : k % 64 = 0 := by
+  rw [h, Nat.mul_comm 64 m]
+  exact Nat.mul_mod_left m 64
+
+theorem padSha256_len_mod_64 (msg : List Nat) : (padSha256 msg).length % 64 = 0 := by
+  unfold padSha256 sha256Pad
+  rw [List.length_append, List.length_cons, List.length_append,
+      mkZeroBytes_length, uint64BigEndianBytes_length]
+  have hre : msg.length + ((if (msg.length + 1) % 64 ≤ 56 then 56 - (msg.length + 1) % 64 else 120 - (msg.length + 1) % 64) + 8 + 1) =
+      (msg.length + 1) + (if (msg.length + 1) % 64 ≤ 56 then 56 - (msg.length + 1) % 64 else 120 - (msg.length + 1) % 64) + 8 := by
+    rw [Nat.add_comm ((if (msg.length + 1) % 64 ≤ 56 then 56 - (msg.length + 1) % 64 else 120 - (msg.length + 1) % 64) + 8) 1,
+        ← Nat.add_assoc msg.length 1, ← Nat.add_assoc]
+  rw [hre]
+  have hdiv : msg.length + 1 = 64 * ((msg.length + 1) / 64) + (msg.length + 1) % 64 :=
+    (Nat.div_add_mod (msg.length + 1) 64).symm
+  have hr : (msg.length + 1) % 64 < 64 := Nat.mod_lt _ (by decide)
+  split
+  · rename_i hle
+    apply add_mod64_zero_of_eq (m := (msg.length + 1) / 64 + 1)
+    calc
+      msg.length + 1 + (56 - (msg.length + 1) % 64) + 8
+          = (64 * ((msg.length + 1) / 64) + (msg.length + 1) % 64) +
+              (56 - (msg.length + 1) % 64) + 8 := by
+            exact congrArg (fun x => x + (56 - (msg.length + 1) % 64) + 8) hdiv
+      _ = 64 * ((msg.length + 1) / 64) +
+            ((msg.length + 1) % 64 + (56 - (msg.length + 1) % 64)) + 8 := by
+            rw [Nat.add_assoc (64 * ((msg.length + 1) / 64))]
+      _ = 64 * ((msg.length + 1) / 64) + 56 + 8 := by rw [Nat.add_sub_of_le hle]
+      _ = 64 * ((msg.length + 1) / 64) + 64 := by rw [Nat.add_assoc]
+      _ = 64 * ((msg.length + 1) / 64 + 1) := (Nat.mul_succ 64 ((msg.length + 1) / 64)).symm
+  · have hr120 : (msg.length + 1) % 64 ≤ 120 := Nat.le_trans (Nat.le_of_lt hr) (by decide)
+    apply add_mod64_zero_of_eq (m := (msg.length + 1) / 64 + 2)
+    calc
+      msg.length + 1 + (120 - (msg.length + 1) % 64) + 8
+          = (64 * ((msg.length + 1) / 64) + (msg.length + 1) % 64) +
+              (120 - (msg.length + 1) % 64) + 8 := by
+            exact congrArg (fun x => x + (120 - (msg.length + 1) % 64) + 8) hdiv
+      _ = 64 * ((msg.length + 1) / 64) +
+            ((msg.length + 1) % 64 + (120 - (msg.length + 1) % 64)) + 8 := by
+            rw [Nat.add_assoc (64 * ((msg.length + 1) / 64))]
+      _ = 64 * ((msg.length + 1) / 64) + 120 + 8 := by rw [Nat.add_sub_of_le hr120]
+      _ = 64 * ((msg.length + 1) / 64) + 64 * 2 := by rw [Nat.add_assoc]
+      _ = 64 * ((msg.length + 1) / 64 + 2) := (Nat.mul_add 64 ((msg.length + 1) / 64) 2).symm
 
 end ConstellationCore.CryptoPrim
 -- END AMALGAMATED MODULE: ConstellationCore.CryptoPrim
@@ -4591,13 +5012,13 @@ end ConstellationCore.Consensus
 
 -- ============================================================================
 -- BEGIN AMALGAMATED MODULE: ConstellationCore.WireJson (lean/ConstellationCore/WireJson.lean)
--- sha256: 7f6744bff78f58fd437b11f0cf8f1d9734ef64f8f11fd427c1c986dc82275226
+-- sha256: 37a31583fafc9267e7c3e70b2e01292b1b7a47febc6d1423c271fa4aff0997b4
 -- ============================================================================
 /-
   ConstellationCore.WireJson — Pillar 10: Canonical Big-Endian Wire Codecs,
   Lowercase Hex Encoders & Deterministic Escape-Safe Golden-Vector JSON Emitters.
   Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero Quot.sound, zero sorryAx).
-  Axiom ceiling: strictly <= {propext} (26 [], 11 [propext] across all 37 public theorems; 0 Quot.sound).
+  Axiom ceiling: strictly <= {propext} (34 [], 12 [propext] across all 46 public theorems; 0 Quot.sound).
 -/
 
 namespace ConstellationCore.WireJson
@@ -5141,6 +5562,150 @@ theorem boolJson_true : boolJson true = "true" := rfl
 theorem boolJson_false : boolJson false = "false" := rfl
 
 theorem natListJson_eq_jNatList (xs : List Nat) : natListJson xs = jNatList xs := rfl
+
+/-! ### 5. Cross-Repo `GoldenVector`, `mkRow`, `jsonIntList`, `renderJson` & Safe-Byte Guards (`v1.9.0`) -/
+
+-- Scoped sub-namespace avoiding identifier collisions in consumers that `open ConstellationCore.WireJson`.
+namespace Golden
+
+/-- Canonical structured golden-vector record unifying cross-repo `GoldenVector` motifs. -/
+structure GoldenVector where
+  id : String
+  label : String
+  expected : Bool
+  payload : String
+  deriving Repr, DecidableEq
+
+/-- Canonical integer-list JSON array serializer matching downstream `jsonIntList`. -/
+def jsonIntList (xs : List Int) : String :=
+  "[" ++ String.intercalate "," (xs.map jInt) ++ "]"
+
+/-- Canonical golden-vector row constructor unifying downstream `mkRow` helpers. -/
+def mkRow (id label : String) (expected : Bool) (payload : String) : GoldenVector :=
+  ⟨id, label, expected, payload⟩
+
+/-- IO/emitter-only single-row `String` JSON serializer matching cross-repo `renderJson`
+    (calls `jStr` -> `String.toList`; for zero-axiom `[]` proofs use `renderRowChars`). -/
+def renderJson (row : GoldenVector) : String :=
+  jRow row.id row.label row.expected row.payload
+
+/-- IO/emitter-only multi-row `String` JSON array serializer matching `renderGoldenVectorsJson`
+    (calls `jStr` -> `String.toList`; for zero-axiom `[]` proofs use `renderRowChars`). -/
+def renderGoldenVectorsJson (rows : List GoldenVector) : String :=
+  renderJsonArray (rows.map renderJson)
+
+/-- Zero-axiom ASCII JSON-safe byte predicate (printable ASCII excluding `"` and `\`). -/
+def checkJsonSafeBytes : List Nat → Bool
+  | [] => true
+  | b :: bs =>
+    decide (32 ≤ b) && decide (b ≤ 126) && decide (b ≠ 34) && decide (b ≠ 92) &&
+      checkJsonSafeBytes bs
+
+theorem jsonIntList_nil : jsonIntList [] = "[]" := rfl
+
+theorem mkRow_id (id label : String) (expected : Bool) (payload : String) :
+    (mkRow id label expected payload).id = id := rfl
+
+theorem mkRow_label (id label : String) (expected : Bool) (payload : String) :
+    (mkRow id label expected payload).label = label := rfl
+
+theorem mkRow_expected (id label : String) (expected : Bool) (payload : String) :
+    (mkRow id label expected payload).expected = expected := rfl
+
+theorem mkRow_payload (id label : String) (expected : Bool) (payload : String) :
+    (mkRow id label expected payload).payload = payload := rfl
+
+private def jRowCharsPrefix1 : List Char :=
+  ['{', '"', 'i', 'd', '"', ':', ' ', '"']
+
+private def jRowCharsMid1 : List Char :=
+  ['"', ',', ' ', '"', 'l', 'a', 'b', 'e', 'l', '"', ':', ' ', '"']
+
+private def jRowCharsMid2 : List Char :=
+  ['"', ',', ' ', '"', 'e', 'x', 'p', 'e', 'c', 't', 'e', 'd', '"', ':', ' ']
+
+private def jRowCharsMid3 : List Char :=
+  [',', ' ', '"', 'p', 'a', 'r', 'a', 'm', 's', '"', ':', ' ']
+
+private def jRowCharsSuffix : List Char := ['}']
+
+/-- Zero-axiom character-level golden-vector JSON object serializer matching `jRow`/`renderJson`
+    byte-for-byte: `{"id": "...", "label": "...", "expected": true/false, "params": ...}`. -/
+def renderRowChars (idChars labelChars : List Char) (expected : Bool)
+    (payloadChars : List Char) : List Char :=
+  jRowCharsPrefix1 ++ escapeJsonChars idChars ++
+    jRowCharsMid1 ++ escapeJsonChars labelChars ++
+    jRowCharsMid2 ++ jBoolChars expected ++
+    jRowCharsMid3 ++ payloadChars ++ jRowCharsSuffix
+
+private theorem jBoolChars_noRawCrLf (b : Bool) : noRawCrLfChars (jBoolChars b) = true := by
+  cases b <;> rfl
+
+theorem renderRowChars_noRawCrLf (idChars labelChars : List Char) (expected : Bool)
+    (payloadChars : List Char) (hp : noRawCrLfChars payloadChars = true) :
+    noRawCrLfChars (renderRowChars idChars labelChars expected payloadChars) = true := by
+  unfold renderRowChars
+  exact noRawCrLfChars_append _ _
+    (noRawCrLfChars_append _ _
+      (noRawCrLfChars_append _ _
+        (noRawCrLfChars_append _ _
+          (noRawCrLfChars_append _ _
+            (noRawCrLfChars_append _ _
+              (noRawCrLfChars_append _ _
+                (noRawCrLfChars_append _ _ rfl (escapeJsonChars_noRawCrLf idChars))
+                rfl)
+              (escapeJsonChars_noRawCrLf labelChars))
+            rfl)
+          (jBoolChars_noRawCrLf expected))
+        rfl)
+      hp)
+    rfl
+
+theorem checkJsonSafeBytes_nil : checkJsonSafeBytes [] = true := rfl
+
+theorem checkJsonSafeBytes_append (xs ys : List Nat) :
+    checkJsonSafeBytes (xs ++ ys) = (checkJsonSafeBytes xs && checkJsonSafeBytes ys) := by
+  induction xs with
+  | nil => rfl
+  | cons b bs ih =>
+    show (decide (32 ≤ b) && decide (b ≤ 126) && decide (b ≠ 34) && decide (b ≠ 92) &&
+          checkJsonSafeBytes (bs ++ ys)) =
+         ((decide (32 ≤ b) && decide (b ≤ 126) && decide (b ≠ 34) && decide (b ≠ 92) &&
+          checkJsonSafeBytes bs) && checkJsonSafeBytes ys)
+    rw [ih]
+    cases decide (32 ≤ b) <;> cases decide (b ≤ 126) <;>
+      cases decide (b ≠ 34) <;> cases decide (b ≠ 92) <;>
+      cases checkJsonSafeBytes bs <;> cases checkJsonSafeBytes ys <;> rfl
+
+private theorem bool_and_true_elim {a b : Bool} (h : (a && b) = true) :
+    a = true ∧ b = true := by
+  cases a with
+  | false => exact Bool.noConfusion h
+  | true =>
+    cases b with
+    | false => exact Bool.noConfusion h
+    | true => exact ⟨rfl, rfl⟩
+
+theorem checkJsonSafeBytes_sound {bs : List Nat} (h : checkJsonSafeBytes bs = true) :
+    ∀ b, b ∈ bs → 32 ≤ b ∧ b ≤ 126 ∧ b ≠ 34 ∧ b ≠ 92 := by
+  induction bs with
+  | nil =>
+    intro _ hb
+    cases hb
+  | cons x xs ih =>
+    have h1 := bool_and_true_elim h
+    have h2 := bool_and_true_elim h1.1
+    have h3 := bool_and_true_elim h2.1
+    have h4 := bool_and_true_elim h3.1
+    intro b hb
+    cases hb with
+    | head =>
+      exact ⟨of_decide_eq_true h4.1, of_decide_eq_true h4.2,
+        of_decide_eq_true h3.2, of_decide_eq_true h2.2⟩
+    | tail _ hmem =>
+      exact ih h1.2 b hmem
+
+end Golden
 
 end ConstellationCore.WireJson
 -- END AMALGAMATED MODULE: ConstellationCore.WireJson

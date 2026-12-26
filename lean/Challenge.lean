@@ -7,10 +7,12 @@ import ConstellationCore
 convention (Pure `Init`-only Lean 4.37.0, `0` Mathlib, `0` external libraries):
 - Definitional `example`s verify by `rfl` how every core structure and operator unfolds into
   primitive Lean `Init` types (`Nat`, `Int`, `Bool`, `Fin`, `List`, `UInt32`, `UInt64`).
-- 88 curated flagship theorems (spanning `RatQ`, `LinAlg`, `CertComb`, `Protocol`,
+- 102 curated flagship theorems (spanning `RatQ`, `LinAlg`, `FinSum`, `CertComb`, `Protocol`,
   `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`, `WireJson`,
   `PairwiseWitness`, `BugCert`, `RatInterval`, including `v1.8.0` constructive `isqrtNat`,
-  `reduce`, `clip`, sublinear envelopes, and `E8` motif bridges) are restated as anonymous `example`s with full un-abbreviated types.
+  `reduce`, `clip`, sublinear envelopes, `E8` motif bridges, and `v1.9.0` `RatQ` ring-hom/
+  e-value/CBF, Pillar 14 `FinSum`, scoped `WireJson.Golden`, and `CryptoPrim.padSha256`) are
+  restated as anonymous `example`s with full un-abbreviated types.
 - Every `#guard_msgs` block pins the exact live axiom footprint strictly within
   `{propext}` (subset of `{propext, Quot.sound}`; ZERO `Classical.choice`, ZERO `sorryAx`,
   ZERO `Lean.ofReduceBool`, ZERO `Lean.trustCompiler`, ZERO custom axioms).
@@ -19,6 +21,7 @@ convention (Pure `Init`-only Lean 4.37.0, `0` Mathlib, `0` external libraries):
 open ConstellationCore
 open ConstellationCore.RatQ
 open ConstellationCore.LinAlg
+open ConstellationCore.FinSum
 open ConstellationCore.CertComb
 open ConstellationCore.Protocol
 open ConstellationCore.CryptoPrim
@@ -125,6 +128,12 @@ example (iv1 iv2 : QInterval) :
 example (a : RatQ) : RatQ.reduce a = RatQ.mkNorm a.num a.den := rfl
 example (x lo hi : RatQ) : RatQ.clip x lo hi = RatQ.minQ hi (RatQ.maxQ lo x) := rfl
 example (n : Nat) : RatQ.isqrtNat n = RatQ.isqrtAux n n := rfl
+example (a b : RatQ) : RatQ.equiv a b = RatQ.eqv a b := rfl
+example (n : Nat) (f : Fin n → Int) : FinSum.finSum n f = LinAlg.sumFin f := rfl
+example (xs : List Int) : FinSum.listSum xs = LinAlg.sumInt xs := rfl
+example (id label payload : String) (expected : Bool) :
+    WireJson.Golden.mkRow id label expected payload = ⟨id, label, expected, payload⟩ := rfl
+example (msg : List Nat) : CryptoPrim.padSha256 msg = CryptoPrim.sha256Pad msg := rfl
 
 /-! ## Pillar 1: `ConstellationCore.RatQ` (6 Flagship Theorems) -/
 
@@ -919,5 +928,113 @@ example {α : Type u} {β : Type v}
 /-- info: 'ConstellationCore.PairwiseWitness.witness_cert_valid_and_pairs_lift' does not depend on any axioms -/
 #guard_msgs (whitespace := lax) in
 #print axioms ConstellationCore.PairwiseWitness.witness_cert_valid_and_pairs_lift
+
+/-! ## `v1.9.0` Canon Extensions: `RatQ` Ring-Hom/Equiv, Pillar 14 `FinSum`, `GoldenVector`/`renderJson` & `padSha256` -/
+
+example (a b c : RatQ) :
+    RatQ.equiv (RatQ.add (RatQ.add a b) c) (RatQ.add a (RatQ.add b c)) :=
+  RatQ.add_assoc_eqv a b c
+
+example (a b c : RatQ) :
+    RatQ.equiv (RatQ.mul a (RatQ.add b c)) (RatQ.add (RatQ.mul a b) (RatQ.mul a c)) :=
+  RatQ.mul_add_eqv a b c
+
+example (a b c : RatQ) :
+    RatQ.equiv (RatQ.mul (RatQ.mul a b) c) (RatQ.mul a (RatQ.mul b c)) :=
+  RatQ.mul_assoc_eqv a b c
+
+example {a b c d : RatQ} (hab : RatQ.eqv a b) (hcd : RatQ.eqv c d) (hac : RatQ.le a c) :
+    RatQ.le b d :=
+  RatQ.le_congr hab hcd hac
+
+example {e1 e2 b : RatQ} (h1 : RatQ.le e1 b) (h2 : RatQ.le e2 b) :
+    RatQ.le (RatQ.half (RatQ.add e1 e2)) b :=
+  RatQ.eValue_convex_avg_le h1 h2
+
+example {hNext hCurr gamma : RatQ}
+    (hgamma : RatQ.le RatQ.zero gamma) (hCurrNn : RatQ.le RatQ.zero hCurr)
+    (hstep : RatQ.le (RatQ.mul gamma hCurr) hNext) : RatQ.le RatQ.zero hNext :=
+  RatQ.cbf_discrete_margin_preserve hgamma hCurrNn hstep
+
+example {n : Nat} {f : Fin n → Int} {bound : Int} (h : ∀ i, f i ≤ bound) :
+    FinSum.finSum n f ≤ bound * (n : Int) :=
+  FinSum.finSum_le_mul_card h
+
+example {n : Nat} {f g : Nat → Int} (h : ∀ i, i < n → f i ≤ g i) :
+    FinSum.sumRange n f ≤ FinSum.sumRange n g :=
+  FinSum.sumRange_le_of_pointwise h
+
+example {xs ys : List Int} (h : FinSum.listLe xs ys) :
+    FinSum.listSum xs ≤ FinSum.listSum ys :=
+  FinSum.listSum_le_of_listLe h
+
+example {xs : List Int} {bound : Int} (h : ∀ x, x ∈ xs → x ≤ bound) :
+    FinSum.listSum xs ≤ bound * (xs.length : Int) :=
+  FinSum.listSum_le_mul_len h
+
+example {bs : List Nat} (h : WireJson.Golden.checkJsonSafeBytes bs = true) :
+    ∀ b, b ∈ bs → 32 ≤ b ∧ b ≤ 126 ∧ b ≠ 34 ∧ b ≠ 92 :=
+  WireJson.Golden.checkJsonSafeBytes_sound h
+
+example (idChars labelChars : List Char) (expected : Bool)
+    (payloadChars : List Char) (hp : WireJson.noRawCrLfChars payloadChars = true) :
+    WireJson.noRawCrLfChars
+      (WireJson.Golden.renderRowChars idChars labelChars expected payloadChars) = true :=
+  WireJson.Golden.renderRowChars_noRawCrLf idChars labelChars expected payloadChars hp
+
+example (msg : List Nat) : (CryptoPrim.padSha256 msg).length % 64 = 0 :=
+  CryptoPrim.padSha256_len_mod_64 msg
+
+/-- info: 'ConstellationCore.RatQ.add_assoc_eqv' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.add_assoc_eqv
+
+/-- info: 'ConstellationCore.RatQ.mul_add_eqv' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.mul_add_eqv
+
+/-- info: 'ConstellationCore.RatQ.mul_assoc_eqv' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.mul_assoc_eqv
+
+/-- info: 'ConstellationCore.RatQ.le_congr' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.le_congr
+
+/-- info: 'ConstellationCore.RatQ.eValue_convex_avg_le' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.eValue_convex_avg_le
+
+/-- info: 'ConstellationCore.RatQ.cbf_discrete_margin_preserve' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.cbf_discrete_margin_preserve
+
+/-- info: 'ConstellationCore.FinSum.finSum_le_mul_card' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.FinSum.finSum_le_mul_card
+
+/-- info: 'ConstellationCore.FinSum.sumRange_le_of_pointwise' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.FinSum.sumRange_le_of_pointwise
+
+/-- info: 'ConstellationCore.FinSum.listSum_le_of_listLe' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.FinSum.listSum_le_of_listLe
+
+/-- info: 'ConstellationCore.FinSum.listSum_le_mul_len' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.FinSum.listSum_le_mul_len
+
+/-- info: 'ConstellationCore.WireJson.Golden.checkJsonSafeBytes_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WireJson.Golden.checkJsonSafeBytes_sound
+
+/-- info: 'ConstellationCore.WireJson.Golden.renderRowChars_noRawCrLf' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WireJson.Golden.renderRowChars_noRawCrLf
+
+/-- info: 'ConstellationCore.CryptoPrim.padSha256_len_mod_64' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CryptoPrim.padSha256_len_mod_64
 
 end ConstellationCore.Challenge

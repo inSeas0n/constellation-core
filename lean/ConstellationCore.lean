@@ -1,10 +1,11 @@
 /-
-  ConstellationCore — Root Umbrella Module (13-Pillar Pure-Init Lean 4.37.0 Shared Proof Canon)
+  ConstellationCore — Root Umbrella Module (14-Pillar Pure-Init Lean 4.37.0 Shared Proof Canon)
   Zero Mathlib · Zero Classical.choice · Zero sorryAx · Axioms strictly <= {propext}.
 -/
 import ConstellationCore.RatQ
 import ConstellationCore.RatInterval
 import ConstellationCore.LinAlg
+import ConstellationCore.FinSum
 import ConstellationCore.CertComb
 import ConstellationCore.Protocol
 import ConstellationCore.CryptoPrim

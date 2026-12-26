@@ -57,7 +57,7 @@ jobs:
           TOOLCHAIN=$(tr -d '\r\n' < lean/lean-toolchain)
           "$HOME/.elan/bin/elan" toolchain install "$TOOLCHAIN"
 
-      - name: Build Pure-Init Lean 4.37.0 13-pillar library, VerifyAxioms, Challenge, Single, Golden & 27/27 neg
+      - name: Build Pure-Init Lean 4.37.0 14-pillar library, VerifyAxioms, Challenge, Single, Golden & 30/30 neg
         run: |
           set -euo pipefail
           cd lean
@@ -87,7 +87,7 @@ jobs:
           uv python install 3.12
           uv sync --locked --python 3.12 --extra dev
 
-      - name: Run golden verifier, amalgamation drift check, ruff, and TC1-TC21 pytest (0 skips)
+      - name: Run golden verifier, amalgamation drift check, ruff, and TC1-TC22 pytest (0 skips)
         run: |
           set -euo pipefail
           uv run --no-sync python scripts/verify_golden_vectors.py

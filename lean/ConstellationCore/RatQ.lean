@@ -885,6 +885,145 @@ theorem hLog2Int_sublinear : SublinearGrowth hLog2Int := by
     have hcomb : 8 * ((m + 1) * d) ≤ 8 * T := Nat.le_trans hlhs hmsq
     exact Nat.le_of_mul_le_mul_left hcomb (by decide)
 
+/-! ### Equivalence-Relation Ring-Hom Laws, Convex Averages & Discrete CBF Margins (`v1.9.0`) -/
+
+/-- Canonical equivalence alias matching cross-repo `equiv` proof motifs. -/
+def equiv (a b : RatQ) : Prop := eqv a b
+
+instance instDecidableEquiv (a b : RatQ) : Decidable (equiv a b) :=
+  instDecidableEqv a b
+
+theorem equiv_iff_eqv (a b : RatQ) : equiv a b ↔ eqv a b := Iff.rfl
+
+theorem add_zero_eqv (a : RatQ) : eqv (add a zero) a := by
+  show (a.num * ((1 : Nat) : Int) + 0 * (a.den : Int)) * (a.den : Int) =
+       a.num * ((a.den * 1 : Nat) : Int)
+  rw [Int.natCast_one, Int.mul_one, Int.zero_mul, Int.add_zero, Nat.mul_one]
+
+theorem zero_add_eqv (a : RatQ) : eqv (add zero a) a :=
+  eqv_trans (add_comm_eqv zero a) (add_zero_eqv a)
+
+theorem add_assoc_eqv (a b c : RatQ) : eqv (add (add a b) c) (add a (add b c)) := by
+  show ((a.num * (b.den : Int) + b.num * (a.den : Int)) * (c.den : Int) +
+        c.num * ((a.den * b.den : Nat) : Int)) * ((a.den * (b.den * c.den) : Nat) : Int) =
+       (a.num * ((b.den * c.den : Nat) : Int) +
+        (b.num * (c.den : Int) + c.num * (b.den : Int)) * (a.den : Int)) *
+       (((a.den * b.den) * c.den : Nat) : Int)
+  have hnum :
+      (a.num * (b.den : Int) + b.num * (a.den : Int)) * (c.den : Int) +
+        c.num * ((a.den * b.den : Nat) : Int) =
+      a.num * ((b.den * c.den : Nat) : Int) +
+        (b.num * (c.den : Int) + c.num * (b.den : Int)) * (a.den : Int) := by
+    rw [Int.add_mul, Int.add_mul, Int.natCast_mul, Int.natCast_mul]
+    have ht1 : a.num * (b.den : Int) * (c.den : Int) = a.num * ((b.den : Int) * (c.den : Int)) :=
+      Int.mul_assoc a.num (b.den : Int) (c.den : Int)
+    have ht2 : b.num * (a.den : Int) * (c.den : Int) = b.num * (c.den : Int) * (a.den : Int) := by
+      rw [Int.mul_assoc, Int.mul_comm (a.den : Int) (c.den : Int), ← Int.mul_assoc]
+    have ht3 : c.num * ((a.den : Int) * (b.den : Int)) = c.num * (b.den : Int) * (a.den : Int) := by
+      rw [Int.mul_comm (a.den : Int) (b.den : Int), ← Int.mul_assoc]
+    rw [ht1, ht2, ht3, Int.add_assoc]
+  rw [hnum, Nat.mul_assoc a.den b.den c.den]
+
+theorem add_eqv_congr {a b c d : RatQ} (hab : eqv a b) (hcd : eqv c d) :
+    eqv (add a c) (add b d) :=
+  le_antisymm_eqv
+    (add_le_add (le_of_eqv hab) (le_of_eqv hcd))
+    (add_le_add (le_of_eqv (eqv_symm hab)) (le_of_eqv (eqv_symm hcd)))
+
+theorem add_eqv_add {a b c d : RatQ} (hab : eqv a b) (hcd : eqv c d) :
+    eqv (add a c) (add b d) :=
+  add_eqv_congr hab hcd
+
+theorem le_congr {a b c d : RatQ} (hab : eqv a b) (hcd : eqv c d) (hac : le a c) :
+    le b d :=
+  le_trans (le_of_eqv (eqv_symm hab)) (le_trans hac (le_of_eqv hcd))
+
+theorem mul_one_eqv (a : RatQ) : eqv (mul a one) a := by
+  show (a.num * 1) * (a.den : Int) = a.num * ((a.den * 1 : Nat) : Int)
+  rw [Int.mul_one, Nat.mul_one]
+
+theorem one_mul_eqv (a : RatQ) : eqv (mul one a) a :=
+  eqv_trans (mul_comm_eqv one a) (mul_one_eqv a)
+
+theorem mul_assoc_eqv (a b c : RatQ) : eqv (mul (mul a b) c) (mul a (mul b c)) := by
+  show (a.num * b.num * c.num) * ((a.den * (b.den * c.den) : Nat) : Int) =
+       (a.num * (b.num * c.num)) * (((a.den * b.den) * c.den : Nat) : Int)
+  rw [Int.mul_assoc a.num b.num c.num, Nat.mul_assoc a.den b.den c.den]
+
+theorem mul_add_eqv (a b c : RatQ) : eqv (mul a (add b c)) (add (mul a b) (mul a c)) := by
+  show (a.num * (b.num * (c.den : Int) + c.num * (b.den : Int))) *
+         (((a.den * b.den) * (a.den * c.den) : Nat) : Int) =
+       ((a.num * b.num) * ((a.den * c.den : Nat) : Int) +
+        (a.num * c.num) * ((a.den * b.den : Nat) : Int)) *
+         ((a.den * (b.den * c.den) : Nat) : Int)
+  have hnum :
+      (a.num * b.num) * ((a.den * c.den : Nat) : Int) +
+        (a.num * c.num) * ((a.den * b.den : Nat) : Int) =
+      (a.den : Int) * (a.num * (b.num * (c.den : Int) + c.num * (b.den : Int))) := by
+    rw [Int.natCast_mul, Int.natCast_mul, Int.mul_add, Int.mul_add]
+    have ht1 : (a.num * b.num) * ((a.den : Int) * (c.den : Int)) =
+               (a.den : Int) * (a.num * (b.num * (c.den : Int))) := by
+      rw [Int.mul_assoc a.num b.num ((a.den : Int) * (c.den : Int)),
+          Int.mul_left_comm b.num (a.den : Int) (c.den : Int),
+          Int.mul_left_comm a.num (a.den : Int) (b.num * (c.den : Int))]
+    have ht2 : (a.num * c.num) * ((a.den : Int) * (b.den : Int)) =
+               (a.den : Int) * (a.num * (c.num * (b.den : Int))) := by
+      rw [Int.mul_assoc a.num c.num ((a.den : Int) * (b.den : Int)),
+          Int.mul_left_comm c.num (a.den : Int) (b.den : Int),
+          Int.mul_left_comm a.num (a.den : Int) (c.num * (b.den : Int))]
+    rw [ht1, ht2]
+  have hden : (a.den * b.den) * (a.den * c.den) = a.den * (a.den * (b.den * c.den)) := by
+    rw [Nat.mul_assoc a.den b.den (a.den * c.den),
+        Nat.mul_left_comm b.den a.den c.den,
+        Nat.mul_left_comm a.den a.den (b.den * c.den)]
+  rw [hnum, hden, Int.natCast_mul, Int.mul_left_comm, ← Int.mul_assoc]
+
+theorem add_mul_eqv (a b c : RatQ) : eqv (mul (add a b) c) (add (mul a c) (mul b c)) :=
+  eqv_trans (mul_comm_eqv (add a b) c)
+    (eqv_trans (mul_add_eqv c a b)
+      (add_eqv_congr (mul_comm_eqv c a) (mul_comm_eqv c b)))
+
+theorem mul_eqv_congr {a b c d : RatQ} (hab : eqv a b) (hcd : eqv c d) :
+    eqv (mul a c) (mul b d) := by
+  show (a.num * c.num) * ((b.den * d.den : Nat) : Int) =
+       (b.num * d.num) * ((a.den * c.den : Nat) : Int)
+  rw [Int.natCast_mul, Int.natCast_mul]
+  calc
+    a.num * c.num * ((b.den : Int) * (d.den : Int))
+        = (a.num * (b.den : Int)) * (c.num * (d.den : Int)) := by
+          rw [Int.mul_assoc a.num c.num, Int.mul_left_comm c.num (b.den : Int), ← Int.mul_assoc]
+    _ = (b.num * (a.den : Int)) * (d.num * (c.den : Int)) := by rw [hab, hcd]
+    _ = b.num * d.num * ((a.den : Int) * (c.den : Int)) := by
+          rw [Int.mul_assoc b.num (a.den : Int), Int.mul_left_comm (a.den : Int) d.num, ← Int.mul_assoc]
+
+theorem half_le_half {a b : RatQ} (h : le a b) : le (half a) (half b) := by
+  show a.num * ((2 * b.den : Nat) : Int) ≤ b.num * ((2 * a.den : Nat) : Int)
+  rw [Int.natCast_mul, Int.natCast_mul, Int.mul_left_comm a.num, Int.mul_left_comm b.num]
+  exact int_mul_le_mul_of_nonneg_left h (by decide : (0 : Int) ≤ (2 : Nat))
+
+theorem half_add_self_eqv (a : RatQ) : eqv (half (add a a)) a := by
+  show (a.num * (a.den : Int) + a.num * (a.den : Int)) * (a.den : Int) =
+       a.num * ((2 * (a.den * a.den) : Nat) : Int)
+  rw [Int.natCast_mul, Int.natCast_mul]
+  have h2 : a.num * (a.den : Int) + a.num * (a.den : Int) =
+      ((2 : Nat) : Int) * (a.num * (a.den : Int)) := by
+    show a.num * (a.den : Int) + a.num * (a.den : Int) =
+      (1 + 1 : Int) * (a.num * (a.den : Int))
+    rw [Int.add_mul, Int.one_mul]
+  rw [h2, Int.mul_assoc, Int.mul_assoc a.num (a.den : Int) (a.den : Int),
+      Int.mul_left_comm ((2 : Nat) : Int) a.num]
+
+/-- Convex average of two e-values bounded by `b` remains bounded by `b`. -/
+theorem eValue_convex_avg_le {e1 e2 b : RatQ} (h1 : le e1 b) (h2 : le e2 b) :
+    le (half (add e1 e2)) b :=
+  le_trans (half_le_half (add_le_add h1 h2)) (le_of_eqv (half_add_self_eqv b))
+
+/-- Discrete-time CBF forward-invariance step preserving nonnegativity of `h`. -/
+theorem cbf_discrete_margin_preserve {hNext hCurr gamma : RatQ}
+    (hgamma : le zero gamma) (hCurrNn : le zero hCurr)
+    (hstep : le (mul gamma hCurr) hNext) : le zero hNext :=
+  le_trans (mul_nonneg hgamma hCurrNn) hstep
+
 end RatQ
 
 end ConstellationCore
