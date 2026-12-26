@@ -52,7 +52,7 @@ def _py_path_safe(bs: list[int]) -> bool:
 
 
 def verify_payload(data: dict[str, Any]) -> dict[str, int]:
-    """Verify all 14 pillars + v1.8.0/v1.9.0 bridges (81 vectors) in golden_vectors.json; raise ValueError on mismatch."""
+    """Verify all 14 pillars + v1.8.0/v1.9.0/v2.0.0 bridges (87 vectors) in golden_vectors.json; raise ValueError on mismatch."""
     if data.get("schema") != "constellation_core.golden_vectors.v1":
         raise ValueError(f"Unexpected schema: {data.get('schema')!r}")
     if data.get("lean_toolchain") != "leanprover/lean4:v4.37.0":
@@ -672,6 +672,71 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         if int(case["pad_sha256_len"]) != exp_pad_len or int(case["pad_sha256_mod64"]) != 0:
             raise ValueError(f"FINSUM_V19_PADSHA256_MISMATCH[{name}]: {case['pad_sha256_len']} != {exp_pad_len}")
 
+    # 16. ShiftedProj, RatQ congruence/positivity & WireJson.Golden v2.0.0 differential verification
+    shifted_v20_cases = data.get("shifted_v20_cases", [])
+    if len(shifted_v20_cases) < 6:
+        raise ValueError(f"Expected >= 6 shifted_v20_cases, got {len(shifted_v20_cases)}")
+    for case in shifted_v20_cases:
+        name = str(case["name"])
+        shift = int(case["shift"])
+        vecs = [[int(x) for x in row] for row in case["vecs"]]
+        bound = int(case["bound"])
+        v0 = vecs[0] if vecs else []
+        v1 = vecs[1] if len(vecs) > 1 else v0
+        exp_dot01 = sum((x - shift) * (y - shift) for x, y in zip(v0, v1, strict=False))
+        exp_dot00 = sum((x - shift) * (x - shift) for x in v0)
+        exp_bound01 = exp_dot01 <= bound
+        exp_all_pairs = all(
+            sum((x - shift) * (y - shift) for x, y in zip(vecs[i], vecs[j], strict=False)) <= bound
+            for i in range(len(vecs))
+            for j in range(i + 1, len(vecs))
+        )
+        if int(case["dot_01"]) != exp_dot01 or int(case["dot_10"]) != exp_dot01:
+            raise ValueError(f"V20_DOT_MISMATCH[{name}]: {case['dot_01']}/{case['dot_10']} != {exp_dot01}")
+        if int(case["dot_00"]) != exp_dot00 or exp_dot00 < 0:
+            raise ValueError(f"V20_DOT00_MISMATCH[{name}]: {case['dot_00']} != {exp_dot00}")
+        if case.get("check_bound_01") is not exp_bound01:
+            raise ValueError(f"V20_BOUND01_MISMATCH[{name}]")
+        if case.get("check_all_pairs") is not exp_all_pairs:
+            raise ValueError(f"V20_ALLPAIRS_MISMATCH[{name}]")
+        if case.get("check_shift_mismatch_reject") is not False:
+            raise ValueError(f"V20_SHIFT_MISMATCH_NOT_REJECTED[{name}]")
+        if case.get("check_len_mismatch_reject") is not False:
+            raise ValueError(f"V20_LEN_MISMATCH_NOT_REJECTED[{name}]")
+        fa = _to_fraction(case["a"], f"{name}.a")
+        fb = _to_fraction(case["b"], f"{name}.b")
+        fmul = _to_fraction(case["mul_ab"], f"{name}.mul_ab")
+        fsq = _to_fraction(case["sq_a"], f"{name}.sq_a")
+        if fmul != fa * fb or fsq != fa * fa or fsq < 0:
+            raise ValueError(f"V20_RATQ_MISMATCH[{name}]")
+        if case.get("mul_pos_ok") is not (fmul > 0):
+            raise ValueError(f"V20_MULPOS_MISMATCH[{name}]")
+        raw_esc = str(case["raw_escape_input"])
+        exp_esc = (
+            raw_esc.replace("\\", "\\\\")
+            .replace('"', '\\"')
+            .replace("\n", "\\n")
+            .replace("\r", "\\r")
+            .replace("\t", "\\t")
+        )
+        if case.get("json_escape_out") != exp_esc:
+            raise ValueError(f"V20_JSONESC_MISMATCH[{name}]: {case.get('json_escape_out')!r} != {exp_esc!r}")
+        built = json.loads(str(case["built_golden_json"]))
+        built_chars_raw = str(case["built_golden_rows_chars"])
+        if "\r" in built_chars_raw or "\n" in built_chars_raw:
+            raise ValueError(f"V20_BUILDROWSCHARS_CRLF[{name}]")
+        built_chars = json.loads(built_chars_raw)
+        if (
+            not isinstance(built, list)
+            or len(built) != 1
+            or built[0].get("id") != name
+            or built[0].get("label") != "v2_proj"
+            or built[0].get("expected") is not exp_all_pairs
+            or built[0].get("params") != [exp_dot01]
+            or built_chars != built
+        ):
+            raise ValueError(f"V20_BUILDGOLDEN_MISMATCH[{name}]: {built!r} vs {built_chars!r}")
+
     return {
         "ratq_cases": len(ratq_cases),
         "linalg_cases": len(linalg_cases),
@@ -688,6 +753,7 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         "ratinterval_cases": len(ratinterval_cases),
         "ratq_v18_cases": len(ratq_v18_cases),
         "finsum_v19_cases": len(finsum_v19_cases),
+        "shifted_v20_cases": len(shifted_v20_cases),
     }
 
 

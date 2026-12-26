@@ -586,4 +586,79 @@ theorem witness_cert_valid_and_pairs_lift {α : Type u} {β : Type v}
   have ⟨hlen, hval⟩ := witness_valid_all valid P frames shifted (bool_and_left hchk) hP
   exact ⟨hlen, hval, witness_pairs_nat_ok pairOk R shifted (bool_and_right hchk) hR⟩
 
+/-! ### 6. Cross-Repo `v2.0.0` `ShiftedProj`, `mkVec` & Shifted-Projection Bound Bridges -/
+
+/-- Canonical shifted-Nat projection witness record unifying cross-repo `ShiftedProj` motifs. -/
+structure ShiftedProj where
+  shift : Nat
+  coords : List Nat
+  deriving Repr, DecidableEq
+
+/-- Canonical shifted-projection vector constructor unifying cross-repo `mkVec` helpers. -/
+def mkVec (shift : Nat) (coords : List Nat) : ShiftedProj :=
+  ⟨shift, coords⟩
+
+/-- Exact unshifted integer inner product of two `ShiftedProj` witnesses. -/
+def shiftedProjDot (p q : ShiftedProj) : Int :=
+  dotShiftedInt (p.shift : Int) (q.shift : Int) p.coords q.coords
+
+/-- Decidable shifted-projection inner-product upper bound gate
+    (`p.shift = q.shift ∧ p.coords.length = q.coords.length ∧ dot ≤ bound`). -/
+def checkShiftedProjBound (bound : Int) (p q : ShiftedProj) : Bool :=
+  decide (p.shift = q.shift) &&
+    decide (p.coords.length = q.coords.length) &&
+    decide (shiftedProjDot p q ≤ bound)
+
+/-- Decidable strict upper-triangular all-pairs shifted-projection bound gate. -/
+def checkAllShiftedProjPairs (bound : Int) (ps : List ShiftedProj) : Bool :=
+  checkAllNatPairs (checkShiftedProjBound bound) ps
+
+theorem mkVec_shift (shift : Nat) (coords : List Nat) :
+    (mkVec shift coords).shift = shift := rfl
+
+theorem mkVec_coords (shift : Nat) (coords : List Nat) :
+    (mkVec shift coords).coords = coords := rfl
+
+theorem dotShiftedInt_comm (si sj : Int) :
+    ∀ (xs ys : List Nat), dotShiftedInt si sj xs ys = dotShiftedInt sj si ys xs
+  | [], [] => rfl
+  | [], _ :: _ => rfl
+  | _ :: _, [] => rfl
+  | a :: as, b :: bs => by
+    show ((a : Int) - si) * ((b : Int) - sj) + dotShiftedInt si sj as bs =
+         ((b : Int) - sj) * ((a : Int) - si) + dotShiftedInt sj si bs as
+    rw [Int.mul_comm ((a : Int) - si) ((b : Int) - sj), dotShiftedInt_comm si sj as bs]
+
+theorem shiftedProjDot_comm (p q : ShiftedProj) :
+    shiftedProjDot p q = shiftedProjDot q p :=
+  dotShiftedInt_comm (p.shift : Int) (q.shift : Int) p.coords q.coords
+
+theorem dotShiftedInt_self_nonneg (s : Int) :
+    ∀ (xs : List Nat), (0 : Int) ≤ dotShiftedInt s s xs xs
+  | [] => Int.le_refl 0
+  | a :: as => by
+    show (0 : Int) ≤ ((a : Int) - s) * ((a : Int) - s) + dotShiftedInt s s as as
+    exact Int.add_nonneg (RatQ.int_sq_nonneg ((a : Int) - s)) (dotShiftedInt_self_nonneg s as)
+
+theorem shiftedProjDot_self_nonneg (p : ShiftedProj) :
+    (0 : Int) ≤ shiftedProjDot p p :=
+  dotShiftedInt_self_nonneg (p.shift : Int) p.coords
+
+theorem checkShiftedProjBound_sound (bound : Int) (p q : ShiftedProj)
+    (h : checkShiftedProjBound bound p q = true) :
+    p.shift = q.shift ∧ p.coords.length = q.coords.length ∧ shiftedProjDot p q ≤ bound :=
+  ⟨of_decide_eq_true (bool_and_left (bool_and_left h)),
+   of_decide_eq_true (bool_and_right (bool_and_left h)),
+   of_decide_eq_true (bool_and_right h)⟩
+
+theorem checkAllShiftedProjPairs_sound (bound : Int) (ps : List ShiftedProj)
+    (h : checkAllShiftedProjPairs bound ps = true) :
+    ∀ (i j : Nat) (hi : i < ps.length) (hj : j < ps.length),
+      i < j → ps[i].shift = ps[j].shift ∧
+        ps[i].coords.length = ps[j].coords.length ∧
+        shiftedProjDot ps[i] ps[j] ≤ bound :=
+  witness_pairs_nat_ok (checkShiftedProjBound bound)
+    (fun p q => p.shift = q.shift ∧ p.coords.length = q.coords.length ∧ shiftedProjDot p q ≤ bound)
+    ps h (fun p q hpq => checkShiftedProjBound_sound bound p q hpq)
+
 end ConstellationCore.PairwiseWitness

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic zero-network single-file amalgamator for ConstellationCore v1.9.0.
+"""Deterministic zero-network single-file amalgamator for ConstellationCore v2.0.0.
 
 Topologically merges the 14 Pure-Init Lean 4.37.0 modules:
   RatQ.lean -> LinAlg.lean -> FinSum.lean -> CertComb.lean -> Protocol.lean -> CryptoPrim.lean ->
@@ -53,6 +53,7 @@ REPLAY_PAIRS: tuple[tuple[str, str, str], ...] = (
     ("Bench12_BugCert", "Bench12_BugCert.lean", "Baseline12_BugCert.lean"),
     ("Bench13_RatInterval", "Bench13_RatInterval.lean", "Baseline13_RatInterval.lean"),
     ("Bench14_FinSumGolden", "Bench14_FinSumGolden.lean", "Baseline14_FinSumGolden.lean"),
+    ("Bench15_ShiftedProjRatQ", "Bench15_ShiftedProjRatQ.lean", "Baseline15_ShiftedProjRatQ.lean"),
 )
 
 _INTERNAL_IMPORT_RE = re.compile(r"^\s*import\s+ConstellationCore(?:\.[A-Za-z0-9_]+)?\s*$")
@@ -89,7 +90,7 @@ def render_amalgamation(repo_root: Path) -> tuple[str, str, dict[str, str]]:
     header_lines = [
         "/-",
         "  ConstellationCoreSingle.lean — Deterministic Zero-Network Single-File Amalgamation",
-        "  Version: 1.9.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)",
+        "  Version: 2.0.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)",
         "  Axiom Ceiling: strictly <= {propext} (ZERO Classical.choice, ZERO Quot.sound, ZERO sorryAx)",
         "  Author: Jordan D. Endres (Independent Researcher, Madison, WI; ORCID 0009-0007-1081-324X)",
         "  License: MIT",
@@ -160,7 +161,7 @@ def count_lean_code_loc(text: str) -> int:
 
 
 def measure_replay_compression(repo_root: Path) -> dict[str, object]:
-    """Compute exact non-comment Lean LOC compression across all 14 ReplayBench tasks."""
+    """Compute exact non-comment Lean LOC compression across all 15 ReplayBench tasks."""
     replay_dir = repo_root / "lean" / "ReplayBench"
     tasks: list[dict[str, object]] = []
     total_bench = 0

@@ -1,4 +1,4 @@
-# Agent Workspace Guidelines (`constellation-core` v1.9.0)
+# Agent Workspace Guidelines (`constellation-core` v2.0.0)
 
 - **Pure-`Init` Lean 4.37.0 Hygiene (`lean/`):** Keep `0` Mathlib, `0` `Classical.choice`, `0` `Quot.sound`, `0` `sorryAx`, `0` `native_decide`, `0` `Lean.ofReduceBool`, and `0` `grind` across all 14 pillars (`RatQ`, `LinAlg`, `FinSum`, `CertComb`, `Protocol`, `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`, `WireJson`, `PairwiseWitness`, `BugCert`, `RatInterval`). Invoke Lake from `lean/` (`Push-Location lean; lake build; Pop-Location`) with `ELAN_NO_UPDATE=1`.
 - **Single-File Amalgamation Lock:** After editing any file under `lean/ConstellationCore/`, regenerate `dist/ConstellationCoreSingle.lean` via `uv run python scripts/build_amalgamation.py --write-replay-receipt` and verify zero drift via `--check --verify-compile`.

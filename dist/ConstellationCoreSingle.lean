@@ -1,11 +1,11 @@
 /-
   ConstellationCoreSingle.lean — Deterministic Zero-Network Single-File Amalgamation
-  Version: 1.9.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)
+  Version: 2.0.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)
   Axiom Ceiling: strictly <= {propext} (ZERO Classical.choice, ZERO Quot.sound, ZERO sorryAx)
   Author: Jordan D. Endres (Independent Researcher, Madison, WI; ORCID 0009-0007-1081-324X)
   License: MIT
-  sources_manifest_sha256: 8a2498680b477769c5dce728d94bee815ff6fa11984f5c5bab984a9771700145
-  source_sha256[lean/ConstellationCore/RatQ.lean]: 6f36453667f32e04b9b5301e2c2124368be1abd5010f834cad334f164483d06d
+  sources_manifest_sha256: a06e1cd06aea2f1dd6b11481eb3827d158610f4be3eae99e83b2c4224e410896
+  source_sha256[lean/ConstellationCore/RatQ.lean]: 03b936693296727b4a479719a3243b2d4825ae9281fc3ea1dd0b65d4aef8535d
   source_sha256[lean/ConstellationCore/LinAlg.lean]: 1d812649403145a43fb50382ac3b50e34a2cb134c7c35d78107b331fa9d75b87
   source_sha256[lean/ConstellationCore/FinSum.lean]: 11f788991af73a9efda51ce78794cd50fef9f6a815629567c3ad22a1b50fe3f2
   source_sha256[lean/ConstellationCore/CertComb.lean]: 9104f497b502d1519e95ff243fbd993ef8a18f391b31b63bf79366134dcc49ce
@@ -15,8 +15,8 @@
   source_sha256[lean/ConstellationCore/AbstractEqSat.lean]: 1a3c16ac2c596432d1faf7c2cf683b778f5d50b06cf53df3fe1c097e01d5abdd
   source_sha256[lean/ConstellationCore/MemLayout.lean]: ce0eb9d813cf07505390cd4d49114f8b81d3c6dddb280fdbdd66209df53214af
   source_sha256[lean/ConstellationCore/Consensus.lean]: fe3fb1926f1f4c96d698e40a0430a8d81d322bc9a1e004507d0f7e86291507be
-  source_sha256[lean/ConstellationCore/WireJson.lean]: 37a31583fafc9267e7c3e70b2e01292b1b7a47febc6d1423c271fa4aff0997b4
-  source_sha256[lean/ConstellationCore/PairwiseWitness.lean]: fe2e905fb40a6a8a1b77f6e75e1dbdee7e9b286b2da5fb348039a24315ead531
+  source_sha256[lean/ConstellationCore/WireJson.lean]: 8d14b98cb35e5e803453010dfab4fda31e2214f82668568b95642a8668fe3026
+  source_sha256[lean/ConstellationCore/PairwiseWitness.lean]: 3e78a5cc8b7c9e607a0e92fad2965929f92001c252055bd4d58e402946779409
   source_sha256[lean/ConstellationCore/BugCert.lean]: 0de1ad4572f9c30822e2d962132243571bd52b84529f402b8307f6db9d8116b2
   source_sha256[lean/ConstellationCore/RatInterval.lean]: d93aec7a1b80afe9dafb858021999fed06aeda257d3c6e3716acf6e75f4c3a88
   Generated deterministically by scripts/build_amalgamation.py — DO NOT EDIT BY HAND.
@@ -24,7 +24,7 @@
 
 -- ============================================================================
 -- BEGIN AMALGAMATED MODULE: ConstellationCore.RatQ (lean/ConstellationCore/RatQ.lean)
--- sha256: 6f36453667f32e04b9b5301e2c2124368be1abd5010f834cad334f164483d06d
+-- sha256: 03b936693296727b4a479719a3243b2d4825ae9281fc3ea1dd0b65d4aef8535d
 -- ============================================================================
 /-
   ConstellationCore.RatQ — Pillar 1: Division-Free Ordered Rationals & Int Inequalities
@@ -1051,6 +1051,33 @@ theorem cbf_discrete_margin_preserve {hNext hCurr gamma : RatQ}
     (hgamma : le zero gamma) (hCurrNn : le zero hCurr)
     (hstep : le (mul gamma hCurr) hNext) : le zero hNext :=
   le_trans (mul_nonneg hgamma hCurrNn) hstep
+
+/-! ### 8. Cross-Repo `v2.0.0` Multiplicative Congruence, Order Congruence & Positivity Bridges -/
+
+/-- Canonical multiplicative congruence alias matching cross-repo `mul_eqv_mul` motifs. -/
+theorem mul_eqv_mul {a b c d : RatQ} (hab : eqv a b) (hcd : eqv c d) :
+    eqv (mul a c) (mul b d) :=
+  mul_eqv_congr hab hcd
+
+/-- Left order transport across rational equivalence matching cross-repo `le_of_eqv_left` motifs. -/
+theorem le_of_eqv_left {a b c : RatQ} (hab : eqv a b) (hac : le a c) : le b c :=
+  le_congr hab (eqv_refl c) hac
+
+/-- Right order transport across rational equivalence matching cross-repo `le_of_eqv_right` motifs. -/
+theorem le_of_eqv_right {a b c : RatQ} (hbc : eqv b c) (hab : le a b) : le a c :=
+  le_congr (eqv_refl a) hbc hab
+
+/-- Strict positivity of rational products matching cross-repo `mul_pos` motifs. -/
+theorem mul_pos {a b : RatQ} (ha : lt zero a) (hb : lt zero b) : lt zero (mul a b) := by
+  have ha' : (0 : Int) < a.num := pos_num_of_zero_lt ha
+  have hb' : (0 : Int) < b.num := pos_num_of_zero_lt hb
+  show (0 : Int) * ((a.den * b.den : Nat) : Int) < (a.num * b.num) * ((1 : Nat) : Int)
+  rw [Int.zero_mul, Int.natCast_one, Int.mul_one]
+  exact int_mul_pos ha' hb'
+
+/-- Canonical square-nonnegativity alias matching cross-repo `sq_nonneg` motifs. -/
+theorem sq_nonneg (a : RatQ) : le zero (sq a) :=
+  ratq_sq_nonneg a
 
 end RatQ
 
@@ -5012,13 +5039,13 @@ end ConstellationCore.Consensus
 
 -- ============================================================================
 -- BEGIN AMALGAMATED MODULE: ConstellationCore.WireJson (lean/ConstellationCore/WireJson.lean)
--- sha256: 37a31583fafc9267e7c3e70b2e01292b1b7a47febc6d1423c271fa4aff0997b4
+-- sha256: 8d14b98cb35e5e803453010dfab4fda31e2214f82668568b95642a8668fe3026
 -- ============================================================================
 /-
   ConstellationCore.WireJson — Pillar 10: Canonical Big-Endian Wire Codecs,
   Lowercase Hex Encoders & Deterministic Escape-Safe Golden-Vector JSON Emitters.
   Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero Quot.sound, zero sorryAx).
-  Axiom ceiling: strictly <= {propext} (34 [], 12 [propext] across all 46 public theorems; 0 Quot.sound).
+  Axiom ceiling: strictly <= {propext} (39 [], 12 [propext] across all 51 public theorems; 0 Quot.sound).
 -/
 
 namespace ConstellationCore.WireJson
@@ -5705,6 +5732,78 @@ theorem checkJsonSafeBytes_sound {bs : List Nat} (h : checkJsonSafeBytes bs = tr
     | tail _ hmem =>
       exact ih h1.2 b hmem
 
+/-! ### 6. Cross-Repo `v2.0.0` `jsonEscape`, `buildGoldenJson` & Character-Level Array Bridges -/
+
+/-- IO/emitter-only JSON string content escaper matching cross-repo `jsonEscape`
+    (calls `String.toList`/`String.ofList`; for zero-axiom `[]` proofs use `jsonEscapeChars`). -/
+def jsonEscape (s : String) : String :=
+  String.ofList (escapeJsonChars s.toList)
+
+/-- Zero-axiom character-level JSON escaper matching `jsonEscape` byte-for-byte. -/
+def jsonEscapeChars (cs : List Char) : List Char :=
+  escapeJsonChars cs
+
+/-- IO/emitter-only multi-row golden-vector JSON array builder matching cross-repo `buildGoldenJson`. -/
+def buildGoldenJson (rows : List GoldenVector) : String :=
+  renderGoldenVectorsJson rows
+
+private def joinRowChars : List (List Char) → List Char
+  | [] => []
+  | r :: [] => r
+  | r :: r2 :: rs => r ++ [',', ' '] ++ joinRowChars (r2 :: rs)
+
+private def renderRowsList : List (List Char × List Char × Bool × List Char) → List (List Char)
+  | [] => []
+  | r :: rs => renderRowChars r.1 r.2.1 r.2.2.1 r.2.2.2 :: renderRowsList rs
+
+/-- Zero-axiom single-line LF-free JSON-equivalent character-level counterpart to multi-line `buildGoldenJson`. -/
+def buildGoldenRowsChars (rows : List (List Char × List Char × Bool × List Char)) : List Char :=
+  ['['] ++ joinRowChars (renderRowsList rows) ++ [']']
+
+theorem jsonEscapeChars_eq_escapeJsonChars (cs : List Char) :
+    jsonEscapeChars cs = escapeJsonChars cs := rfl
+
+theorem jsonEscapeChars_nil : jsonEscapeChars [] = [] := rfl
+
+theorem jsonEscapeChars_noRawCrLf (cs : List Char) :
+    noRawCrLfChars (jsonEscapeChars cs) = true :=
+  escapeJsonChars_noRawCrLf cs
+
+theorem buildGoldenRowsChars_nil : buildGoldenRowsChars [] = ['[', ']'] := rfl
+
+private theorem joinRowChars_noRawCrLf :
+    ∀ rs : List (List Char), (∀ r, r ∈ rs → noRawCrLfChars r = true) →
+      noRawCrLfChars (joinRowChars rs) = true
+  | [], _ => rfl
+  | r :: [], hr => hr r (List.Mem.head [])
+  | r :: r2 :: rs, hr => by
+    show noRawCrLfChars (r ++ [',', ' '] ++ joinRowChars (r2 :: rs)) = true
+    exact noRawCrLfChars_append _ _
+      (noRawCrLfChars_append _ _ (hr r (List.Mem.head _)) rfl)
+      (joinRowChars_noRawCrLf (r2 :: rs) (fun x hx => hr x (List.Mem.tail _ hx)))
+
+private theorem renderRowsList_noRawCrLf :
+    ∀ rows : List (List Char × List Char × Bool × List Char),
+      (∀ r, r ∈ rows → noRawCrLfChars r.2.2.2 = true) →
+      ∀ s, s ∈ renderRowsList rows → noRawCrLfChars s = true
+  | [], _, _, hs => by cases hs
+  | r :: rs, hr, s, hs => by
+    cases hs with
+    | head =>
+      exact renderRowChars_noRawCrLf r.1 r.2.1 r.2.2.1 r.2.2.2 (hr r (List.Mem.head _))
+    | tail _ hmem =>
+      exact renderRowsList_noRawCrLf rs (fun x hx => hr x (List.Mem.tail _ hx)) s hmem
+
+theorem buildGoldenRowsChars_noRawCrLf
+    (rows : List (List Char × List Char × Bool × List Char))
+    (h : ∀ r, r ∈ rows → noRawCrLfChars r.2.2.2 = true) :
+    noRawCrLfChars (buildGoldenRowsChars rows) = true := by
+  unfold buildGoldenRowsChars
+  exact noRawCrLfChars_append _ _
+    (noRawCrLfChars_append _ _ rfl
+      (joinRowChars_noRawCrLf _ (renderRowsList_noRawCrLf rows h)))
+    rfl
+
 end Golden
 
 end ConstellationCore.WireJson
@@ -5712,7 +5811,7 @@ end ConstellationCore.WireJson
 
 -- ============================================================================
 -- BEGIN AMALGAMATED MODULE: ConstellationCore.PairwiseWitness (lean/ConstellationCore/PairwiseWitness.lean)
--- sha256: fe2e905fb40a6a8a1b77f6e75e1dbdee7e9b286b2da5fb348039a24315ead531
+-- sha256: 3e78a5cc8b7c9e607a0e92fad2965929f92001c252055bd4d58e402946779409
 -- ============================================================================
 /-
   ConstellationCore.PairwiseWitness — Pillar 11: Strict Upper-Triangular Pairwise
@@ -6300,6 +6399,81 @@ theorem witness_cert_valid_and_pairs_lift {α : Type u} {β : Type v}
       i < j → R shifted[i] shifted[j]) := by
   have ⟨hlen, hval⟩ := witness_valid_all valid P frames shifted (bool_and_left hchk) hP
   exact ⟨hlen, hval, witness_pairs_nat_ok pairOk R shifted (bool_and_right hchk) hR⟩
+
+/-! ### 6. Cross-Repo `v2.0.0` `ShiftedProj`, `mkVec` & Shifted-Projection Bound Bridges -/
+
+/-- Canonical shifted-Nat projection witness record unifying cross-repo `ShiftedProj` motifs. -/
+structure ShiftedProj where
+  shift : Nat
+  coords : List Nat
+  deriving Repr, DecidableEq
+
+/-- Canonical shifted-projection vector constructor unifying cross-repo `mkVec` helpers. -/
+def mkVec (shift : Nat) (coords : List Nat) : ShiftedProj :=
+  ⟨shift, coords⟩
+
+/-- Exact unshifted integer inner product of two `ShiftedProj` witnesses. -/
+def shiftedProjDot (p q : ShiftedProj) : Int :=
+  dotShiftedInt (p.shift : Int) (q.shift : Int) p.coords q.coords
+
+/-- Decidable shifted-projection inner-product upper bound gate
+    (`p.shift = q.shift ∧ p.coords.length = q.coords.length ∧ dot ≤ bound`). -/
+def checkShiftedProjBound (bound : Int) (p q : ShiftedProj) : Bool :=
+  decide (p.shift = q.shift) &&
+    decide (p.coords.length = q.coords.length) &&
+    decide (shiftedProjDot p q ≤ bound)
+
+/-- Decidable strict upper-triangular all-pairs shifted-projection bound gate. -/
+def checkAllShiftedProjPairs (bound : Int) (ps : List ShiftedProj) : Bool :=
+  checkAllNatPairs (checkShiftedProjBound bound) ps
+
+theorem mkVec_shift (shift : Nat) (coords : List Nat) :
+    (mkVec shift coords).shift = shift := rfl
+
+theorem mkVec_coords (shift : Nat) (coords : List Nat) :
+    (mkVec shift coords).coords = coords := rfl
+
+theorem dotShiftedInt_comm (si sj : Int) :
+    ∀ (xs ys : List Nat), dotShiftedInt si sj xs ys = dotShiftedInt sj si ys xs
+  | [], [] => rfl
+  | [], _ :: _ => rfl
+  | _ :: _, [] => rfl
+  | a :: as, b :: bs => by
+    show ((a : Int) - si) * ((b : Int) - sj) + dotShiftedInt si sj as bs =
+         ((b : Int) - sj) * ((a : Int) - si) + dotShiftedInt sj si bs as
+    rw [Int.mul_comm ((a : Int) - si) ((b : Int) - sj), dotShiftedInt_comm si sj as bs]
+
+theorem shiftedProjDot_comm (p q : ShiftedProj) :
+    shiftedProjDot p q = shiftedProjDot q p :=
+  dotShiftedInt_comm (p.shift : Int) (q.shift : Int) p.coords q.coords
+
+theorem dotShiftedInt_self_nonneg (s : Int) :
+    ∀ (xs : List Nat), (0 : Int) ≤ dotShiftedInt s s xs xs
+  | [] => Int.le_refl 0
+  | a :: as => by
+    show (0 : Int) ≤ ((a : Int) - s) * ((a : Int) - s) + dotShiftedInt s s as as
+    exact Int.add_nonneg (RatQ.int_sq_nonneg ((a : Int) - s)) (dotShiftedInt_self_nonneg s as)
+
+theorem shiftedProjDot_self_nonneg (p : ShiftedProj) :
+    (0 : Int) ≤ shiftedProjDot p p :=
+  dotShiftedInt_self_nonneg (p.shift : Int) p.coords
+
+theorem checkShiftedProjBound_sound (bound : Int) (p q : ShiftedProj)
+    (h : checkShiftedProjBound bound p q = true) :
+    p.shift = q.shift ∧ p.coords.length = q.coords.length ∧ shiftedProjDot p q ≤ bound :=
+  ⟨of_decide_eq_true (bool_and_left (bool_and_left h)),
+   of_decide_eq_true (bool_and_right (bool_and_left h)),
+   of_decide_eq_true (bool_and_right h)⟩
+
+theorem checkAllShiftedProjPairs_sound (bound : Int) (ps : List ShiftedProj)
+    (h : checkAllShiftedProjPairs bound ps = true) :
+    ∀ (i j : Nat) (hi : i < ps.length) (hj : j < ps.length),
+      i < j → ps[i].shift = ps[j].shift ∧
+        ps[i].coords.length = ps[j].coords.length ∧
+        shiftedProjDot ps[i] ps[j] ≤ bound :=
+  witness_pairs_nat_ok (checkShiftedProjBound bound)
+    (fun p q => p.shift = q.shift ∧ p.coords.length = q.coords.length ∧ shiftedProjDot p q ≤ bound)
+    ps h (fun p q hpq => checkShiftedProjBound_sound bound p q hpq)
 
 end ConstellationCore.PairwiseWitness
 -- END AMALGAMATED MODULE: ConstellationCore.PairwiseWitness

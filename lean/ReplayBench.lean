@@ -1,6 +1,6 @@
 /-
-  ReplayBench — Umbrella target compiling all 14 ConstellationCore consumer proofs
-  and their 14 inline Pure-Init baselines (verifying >= 60% LOC compression with 0 warnings).
+  ReplayBench — Umbrella target compiling all 15 ConstellationCore consumer proofs
+  and their 15 inline Pure-Init baselines (verifying >= 60% LOC compression with 0 warnings).
 -/
 import ReplayBench.Bench01_RatQMargin
 import ReplayBench.Baseline01_RatQMargin
@@ -30,3 +30,5 @@ import ReplayBench.Bench13_RatInterval
 import ReplayBench.Baseline13_RatInterval
 import ReplayBench.Bench14_FinSumGolden
 import ReplayBench.Baseline14_FinSumGolden
+import ReplayBench.Bench15_ShiftedProjRatQ
+import ReplayBench.Baseline15_ShiftedProjRatQ

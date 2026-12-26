@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use ConstellationCore or its Pure-Init Lean 4.37.0 proof canon, single-file amalgamation, or binder-modulo proof hypergraph, please cite this work."
 title: "ConstellationCore: Pure-Init Lean 4.37.0 14-Pillar Shared Proof Canon, FinSum, ByteSec, AbstractEqSat, MemLayout, Consensus, WireJson, PairwiseWitness, BugCert, RatInterval, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
-version: "1.9.0"
+version: "2.0.0"
 date-released: "2026-12-25"
 doi: "10.5281/zenodo.25448872"
 type: software
@@ -18,7 +18,7 @@ repository-code: "https://github.com/inSeas0n/constellation-core"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25448872"
-    description: "Zenodo concept DOI representing all versions (v1.9.0 pre-mint local seal)"
+    description: "Zenodo concept DOI representing all versions (v2.0.0 pre-mint local seal)"
   - type: doi
     value: "10.5281/zenodo.25642332"
     description: "Zenodo prior v1.8.0 version archive"
@@ -39,30 +39,32 @@ identifiers:
     description: "Zenodo prior v1.1.0 version archive"
 license: MIT
 abstract: >-
-  ConstellationCore v1.9.0 is a 14-pillar Pure-Init Lean 4.37.0 shared proof canon (RatQ
+  ConstellationCore v2.0.0 is a 14-pillar Pure-Init Lean 4.37.0 shared proof canon (RatQ
   [incl. ofIntDen, mkQ, mkNorm, reduce/half/clip, divPos order iff, constructive zero-axiom
   isqrtNat, SublinearGrowth hConst/hSqrtInt/hLog2Int, le_of_lt, minQ/maxQ, equiv/ring-hom
-  add_zero_eqv/add_assoc_eqv/add_eqv_congr/le_congr/mul_assoc_eqv/mul_add_eqv,
-  eValue_convex_avg_le & cbf_discrete_margin_preserve], LinAlg, FinSum [zero-choice finSum,
-  sumRange, listSum, exhaustive listLe & pointwise/scaled/cardinality bounds], CertComb
-  [incl. checkAllZip], Protocol, CryptoPrim [incl. padSha256 & 64-byte alignment], ByteSec,
-  AbstractEqSat [arXiv:2612.00698], MemLayout, Consensus, WireJson [BE16/32/64 codecs,
-  lower-hex, sha256Hex NIST bridge, boolJson/natListJson/jRow, plus scoped WireJson.Golden
+  add_zero_eqv/add_assoc_eqv/add_eqv_congr/le_congr/le_of_eqv_left/le_of_eqv_right/
+  mul_assoc_eqv/mul_add_eqv/mul_eqv_mul/mul_pos/sq_nonneg, eValue_convex_avg_le &
+  cbf_discrete_margin_preserve], LinAlg, FinSum [zero-choice finSum, sumRange, listSum,
+  exhaustive listLe & pointwise/scaled/cardinality bounds], CertComb [incl. checkAllZip],
+  Protocol, CryptoPrim [incl. padSha256 & 64-byte alignment], ByteSec, AbstractEqSat
+  [arXiv:2612.00698], MemLayout, Consensus, WireJson [BE16/32/64 codecs, lower-hex,
+  sha256Hex NIST bridge, boolJson/natListJson/jRow, plus scoped WireJson.Golden
   GoldenVector/mkRow/jsonIntList/renderJson/renderGoldenVectorsJson/renderRowChars/
-  checkJsonSafeBytes], PairwiseWitness [checkAllNatPairs, checkOneNatPair_sound,
-  witness_count_of_check, witness_all_nonzero_of_check, checkAllValid_mono,
-  witness_valid_all, witness_pairs_nat_ok, witness_cert_valid_and_pairs_lift, shifted-Nat
-  inner-product bounds], BugCert [disproof, buggy_not_safe, nonvacuous,
-  ClauseResult/SlotSummary, symmetric TransSys observers, ParityRow combinators], and
-  RatInterval [exact outward QInterval enclosures, add/neg/sub/widenPad/hull soundness &
-  decidable containment]; 420 audited public theorems, 102 Challenge theorems) with zero
-  Mathlib and zero Classical.choice (axioms strictly subset of {propext}; 0 Quot.sound;
-  0 sorryAx), paired with a deterministic zero-network 14-module single-file amalgamation
-  (dist/ConstellationCoreSingle.lean), 81 bit-exact differential golden vectors, 14
-  ReplayBench proofs achieving 88.37% LOC reduction, 30 failing kernel negative controls,
-  an allowlisted 96-repo binder-modulo proof hypergraph miner (197,122 declarations, 1,081
-  equivalence classes, 761 canon mappings), and a deterministic out-of-repo SQLite + FTS5
-  proof graph. Independent Researcher, Madison, WI (company: null). Affiliation Disclaimer:
+  jsonEscape/jsonEscapeChars/buildGoldenJson/buildGoldenRowsChars/checkJsonSafeBytes],
+  PairwiseWitness [checkAllNatPairs, checkOneNatPair_sound, witness_count_of_check,
+  witness_all_nonzero_of_check, checkAllValid_mono, witness_valid_all, witness_pairs_nat_ok,
+  witness_cert_valid_and_pairs_lift, ShiftedProj/mkVec/shiftedProjDot/checkShiftedProjBound/
+  checkAllShiftedProjPairs & shifted-Nat inner-product bounds], BugCert [disproof,
+  buggy_not_safe, nonvacuous, ClauseResult/SlotSummary, symmetric TransSys observers,
+  ParityRow combinators], and RatInterval [exact outward QInterval enclosures,
+  add/neg/sub/widenPad/hull soundness & decidable containment]; 438 audited public theorems,
+  108 Challenge theorems) with zero Mathlib and zero Classical.choice (axioms strictly subset
+  of {propext}; 0 Quot.sound; 0 sorryAx), paired with a deterministic zero-network 14-module
+  single-file amalgamation (dist/ConstellationCoreSingle.lean), 87 bit-exact differential
+  golden vectors, 15 ReplayBench proofs achieving 88.16% LOC reduction, 33 failing kernel
+  negative controls, an allowlisted 96-repo binder-modulo proof hypergraph miner (197,225
+  declarations, 1,081 equivalence classes, 763 canon mappings), and a deterministic out-of-repo
+  SQLite + FTS5 proof graph. Independent Researcher, Madison, WI (company: null). Affiliation Disclaimer:
   This work is independent research by Jordan D. Endres and is not affiliated with, endorsed
   by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc.,
   or Springer Nature / Nature Portfolio. Preprints are self-published independent technical

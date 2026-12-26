@@ -7,11 +7,13 @@ import ConstellationCore
 convention (Pure `Init`-only Lean 4.37.0, `0` Mathlib, `0` external libraries):
 - Definitional `example`s verify by `rfl` how every core structure and operator unfolds into
   primitive Lean `Init` types (`Nat`, `Int`, `Bool`, `Fin`, `List`, `UInt32`, `UInt64`).
-- 102 curated flagship theorems (spanning `RatQ`, `LinAlg`, `FinSum`, `CertComb`, `Protocol`,
+- 108 curated flagship theorems (spanning `RatQ`, `LinAlg`, `FinSum`, `CertComb`, `Protocol`,
   `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`, `WireJson`,
   `PairwiseWitness`, `BugCert`, `RatInterval`, including `v1.8.0` constructive `isqrtNat`,
-  `reduce`, `clip`, sublinear envelopes, `E8` motif bridges, and `v1.9.0` `RatQ` ring-hom/
-  e-value/CBF, Pillar 14 `FinSum`, scoped `WireJson.Golden`, and `CryptoPrim.padSha256`) are
+  `reduce`, `clip`, sublinear envelopes, `E8` motif bridges, `v1.9.0` `RatQ` ring-hom/
+  e-value/CBF, Pillar 14 `FinSum`, scoped `WireJson.Golden`, `CryptoPrim.padSha256`, and
+  `v2.0.0` `PairwiseWitness.ShiftedProj`/`mkVec`, `RatQ` `mul_eqv_mul`/`le_of_eqv_left`/`mul_pos`,
+  and `WireJson.Golden.buildGoldenRowsChars_noRawCrLf`) are
   restated as anonymous `example`s with full un-abbreviated types.
 - Every `#guard_msgs` block pins the exact live axiom footprint strictly within
   `{propext}` (subset of `{propext, Quot.sound}`; ZERO `Classical.choice`, ZERO `sorryAx`,
@@ -131,6 +133,23 @@ example (n : Nat) : RatQ.isqrtNat n = RatQ.isqrtAux n n := rfl
 example (a b : RatQ) : RatQ.equiv a b = RatQ.eqv a b := rfl
 example (n : Nat) (f : Fin n → Int) : FinSum.finSum n f = LinAlg.sumFin f := rfl
 example (xs : List Int) : FinSum.listSum xs = LinAlg.sumInt xs := rfl
+example (s : Nat) (cs : List Nat) : PairwiseWitness.mkVec s cs = ⟨s, cs⟩ := rfl
+example (p q : PairwiseWitness.ShiftedProj) :
+    PairwiseWitness.shiftedProjDot p q =
+      PairwiseWitness.dotShiftedInt (p.shift : Int) (q.shift : Int) p.coords q.coords := rfl
+example (bound : Int) (p q : PairwiseWitness.ShiftedProj) :
+    PairwiseWitness.checkShiftedProjBound bound p q =
+      (decide (p.shift = q.shift) &&
+        decide (p.coords.length = q.coords.length) &&
+        decide (PairwiseWitness.shiftedProjDot p q ≤ bound)) := rfl
+example (bound : Int) (ps : List PairwiseWitness.ShiftedProj) :
+    PairwiseWitness.checkAllShiftedProjPairs bound ps =
+      PairwiseWitness.checkAllNatPairs (PairwiseWitness.checkShiftedProjBound bound) ps := rfl
+example (cs : List Char) : WireJson.Golden.jsonEscapeChars cs = WireJson.escapeJsonChars cs := rfl
+example : WireJson.Golden.buildGoldenRowsChars [] = ['[', ']'] := rfl
+example (i l p : List Char) (e : Bool) :
+    WireJson.Golden.buildGoldenRowsChars [(i, l, e, p)] =
+      ['['] ++ WireJson.Golden.renderRowChars i l e p ++ [']'] := rfl
 example (id label payload : String) (expected : Bool) :
     WireJson.Golden.mkRow id label expected payload = ⟨id, label, expected, payload⟩ := rfl
 example (msg : List Nat) : CryptoPrim.padSha256 msg = CryptoPrim.sha256Pad msg := rfl
@@ -1036,5 +1055,60 @@ example (msg : List Nat) : (CryptoPrim.padSha256 msg).length % 64 = 0 :=
 /-- info: 'ConstellationCore.CryptoPrim.padSha256_len_mod_64' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ConstellationCore.CryptoPrim.padSha256_len_mod_64
+
+/-! ## `v2.0.0` Cross-Repo `ShiftedProj`, `RatQ` Congruence/Positivity & `WireJson.Golden` Flagship Bridges (6 Flagship Theorems) -/
+
+example {a b c d : RatQ} (hab : RatQ.eqv a b) (hcd : RatQ.eqv c d) :
+    RatQ.eqv (RatQ.mul a c) (RatQ.mul b d) :=
+  RatQ.mul_eqv_mul hab hcd
+
+example {a b c : RatQ} (hab : RatQ.eqv a b) (hac : RatQ.le a c) :
+    RatQ.le b c :=
+  RatQ.le_of_eqv_left hab hac
+
+example {a b : RatQ} (ha : RatQ.lt RatQ.zero a) (hb : RatQ.lt RatQ.zero b) :
+    RatQ.lt RatQ.zero (RatQ.mul a b) :=
+  RatQ.mul_pos ha hb
+
+example (p : PairwiseWitness.ShiftedProj) :
+    (0 : Int) ≤ PairwiseWitness.shiftedProjDot p p :=
+  PairwiseWitness.shiftedProjDot_self_nonneg p
+
+example (bound : Int) (ps : List PairwiseWitness.ShiftedProj)
+    (h : PairwiseWitness.checkAllShiftedProjPairs bound ps = true) :
+    ∀ (i j : Nat) (hi : i < ps.length) (hj : j < ps.length),
+      i < j → ps[i].shift = ps[j].shift ∧
+        ps[i].coords.length = ps[j].coords.length ∧
+        PairwiseWitness.shiftedProjDot ps[i] ps[j] ≤ bound :=
+  PairwiseWitness.checkAllShiftedProjPairs_sound bound ps h
+
+example (rows : List (List Char × List Char × Bool × List Char))
+    (h : ∀ r, r ∈ rows → WireJson.noRawCrLfChars r.2.2.2 = true) :
+    WireJson.noRawCrLfChars (WireJson.Golden.buildGoldenRowsChars rows) = true :=
+  WireJson.Golden.buildGoldenRowsChars_noRawCrLf rows h
+
+/-- info: 'ConstellationCore.RatQ.mul_eqv_mul' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.mul_eqv_mul
+
+/-- info: 'ConstellationCore.RatQ.le_of_eqv_left' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.le_of_eqv_left
+
+/-- info: 'ConstellationCore.RatQ.mul_pos' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.mul_pos
+
+/-- info: 'ConstellationCore.PairwiseWitness.shiftedProjDot_self_nonneg' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PairwiseWitness.shiftedProjDot_self_nonneg
+
+/-- info: 'ConstellationCore.PairwiseWitness.checkAllShiftedProjPairs_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PairwiseWitness.checkAllShiftedProjPairs_sound
+
+/-- info: 'ConstellationCore.WireJson.Golden.buildGoldenRowsChars_noRawCrLf' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WireJson.Golden.buildGoldenRowsChars_noRawCrLf
 
 end ConstellationCore.Challenge

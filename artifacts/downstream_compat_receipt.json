@@ -1,29 +1,25 @@
 {
   "schema": "constellation_core.downstream_compat.v1",
-  "version": "1.9.0",
-  "single_file_sha256": "9b57124608f46be2f360ac83cadcaab0e515cf2583e1e3532508c29244c13db1",
+  "version": "2.0.0",
+  "single_file_sha256": "70b26e3c3f774b0b06b71ea53a3c6af8cd9599fa52db77fc4a46f228d2df3044",
+  "single_file_bytes": 318445,
+  "isolated_tempdir": true,
   "all_passed": true,
-  "consumers": [
+  "repos": [
     {
       "repo": "undici-codecert",
-      "vendor_rel": "Vendor/ConstellationCoreSingle.lean",
-      "returncode": 0,
-      "elapsed_sec": 21.05,
-      "ok": true
+      "passed": true,
+      "returncode": 0
     },
     {
       "repo": "hazardcert-frontier",
-      "vendor_rel": "Vendor/ConstellationCoreSingle.lean",
-      "returncode": 0,
-      "elapsed_sec": 31.86,
-      "ok": true
+      "passed": true,
+      "returncode": 0
     },
     {
       "repo": "openssh-codecert",
-      "vendor_rel": "Vendor/ConstellationCoreSingle.lean",
-      "returncode": 0,
-      "elapsed_sec": 17.91,
-      "ok": true
+      "passed": true,
+      "returncode": 0
     }
   ]
 }

@@ -1024,6 +1024,33 @@ theorem cbf_discrete_margin_preserve {hNext hCurr gamma : RatQ}
     (hstep : le (mul gamma hCurr) hNext) : le zero hNext :=
   le_trans (mul_nonneg hgamma hCurrNn) hstep
 
+/-! ### 8. Cross-Repo `v2.0.0` Multiplicative Congruence, Order Congruence & Positivity Bridges -/
+
+/-- Canonical multiplicative congruence alias matching cross-repo `mul_eqv_mul` motifs. -/
+theorem mul_eqv_mul {a b c d : RatQ} (hab : eqv a b) (hcd : eqv c d) :
+    eqv (mul a c) (mul b d) :=
+  mul_eqv_congr hab hcd
+
+/-- Left order transport across rational equivalence matching cross-repo `le_of_eqv_left` motifs. -/
+theorem le_of_eqv_left {a b c : RatQ} (hab : eqv a b) (hac : le a c) : le b c :=
+  le_congr hab (eqv_refl c) hac
+
+/-- Right order transport across rational equivalence matching cross-repo `le_of_eqv_right` motifs. -/
+theorem le_of_eqv_right {a b c : RatQ} (hbc : eqv b c) (hab : le a b) : le a c :=
+  le_congr (eqv_refl a) hbc hab
+
+/-- Strict positivity of rational products matching cross-repo `mul_pos` motifs. -/
+theorem mul_pos {a b : RatQ} (ha : lt zero a) (hb : lt zero b) : lt zero (mul a b) := by
+  have ha' : (0 : Int) < a.num := pos_num_of_zero_lt ha
+  have hb' : (0 : Int) < b.num := pos_num_of_zero_lt hb
+  show (0 : Int) * ((a.den * b.den : Nat) : Int) < (a.num * b.num) * ((1 : Nat) : Int)
+  rw [Int.zero_mul, Int.natCast_one, Int.mul_one]
+  exact int_mul_pos ha' hb'
+
+/-- Canonical square-nonnegativity alias matching cross-repo `sq_nonneg` motifs. -/
+theorem sq_nonneg (a : RatQ) : le zero (sq a) :=
+  ratq_sq_nonneg a
+
 end RatQ
 
 end ConstellationCore

@@ -2,7 +2,7 @@
   ConstellationCore.WireJson — Pillar 10: Canonical Big-Endian Wire Codecs,
   Lowercase Hex Encoders & Deterministic Escape-Safe Golden-Vector JSON Emitters.
   Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero Quot.sound, zero sorryAx).
-  Axiom ceiling: strictly <= {propext} (34 [], 12 [propext] across all 46 public theorems; 0 Quot.sound).
+  Axiom ceiling: strictly <= {propext} (39 [], 12 [propext] across all 51 public theorems; 0 Quot.sound).
 -/
 import ConstellationCore.CertComb
 import ConstellationCore.CryptoPrim
@@ -691,6 +691,78 @@ theorem checkJsonSafeBytes_sound {bs : List Nat} (h : checkJsonSafeBytes bs = tr
         of_decide_eq_true h3.2, of_decide_eq_true h2.2⟩
     | tail _ hmem =>
       exact ih h1.2 b hmem
+
+/-! ### 6. Cross-Repo `v2.0.0` `jsonEscape`, `buildGoldenJson` & Character-Level Array Bridges -/
+
+/-- IO/emitter-only JSON string content escaper matching cross-repo `jsonEscape`
+    (calls `String.toList`/`String.ofList`; for zero-axiom `[]` proofs use `jsonEscapeChars`). -/
+def jsonEscape (s : String) : String :=
+  String.ofList (escapeJsonChars s.toList)
+
+/-- Zero-axiom character-level JSON escaper matching `jsonEscape` byte-for-byte. -/
+def jsonEscapeChars (cs : List Char) : List Char :=
+  escapeJsonChars cs
+
+/-- IO/emitter-only multi-row golden-vector JSON array builder matching cross-repo `buildGoldenJson`. -/
+def buildGoldenJson (rows : List GoldenVector) : String :=
+  renderGoldenVectorsJson rows
+
+private def joinRowChars : List (List Char) → List Char
+  | [] => []
+  | r :: [] => r
+  | r :: r2 :: rs => r ++ [',', ' '] ++ joinRowChars (r2 :: rs)
+
+private def renderRowsList : List (List Char × List Char × Bool × List Char) → List (List Char)
+  | [] => []
+  | r :: rs => renderRowChars r.1 r.2.1 r.2.2.1 r.2.2.2 :: renderRowsList rs
+
+/-- Zero-axiom single-line LF-free JSON-equivalent character-level counterpart to multi-line `buildGoldenJson`. -/
+def buildGoldenRowsChars (rows : List (List Char × List Char × Bool × List Char)) : List Char :=
+  ['['] ++ joinRowChars (renderRowsList rows) ++ [']']
+
+theorem jsonEscapeChars_eq_escapeJsonChars (cs : List Char) :
+    jsonEscapeChars cs = escapeJsonChars cs := rfl
+
+theorem jsonEscapeChars_nil : jsonEscapeChars [] = [] := rfl
+
+theorem jsonEscapeChars_noRawCrLf (cs : List Char) :
+    noRawCrLfChars (jsonEscapeChars cs) = true :=
+  escapeJsonChars_noRawCrLf cs
+
+theorem buildGoldenRowsChars_nil : buildGoldenRowsChars [] = ['[', ']'] := rfl
+
+private theorem joinRowChars_noRawCrLf :
+    ∀ rs : List (List Char), (∀ r, r ∈ rs → noRawCrLfChars r = true) →
+      noRawCrLfChars (joinRowChars rs) = true
+  | [], _ => rfl
+  | r :: [], hr => hr r (List.Mem.head [])
+  | r :: r2 :: rs, hr => by
+    show noRawCrLfChars (r ++ [',', ' '] ++ joinRowChars (r2 :: rs)) = true
+    exact noRawCrLfChars_append _ _
+      (noRawCrLfChars_append _ _ (hr r (List.Mem.head _)) rfl)
+      (joinRowChars_noRawCrLf (r2 :: rs) (fun x hx => hr x (List.Mem.tail _ hx)))
+
+private theorem renderRowsList_noRawCrLf :
+    ∀ rows : List (List Char × List Char × Bool × List Char),
+      (∀ r, r ∈ rows → noRawCrLfChars r.2.2.2 = true) →
+      ∀ s, s ∈ renderRowsList rows → noRawCrLfChars s = true
+  | [], _, _, hs => by cases hs
+  | r :: rs, hr, s, hs => by
+    cases hs with
+    | head =>
+      exact renderRowChars_noRawCrLf r.1 r.2.1 r.2.2.1 r.2.2.2 (hr r (List.Mem.head _))
+    | tail _ hmem =>
+      exact renderRowsList_noRawCrLf rs (fun x hx => hr x (List.Mem.tail _ hx)) s hmem
+
+theorem buildGoldenRowsChars_noRawCrLf
+    (rows : List (List Char × List Char × Bool × List Char))
+    (h : ∀ r, r ∈ rows → noRawCrLfChars r.2.2.2 = true) :
+    noRawCrLfChars (buildGoldenRowsChars rows) = true := by
+  unfold buildGoldenRowsChars
+  exact noRawCrLfChars_append _ _
+    (noRawCrLfChars_append _ _ rfl
+      (joinRowChars_noRawCrLf _ (renderRowsList_noRawCrLf rows h)))
+    rfl
 
 end Golden
 

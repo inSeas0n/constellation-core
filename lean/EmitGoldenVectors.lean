@@ -627,6 +627,50 @@ private def buildPayload : String :=
     mkFinSumV19Case "singleton_large_120byte_msg" [42] (-3)
       (mkQ 7 8) (mkQ (-2) 3) (mkQ 4 3) "gv-06" "single_120b" true [32, 126, 45] (List.replicate 120 0x7a)
   ]
+  let mkShiftedV20Case (name : String) (shift : Nat) (vecs : List (List Nat)) (bound : Int)
+      (a b : RatQ) (rawEsc : String) : String :=
+    let projs := vecs.map (PairwiseWitness.mkVec shift)
+    let p0 := projs.getD 0 (PairwiseWitness.mkVec shift [])
+    let p1 := projs.getD 1 p0
+    let rows := [
+      WireJson.Golden.mkRow name "v2_proj" (PairwiseWitness.checkAllShiftedProjPairs bound projs)
+        (WireJson.Golden.jsonIntList [PairwiseWitness.shiftedProjDot p0 p1])
+    ]
+    let pDiffShift := PairwiseWitness.mkVec (shift + 1) p0.coords
+    let pDiffLen := PairwiseWitness.mkVec shift (p0.coords ++ [shift])
+    let rowsChars := WireJson.Golden.buildGoldenRowsChars
+      [(name.toList, "v2_proj".toList, PairwiseWitness.checkAllShiftedProjPairs bound projs,
+        (WireJson.Golden.jsonIntList [PairwiseWitness.shiftedProjDot p0 p1]).toList)]
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"shift\": " ++ toString shift ++ ",\n" ++
+    "      \"vecs\": [" ++ String.intercalate ", " (vecs.map jsonNatList) ++ "],\n" ++
+    "      \"bound\": " ++ toString bound ++ ",\n" ++
+    "      \"dot_01\": " ++ toString (PairwiseWitness.shiftedProjDot p0 p1) ++ ",\n" ++
+    "      \"dot_10\": " ++ toString (PairwiseWitness.shiftedProjDot p1 p0) ++ ",\n" ++
+    "      \"dot_00\": " ++ toString (PairwiseWitness.shiftedProjDot p0 p0) ++ ",\n" ++
+    "      \"check_bound_01\": " ++ jsonBool (PairwiseWitness.checkShiftedProjBound bound p0 p1) ++ ",\n" ++
+    "      \"check_all_pairs\": " ++ jsonBool (PairwiseWitness.checkAllShiftedProjPairs bound projs) ++ ",\n" ++
+    "      \"check_shift_mismatch_reject\": " ++ jsonBool (PairwiseWitness.checkShiftedProjBound bound p0 pDiffShift) ++ ",\n" ++
+    "      \"check_len_mismatch_reject\": " ++ jsonBool (PairwiseWitness.checkShiftedProjBound bound p0 pDiffLen) ++ ",\n" ++
+    "      \"a\": " ++ jsonRat a ++ ",\n" ++
+    "      \"b\": " ++ jsonRat b ++ ",\n" ++
+    "      \"mul_ab\": " ++ jsonRat (RatQ.mul a b) ++ ",\n" ++
+    "      \"sq_a\": " ++ jsonRat (RatQ.sq a) ++ ",\n" ++
+    "      \"mul_pos_ok\": " ++ jsonBool (decide (RatQ.lt RatQ.zero (RatQ.mul a b))) ++ ",\n" ++
+    "      \"raw_escape_input\": " ++ WireJson.jStr rawEsc ++ ",\n" ++
+    "      \"json_escape_out\": " ++ WireJson.jStr (WireJson.Golden.jsonEscape rawEsc) ++ ",\n" ++
+    "      \"built_golden_json\": " ++ WireJson.jStr (WireJson.Golden.buildGoldenJson rows) ++ ",\n" ++
+    "      \"built_golden_rows_chars\": " ++ WireJson.jStr (String.ofList rowsChars) ++ "\n" ++
+    "    }"
+  let shiftedV20Cases := String.intercalate ",\n" [
+    mkShiftedV20Case "v20_accept_orthogonal_pair" 5 [[6, 4], [7, 7], [5, 5]] 4 (mkQ 3 4) (mkQ 2 5) "ok_plain",
+    mkShiftedV20Case "v20_reject_bound_exceeded" 5 [[6, 4], [7, 3]] 3 (mkQ 2 3) (mkQ 5 7) "line1\nline2",
+    mkShiftedV20Case "v20_negative_operand_mul" 10 [[12, 8, 10], [9, 13, 10]] 0 (mkQ (-3) 5) (mkQ 4 7) "a\"b\\c",
+    mkShiftedV20Case "v20_zero_shift_positive_quad" 0 [[3, 4], [1, 2], [2, 1]] 12 (mkQ 5 6) (mkQ 7 8) "tab\tcr\r",
+    mkShiftedV20Case "v20_three_way_tight_bound" 4 [[5, 3, 4], [3, 5, 4], [4, 4, 5]] 0 (mkQ 1 9) (mkQ 9 1) "",
+    mkShiftedV20Case "v20_neg_times_neg_pos" 2 [[4, 0], [0, 4]] (-4) (mkQ (-2) 3) (mkQ (-3) 4) "quote\"end"
+  ]
   "{\n" ++
   "  \"schema\": \"constellation_core.golden_vectors.v1\",\n" ++
   "  \"lean_toolchain\": \"leanprover/lean4:v4.37.0\",\n" ++
@@ -658,7 +702,8 @@ private def buildPayload : String :=
   "  \"bugcert_cases\": [\n" ++ bugcertCases ++ "\n  ],\n" ++
   "  \"ratinterval_cases\": [\n" ++ ratIntervalCases ++ "\n  ],\n" ++
   "  \"ratq_v18_cases\": [\n" ++ ratV18Cases ++ "\n  ],\n" ++
-  "  \"finsum_v19_cases\": [\n" ++ finsumV19Cases ++ "\n  ]\n" ++
+  "  \"finsum_v19_cases\": [\n" ++ finsumV19Cases ++ "\n  ],\n" ++
+  "  \"shifted_v20_cases\": [\n" ++ shiftedV20Cases ++ "\n  ]\n" ++
   "}\n"
 
 def main : IO Unit := do

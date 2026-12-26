@@ -43,7 +43,7 @@ import duckdb
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-CONSTELLATION_CORE_VERSION = "1.9.0"
+CONSTELLATION_CORE_VERSION = "2.0.0"
 DEFAULT_MIN_SHIPPED_REPOS = 62
 FTS5_LATENCY_GATE_MS = 5.0
 REPO_ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -158,6 +158,10 @@ CANON_PILLAR_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
             "mul_add_eqv",
             "add_mul_eqv",
             "mul_eqv_congr",
+            "mul_eqv_mul",
+            "le_of_eqv_left",
+            "le_of_eqv_right",
+            "mul_pos",
             "half_le_half",
             "half_add_self_eqv",
             "evalue_convex_avg",
@@ -242,6 +246,10 @@ CANON_PILLAR_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
             "checkallvalid_mono",
             "witness_valid_all",
             "witness_cert_valid_and_pairs",
+            "shiftedproj",
+            "checkshiftedprojbound",
+            "checkallshiftedprojpairs",
+            "mkvec",
         ),
     ),
     (
@@ -399,6 +407,9 @@ CANON_PILLAR_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
             "renderjson",
             "renderrowchars",
             "checkjsonsafebytes",
+            "jsonescape",
+            "jsonescapechars",
+            "buildgoldenrowschars",
         ),
     ),
     (
@@ -1090,7 +1101,7 @@ def propagate_taint(
 
 
 def classify_canon_pillar(short_name: str, canon_sig: str) -> str | None:
-    """Assign a clean cross-repo declaration class to one of the 13 ConstellationCore pillars.
+    """Assign a clean cross-repo declaration class to one of the 14 ConstellationCore pillars.
 
     Uses longest-matching-needle resolution (breaking ties by CANON_PILLAR_RULES order)
     so specific needles (e.g., `sha256hex`, `digest256tohex`, `rendergoldenvectorsjson`,

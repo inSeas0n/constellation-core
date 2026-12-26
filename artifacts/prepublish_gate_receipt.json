@@ -26,8 +26,8 @@
       "detail": "non-empty review report present with no unresolved blockers",
       "metrics": {
         "path": "artifacts/deep_review_report.md",
-        "bytes": 5458,
-        "sha256": "f1d3746559069010c7410b0ee1136278c3f012841a7862fb96cc6f95378af5e5"
+        "bytes": 5498,
+        "sha256": "b2a138b650e27fea2a5370cccc678f26fdc992b215534f0ac2a10e29b7d24c44"
       }
     },
     {
@@ -44,7 +44,7 @@
       }
     }
   ],
-  "generated_utc": "2026-12-26T00:47:00Z",
+  "generated_utc": "2026-12-26T01:45:08Z",
   "gpu_vram_mib": 0,
   "read_only": true
 }
