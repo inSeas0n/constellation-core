@@ -7,7 +7,7 @@
   "dateModified": "2026-12-25",
   "description": "14-Pillar Pure-Init Lean 4.37.0 Shared Proof Canon (incl. RatQ ring-hom/equiv/mul_pos/sq_nonneg/isqrtNat, FinSum, WireJson.Golden, CryptoPrim.padSha256, ByteSec, AbstractEqSat, MemLayout, Consensus, PairwiseWitness ShiftedProj/mkVec, BugCert & RatInterval, 438 thms, 88.16% replay), Offline Amalgamation, Out-of-Repo SQLite FTS5 Proof Graph & 96-Repo Binder-Modulo Proof Hypergraph (0 Mathlib, 0 Classical.choice, 5/5 Palomar kernels).",
   "codeRepository": "https://github.com/inSeas0n/constellation-core",
-  "identifier": "https://doi.org/10.5281/zenodo.25448872",
+  "identifier": "https://doi.org/10.5281/zenodo.25647524",
   "url": "https://jordanendres.com",
   "license": "https://spdx.org/licenses/MIT",
   "programmingLanguage": [

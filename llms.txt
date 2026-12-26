@@ -1,5 +1,5 @@
 # ConstellationCore v2.0.0 — 96-Repo 14-Pillar Pure-Init Lean 4.37.0 Shared Proof Canon
-> Zero-Mathlib, zero-Classical.choice Lean 4.37.0 library (14 pillars incl. RatQ ring-hom/equiv/mul_pos/sq_nonneg/isqrtNat, FinSum, WireJson.Golden, CryptoPrim.padSha256, PairwiseWitness ShiftedProj/mkVec, BugCert & RatInterval), 14-module amalgamation, SQLite FTS5 graph & hypergraph (arXiv:2611.29603). Concept DOI: 10.5281/zenodo.25448872 (v2.0.0 pre-mint; prior v1.8.0: 25642332; v1.7.0: 25640207).
+> Zero-Mathlib, zero-Classical.choice Lean 4.37.0 library (14 pillars incl. RatQ ring-hom/equiv/mul_pos/sq_nonneg/isqrtNat, FinSum, WireJson.Golden, CryptoPrim.padSha256, PairwiseWitness ShiftedProj/mkVec, BugCert & RatInterval), 14-module amalgamation, SQLite FTS5 graph & hypergraph (arXiv:2611.29603). Concept DOI: 10.5281/zenodo.25448872 (v2.0.0: 25647524).
 > Author: Jordan D. Endres (Independent Researcher, ORCID 0009-0007-1081-324X, https://jordanendres.com). AI assistance: Gemini 4 Neon xHigh. Independent research; not affiliated with Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.
 
 ## Verified Metrics
