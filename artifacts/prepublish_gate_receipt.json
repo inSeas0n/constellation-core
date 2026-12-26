@@ -14,7 +14,7 @@
       "status": "PASS",
       "detail": "0 unresolved or fabricated references",
       "metrics": {
-        "path": "artifacts/citation_audit_summary.json",
+        "path": "artifacts\\citation_audit_summary.json",
         "unresolved_or_fabricated_refs": 0
       }
     },
@@ -25,9 +25,9 @@
       "status": "PASS",
       "detail": "non-empty review report present with no unresolved blockers",
       "metrics": {
-        "path": "artifacts/deep_review_report.md",
-        "bytes": 5498,
-        "sha256": "b2a138b650e27fea2a5370cccc678f26fdc992b215534f0ac2a10e29b7d24c44"
+        "path": "artifacts\\deep_review_report.md",
+        "bytes": 6549,
+        "sha256": "711039264f4e5e131fb0f23a0a9ae73c8eb8861483a8981c4e4d2295207b2b35"
       }
     },
     {
@@ -37,14 +37,14 @@
       "status": "PASS",
       "detail": "trust-audit receipt passed",
       "metrics": {
-        "path": "artifacts/rc_trust_boundary_receipt.json",
+        "path": "artifacts\\rc_trust_boundary_receipt.json",
         "schema": "connectome.trust_audit.boundary.v1",
         "verdict": "PASS_BOUNDARY_WITHIN_BUDGET",
         "beta_audit": 0.0
       }
     }
   ],
-  "generated_utc": "2026-12-26T01:45:08Z",
+  "generated_utc": "2026-12-26T06:30:42Z",
   "gpu_vram_mib": 0,
   "read_only": true
 }

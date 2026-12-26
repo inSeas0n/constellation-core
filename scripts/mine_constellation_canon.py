@@ -43,7 +43,7 @@ import duckdb
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-CONSTELLATION_CORE_VERSION = "2.0.0"
+CONSTELLATION_CORE_VERSION = "2.1.0"
 DEFAULT_MIN_SHIPPED_REPOS = 62
 FTS5_LATENCY_GATE_MS = 5.0
 REPO_ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -431,6 +431,10 @@ CANON_PILLAR_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
             "nullbyte",
             "authority",
             "redirect",
+            "asciilower",
+            "isasciiupper",
+            "asciibyteeq",
+            "asciibyteseq",
         ),
     ),
     (
@@ -489,6 +493,57 @@ CANON_PILLAR_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
             "keyinrange",
             "rangesubsumes",
             "range_empty",
+        ),
+    ),
+    (
+        "ConstellationCore.CapFlow",
+        (
+            "taintjoin",
+            "taintle",
+            "readerinter",
+            "readersubset",
+            "capjoin",
+            "caple",
+            "modecap",
+            "branchpc",
+            "catchpc",
+            "policyallows",
+            "filtertrustedevents",
+            "strictpctraceinv",
+            "maskofnat",
+        ),
+    ),
+    (
+        "ConstellationCore.PinnedRegistry",
+        (
+            "entryhygieneok",
+            "checkentrypin",
+            "entriesdisjointkey",
+            "registrynoshadowing",
+            "registryallpinned",
+            "registryvalid",
+            "lookupscoped",
+            "dispatchpinned",
+            "digesteq_iff",
+        ),
+    ),
+    (
+        "ConstellationCore.GaloisControl",
+        (
+            "galoisalpha",
+            "galoisgamma",
+            "galoisclosure",
+            "galois_adjunction",
+            "coveredsurface",
+            "residualsurface",
+            "surface_partition",
+            "ratlistprod",
+            "eprocessvalue",
+            "checkvillethreshold",
+            "ville_threshold",
+            "ppvden",
+            "ppvnum",
+            "masklebool",
         ),
     ),
 )
@@ -1101,7 +1156,7 @@ def propagate_taint(
 
 
 def classify_canon_pillar(short_name: str, canon_sig: str) -> str | None:
-    """Assign a clean cross-repo declaration class to one of the 14 ConstellationCore pillars.
+    """Assign a clean cross-repo declaration class to one of the 17 ConstellationCore pillars.
 
     Uses longest-matching-needle resolution (breaking ties by CANON_PILLAR_RULES order)
     so specific needles (e.g., `sha256hex`, `digest256tohex`, `rendergoldenvectorsjson`,
@@ -1676,7 +1731,7 @@ configs:
 
 # Constellation Proof Hypergraph (`ConstellationCore` v{CONSTELLATION_CORE_VERSION} · `{admitted_n}` Repos)
 
-Binder-modulo alpha-normalized Lean 4 proof hypergraph (`arXiv:2611.29603`) and `babble`-MDL 14-pillar shared-proof canon catalog (`RatQ`, `RatInterval`, `LinAlg`, `FinSum`, `CertComb`, `Protocol`, `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`, `WireJson`, `PairwiseWitness`, `BugCert`) mined strictly from the **{admitted_n} publicly archived `SHIPPED_ZENODO` repositories** (`{summary['lean_repos_scanned']}` Lean-bearing repositories, `{summary['lean_files_scanned']}` clean `.lean` files, `{summary['total_declarations']:,}` declarations, `{summary['clean_declarations']:,}` Pure-Init clean declarations, `{summary['shared_equivalence_classes']}` cross-repo equivalence classes with `m >= 2`).
+Binder-modulo alpha-normalized Lean 4 proof hypergraph (`arXiv:2611.29603`) and `babble`-MDL {summary['pillar_count']}-pillar shared-proof canon catalog (`RatQ`, `RatInterval`, `LinAlg`, `FinSum`, `CertComb`, `Protocol`, `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`, `WireJson`, `PairwiseWitness`, `BugCert`, `CapFlow`, `PinnedRegistry`, `GaloisControl`) mined strictly from the **{admitted_n} publicly archived `SHIPPED_ZENODO` repositories** (`{summary['lean_repos_scanned']}` Lean-bearing repositories, `{summary['lean_files_scanned']}` clean `.lean` files, `{summary['total_declarations']:,}` declarations, `{summary['clean_declarations']:,}` Pure-Init clean declarations, `{summary['shared_equivalence_classes']}` cross-repo equivalence classes with `m >= 2`).
 
 - **Interactive Browser Explorer (Zero-GPU Space):** [huggingface.co/spaces/jdendres93/constellation-lab](https://huggingface.co/spaces/jdendres93/constellation-lab)
 - **Companion HF Datasets:** [constellation-lean4-certificates](https://huggingface.co/datasets/jdendres93/constellation-lean4-certificates) · [real-code-bug-injection-bench](https://huggingface.co/datasets/jdendres93/real-code-bug-injection-bench) · [certified-geometric-packings (`CC0-1.0`)](https://huggingface.co/datasets/jdendres93/certified-geometric-packings)
@@ -1688,7 +1743,7 @@ Binder-modulo alpha-normalized Lean 4 proof hypergraph (`arXiv:2611.29603`) and 
 | `declarations` | `data/declarations.parquet` | {summary['parquet_rows']['declarations']} | Clean & taint-audited Lean 4 declarations with binder-modulo `canon_sig_hash` |
 | `equivalence_classes` | `data/equivalence_classes.parquet` | {summary['parquet_rows']['equivalence_classes']} | Cross-repo (`m >= 2`) binder-modulo equivalence classes ranked by `babble`-MDL |
 | `dependency_edges` | `data/dependency_edges.parquet` | {summary['parquet_rows']['dependency_edges']} | Intra-repo declaration symbol-reference dependency edges |
-| `canon_mappings` | `data/canon_mappings.parquet` | {summary['parquet_rows']['canon_mappings']} | Taint-free (`clean_taint_leaks == 0`) mappings into the 14 `ConstellationCore` pillars (incl. `FinSum`, `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`, `WireJson`, `PairwiseWitness`, `BugCert` & `RatInterval`) |
+| `canon_mappings` | `data/canon_mappings.parquet` | {summary['parquet_rows']['canon_mappings']} | Taint-free (`clean_taint_leaks == 0`) mappings into the {summary['pillar_count']} `ConstellationCore` pillars (incl. `FinSum`, `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`, `WireJson`, `PairwiseWitness`, `BugCert`, `RatInterval`, `CapFlow`, `PinnedRegistry` & `GaloisControl`) |
 
 ## Provenance & Integrity
 
@@ -1705,7 +1760,7 @@ Binder-modulo alpha-normalized Lean 4 proof hypergraph (`arXiv:2611.29603`) and 
 ```bibtex
 @misc{{endres2026constellationcore,
   author       = {{Endres, Jordan D.}},
-  title        = {{ConstellationCore: {admitted_n}-Repo 14-Pillar Pure-Init Lean 4.37.0 Shared Proof Canon, Offline Amalgamation and Binder-Modulo Proof Hypergraph}},
+  title        = {{ConstellationCore: {admitted_n}-Repo {summary['pillar_count']}-Pillar Pure-Init Lean 4.37.0 Shared Proof Canon, Offline Amalgamation and Binder-Modulo Proof Hypergraph}},
   year         = {{2026}},
   version      = {{{CONSTELLATION_CORE_VERSION}}},
   doi          = {{10.5281/zenodo.25448872}},
@@ -1845,7 +1900,7 @@ def run_miner(
             }
         )
 
-        # Export to canon_mappings ONLY when assigned to one of the 14 pillars and has clean members
+        # Export to canon_mappings ONLY when assigned to one of the 17 pillars and has clean members
         if pillar is not None and len(clean_members) > 0:
             clean_distinct_repos = sorted({d.repo for d in clean_members})
             if len(clean_distinct_repos) >= 2:

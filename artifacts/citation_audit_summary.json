@@ -3,16 +3,16 @@
   "manuscript": "README.md",
   "ok": true,
   "status": "PASS_ALL_CITATIONS_VERIFIED",
-  "total_references": 4,
-  "verified_references": 4,
-  "correct_count": 4,
+  "total_references": 6,
+  "verified_references": 6,
+  "correct_count": 6,
   "minor_inconsistency": 0,
   "major_inconsistency": 0,
   "fabricated_references": 0,
   "unresolved_count": 0,
   "skipped_count": 0,
   "matched_sources": {
-    "openalex_crossref": 3,
+    "openalex_crossref": 5,
     "web_search": 1
   },
   "fulltext_fact_check": {
@@ -57,6 +57,23 @@
       "status": "CORRECT",
       "matched_source": "openalex",
       "fulltext_source": "arxiv"
+    },
+    {
+      "ref_id": "ref-5",
+      "citation": "Debenedetti et al. (IEEE SaTML 2026; arXiv:2503.18813)",
+      "doi": "10.1109/satml68715.2026.00040",
+      "arxiv_id": "2503.18813",
+      "status": "CORRECT",
+      "matched_source": "crossref"
+    },
+    {
+      "ref_id": "ref-6",
+      "citation": "Hou, Zhao, Wang & Wang (ACM TOSEM 2026; arXiv:2503.23278)",
+      "doi": "10.1145/3796519",
+      "openalex_id": "W7129030749",
+      "arxiv_id": "2503.23278",
+      "status": "CORRECT",
+      "matched_source": "openalex"
     }
   ]
 }

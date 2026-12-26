@@ -52,7 +52,7 @@ def _py_path_safe(bs: list[int]) -> bool:
 
 
 def verify_payload(data: dict[str, Any]) -> dict[str, int]:
-    """Verify all 14 pillars + v1.8.0/v1.9.0/v2.0.0 bridges (87 vectors) in golden_vectors.json; raise ValueError on mismatch."""
+    """Verify all 17 pillars + v1.8.0–v2.1.0 bridges (103 vectors) in golden_vectors.json; raise ValueError on mismatch."""
     if data.get("schema") != "constellation_core.golden_vectors.v1":
         raise ValueError(f"Unexpected schema: {data.get('schema')!r}")
     if data.get("lean_toolchain") != "leanprover/lean4:v4.37.0":
@@ -737,6 +737,138 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         ):
             raise ValueError(f"V20_BUILDGOLDEN_MISMATCH[{name}]: {built!r} vs {built_chars!r}")
 
+    # 17. CapFlow v2.1.0 differential verification
+    capflow_v21_cases = data.get("capflow_v21_cases", [])
+    if len(capflow_v21_cases) < 4:
+        raise ValueError(f"Expected >= 4 capflow_v21_cases, got {len(capflow_v21_cases)}")
+    for case in capflow_v21_cases:
+        name = str(case["name"])
+        t1 = bool(case["t1_trusted"])
+        t2 = bool(case["t2_trusted"])
+        m1 = int(case["mask1"]) & 0xF
+        m2 = int(case["mask2"]) & 0xF
+        req = int(case["req_mask"]) & 0xF
+        mj = m1 & m2
+        tj = t1 and t2
+        exp_p1 = t1 and ((req & m1) == req)
+        exp_p2 = t2 and ((req & m2) == req)
+        exp_pj = tj and ((req & mj) == req)
+        exp_strict_len = 1 if tj else 0
+        exp_base_len = 1 if t2 else 0
+        for field, exp in (
+            ("join_trusted", tj),
+            ("policy_c1", exp_p1),
+            ("policy_c2", exp_p2),
+            ("policy_join", exp_pj),
+            ("cap_le_c1_join", True),
+        ):
+            if case.get(field) is not exp:
+                raise ValueError(f"V21_CAPFLOW_MISMATCH[{name}.{field}]: {case.get(field)!r} != {exp!r}")
+        if int(case["strict_filtered_len"]) != exp_strict_len or int(case["base_filtered_len"]) != exp_base_len:
+            raise ValueError(f"V21_CAPFLOW_TRACE_MISMATCH[{name}]")
+
+    # 18. PinnedRegistry v2.1.0 differential verification (real hashlib.sha256 oracle)
+    pinned_v21_cases = data.get("pinned_registry_v21_cases", [])
+    if len(pinned_v21_cases) < 4:
+        raise ValueError(f"Expected >= 4 pinned_registry_v21_cases, got {len(pinned_v21_cases)}")
+    for case in pinned_v21_cases:
+        name = str(case["name"])
+        payload_s = str(case["payload"])
+        raw_b = payload_s.encode("utf-8")
+        tamper = bool(case["tamper"])
+        atk_scope = int(case["atk_scope"])
+        dup_key = bool(case["dup_key"])
+        exp_hyg = all(b != 0 and not ((b < 32 and b != 9) or b == 127) for b in raw_b)
+        exp_pin = exp_hyg and (not tamper)
+        exp_ns = (not dup_key) and (atk_scope != 1)
+        exp_atk_hyg = True
+        exp_valid = exp_pin and exp_atk_hyg and exp_ns
+        exp_disp = True if (not dup_key and atk_scope == 1) else exp_pin
+        exp_hex = hashlib.sha256(raw_b).hexdigest()
+        if case.get("sha256_hex") != exp_hex:
+            raise ValueError(f"V21_PIN_SHA256_MISMATCH[{name}]: {case.get('sha256_hex')} != {exp_hex}")
+        for field, exp in (
+            ("hygiene_ok", exp_hyg),
+            ("pin_ok", exp_pin),
+            ("no_shadowing", exp_ns),
+            ("registry_valid", exp_valid),
+            ("dispatched_ok", exp_disp),
+        ):
+            if case.get(field) is not exp:
+                raise ValueError(f"V21_PIN_MISMATCH[{name}.{field}]: {case.get(field)!r} != {exp!r}")
+
+    # 19. GaloisControl v2.1.0 differential verification (Galois adjunction + Fraction e-process)
+    galois_v21_cases = data.get("galois_control_v21_cases", [])
+    if len(galois_v21_cases) < 4:
+        raise ValueError(f"Expected >= 4 galois_control_v21_cases, got {len(galois_v21_cases)}")
+    for case in galois_v21_cases:
+        name = str(case["name"])
+        c_mask = int(case["c_mask"])
+        t_mask = int(case["t_mask"])
+        C = [bool((c_mask >> i) & 1) for i in range(4)]
+        T = [bool((t_mask >> i) & 1) for i in range(4)]
+        rel = [[(c == t) or (c == 0 and t == 1) for t in range(4)] for c in range(4)]
+        ws = [(i + 1) * 10 for i in range(4)]
+        cov = [any(C[c] and rel[c][t] for c in range(4)) for t in range(4)]
+        gam = [all((not rel[c][t]) or T[t] for t in range(4)) for c in range(4)]
+        exp_alpha_le_t = all((not cov[t]) or T[t] for t in range(4))
+        exp_c_le_gam = all((not C[c]) or gam[c] for c in range(4))
+        if exp_alpha_le_t != exp_c_le_gam:
+            raise ValueError(f"V21_GALOIS_ADJUNCTION_ORACLE_BUG[{name}]")
+        exp_cov_s = sum(w for w, flag in zip(ws, cov, strict=True) if flag)
+        exp_res_s = sum(w for w, flag in zip(ws, cov, strict=True) if not flag)
+        exp_tot_s = sum(ws)
+        if (
+            case.get("alpha_le_t") is not exp_alpha_le_t
+            or case.get("c_le_gamma_t") is not exp_c_le_gam
+            or int(case["covered_surface"]) != exp_cov_s
+            or int(case["residual_surface"]) != exp_res_s
+            or int(case["total_surface"]) != exp_tot_s
+            or exp_cov_s + exp_res_s != exp_tot_s
+        ):
+            raise ValueError(f"V21_GALOIS_SURFACE_MISMATCH[{name}]")
+        f_init = _to_fraction(case["init"], f"{name}.init")
+        f_alpha = _to_fraction(case["alpha"], f"{name}.alpha")
+        f_factors = [_to_fraction(x, f"{name}.factor") for x in case["factors"]]
+        f_prod = Fraction(1, 1)
+        for fac in f_factors:
+            f_prod *= fac
+        f_ep = f_init * f_prod
+        if _to_fraction(case["eprocess_val"], f"{name}.eprocess_val") != f_ep:
+            raise ValueError(f"V21_GALOIS_EPROCESS_MISMATCH[{name}]")
+        exp_ville = f_init > 0 and all(fac > 0 for fac in f_factors) and (f_ep * f_alpha >= 1)
+        if case.get("ville_ok") is not exp_ville:
+            raise ValueError(f"V21_GALOIS_VILLE_MISMATCH[{name}]")
+        f_pi = _to_fraction(case["pi"], f"{name}.pi")
+        f_tpr = _to_fraction(case["tpr"], f"{name}.tpr")
+        f_tnr_b = _to_fraction(case["tnr_bad"], f"{name}.tnr_bad")
+        f_tnr_g = _to_fraction(case["tnr_good"], f"{name}.tnr_good")
+        exp_db = f_pi * f_tpr + (1 - f_pi) * (1 - f_tnr_b)
+        exp_dg = f_pi * f_tpr + (1 - f_pi) * (1 - f_tnr_g)
+        if (
+            _to_fraction(case["ppv_den_bad"], f"{name}.ppv_den_bad") != exp_db
+            or _to_fraction(case["ppv_den_good"], f"{name}.ppv_den_good") != exp_dg
+            or case.get("tnr_lift_shrinks_den") is not (exp_dg < exp_db)
+        ):
+            raise ValueError(f"V21_GALOIS_PPV_MISMATCH[{name}]")
+
+    # 20. ByteSec.asciiLowerByte v2.1.0 differential verification
+    bytesec_ascii_v21_cases = data.get("bytesec_ascii_v21_cases", [])
+    if len(bytesec_ascii_v21_cases) < 4:
+        raise ValueError(f"Expected >= 4 bytesec_ascii_v21_cases, got {len(bytesec_ascii_v21_cases)}")
+    for case in bytesec_ascii_v21_cases:
+        name = str(case["name"])
+        ba = [int(x) for x in case["a_bytes"]]
+        bb = [int(x) for x in case["b_bytes"]]
+        exp_la = [x + 32 if 65 <= x <= 90 else x for x in ba]
+        exp_lb = [x + 32 if 65 <= x <= 90 else x for x in bb]
+        if (
+            case.get("lower_a") != exp_la
+            or case.get("lower_lower_a") != exp_la
+            or case.get("eq_ignore_case") is not (exp_la == exp_lb)
+        ):
+            raise ValueError(f"V21_BYTESEC_ASCII_MISMATCH[{name}]")
+
     return {
         "ratq_cases": len(ratq_cases),
         "linalg_cases": len(linalg_cases),
@@ -754,6 +886,10 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         "ratq_v18_cases": len(ratq_v18_cases),
         "finsum_v19_cases": len(finsum_v19_cases),
         "shifted_v20_cases": len(shifted_v20_cases),
+        "capflow_v21_cases": len(capflow_v21_cases),
+        "pinned_registry_v21_cases": len(pinned_v21_cases),
+        "galois_control_v21_cases": len(galois_v21_cases),
+        "bytesec_ascii_v21_cases": len(bytesec_ascii_v21_cases),
     }
 
 

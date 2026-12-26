@@ -1,443 +1,456 @@
 {
   "schema": "constellation_core.canon_catalog.v1",
-  "version": "2.0.0",
-  "ledger_lineage_sha256": "5e46aab792bf19131cdf79544ed4fa006d67fc9916c233a302157657d189e984",
+  "version": "2.1.0",
+  "ledger_lineage_sha256": "20df50c83c8375040d0fa65c6ffa8f1dc8b76670f5bc96983b157c1251e42bdb",
   "allowlist_status": "SHIPPED_ZENODO",
   "law_c4_min_shipped_repos": 62,
-  "shipped_repos_admitted": 96,
+  "shipped_repos_admitted": 111,
   "ledger_status_counts": {
-    "SHIPPED_ZENODO": 96,
-    "INFRA_OR_WORKSPACE": 16,
+    "SHIPPED_ZENODO": 111,
+    "INFRA_OR_WORKSPACE": 17,
     "FREEZE_IMMUTABLE": 38,
     "ACTIVE_KAGGLE_BENCH": 3,
-    "T1_ACTIVE_PR": 9,
+    "PENDING_HUMAN_RELEASE": 3,
+    "T1_ACTIVE_PR": 11,
     "T2_EMBARGOED_COORDINATED_DISCLOSURE": 2
   },
-  "lean_repos_scanned": 94,
-  "lean_files_scanned": 2104,
-  "total_declarations": 197225,
-  "clean_declarations": 196496,
+  "lean_repos_scanned": 109,
+  "lean_files_scanned": 2328,
+  "total_declarations": 211367,
+  "clean_declarations": 210638,
   "tainted_declarations": 729,
   "clean_taint_leaks": 0,
-  "pillar_count": 14,
-  "shared_equivalence_classes": 1081,
-  "positive_mdl_classes": 1078,
-  "total_positive_mdl_chars": 5394907.48,
-  "canon_mappings_exported": 763,
+  "pillar_count": 17,
+  "shared_equivalence_classes": 1323,
+  "positive_mdl_classes": 1321,
+  "total_positive_mdl_chars": 8561456.31,
+  "canon_mappings_exported": 936,
   "pillar_summary": {
     "ConstellationCore.RatQ": {
-      "mapped_classes": 245,
-      "positive_mdl_chars": 890172.95
+      "mapped_classes": 325,
+      "positive_mdl_chars": 1484662.49
     },
     "ConstellationCore.FinSum": {
-      "mapped_classes": 16,
-      "positive_mdl_chars": 2526.31
+      "mapped_classes": 33,
+      "positive_mdl_chars": 31104.66
     },
     "ConstellationCore.LinAlg": {
-      "mapped_classes": 70,
-      "positive_mdl_chars": 504850.34
+      "mapped_classes": 72,
+      "positive_mdl_chars": 688021.35
     },
     "ConstellationCore.PairwiseWitness": {
-      "mapped_classes": 54,
-      "positive_mdl_chars": 370679.63
+      "mapped_classes": 70,
+      "positive_mdl_chars": 697339.46
     },
     "ConstellationCore.BugCert": {
-      "mapped_classes": 51,
-      "positive_mdl_chars": 117731.04
+      "mapped_classes": 61,
+      "positive_mdl_chars": 289730.9
     },
     "ConstellationCore.RatInterval": {
-      "mapped_classes": 42,
-      "positive_mdl_chars": 18621.4
+      "mapped_classes": 43,
+      "positive_mdl_chars": 87324.52
     },
     "ConstellationCore.CertComb": {
       "mapped_classes": 29,
-      "positive_mdl_chars": 226887.22
+      "positive_mdl_chars": 329962.53
     },
     "ConstellationCore.Protocol": {
-      "mapped_classes": 23,
-      "positive_mdl_chars": 265019.02
+      "mapped_classes": 25,
+      "positive_mdl_chars": 365094.85
     },
     "ConstellationCore.CryptoPrim": {
-      "mapped_classes": 35,
-      "positive_mdl_chars": 581401.94
+      "mapped_classes": 38,
+      "positive_mdl_chars": 799717.74
     },
     "ConstellationCore.WireJson": {
-      "mapped_classes": 71,
-      "positive_mdl_chars": 264863.45
+      "mapped_classes": 95,
+      "positive_mdl_chars": 502937.97
     },
     "ConstellationCore.ByteSec": {
-      "mapped_classes": 32,
-      "positive_mdl_chars": 368392.45
+      "mapped_classes": 35,
+      "positive_mdl_chars": 541588.1
     },
     "ConstellationCore.AbstractEqSat": {
       "mapped_classes": 25,
-      "positive_mdl_chars": 441202.65
+      "positive_mdl_chars": 695041.49
     },
     "ConstellationCore.MemLayout": {
       "mapped_classes": 29,
-      "positive_mdl_chars": 231230.74
+      "positive_mdl_chars": 371678.41
     },
     "ConstellationCore.Consensus": {
       "mapped_classes": 41,
-      "positive_mdl_chars": 331511.95
+      "positive_mdl_chars": 548852.35
+    },
+    "ConstellationCore.CapFlow": {
+      "mapped_classes": 12,
+      "positive_mdl_chars": 1330.03
+    },
+    "ConstellationCore.PinnedRegistry": {
+      "mapped_classes": 0,
+      "positive_mdl_chars": 0
+    },
+    "ConstellationCore.GaloisControl": {
+      "mapped_classes": 3,
+      "positive_mdl_chars": 129.66
     }
   },
   "parquet_rows": {
-    "declarations": 197225,
-    "equivalence_classes": 1081,
-    "dependency_edges": 116206,
-    "canon_mappings": 763
+    "declarations": 211367,
+    "equivalence_classes": 1323,
+    "dependency_edges": 144253,
+    "canon_mappings": 936
   },
   "top_equivalence_classes": [
     {
       "canon_sig_hash": "5f6728cd61b65fbd9edc7748594dcd7966c548a6cd5659c8d64085637348fede",
       "representative_name": "nist448States0",
       "canon_sig": ": List Digest256",
-      "repo_count": 43,
-      "instance_count": 176,
-      "clean_instance_count": 176,
+      "repo_count": 58,
+      "instance_count": 238,
+      "clean_instance_count": 238,
       "tainted_instance_count": 0,
       "avg_char_len": 6449.5,
-      "babble_mdl_delta_chars": 269847.0,
-      "mdl_weighted_score": 1021152.22,
+      "babble_mdl_delta_chars": 366229.74,
+      "mdl_weighted_score": 1493315.48,
       "target_pillar": "catalog_only",
-      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,django-codecert,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,flatbuffers-codecert,grpc-go-codecert,hazardcert-frontier,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,nats-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,pyca-crypto-codecert,quiche-codecert,russh-codecert,rustls-codecert,sqlite-codecert,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
+      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,camelcert-frontier,capnproto-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,dispersedbftcert-frontier,django-codecert,drootcert-frontier,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,fastify-codecert,flatbuffers-codecert,grpc-go-codecert,hardconformalcert-frontier,hazardcert-frontier,helm-codecert,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,lttriskcert-frontier,nats-codecert,nghttp2-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,purplecontrolcert-frontier,pyca-crypto-codecert,pydantic-codecert,quiche-codecert,ratchetcert-frontier,russh-codecert,rustls-codecert,skillcert-frontier,sqlite-codecert,starlette-codecert,timevaultcert-frontier,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
     },
     {
       "canon_sig_hash": "981b8355a29e1d925b3203b4c3b680a45c17dbb0553d68898391508fee311588",
       "representative_name": "checkLeStep_sound",
       "canon_sig": "(Nat \u2192 Int) (Nat \u2192 Sign) (v2:CtxSound v0 v1) : true \u2192 evalTerm v1 a = \u2200 a b : ATerm, checkLeStep v0 a b \u2264 evalTerm v1 b",
-      "repo_count": 27,
-      "instance_count": 28,
-      "clean_instance_count": 28,
+      "repo_count": 42,
+      "instance_count": 43,
+      "clean_instance_count": 43,
       "tainted_instance_count": 0,
       "avg_char_len": 5416.0,
-      "babble_mdl_delta_chars": 140168.0,
-      "mdl_weighted_score": 467068.44,
+      "babble_mdl_delta_chars": 221048.0,
+      "mdl_weighted_score": 831405.76,
       "target_pillar": "ConstellationCore.AbstractEqSat",
-      "repos_csv": "actioncert-frontier,bloomoverlapcert-frontier,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,django-codecert,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,flatbuffers-codecert,grpc-go-codecert,hazardcert-frontier,hono-codecert,hyper-codecert,latecert-frontier,llama-cpp-codecert,openssh-codecert,openssl-codecert,postgres-codecert,pyca-crypto-codecert,quiche-codecert,russh-codecert,sqlite-codecert,undici-codecert"
+      "repos_csv": "actioncert-frontier,bloomoverlapcert-frontier,camelcert-frontier,capnproto-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,dispersedbftcert-frontier,django-codecert,drootcert-frontier,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,fastify-codecert,flatbuffers-codecert,grpc-go-codecert,hardconformalcert-frontier,hazardcert-frontier,helm-codecert,hono-codecert,hyper-codecert,latecert-frontier,llama-cpp-codecert,lttriskcert-frontier,nghttp2-codecert,openssh-codecert,openssl-codecert,postgres-codecert,purplecontrolcert-frontier,pyca-crypto-codecert,pydantic-codecert,quiche-codecert,ratchetcert-frontier,russh-codecert,skillcert-frontier,sqlite-codecert,starlette-codecert,timevaultcert-frontier,undici-codecert"
     },
     {
       "canon_sig_hash": "e034471520cf196b11e1ee8fb356523be7307f0e0a0a09565e93b925c0a404eb",
       "representative_name": "lagrange_identity",
       "canon_sig": "{Nat} (v0:Fin v2 \u2192 Int) (v1:Fin v2 \u2192 Int) : 2 * dotInt v0 v1 * normSqInt v1 - dotInt v0 v1 * normSqInt v0 = sumFin (fun i => sumFin (fun j => (v0 i * v1 j - v0 j * v1 i) * (v0 i * v1 j - v0 j * v1 i)))",
-      "repo_count": 43,
-      "instance_count": 44,
-      "clean_instance_count": 44,
+      "repo_count": 58,
+      "instance_count": 59,
+      "clean_instance_count": 59,
       "tainted_instance_count": 0,
       "avg_char_len": 2482.0,
-      "babble_mdl_delta_chars": 103212.0,
-      "mdl_weighted_score": 390573.78,
+      "babble_mdl_delta_chars": 140082.0,
+      "mdl_weighted_score": 571189.6,
       "target_pillar": "ConstellationCore.LinAlg",
-      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,django-codecert,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,flatbuffers-codecert,grpc-go-codecert,hazardcert-frontier,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,nats-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,pyca-crypto-codecert,quiche-codecert,russh-codecert,rustls-codecert,sqlite-codecert,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
+      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,camelcert-frontier,capnproto-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,dispersedbftcert-frontier,django-codecert,drootcert-frontier,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,fastify-codecert,flatbuffers-codecert,grpc-go-codecert,hardconformalcert-frontier,hazardcert-frontier,helm-codecert,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,lttriskcert-frontier,nats-codecert,nghttp2-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,purplecontrolcert-frontier,pyca-crypto-codecert,pydantic-codecert,quiche-codecert,ratchetcert-frontier,russh-codecert,rustls-codecert,skillcert-frontier,sqlite-codecert,starlette-codecert,timevaultcert-frontier,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
     },
     {
       "canon_sig_hash": "a6c74ef64763e8ac381c58bc686106fd52872a81a7e47ca4389bf93d97bb0639",
       "representative_name": "add_le_add",
       "canon_sig": "{RatQ} {RatQ} {RatQ} {RatQ} (v4:le v0 v2) (v5:le v1 v3) : le (add v0 v1) (add v2 v3)",
-      "repo_count": 48,
-      "instance_count": 49,
-      "clean_instance_count": 49,
+      "repo_count": 63,
+      "instance_count": 64,
+      "clean_instance_count": 64,
       "tainted_instance_count": 0,
-      "avg_char_len": 2101.33,
-      "babble_mdl_delta_chars": 97610.35,
-      "mdl_weighted_score": 379881.93,
+      "avg_char_len": 2115.78,
+      "babble_mdl_delta_chars": 129666.44,
+      "mdl_weighted_score": 539267.55,
       "target_pillar": "ConstellationCore.RatQ",
-      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,django-codecert,eclosurecert-frontier,ecoccert-frontier,entanglecert-frontier,etcd-codecert,fdrcert-frontier,finiteinfocert-frontier,flagspeccert-frontier,flatbuffers-codecert,grpc-go-codecert,hazardcert-frontier,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,nats-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,pyca-crypto-codecert,quiche-codecert,russh-codecert,rustls-codecert,sqlite-codecert,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vistacert-frontier,vite-codecert"
+      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,camelcert-frontier,capnproto-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,dispersedbftcert-frontier,django-codecert,drootcert-frontier,eclosurecert-frontier,ecoccert-frontier,entanglecert-frontier,etcd-codecert,fastify-codecert,fdrcert-frontier,finiteinfocert-frontier,flagspeccert-frontier,flatbuffers-codecert,grpc-go-codecert,hardconformalcert-frontier,hazardcert-frontier,helm-codecert,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,lttriskcert-frontier,nats-codecert,nghttp2-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,purplecontrolcert-frontier,pyca-crypto-codecert,pydantic-codecert,quiche-codecert,ratchetcert-frontier,russh-codecert,rustls-codecert,skillcert-frontier,sqlite-codecert,starlette-codecert,timevaultcert-frontier,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vistacert-frontier,vite-codecert"
     },
     {
       "canon_sig_hash": "d5da8e4c8c336806490c99b235c1f01efc5efa0bcd9e99e71eb316ef16260cde",
       "representative_name": "ratq_am_gm",
       "canon_sig": "(RatQ) (RatQ) : le (mul (ofInt 2) (mul v0 v1)) (add (sq v0) (sq v1))",
-      "repo_count": 43,
-      "instance_count": 44,
-      "clean_instance_count": 44,
+      "repo_count": 58,
+      "instance_count": 59,
+      "clean_instance_count": 59,
       "tainted_instance_count": 0,
       "avg_char_len": 2140.0,
-      "babble_mdl_delta_chars": 88848.0,
-      "mdl_weighted_score": 336217.68,
+      "babble_mdl_delta_chars": 120588.0,
+      "mdl_weighted_score": 491702.09,
       "target_pillar": "ConstellationCore.RatQ",
-      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,django-codecert,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,flatbuffers-codecert,grpc-go-codecert,hazardcert-frontier,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,nats-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,pyca-crypto-codecert,quiche-codecert,russh-codecert,rustls-codecert,sqlite-codecert,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
-    },
-    {
-      "canon_sig_hash": "1df52955ac8449702211af12ed87b2de461be9333121a45fd656a5e5c4afd2f7",
-      "representative_name": "takeWordsAux_append",
-      "canon_sig": "(List Nat) (List Nat) (Nat) (v3:4 * v0 = v1.length) : (takeWordsAux v0 v1).1, v2 = takeWordsAux v0 (v1 ++ v2)",
-      "repo_count": 43,
-      "instance_count": 44,
-      "clean_instance_count": 44,
-      "tainted_instance_count": 0,
-      "avg_char_len": 1976.0,
-      "babble_mdl_delta_chars": 81960.0,
-      "mdl_weighted_score": 310152.18,
-      "target_pillar": "ConstellationCore.CryptoPrim",
-      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,django-codecert,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,flatbuffers-codecert,grpc-go-codecert,hazardcert-frontier,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,nats-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,pyca-crypto-codecert,quiche-codecert,russh-codecert,rustls-codecert,sqlite-codecert,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
+      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,camelcert-frontier,capnproto-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,dispersedbftcert-frontier,django-codecert,drootcert-frontier,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,fastify-codecert,flatbuffers-codecert,grpc-go-codecert,hardconformalcert-frontier,hazardcert-frontier,helm-codecert,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,lttriskcert-frontier,nats-codecert,nghttp2-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,purplecontrolcert-frontier,pyca-crypto-codecert,pydantic-codecert,quiche-codecert,ratchetcert-frontier,russh-codecert,rustls-codecert,skillcert-frontier,sqlite-codecert,starlette-codecert,timevaultcert-frontier,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
     },
     {
       "canon_sig_hash": "1b2c9af76e45a9adffc2c0300e44508cb591ea1ebfe2905ab466793eca145feb",
       "representative_name": "confinedUnderRoot_sound",
       "canon_sig": "(List Nat) (List Nat) (v2:confinedUnderRoot v0 v1 = true) : false = true \u2227 (\u2200 b, b \u2208 joinPath v0 v1 \u2192 b \u2260 0 \u2227 b \u2260 92) \u2227 hasDotDotSeg (joinPath v0 v1) = true \u2227 isPrefixOf v0 (joinPath v0 v1) = pathNormalizedSafe (joinPath v0 v1)",
-      "repo_count": 33,
-      "instance_count": 34,
-      "clean_instance_count": 34,
+      "repo_count": 48,
+      "instance_count": 49,
+      "clean_instance_count": 49,
       "tainted_instance_count": 0,
       "avg_char_len": 2569.0,
-      "babble_mdl_delta_chars": 81416.0,
-      "mdl_weighted_score": 287102.17,
+      "babble_mdl_delta_chars": 119591.0,
+      "mdl_weighted_score": 465426.68,
       "target_pillar": "ConstellationCore.ByteSec",
-      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,django-codecert,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,flatbuffers-codecert,grpc-go-codecert,hazardcert-frontier,hono-codecert,hyper-codecert,latecert-frontier,llama-cpp-codecert,openssh-codecert,openssl-codecert,polar-nest-quant,postgres-codecert,pyca-crypto-codecert,quiche-codecert,russh-codecert,sqlite-codecert,undici-codecert,vite-codecert"
+      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,camelcert-frontier,capnproto-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,dispersedbftcert-frontier,django-codecert,drootcert-frontier,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,fastify-codecert,flatbuffers-codecert,grpc-go-codecert,hardconformalcert-frontier,hazardcert-frontier,helm-codecert,hono-codecert,hyper-codecert,latecert-frontier,llama-cpp-codecert,lttriskcert-frontier,nghttp2-codecert,openssh-codecert,openssl-codecert,polar-nest-quant,postgres-codecert,purplecontrolcert-frontier,pyca-crypto-codecert,pydantic-codecert,quiche-codecert,ratchetcert-frontier,russh-codecert,skillcert-frontier,sqlite-codecert,starlette-codecert,timevaultcert-frontier,undici-codecert,vite-codecert"
     },
     {
       "canon_sig_hash": "ea02cb1ff318c1a6df3228c86055b3490fdd060123d2d12f46cd98640ccc1ef8",
       "representative_name": "schur_2x2_psd_cleared",
       "canon_sig": "(Int) (Int) {Int} {Int} {Int} (v5:0 : Int < v0) (v6:0 : Int \u2264 v0 * v2 * v4 - v2) : 0 : Int \u2264 2 * v1 * v3 * v2 + v3 * v3 * v4 + v0 * v1 * v1",
-      "repo_count": 28,
-      "instance_count": 29,
-      "clean_instance_count": 29,
+      "repo_count": 43,
+      "instance_count": 44,
+      "clean_instance_count": 44,
       "tainted_instance_count": 0,
-      "avg_char_len": 2917.48,
-      "babble_mdl_delta_chars": 78100.03,
-      "mdl_weighted_score": 262985.92,
+      "avg_char_len": 2948.34,
+      "babble_mdl_delta_chars": 122798.32,
+      "mdl_weighted_score": 464692.12,
       "target_pillar": "ConstellationCore.AbstractEqSat",
-      "repos_csv": "NeuralDecompile,actioncert-frontier,bloomoverlapcert-frontier,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,django-codecert,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,flatbuffers-codecert,grpc-go-codecert,hazardcert-frontier,hono-codecert,hyper-codecert,latecert-frontier,llama-cpp-codecert,openssh-codecert,openssl-codecert,postgres-codecert,pyca-crypto-codecert,quiche-codecert,russh-codecert,sqlite-codecert,undici-codecert"
+      "repos_csv": "NeuralDecompile,actioncert-frontier,bloomoverlapcert-frontier,camelcert-frontier,capnproto-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,dispersedbftcert-frontier,django-codecert,drootcert-frontier,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,fastify-codecert,flatbuffers-codecert,grpc-go-codecert,hardconformalcert-frontier,hazardcert-frontier,helm-codecert,hono-codecert,hyper-codecert,latecert-frontier,llama-cpp-codecert,lttriskcert-frontier,nghttp2-codecert,openssh-codecert,openssl-codecert,postgres-codecert,purplecontrolcert-frontier,pyca-crypto-codecert,pydantic-codecert,quiche-codecert,ratchetcert-frontier,russh-codecert,skillcert-frontier,sqlite-codecert,starlette-codecert,timevaultcert-frontier,undici-codecert"
+    },
+    {
+      "canon_sig_hash": "1df52955ac8449702211af12ed87b2de461be9333121a45fd656a5e5c4afd2f7",
+      "representative_name": "takeWordsAux_append",
+      "canon_sig": "(List Nat) (List Nat) (Nat) (v3:4 * v0 = v1.length) : (takeWordsAux v0 v1).1, v2 = takeWordsAux v0 (v1 ++ v2)",
+      "repo_count": 58,
+      "instance_count": 59,
+      "clean_instance_count": 59,
+      "tainted_instance_count": 0,
+      "avg_char_len": 1976.0,
+      "babble_mdl_delta_chars": 111240.0,
+      "mdl_weighted_score": 453585.27,
+      "target_pillar": "ConstellationCore.CryptoPrim",
+      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,camelcert-frontier,capnproto-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,dispersedbftcert-frontier,django-codecert,drootcert-frontier,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,fastify-codecert,flatbuffers-codecert,grpc-go-codecert,hardconformalcert-frontier,hazardcert-frontier,helm-codecert,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,lttriskcert-frontier,nats-codecert,nghttp2-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,purplecontrolcert-frontier,pyca-crypto-codecert,pydantic-codecert,quiche-codecert,ratchetcert-frontier,russh-codecert,rustls-codecert,skillcert-frontier,sqlite-codecert,starlette-codecert,timevaultcert-frontier,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
     },
     {
       "canon_sig_hash": "171f28815b3f1cc52d4c33db74196e84bba63c837596a596c96e5bb63e10a795",
       "representative_name": "log_tangent_sandwich",
       "canon_sig": "(RatQ) (v1:RatQ.le RatQ.zero v0) : RatQ.le (logLowerNonneg v0) (padeLogNonneg v0) \u2227 RatQ.le (padeLogNonneg v0) v0",
-      "repo_count": 43,
-      "instance_count": 44,
-      "clean_instance_count": 44,
+      "repo_count": 58,
+      "instance_count": 59,
+      "clean_instance_count": 59,
       "tainted_instance_count": 0,
       "avg_char_len": 1536.0,
-      "babble_mdl_delta_chars": 63480.0,
-      "mdl_weighted_score": 240220.36,
+      "babble_mdl_delta_chars": 86160.0,
+      "mdl_weighted_score": 351320.63,
       "target_pillar": "ConstellationCore.RatQ",
-      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,django-codecert,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,flatbuffers-codecert,grpc-go-codecert,hazardcert-frontier,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,nats-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,pyca-crypto-codecert,quiche-codecert,russh-codecert,rustls-codecert,sqlite-codecert,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
-    },
-    {
-      "canon_sig_hash": "7bfbb56199a7de7f7f09e3f06a81970bb432958ad1f93d574370c4089856e1f6",
-      "representative_name": "countFin_union_inter",
-      "canon_sig": "{Nat} (v0:Fin v2 \u2192 Bool) (v1:Fin v2 \u2192 Bool) : countFin (fun i => v0 i && v1 i) + countFin (fun i => v0 i || v1 i) = countFin v0 + countFin v1",
-      "repo_count": 43,
-      "instance_count": 46,
-      "clean_instance_count": 46,
-      "tainted_instance_count": 0,
-      "avg_char_len": 1417.63,
-      "babble_mdl_delta_chars": 58508.48,
-      "mdl_weighted_score": 221407.18,
-      "target_pillar": "ConstellationCore.Protocol",
-      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,django-codecert,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,flatbuffers-codecert,grpc-go-codecert,hazardcert-frontier,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,nats-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,pyca-crypto-codecert,quiche-codecert,russh-codecert,rustls-codecert,sqlite-codecert,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
-    },
-    {
-      "canon_sig_hash": "4720269c940fdf2bb11dcf70c61bf9df947a1f7a763e8ab6051cba8be9705293",
-      "representative_name": "le_trans",
-      "canon_sig": "{RatQ} {RatQ} {RatQ} (v3:le v0 v2) (v4:le v2 v1) : le v0 v1",
-      "repo_count": 48,
-      "instance_count": 49,
-      "clean_instance_count": 49,
-      "tainted_instance_count": 0,
-      "avg_char_len": 1222.78,
-      "babble_mdl_delta_chars": 56318.45,
-      "mdl_weighted_score": 219181.28,
-      "target_pillar": "ConstellationCore.RatQ",
-      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,django-codecert,eclosurecert-frontier,ecoccert-frontier,entanglecert-frontier,etcd-codecert,fdrcert-frontier,finiteinfocert-frontier,flagspeccert-frontier,flatbuffers-codecert,grpc-go-codecert,hazardcert-frontier,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,nats-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,pyca-crypto-codecert,quiche-codecert,russh-codecert,rustls-codecert,sqlite-codecert,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vistacert-frontier,vite-codecert"
-    },
-    {
-      "canon_sig_hash": "9ffc18554dbccb937734d44b137954bc72006e1103f1f7901b179acd20195015",
-      "representative_name": "lt_of_lt_of_le",
-      "canon_sig": "{RatQ} {RatQ} {RatQ} (v3:lt v0 v2) (v4:le v2 v1) : lt v0 v1",
-      "repo_count": 46,
-      "instance_count": 47,
-      "clean_instance_count": 47,
-      "tainted_instance_count": 0,
-      "avg_char_len": 1227.94,
-      "babble_mdl_delta_chars": 54153.13,
-      "mdl_weighted_score": 208497.53,
-      "target_pillar": "ConstellationCore.RatQ",
-      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,django-codecert,eclosurecert-frontier,ecoccert-frontier,entanglecert-frontier,etcd-codecert,fdrcert-frontier,finiteinfocert-frontier,flatbuffers-codecert,grpc-go-codecert,hazardcert-frontier,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,nats-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,pyca-crypto-codecert,quiche-codecert,russh-codecert,rustls-codecert,sqlite-codecert,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
-    },
-    {
-      "canon_sig_hash": "af56714e3dfc0f1197cc8fb48d6ea4838bd515e86a83500cbf29d06af48b1e92",
-      "representative_name": "lt_of_le_of_lt",
-      "canon_sig": "{RatQ} {RatQ} {RatQ} (v3:le v0 v2) (v4:lt v2 v1) : lt v0 v1",
-      "repo_count": 46,
-      "instance_count": 47,
-      "clean_instance_count": 47,
-      "tainted_instance_count": 0,
-      "avg_char_len": 1227.94,
-      "babble_mdl_delta_chars": 54153.13,
-      "mdl_weighted_score": 208497.53,
-      "target_pillar": "ConstellationCore.RatQ",
-      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,django-codecert,eclosurecert-frontier,ecoccert-frontier,entanglecert-frontier,etcd-codecert,fdrcert-frontier,finiteinfocert-frontier,flatbuffers-codecert,grpc-go-codecert,hazardcert-frontier,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,nats-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,pyca-crypto-codecert,quiche-codecert,russh-codecert,rustls-codecert,sqlite-codecert,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
-    },
-    {
-      "canon_sig_hash": "d4527957e08386c38437729fcbb96289992a3b75b4645194affd0d0930c14de2",
-      "representative_name": "digestEq_sound",
-      "canon_sig": "{Digest256} {Digest256} (v2:digestEq v0 v1 = true) : v0 = v1",
-      "repo_count": 43,
-      "instance_count": 44,
-      "clean_instance_count": 44,
-      "tainted_instance_count": 0,
-      "avg_char_len": 1196.0,
-      "babble_mdl_delta_chars": 49200.0,
-      "mdl_weighted_score": 186182.13,
-      "target_pillar": "ConstellationCore.CryptoPrim",
-      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,django-codecert,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,flatbuffers-codecert,grpc-go-codecert,hazardcert-frontier,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,nats-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,pyca-crypto-codecert,quiche-codecert,russh-codecert,rustls-codecert,sqlite-codecert,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
+      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,camelcert-frontier,capnproto-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,dispersedbftcert-frontier,django-codecert,drootcert-frontier,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,fastify-codecert,flatbuffers-codecert,grpc-go-codecert,hardconformalcert-frontier,hazardcert-frontier,helm-codecert,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,lttriskcert-frontier,nats-codecert,nghttp2-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,purplecontrolcert-frontier,pyca-crypto-codecert,pydantic-codecert,quiche-codecert,ratchetcert-frontier,russh-codecert,rustls-codecert,skillcert-frontier,sqlite-codecert,starlette-codecert,timevaultcert-frontier,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
     },
     {
       "canon_sig_hash": "0860b2ef329c1b85bdb9be713566a3916f41d911a1710b51667afbdc7e0aba8f",
       "representative_name": "checkLeStep",
       "canon_sig": "(ATerm) (ATerm) (Nat \u2192 Sign) : Bool",
-      "repo_count": 27,
-      "instance_count": 29,
-      "clean_instance_count": 29,
+      "repo_count": 42,
+      "instance_count": 44,
+      "clean_instance_count": 44,
       "tainted_instance_count": 0,
-      "avg_char_len": 2130.66,
-      "babble_mdl_delta_chars": 54749.03,
-      "mdl_weighted_score": 182434.98,
+      "avg_char_len": 2153.61,
+      "babble_mdl_delta_chars": 87290.16,
+      "mdl_weighted_score": 328315.76,
       "target_pillar": "ConstellationCore.AbstractEqSat",
-      "repos_csv": "actioncert-frontier,bloomoverlapcert-frontier,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,django-codecert,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,flatbuffers-codecert,grpc-go-codecert,hazardcert-frontier,hono-codecert,hyper-codecert,latecert-frontier,llama-cpp-codecert,openssh-codecert,openssl-codecert,postgres-codecert,pyca-crypto-codecert,quiche-codecert,russh-codecert,sqlite-codecert,undici-codecert"
+      "repos_csv": "actioncert-frontier,bloomoverlapcert-frontier,camelcert-frontier,capnproto-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,dispersedbftcert-frontier,django-codecert,drootcert-frontier,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,fastify-codecert,flatbuffers-codecert,grpc-go-codecert,hardconformalcert-frontier,hazardcert-frontier,helm-codecert,hono-codecert,hyper-codecert,latecert-frontier,llama-cpp-codecert,lttriskcert-frontier,nghttp2-codecert,openssh-codecert,openssl-codecert,postgres-codecert,purplecontrolcert-frontier,pyca-crypto-codecert,pydantic-codecert,quiche-codecert,ratchetcert-frontier,russh-codecert,skillcert-frontier,sqlite-codecert,starlette-codecert,timevaultcert-frontier,undici-codecert"
+    },
+    {
+      "canon_sig_hash": "7bfbb56199a7de7f7f09e3f06a81970bb432958ad1f93d574370c4089856e1f6",
+      "representative_name": "countFin_union_inter",
+      "canon_sig": "{Nat} (v0:Fin v2 \u2192 Bool) (v1:Fin v2 \u2192 Bool) : countFin (fun i => v0 i && v1 i) + countFin (fun i => v0 i || v1 i) = countFin v0 + countFin v1",
+      "repo_count": 58,
+      "instance_count": 61,
+      "clean_instance_count": 61,
+      "tainted_instance_count": 0,
+      "avg_char_len": 1421.66,
+      "babble_mdl_delta_chars": 79642.38,
+      "mdl_weighted_score": 324744.77,
+      "target_pillar": "ConstellationCore.Protocol",
+      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,camelcert-frontier,capnproto-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,dispersedbftcert-frontier,django-codecert,drootcert-frontier,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,fastify-codecert,flatbuffers-codecert,grpc-go-codecert,hardconformalcert-frontier,hazardcert-frontier,helm-codecert,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,lttriskcert-frontier,nats-codecert,nghttp2-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,purplecontrolcert-frontier,pyca-crypto-codecert,pydantic-codecert,quiche-codecert,ratchetcert-frontier,russh-codecert,rustls-codecert,skillcert-frontier,sqlite-codecert,starlette-codecert,timevaultcert-frontier,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
+    },
+    {
+      "canon_sig_hash": "4720269c940fdf2bb11dcf70c61bf9df947a1f7a763e8ab6051cba8be9705293",
+      "representative_name": "le_trans",
+      "canon_sig": "{RatQ} {RatQ} {RatQ} (v3:le v0 v2) (v4:le v2 v1) : le v0 v1",
+      "repo_count": 63,
+      "instance_count": 64,
+      "clean_instance_count": 64,
+      "tainted_instance_count": 0,
+      "avg_char_len": 1230.33,
+      "babble_mdl_delta_chars": 74768.34,
+      "mdl_weighted_score": 310952.8,
+      "target_pillar": "ConstellationCore.RatQ",
+      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,camelcert-frontier,capnproto-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,dispersedbftcert-frontier,django-codecert,drootcert-frontier,eclosurecert-frontier,ecoccert-frontier,entanglecert-frontier,etcd-codecert,fastify-codecert,fdrcert-frontier,finiteinfocert-frontier,flagspeccert-frontier,flatbuffers-codecert,grpc-go-codecert,hardconformalcert-frontier,hazardcert-frontier,helm-codecert,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,lttriskcert-frontier,nats-codecert,nghttp2-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,purplecontrolcert-frontier,pyca-crypto-codecert,pydantic-codecert,quiche-codecert,ratchetcert-frontier,russh-codecert,rustls-codecert,skillcert-frontier,sqlite-codecert,starlette-codecert,timevaultcert-frontier,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vistacert-frontier,vite-codecert"
+    },
+    {
+      "canon_sig_hash": "9ffc18554dbccb937734d44b137954bc72006e1103f1f7901b179acd20195015",
+      "representative_name": "lt_of_lt_of_le",
+      "canon_sig": "{RatQ} {RatQ} {RatQ} (v3:lt v0 v2) (v4:le v2 v1) : lt v0 v1",
+      "repo_count": 61,
+      "instance_count": 62,
+      "clean_instance_count": 62,
+      "tainted_instance_count": 0,
+      "avg_char_len": 1235.94,
+      "babble_mdl_delta_chars": 72692.13,
+      "mdl_weighted_score": 300010.19,
+      "target_pillar": "ConstellationCore.RatQ",
+      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,camelcert-frontier,capnproto-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,dispersedbftcert-frontier,django-codecert,drootcert-frontier,eclosurecert-frontier,ecoccert-frontier,entanglecert-frontier,etcd-codecert,fastify-codecert,fdrcert-frontier,finiteinfocert-frontier,flatbuffers-codecert,grpc-go-codecert,hardconformalcert-frontier,hazardcert-frontier,helm-codecert,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,lttriskcert-frontier,nats-codecert,nghttp2-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,purplecontrolcert-frontier,pyca-crypto-codecert,pydantic-codecert,quiche-codecert,ratchetcert-frontier,russh-codecert,rustls-codecert,skillcert-frontier,sqlite-codecert,starlette-codecert,timevaultcert-frontier,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
+    },
+    {
+      "canon_sig_hash": "af56714e3dfc0f1197cc8fb48d6ea4838bd515e86a83500cbf29d06af48b1e92",
+      "representative_name": "lt_of_le_of_lt",
+      "canon_sig": "{RatQ} {RatQ} {RatQ} (v3:le v0 v2) (v4:lt v2 v1) : lt v0 v1",
+      "repo_count": 61,
+      "instance_count": 62,
+      "clean_instance_count": 62,
+      "tainted_instance_count": 0,
+      "avg_char_len": 1235.94,
+      "babble_mdl_delta_chars": 72692.13,
+      "mdl_weighted_score": 300010.19,
+      "target_pillar": "ConstellationCore.RatQ",
+      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,camelcert-frontier,capnproto-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,dispersedbftcert-frontier,django-codecert,drootcert-frontier,eclosurecert-frontier,ecoccert-frontier,entanglecert-frontier,etcd-codecert,fastify-codecert,fdrcert-frontier,finiteinfocert-frontier,flatbuffers-codecert,grpc-go-codecert,hardconformalcert-frontier,hazardcert-frontier,helm-codecert,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,lttriskcert-frontier,nats-codecert,nghttp2-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,purplecontrolcert-frontier,pyca-crypto-codecert,pydantic-codecert,quiche-codecert,ratchetcert-frontier,russh-codecert,rustls-codecert,skillcert-frontier,sqlite-codecert,starlette-codecert,timevaultcert-frontier,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
+    },
+    {
+      "canon_sig_hash": "9462e03e71ce72b38e3effa5586d56996e278ed7ffb5174490b1a4ca1cb4bf75",
+      "representative_name": "dotShiftedInt_shift_identity",
+      "canon_sig": "(Nat) (Nat) : ((0 + 0 * (v0 * v1) : Nat) : Int) rw [Nat.mul_zero, Nat.mul_zero, Nat.zero_mul] rfl | [], _ :: _, h => Nat.noConfusion h | _ :: _, [], h => Nat.noConfusion h | x :: xs, y :: ys, h => by have ih = ((dotListNat xs ys + xs.length * (v0 * v1) : Nat) : Int) | [], [], _ => by show (0 : Int) + (v1 * 0 + v0 * 0 : Nat) : Int = (v1 * sumListNat xs + v0 * sumListNat ys : Nat) : Int + ys.length \u2192 dotShiftedInt (v0 : Int) (v1 : Int) xs ys = \u2200 (xs ys : List Nat), xs.length",
+      "repo_count": 36,
+      "instance_count": 38,
+      "clean_instance_count": 38,
+      "tainted_instance_count": 0,
+      "avg_char_len": 2194.21,
+      "babble_mdl_delta_chars": 75933.37,
+      "mdl_weighted_score": 274189.16,
+      "target_pillar": "ConstellationCore.PairwiseWitness",
+      "repos_csv": "actioncert-frontier,bloomoverlapcert-frontier,camelcert-frontier,capnproto-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,dispersedbftcert-frontier,django-codecert,drootcert-frontier,eclosurecert-frontier,ecoccert-frontier,fastify-codecert,flatbuffers-codecert,grpc-go-codecert,hardconformalcert-frontier,hazardcert-frontier,helm-codecert,hono-codecert,hyper-codecert,latecert-frontier,lttriskcert-frontier,nghttp2-codecert,postgres-codecert,purplecontrolcert-frontier,pyca-crypto-codecert,pydantic-codecert,quiche-codecert,ratchetcert-frontier,russh-codecert,skillcert-frontier,starlette-codecert,timevaultcert-frontier,undici-codecert"
+    },
+    {
+      "canon_sig_hash": "d4527957e08386c38437729fcbb96289992a3b75b4645194affd0d0930c14de2",
+      "representative_name": "digestEq_sound",
+      "canon_sig": "{Digest256} {Digest256} (v2:digestEq v0 v1 = true) : v0 = v1",
+      "repo_count": 58,
+      "instance_count": 60,
+      "clean_instance_count": 60,
+      "tainted_instance_count": 0,
+      "avg_char_len": 1193.92,
+      "babble_mdl_delta_chars": 66661.25,
+      "mdl_weighted_score": 271813.74,
+      "target_pillar": "ConstellationCore.CryptoPrim",
+      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,camelcert-frontier,capnproto-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,dispersedbftcert-frontier,django-codecert,drootcert-frontier,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,fastify-codecert,flatbuffers-codecert,grpc-go-codecert,hardconformalcert-frontier,hazardcert-frontier,helm-codecert,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,lttriskcert-frontier,nats-codecert,nghttp2-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,purplecontrolcert-frontier,pyca-crypto-codecert,pydantic-codecert,quiche-codecert,ratchetcert-frontier,russh-codecert,rustls-codecert,skillcert-frontier,sqlite-codecert,starlette-codecert,timevaultcert-frontier,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
     },
     {
       "canon_sig_hash": "1bd28a2dae6182cbc6c4aa2cfb1c4e88c7606cbf6c550415d1b296e1a1f8e79d",
       "representative_name": "quorum_intersection",
       "canon_sig": "{Nat} {Nat} (v1:Fin v0 \u2192 Bool) (v2:Fin v0 \u2192 Bool) (v4:v3 \u2264 countFin v1) (v5:v3 \u2264 countFin v2) (v6:v0 < 2 * v3) : true = true \u2227 v2 v = \u2203 v : Fin v0, v1 v",
-      "repo_count": 43,
-      "instance_count": 45,
-      "clean_instance_count": 45,
+      "repo_count": 58,
+      "instance_count": 60,
+      "clean_instance_count": 60,
       "tainted_instance_count": 0,
-      "avg_char_len": 1159.36,
-      "babble_mdl_delta_chars": 47660.93,
-      "mdl_weighted_score": 180358.01,
+      "avg_char_len": 1159.52,
+      "babble_mdl_delta_chars": 64700.45,
+      "mdl_weighted_score": 263818.51,
       "target_pillar": "ConstellationCore.Protocol",
-      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,django-codecert,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,flatbuffers-codecert,grpc-go-codecert,hazardcert-frontier,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,nats-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,pyca-crypto-codecert,quiche-codecert,russh-codecert,rustls-codecert,sqlite-codecert,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
-    },
-    {
-      "canon_sig_hash": "7b918aca0772621d6e9d35027740557aa98a821a8678e2e9987a404a70974f38",
-      "representative_name": "sha256_448bit_nist",
-      "canon_sig": ": nist448BitDigest = sha256Bytes nist448BitBytes",
-      "repo_count": 43,
-      "instance_count": 44,
-      "clean_instance_count": 44,
-      "tainted_instance_count": 0,
-      "avg_char_len": 1060.0,
-      "babble_mdl_delta_chars": 43488.0,
-      "mdl_weighted_score": 164566.84,
-      "target_pillar": "ConstellationCore.CryptoPrim",
-      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,django-codecert,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,flatbuffers-codecert,grpc-go-codecert,hazardcert-frontier,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,nats-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,pyca-crypto-codecert,quiche-codecert,russh-codecert,rustls-codecert,sqlite-codecert,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
+      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,camelcert-frontier,capnproto-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,dispersedbftcert-frontier,django-codecert,drootcert-frontier,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,fastify-codecert,flatbuffers-codecert,grpc-go-codecert,hardconformalcert-frontier,hazardcert-frontier,helm-codecert,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,lttriskcert-frontier,nats-codecert,nghttp2-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,purplecontrolcert-frontier,pyca-crypto-codecert,pydantic-codecert,quiche-codecert,ratchetcert-frontier,russh-codecert,rustls-codecert,skillcert-frontier,sqlite-codecert,starlette-codecert,timevaultcert-frontier,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
     },
     {
       "canon_sig_hash": "f8326832102ad71f6079472d0ba42d30f30848a1d4c4f4a6e716b6b058954e36",
       "representative_name": "hasDotDotSegState_append_slash",
       "canon_sig": "(List Nat) (List Nat) : false \u2192 hasDotDotSegState st (v0 ++ (47 :: v1)) = hasDotDotSegState .segStart v1 = \u2200 st : DotState, hasDotDotSegState st v0",
-      "repo_count": 33,
-      "instance_count": 35,
-      "clean_instance_count": 35,
+      "repo_count": 48,
+      "instance_count": 50,
+      "clean_instance_count": 50,
       "tainted_instance_count": 0,
-      "avg_char_len": 1449.97,
-      "babble_mdl_delta_chars": 45607.09,
-      "mdl_weighted_score": 160827.03,
+      "avg_char_len": 1451.48,
+      "babble_mdl_delta_chars": 67067.56,
+      "mdl_weighted_score": 261014.89,
       "target_pillar": "ConstellationCore.ByteSec",
-      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,django-codecert,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,flatbuffers-codecert,grpc-go-codecert,hazardcert-frontier,hono-codecert,hyper-codecert,latecert-frontier,llama-cpp-codecert,openssh-codecert,openssl-codecert,polar-nest-quant,postgres-codecert,pyca-crypto-codecert,quiche-codecert,russh-codecert,sqlite-codecert,undici-codecert,vite-codecert"
+      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,camelcert-frontier,capnproto-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,dispersedbftcert-frontier,django-codecert,drootcert-frontier,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,fastify-codecert,flatbuffers-codecert,grpc-go-codecert,hardconformalcert-frontier,hazardcert-frontier,helm-codecert,hono-codecert,hyper-codecert,latecert-frontier,llama-cpp-codecert,lttriskcert-frontier,nghttp2-codecert,openssh-codecert,openssl-codecert,polar-nest-quant,postgres-codecert,purplecontrolcert-frontier,pyca-crypto-codecert,pydantic-codecert,quiche-codecert,ratchetcert-frontier,russh-codecert,skillcert-frontier,sqlite-codecert,starlette-codecert,timevaultcert-frontier,undici-codecert,vite-codecert"
+    },
+    {
+      "canon_sig_hash": "7b918aca0772621d6e9d35027740557aa98a821a8678e2e9987a404a70974f38",
+      "representative_name": "sha256_448bit_nist",
+      "canon_sig": ": nist448BitDigest = sha256Bytes nist448BitBytes",
+      "repo_count": 58,
+      "instance_count": 59,
+      "clean_instance_count": 59,
+      "tainted_instance_count": 0,
+      "avg_char_len": 1056.69,
+      "babble_mdl_delta_chars": 58839.61,
+      "mdl_weighted_score": 239920.71,
+      "target_pillar": "ConstellationCore.CryptoPrim",
+      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,camelcert-frontier,capnproto-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,dispersedbftcert-frontier,django-codecert,drootcert-frontier,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,fastify-codecert,flatbuffers-codecert,grpc-go-codecert,hardconformalcert-frontier,hazardcert-frontier,helm-codecert,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,lttriskcert-frontier,nats-codecert,nghttp2-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,purplecontrolcert-frontier,pyca-crypto-codecert,pydantic-codecert,quiche-codecert,ratchetcert-frontier,russh-codecert,rustls-codecert,skillcert-frontier,sqlite-codecert,starlette-codecert,timevaultcert-frontier,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
     },
     {
       "canon_sig_hash": "ee644222a8f713b07e412cc516af8389bfb33425a535de9c00e238750b60547c",
       "representative_name": "sha256Bytes_two_blocks_split",
       "canon_sig": "(List Nat) (List Nat) (List Nat) (List Word32) (List Word32) (v5:sha256Pad v0 = v3 ++ v4) (v6:64 = v3.length) (v7:64 = v4.length) (v8:b0 :: bs0 = \u2203 b0 bs0, v3) (v9:(takeWordsAux 16 v3).1 = v1) (v10:b1 :: bs1 = \u2203 b1 bs1, v4) (v11:(takeWordsAux 16 v4).1 = v2) : compressBlock (compressBlock sha256IV v1) v2 = sha256Bytes v0",
-      "repo_count": 43,
-      "instance_count": 44,
-      "clean_instance_count": 44,
+      "repo_count": 58,
+      "instance_count": 59,
+      "clean_instance_count": 59,
       "tainted_instance_count": 0,
       "avg_char_len": 1003.0,
-      "babble_mdl_delta_chars": 41094.0,
-      "mdl_weighted_score": 155507.49,
+      "babble_mdl_delta_chars": 55779.0,
+      "mdl_weighted_score": 227440.96,
       "target_pillar": "ConstellationCore.CryptoPrim",
-      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,django-codecert,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,flatbuffers-codecert,grpc-go-codecert,hazardcert-frontier,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,nats-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,pyca-crypto-codecert,quiche-codecert,russh-codecert,rustls-codecert,sqlite-codecert,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
+      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,camelcert-frontier,capnproto-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,dispersedbftcert-frontier,django-codecert,drootcert-frontier,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,fastify-codecert,flatbuffers-codecert,grpc-go-codecert,hardconformalcert-frontier,hazardcert-frontier,helm-codecert,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,lttriskcert-frontier,nats-codecert,nghttp2-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,purplecontrolcert-frontier,pyca-crypto-codecert,pydantic-codecert,quiche-codecert,ratchetcert-frontier,russh-codecert,rustls-codecert,skillcert-frontier,sqlite-codecert,starlette-codecert,timevaultcert-frontier,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
     },
     {
       "canon_sig_hash": "c8e855befe0767de5da82037e5dd322419f1fb41b698af8d6e2a0126b70c520b",
       "representative_name": "foldRounds_of_trace",
       "canon_sig": "(Digest256) (List Digest256) (List Word32) (List Word32) (Word32 \u2192 Word32 \u2192 Digest256 \u2192 Digest256) (v5:checkRoundLoop v0 v1 v2 v3 v4 = true) : foldRounds v0 v1 v2 v3 = lastState v3 v4",
-      "repo_count": 43,
-      "instance_count": 44,
-      "clean_instance_count": 44,
+      "repo_count": 58,
+      "instance_count": 59,
+      "clean_instance_count": 59,
       "tainted_instance_count": 0,
       "avg_char_len": 999.0,
-      "babble_mdl_delta_chars": 40926.0,
-      "mdl_weighted_score": 154871.74,
+      "babble_mdl_delta_chars": 55551.0,
+      "mdl_weighted_score": 226511.28,
       "target_pillar": "ConstellationCore.CryptoPrim",
-      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,django-codecert,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,flatbuffers-codecert,grpc-go-codecert,hazardcert-frontier,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,nats-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,pyca-crypto-codecert,quiche-codecert,russh-codecert,rustls-codecert,sqlite-codecert,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
+      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,camelcert-frontier,capnproto-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,dispersedbftcert-frontier,django-codecert,drootcert-frontier,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,fastify-codecert,flatbuffers-codecert,grpc-go-codecert,hardconformalcert-frontier,hazardcert-frontier,helm-codecert,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,lttriskcert-frontier,nats-codecert,nghttp2-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,purplecontrolcert-frontier,pyca-crypto-codecert,pydantic-codecert,quiche-codecert,ratchetcert-frontier,russh-codecert,rustls-codecert,skillcert-frontier,sqlite-codecert,starlette-codecert,timevaultcert-frontier,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
     },
     {
       "canon_sig_hash": "cba833ecc4a23e1a3e17ff5fbe8de1a5ede7ed313c533ed2d4ccc5a73363180f",
       "representative_name": "sumFin_swap",
       "canon_sig": "{Nat} {Nat} (v0:Fin v1 \u2192 Fin v2 \u2192 Int) : sumFin (fun i => sumFin (fun j => v0 i j)) = sumFin (fun j => sumFin (fun i => v0 i j))",
-      "repo_count": 43,
-      "instance_count": 45,
-      "clean_instance_count": 45,
+      "repo_count": 58,
+      "instance_count": 60,
+      "clean_instance_count": 60,
       "tainted_instance_count": 0,
-      "avg_char_len": 991.44,
-      "babble_mdl_delta_chars": 40608.67,
-      "mdl_weighted_score": 153670.9,
+      "avg_char_len": 992.33,
+      "babble_mdl_delta_chars": 55171.0,
+      "mdl_weighted_score": 224961.82,
       "target_pillar": "ConstellationCore.LinAlg",
-      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,django-codecert,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,flatbuffers-codecert,grpc-go-codecert,hazardcert-frontier,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,nats-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,pyca-crypto-codecert,quiche-codecert,russh-codecert,rustls-codecert,sqlite-codecert,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
+      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,camelcert-frontier,capnproto-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,dispersedbftcert-frontier,django-codecert,drootcert-frontier,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,fastify-codecert,flatbuffers-codecert,grpc-go-codecert,hardconformalcert-frontier,hazardcert-frontier,helm-codecert,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,lttriskcert-frontier,nats-codecert,nghttp2-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,purplecontrolcert-frontier,pyca-crypto-codecert,pydantic-codecert,quiche-codecert,ratchetcert-frontier,russh-codecert,rustls-codecert,skillcert-frontier,sqlite-codecert,starlette-codecert,timevaultcert-frontier,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
     },
     {
       "canon_sig_hash": "2c8336594ce9e1de94fb53c11f15cdb6e72ee9b5e141220a78bfb396eea6c423",
       "representative_name": "limbVal2_add",
       "canon_sig": "(Nat) (Nat) (Nat) (Nat) (Nat) : limbVal2 v0 (limbAdd2 v0 v1 v2 v3 v4).1 (limbAdd2 v0 v1 v2 v3 v4).2 = limbVal2 v0 v1 v2 + limbVal2 v0 v3 v4",
-      "repo_count": 43,
-      "instance_count": 45,
-      "clean_instance_count": 45,
+      "repo_count": 58,
+      "instance_count": 60,
+      "clean_instance_count": 60,
       "tainted_instance_count": 0,
-      "avg_char_len": 973.93,
-      "babble_mdl_delta_chars": 39873.2,
-      "mdl_weighted_score": 150887.75,
+      "avg_char_len": 973.95,
+      "babble_mdl_delta_chars": 54123.15,
+      "mdl_weighted_score": 220689.17,
       "target_pillar": "ConstellationCore.CryptoPrim",
-      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,django-codecert,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,flatbuffers-codecert,grpc-go-codecert,hazardcert-frontier,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,nats-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,pyca-crypto-codecert,quiche-codecert,russh-codecert,rustls-codecert,sqlite-codecert,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
+      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,camelcert-frontier,capnproto-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,dispersedbftcert-frontier,django-codecert,drootcert-frontier,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,fastify-codecert,flatbuffers-codecert,grpc-go-codecert,hardconformalcert-frontier,hazardcert-frontier,helm-codecert,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,lttriskcert-frontier,nats-codecert,nghttp2-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,purplecontrolcert-frontier,pyca-crypto-codecert,pydantic-codecert,quiche-codecert,ratchetcert-frontier,russh-codecert,rustls-codecert,skillcert-frontier,sqlite-codecert,starlette-codecert,timevaultcert-frontier,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
     },
     {
       "canon_sig_hash": "cc2db23b52662493d7ed39632f395dab45a3cbc63f152e6ddff6d873bea82de3",
       "representative_name": "eqv_trans",
       "canon_sig": "{RatQ} {RatQ} {RatQ} (v3:eqv v0 v2) (v4:eqv v2 v1) : eqv v0 v1",
-      "repo_count": 47,
-      "instance_count": 48,
-      "clean_instance_count": 48,
+      "repo_count": 62,
+      "instance_count": 63,
+      "clean_instance_count": 63,
       "tainted_instance_count": 0,
-      "avg_char_len": 869.92,
-      "babble_mdl_delta_chars": 38888.17,
-      "mdl_weighted_score": 150543.91,
+      "avg_char_len": 876.13,
+      "babble_mdl_delta_chars": 51955.75,
+      "mdl_weighted_score": 215259.66,
       "target_pillar": "ConstellationCore.RatQ",
-      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,django-codecert,eclosurecert-frontier,ecoccert-frontier,entanglecert-frontier,etcd-codecert,fdrcert-frontier,finiteinfocert-frontier,flatbuffers-codecert,grpc-go-codecert,hazardcert-frontier,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,nats-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,pyca-crypto-codecert,quiche-codecert,russh-codecert,rustls-codecert,sqlite-codecert,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vistacert-frontier,vite-codecert"
+      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,camelcert-frontier,capnproto-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,dispersedbftcert-frontier,django-codecert,drootcert-frontier,eclosurecert-frontier,ecoccert-frontier,entanglecert-frontier,etcd-codecert,fastify-codecert,fdrcert-frontier,finiteinfocert-frontier,flatbuffers-codecert,grpc-go-codecert,hardconformalcert-frontier,hazardcert-frontier,helm-codecert,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,lttriskcert-frontier,nats-codecert,nghttp2-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,purplecontrolcert-frontier,pyca-crypto-codecert,pydantic-codecert,quiche-codecert,ratchetcert-frontier,russh-codecert,rustls-codecert,skillcert-frontier,sqlite-codecert,starlette-codecert,timevaultcert-frontier,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vistacert-frontier,vite-codecert"
     },
     {
       "canon_sig_hash": "3520b6ab773c09697f7704f6f0ed6cd83bad1278e0fd2e8ea737f1300ce63a59",
       "representative_name": "compressBlock_of_trace",
       "canon_sig": "(Digest256) (List Digest256) (List Word32) (List Word32) (v4:checkScheduleTrace 48 v1.reverse v2 = true) (v5:checkRoundTrace sha256K (appendRev v2 v1.reverse) v0 v3 = true) : compressBlock v0 v1 = let finalSt",
-      "repo_count": 43,
-      "instance_count": 44,
-      "clean_instance_count": 44,
+      "repo_count": 58,
+      "instance_count": 59,
+      "clean_instance_count": 59,
       "tainted_instance_count": 0,
       "avg_char_len": 896.0,
-      "babble_mdl_delta_chars": 36600.0,
-      "mdl_weighted_score": 138501.34,
+      "babble_mdl_delta_chars": 49680.0,
+      "mdl_weighted_score": 202572.06,
       "target_pillar": "ConstellationCore.CryptoPrim",
-      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,django-codecert,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,flatbuffers-codecert,grpc-go-codecert,hazardcert-frontier,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,nats-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,pyca-crypto-codecert,quiche-codecert,russh-codecert,rustls-codecert,sqlite-codecert,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
-    },
-    {
-      "canon_sig_hash": "323eb437627268a1a4106550c3cfcc9ab06e352adda309cdc6c646cc8a986fae",
-      "representative_name": "exists_of_countFin_pos",
-      "canon_sig": "{Nat} (v1:Fin v0 \u2192 Bool) (v2:0 < countFin v1) : true = \u2203 i : Fin v0, v1 i",
-      "repo_count": 43,
-      "instance_count": 46,
-      "clean_instance_count": 46,
-      "tainted_instance_count": 0,
-      "avg_char_len": 891.35,
-      "babble_mdl_delta_chars": 36404.61,
-      "mdl_weighted_score": 137761.94,
-      "target_pillar": "ConstellationCore.Protocol",
-      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,django-codecert,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,flatbuffers-codecert,grpc-go-codecert,hazardcert-frontier,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,nats-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,pyca-crypto-codecert,quiche-codecert,russh-codecert,rustls-codecert,sqlite-codecert,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
+      "repos_csv": "actioncert-frontier,aiohttp-codecert,argocd-codecert,bloomoverlapcert-frontier,caddy-codecert,camelcert-frontier,capnproto-codecert,causalrepaircert-frontier,causalsynthcert-frontier,cbffiltercert-frontier,conformalpidcert-frontier,constellation-core,containerd-codecert,coredns-codecert,curl-codecert,dispersedbftcert-frontier,django-codecert,drootcert-frontier,eclosurecert-frontier,ecoccert-frontier,etcd-codecert,fastify-codecert,flatbuffers-codecert,grpc-go-codecert,hardconformalcert-frontier,hazardcert-frontier,helm-codecert,hickory-codecert,hono-codecert,hyper-codecert,iroh-codecert,latecert-frontier,libp2p-codecert,llama-cpp-codecert,lttriskcert-frontier,nats-codecert,nghttp2-codecert,openssh-codecert,openssl-codecert,pingora-codecert,polar-nest-quant,postgres-codecert,purplecontrolcert-frontier,pyca-crypto-codecert,pydantic-codecert,quiche-codecert,ratchetcert-frontier,russh-codecert,rustls-codecert,skillcert-frontier,sqlite-codecert,starlette-codecert,timevaultcert-frontier,traefik-codecert,undici-codecert,urllib3-codecert,valkey-codecert,vite-codecert"
     }
   ],
   "sqlite_proof_graph": {
@@ -446,17 +459,17 @@
     "journal_mode": "delete",
     "triple_engine_parity_verified": true,
     "table_rows": {
-      "nodes": 197225,
-      "equiv_classes": 1081,
-      "edges": 116206,
-      "canon_mappings": 763,
-      "nodes_fts": 197225
+      "nodes": 211367,
+      "equiv_classes": 1323,
+      "edges": 144253,
+      "canon_mappings": 936,
+      "nodes_fts": 211367
     },
     "split_content_sha256": {
-      "declarations": "da67fbd28526b05dbec52b9afeda1dcd26b551a06d3e5a93b2d22a9bd4a292d6",
-      "equivalence_classes": "28b8fde8328a926285f5b58b40a093247bf98539588503f87c718cf29cc34a5f",
-      "dependency_edges": "7fbd1252990622a2dcb94a05a2c3459a771442511cb177130ada1565e3755209",
-      "canon_mappings": "2fb760e6df6ec151bbad8cc7801d320a080d5c7f7ace80022c6728db00099f68"
+      "declarations": "f8cb86046fc87e6176f764eab66fe338eb43e2fdeaaba7ba8748fdcb77c6f375",
+      "equivalence_classes": "08c1fc52a21fe651070a60a0d6f33472e2d4bc1dfcf1c00dbd3aa89c22448eb7",
+      "dependency_edges": "7ccaf407969a5b1906ff7e2a822f29f77eb678504eda954ea7cb184697365b3b",
+      "canon_mappings": "c39c8118f455f2f2e28fce1959d0e90b7ce67a2e5222ed81ba8f594afc41fcf4"
     },
     "fts5_queries": 20,
     "fts5_latency_gate_ms": 5.0,

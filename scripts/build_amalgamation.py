@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Deterministic zero-network single-file amalgamator for ConstellationCore v2.0.0.
+"""Deterministic zero-network single-file amalgamator for ConstellationCore v2.1.0.
 
-Topologically merges the 14 Pure-Init Lean 4.37.0 modules:
+Topologically merges the 17 Pure-Init Lean 4.37.0 modules:
   RatQ.lean -> LinAlg.lean -> FinSum.lean -> CertComb.lean -> Protocol.lean -> CryptoPrim.lean ->
   ByteSec.lean -> AbstractEqSat.lean -> MemLayout.lean -> Consensus.lean -> WireJson.lean ->
-  PairwiseWitness.lean -> BugCert.lean -> RatInterval.lean
+  PairwiseWitness.lean -> BugCert.lean -> RatInterval.lean -> CapFlow.lean ->
+  PinnedRegistry.lean -> GaloisControl.lean
 into `dist/ConstellationCoreSingle.lean` with a SHA-256 manifest header, drift
 checking (`--check`), standalone compilation check (`--verify-compile`), and
 ReplayBench LOC compression receipt emission (`--write-replay-receipt`).
@@ -36,6 +37,9 @@ TOPO_MODULES: tuple[str, ...] = (
     "PairwiseWitness.lean",
     "BugCert.lean",
     "RatInterval.lean",
+    "CapFlow.lean",
+    "PinnedRegistry.lean",
+    "GaloisControl.lean",
 )
 
 REPLAY_PAIRS: tuple[tuple[str, str, str], ...] = (
@@ -54,6 +58,9 @@ REPLAY_PAIRS: tuple[tuple[str, str, str], ...] = (
     ("Bench13_RatInterval", "Bench13_RatInterval.lean", "Baseline13_RatInterval.lean"),
     ("Bench14_FinSumGolden", "Bench14_FinSumGolden.lean", "Baseline14_FinSumGolden.lean"),
     ("Bench15_ShiftedProjRatQ", "Bench15_ShiftedProjRatQ.lean", "Baseline15_ShiftedProjRatQ.lean"),
+    ("Bench16_CapFlow", "Bench16_CapFlow.lean", "Baseline16_CapFlow.lean"),
+    ("Bench17_PinnedRegistry", "Bench17_PinnedRegistry.lean", "Baseline17_PinnedRegistry.lean"),
+    ("Bench18_GaloisControl", "Bench18_GaloisControl.lean", "Baseline18_GaloisControl.lean"),
 )
 
 _INTERNAL_IMPORT_RE = re.compile(r"^\s*import\s+ConstellationCore(?:\.[A-Za-z0-9_]+)?\s*$")
@@ -90,7 +97,7 @@ def render_amalgamation(repo_root: Path) -> tuple[str, str, dict[str, str]]:
     header_lines = [
         "/-",
         "  ConstellationCoreSingle.lean — Deterministic Zero-Network Single-File Amalgamation",
-        "  Version: 2.0.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)",
+        "  Version: 2.1.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)",
         "  Axiom Ceiling: strictly <= {propext} (ZERO Classical.choice, ZERO Quot.sound, ZERO sorryAx)",
         "  Author: Jordan D. Endres (Independent Researcher, Madison, WI; ORCID 0009-0007-1081-324X)",
         "  License: MIT",
@@ -161,7 +168,7 @@ def count_lean_code_loc(text: str) -> int:
 
 
 def measure_replay_compression(repo_root: Path) -> dict[str, object]:
-    """Compute exact non-comment Lean LOC compression across all 15 ReplayBench tasks."""
+    """Compute exact non-comment Lean LOC compression across all 18 ReplayBench tasks."""
     replay_dir = repo_root / "lean" / "ReplayBench"
     tasks: list[dict[str, object]] = []
     total_bench = 0

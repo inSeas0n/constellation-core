@@ -7,13 +7,14 @@ import ConstellationCore
 convention (Pure `Init`-only Lean 4.37.0, `0` Mathlib, `0` external libraries):
 - Definitional `example`s verify by `rfl` how every core structure and operator unfolds into
   primitive Lean `Init` types (`Nat`, `Int`, `Bool`, `Fin`, `List`, `UInt32`, `UInt64`).
-- 108 curated flagship theorems (spanning `RatQ`, `LinAlg`, `FinSum`, `CertComb`, `Protocol`,
-  `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`, `WireJson`,
-  `PairwiseWitness`, `BugCert`, `RatInterval`, including `v1.8.0` constructive `isqrtNat`,
-  `reduce`, `clip`, sublinear envelopes, `E8` motif bridges, `v1.9.0` `RatQ` ring-hom/
-  e-value/CBF, Pillar 14 `FinSum`, scoped `WireJson.Golden`, `CryptoPrim.padSha256`, and
-  `v2.0.0` `PairwiseWitness.ShiftedProj`/`mkVec`, `RatQ` `mul_eqv_mul`/`le_of_eqv_left`/`mul_pos`,
-  and `WireJson.Golden.buildGoldenRowsChars_noRawCrLf`) are
+- 128 curated flagship theorems (spanning all 17 pillars: `RatQ`, `LinAlg`, `FinSum`,
+  `CertComb`, `Protocol`, `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`,
+  `WireJson`, `PairwiseWitness`, `BugCert`, `RatInterval`, `CapFlow`, `PinnedRegistry`,
+  `GaloisControl`, including `v1.8.0` constructive `isqrtNat`, `reduce`, `clip`, sublinear
+  envelopes, `E8` motif bridges, `v1.9.0` `RatQ` ring-hom/e-value/CBF, Pillar 14 `FinSum`,
+  scoped `WireJson.Golden`, `CryptoPrim.padSha256`, `v2.0.0` `PairwiseWitness.ShiftedProj`/`mkVec`,
+  `RatQ` `mul_eqv_mul`/`le_of_eqv_left`/`mul_pos`, `WireJson.Golden.buildGoldenRowsChars_noRawCrLf`,
+  and `v2.1.0` `ByteSec.asciiLowerByte`, `CapFlow`, `PinnedRegistry`, `GaloisControl`) are
   restated as anonymous `example`s with full un-abbreviated types.
 - Every `#guard_msgs` block pins the exact live axiom footprint strictly within
   `{propext}` (subset of `{propext, Quot.sound}`; ZERO `Classical.choice`, ZERO `sorryAx`,
@@ -35,6 +36,9 @@ open ConstellationCore.WireJson
 open ConstellationCore.PairwiseWitness
 open ConstellationCore.BugCert
 open ConstellationCore.RatInterval
+open ConstellationCore.CapFlow
+open ConstellationCore.PinnedRegistry
+open ConstellationCore.GaloisControl
 
 namespace ConstellationCore.Challenge
 
@@ -153,6 +157,52 @@ example (i l p : List Char) (e : Bool) :
 example (id label payload : String) (expected : Bool) :
     WireJson.Golden.mkRow id label expected payload = ⟨id, label, expected, payload⟩ := rfl
 example (msg : List Nat) : CryptoPrim.padSha256 msg = CryptoPrim.sha256Pad msg := rfl
+example (bs : List Nat) : ByteSec.asciiLowerBytes bs = bs.map ByteSec.asciiLowerByte := rfl
+example (a b : Nat) :
+    ByteSec.asciiByteEqIgnoreCase a b = Nat.beq (ByteSec.asciiLowerByte a) (ByteSec.asciiLowerByte b) := rfl
+example (a : Bool) (as : CapFlow.ReaderMask) : CapFlow.maskGet (a :: as) 0 = a := rfl
+example (sub sup : CapFlow.ReaderMask) :
+    CapFlow.readerSubset sub sup = (∀ i : Nat, CapFlow.maskGet sub i = true → CapFlow.maskGet sup i = true) := rfl
+example (c1 c2 : CapFlow.Cap) :
+    CapFlow.capJoin c1 c2 = ⟨CapFlow.taintJoin c1.taint c2.taint, CapFlow.readerInter c1.readers c2.readers⟩ := rfl
+example (pc v : CapFlow.Cap) : CapFlow.modeCap .strictPc pc v = CapFlow.capJoin pc v := rfl
+example (pc condCap : CapFlow.Cap) :
+    CapFlow.branchPc .strictPc pc condCap = CapFlow.capJoin pc condCap := rfl
+example (prePc raisedPc : CapFlow.Cap) :
+    CapFlow.catchPc .strictPc prePc raisedPc = CapFlow.capJoin prePc raisedPc := rfl
+example (c : CapFlow.Cap) (req : CapFlow.ReaderMask) :
+    CapFlow.policyAllows c req =
+      (match c.taint with | .trusted => CapFlow.readerSubsetB req c.readers | .untrusted => false) := rfl
+example (payload : List Nat) :
+    PinnedRegistry.entryHygieneOk payload =
+      (ByteSec.allBytes payload && ByteSec.noNullBytes payload && ByteSec.noCtlHeader payload) := rfl
+example (e : PinnedRegistry.PinnedEntry) :
+    PinnedRegistry.checkEntryPin e =
+      (PinnedRegistry.entryHygieneOk e.payload &&
+        CryptoPrim.digestEq (CryptoPrim.sha256Bytes e.payload) e.pinnedDigest) := rfl
+example (reg : List PinnedRegistry.PinnedEntry) (sid eid : Nat) :
+    PinnedRegistry.dispatchPinned reg sid eid =
+      (match PinnedRegistry.lookupScoped reg sid eid with
+        | none => none
+        | some e => match PinnedRegistry.checkEntryPin e with | true => some e | false => none) := rfl
+example {m n : Nat} (rel : Fin m → Fin n → Bool) (C : GaloisControl.Mask m) :
+    GaloisControl.galoisAlpha rel C = (fun t => GaloisControl.anyFin m (fun c => C c && rel c t)) := rfl
+example {m n : Nat} (rel : Fin m → Fin n → Bool) (T : GaloisControl.Mask n) :
+    GaloisControl.galoisGamma rel T = (fun c => GaloisControl.allFin n (fun t => !rel c t || T t)) := rfl
+example (n : Nat) (weights : Fin n → Int) (cov : GaloisControl.Mask n) :
+    GaloisControl.coveredSurface n weights cov = FinSum.finSum n (fun t => if cov t then weights t else 0) := rfl
+example (n : Nat) (weights : Fin n → Int) (cov : GaloisControl.Mask n) :
+    GaloisControl.residualSurface n weights cov = FinSum.finSum n (fun t => if cov t then 0 else weights t) := rfl
+example (init : RatQ) (factors : List RatQ) :
+    GaloisControl.eProcessValue init factors = RatQ.mul init (GaloisControl.ratListProd factors) := rfl
+example (init alpha : RatQ) (factors : List RatQ) :
+    GaloisControl.checkVilleThreshold init alpha factors =
+      (RatQ.bltRat RatQ.zero init &&
+        CertComb.checkAll (fun f => RatQ.bltRat RatQ.zero f) factors &&
+        RatQ.bleRat RatQ.one (RatQ.mul (GaloisControl.eProcessValue init factors) alpha)) := rfl
+example (pi tpr tnr : RatQ) :
+    GaloisControl.ppvDen pi tpr tnr =
+      RatQ.add (RatQ.mul pi tpr) (RatQ.mul (RatQ.sub RatQ.one pi) (RatQ.sub RatQ.one tnr)) := rfl
 
 /-! ## Pillar 1: `ConstellationCore.RatQ` (6 Flagship Theorems) -/
 
@@ -1110,5 +1160,198 @@ example (rows : List (List Char × List Char × Bool × List Char))
 /-- info: 'ConstellationCore.WireJson.Golden.buildGoldenRowsChars_noRawCrLf' does not depend on any axioms -/
 #guard_msgs (whitespace := lax) in
 #print axioms ConstellationCore.WireJson.Golden.buildGoldenRowsChars_noRawCrLf
+
+/-! ## Pillar 15: `ConstellationCore.CapFlow` & `ByteSec.asciiLowerByte` (8 Flagship Theorems) -/
+
+example (b : Nat) :
+    ByteSec.asciiLowerByte (ByteSec.asciiLowerByte b) = ByteSec.asciiLowerByte b :=
+  ByteSec.asciiLowerByte_idempotent b
+
+example (xs ys : List Nat) :
+    ByteSec.asciiBytesEqIgnoreCase xs ys = true ↔
+      ByteSec.asciiLowerBytes xs = ByteSec.asciiLowerBytes ys :=
+  ByteSec.asciiBytesEqIgnoreCase_iff xs ys
+
+example (c1 c2 : CapFlow.Cap) :
+    CapFlow.capJoin c1 c2 = CapFlow.capJoin c2 c1 :=
+  CapFlow.capJoin_comm c1 c2
+
+example (c1 c2 c3 : CapFlow.Cap) :
+    CapFlow.capJoin (CapFlow.capJoin c1 c2) c3 = CapFlow.capJoin c1 (CapFlow.capJoin c2 c3) :=
+  CapFlow.capJoin_assoc c1 c2 c3
+
+example (c1 c2 : CapFlow.Cap) (req : CapFlow.ReaderMask)
+    (h : CapFlow.policyAllows (CapFlow.capJoin c1 c2) req = true) :
+    CapFlow.policyAllows c1 req = true ∧ CapFlow.policyAllows c2 req = true :=
+  CapFlow.policyAllows_monotone_join c1 c2 req h
+
+example (pc condCap : CapFlow.Cap) (hcond : condCap.taint = .untrusted) :
+    (CapFlow.branchPc .strictPc pc condCap).taint = .untrusted :=
+  CapFlow.branchPc_strictPc_absorbs_untrusted pc condCap hcond
+
+example {α : Type u} (pc1 pc2 v : CapFlow.Cap) (p : α)
+    (tr1 tr2 : List (CapFlow.TaggedEvent α))
+    (hinv : CapFlow.StrictPcTraceInv pc1 pc2 tr1 tr2) (hpc1 : pc1.taint = .untrusted) :
+    CapFlow.StrictPcTraceInv pc1 pc2 (tr1 ++ [⟨CapFlow.modeCap .strictPc pc1 v, p⟩]) tr2 :=
+  CapFlow.strictPcTraceInv_emit_untrusted_left pc1 pc2 v p tr1 tr2 hinv hpc1
+
+example {α : Type u} {pc1 pc2 : CapFlow.Cap} {tr1 tr2 : List (CapFlow.TaggedEvent α)}
+    (hinv : CapFlow.StrictPcTraceInv pc1 pc2 tr1 tr2) :
+    CapFlow.filterTrustedEvents tr1 = CapFlow.filterTrustedEvents tr2 :=
+  CapFlow.strictPcTraceInv_implies_trusted_trace_eq hinv
+
+/-- info: 'ConstellationCore.ByteSec.asciiLowerByte_idempotent' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ByteSec.asciiLowerByte_idempotent
+
+/-- info: 'ConstellationCore.ByteSec.asciiBytesEqIgnoreCase_iff' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ByteSec.asciiBytesEqIgnoreCase_iff
+
+/-- info: 'ConstellationCore.CapFlow.capJoin_comm' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CapFlow.capJoin_comm
+
+/-- info: 'ConstellationCore.CapFlow.capJoin_assoc' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CapFlow.capJoin_assoc
+
+/-- info: 'ConstellationCore.CapFlow.policyAllows_monotone_join' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CapFlow.policyAllows_monotone_join
+
+/-- info: 'ConstellationCore.CapFlow.branchPc_strictPc_absorbs_untrusted' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CapFlow.branchPc_strictPc_absorbs_untrusted
+
+/-- info: 'ConstellationCore.CapFlow.strictPcTraceInv_emit_untrusted_left' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CapFlow.strictPcTraceInv_emit_untrusted_left
+
+/-- info: 'ConstellationCore.CapFlow.strictPcTraceInv_implies_trusted_trace_eq' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CapFlow.strictPcTraceInv_implies_trusted_trace_eq
+
+/-! ## Pillar 16: `ConstellationCore.PinnedRegistry` (6 Flagship Theorems) -/
+
+example (payload : List Nat) (h : PinnedRegistry.entryHygieneOk payload = true) :
+    ByteSec.allBytes payload = true ∧
+      ByteSec.noNullBytes payload = true ∧
+      ByteSec.noCtlHeader payload = true ∧
+      ByteSec.noCrLfInject payload = true :=
+  PinnedRegistry.entryHygieneOk_sound payload h
+
+example (e : PinnedRegistry.PinnedEntry) (h : PinnedRegistry.checkEntryPin e = true) :
+    WireJson.sha256HexChars e.payload = WireJson.digest256ToHexChars e.pinnedDigest ∧
+      (WireJson.sha256HexChars e.payload).length = 64 ∧
+      WireJson.allLowerHex (WireJson.sha256HexChars e.payload) = true :=
+  PinnedRegistry.checkEntryPin_certifies_hex e h
+
+example (reg : List PinnedRegistry.PinnedEntry)
+    (hns : PinnedRegistry.registryNoShadowing reg = true)
+    (e : PinnedRegistry.PinnedEntry) (hmem : e ∈ reg) :
+    PinnedRegistry.lookupScoped reg e.scopeId e.entryId = some e :=
+  PinnedRegistry.lookupScoped_unique_of_noShadowing reg hns e hmem
+
+example {reg : List PinnedRegistry.PinnedEntry} {sid eid : Nat} {e : PinnedRegistry.PinnedEntry}
+    (h : PinnedRegistry.dispatchPinned reg sid eid = some e) :
+    e ∈ reg ∧ e.scopeId = sid ∧ e.entryId = eid ∧
+      PinnedRegistry.entryHygieneOk e.payload = true ∧
+      CryptoPrim.sha256Bytes e.payload = e.pinnedDigest :=
+  PinnedRegistry.dispatchPinned_sound h
+
+example (attacker : PinnedRegistry.PinnedEntry) (reg : List PinnedRegistry.PinnedEntry)
+    (sid eid : Nat) (hne : attacker.scopeId ≠ sid) :
+    PinnedRegistry.dispatchPinned (attacker :: reg) sid eid =
+      PinnedRegistry.dispatchPinned reg sid eid :=
+  PinnedRegistry.dispatchPinned_immune_to_other_scope_shadowing attacker reg sid eid hne
+
+example (reg : List PinnedRegistry.PinnedEntry)
+    (hvalid : PinnedRegistry.registryValid reg = true)
+    (e : PinnedRegistry.PinnedEntry) (hmem : e ∈ reg) :
+    PinnedRegistry.dispatchPinned reg e.scopeId e.entryId = some e :=
+  PinnedRegistry.dispatchPinned_complete_of_valid reg hvalid e hmem
+
+/-- info: 'ConstellationCore.PinnedRegistry.entryHygieneOk_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PinnedRegistry.entryHygieneOk_sound
+
+/-- info: 'ConstellationCore.PinnedRegistry.checkEntryPin_certifies_hex' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PinnedRegistry.checkEntryPin_certifies_hex
+
+/-- info: 'ConstellationCore.PinnedRegistry.lookupScoped_unique_of_noShadowing' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PinnedRegistry.lookupScoped_unique_of_noShadowing
+
+/-- info: 'ConstellationCore.PinnedRegistry.dispatchPinned_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PinnedRegistry.dispatchPinned_sound
+
+/-- info: 'ConstellationCore.PinnedRegistry.dispatchPinned_immune_to_other_scope_shadowing' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PinnedRegistry.dispatchPinned_immune_to_other_scope_shadowing
+
+/-- info: 'ConstellationCore.PinnedRegistry.dispatchPinned_complete_of_valid' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PinnedRegistry.dispatchPinned_complete_of_valid
+
+/-! ## Pillar 17: `ConstellationCore.GaloisControl` (6 Flagship Theorems) -/
+
+example {m n : Nat} (rel : Fin m → Fin n → Bool)
+    (C : GaloisControl.Mask m) (T : GaloisControl.Mask n) :
+    GaloisControl.maskLe (GaloisControl.galoisAlpha rel C) T ↔
+      GaloisControl.maskLe C (GaloisControl.galoisGamma rel T) :=
+  GaloisControl.galois_adjunction rel C T
+
+example (n : Nat) (weights : Fin n → Int) (cov : GaloisControl.Mask n) :
+    GaloisControl.coveredSurface n weights cov + GaloisControl.residualSurface n weights cov =
+      FinSum.finSum n weights :=
+  GaloisControl.surface_partition_eq n weights cov
+
+example (n : Nat) (weights : Fin n → Int) (cov : GaloisControl.Mask n)
+    (hfull : ∀ i : Fin n, cov i = true) :
+    GaloisControl.residualSurface n weights cov = 0 :=
+  GaloisControl.residualSurface_zero_of_full_cover n weights cov hfull
+
+example (init : RatQ) (factors : List RatQ) (hinit : RatQ.le RatQ.zero init)
+    (hf : ∀ f, f ∈ factors → RatQ.le RatQ.zero f ∧ RatQ.le f RatQ.one) :
+    RatQ.le (GaloisControl.eProcessValue init factors) init :=
+  GaloisControl.eProcess_supermartingale_le_init init factors hinit hf
+
+example (init alpha : RatQ) (factors : List RatQ)
+    (h : GaloisControl.checkVilleThreshold init alpha factors = true) :
+    RatQ.lt RatQ.zero (GaloisControl.eProcessValue init factors) ∧
+      RatQ.le RatQ.one (RatQ.mul (GaloisControl.eProcessValue init factors) alpha) :=
+  GaloisControl.ville_threshold_sound init alpha factors h
+
+example (pi tpr tnrBad tnrGood : RatQ)
+    (hpi : RatQ.lt pi RatQ.one) (htnr : RatQ.lt tnrBad tnrGood) :
+    RatQ.lt (GaloisControl.ppvDen pi tpr tnrGood) (GaloisControl.ppvDen pi tpr tnrBad) :=
+  GaloisControl.ppvDen_strict_decrease_of_tnr_lift pi tpr tnrBad tnrGood hpi htnr
+
+/-- info: 'ConstellationCore.GaloisControl.galois_adjunction' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.GaloisControl.galois_adjunction
+
+/-- info: 'ConstellationCore.GaloisControl.surface_partition_eq' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.GaloisControl.surface_partition_eq
+
+/-- info: 'ConstellationCore.GaloisControl.residualSurface_zero_of_full_cover' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.GaloisControl.residualSurface_zero_of_full_cover
+
+/-- info: 'ConstellationCore.GaloisControl.eProcess_supermartingale_le_init' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.GaloisControl.eProcess_supermartingale_le_init
+
+/-- info: 'ConstellationCore.GaloisControl.ville_threshold_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.GaloisControl.ville_threshold_sound
+
+/-- info: 'ConstellationCore.GaloisControl.ppvDen_strict_decrease_of_tnr_lift' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.GaloisControl.ppvDen_strict_decrease_of_tnr_lift
 
 end ConstellationCore.Challenge

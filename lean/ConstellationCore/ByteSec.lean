@@ -472,4 +472,136 @@ theorem frameBoundOk_sound (declared payload maxFrame : Nat)
   have hconj : declared ≤ maxFrame ∧ payload ≤ declared := of_decide_eq_true h
   exact ⟨hconj.2, hconj.1, Nat.le_trans hconj.2 hconj.1⟩
 
+/-! ### 5. ASCII Case-Folding & Case-Insensitive Byte-Slice Comparison (36-Repo Canon Motif) -/
+
+def isAsciiUpper (b : Nat) : Bool :=
+  decide (65 ≤ b ∧ b ≤ 90)
+
+def asciiLowerByte (b : Nat) : Nat :=
+  match isAsciiUpper b with
+  | true => b + 32
+  | false => b
+
+def asciiLowerBytes (bs : List Nat) : List Nat :=
+  bs.map asciiLowerByte
+
+def asciiByteEqIgnoreCase (a b : Nat) : Bool :=
+  Nat.beq (asciiLowerByte a) (asciiLowerByte b)
+
+def asciiBytesEqIgnoreCase : List Nat → List Nat → Bool
+  | [], [] => true
+  | [], _ :: _ => false
+  | _ :: _, [] => false
+  | x :: xs, y :: ys => asciiByteEqIgnoreCase x y && asciiBytesEqIgnoreCase xs ys
+
+theorem asciiLowerByte_upper (b : Nat) (hlo : 65 ≤ b) (hhi : b ≤ 90) :
+    asciiLowerByte b = b + 32 := by
+  unfold asciiLowerByte isAsciiUpper
+  have hd : decide (65 ≤ b ∧ b ≤ 90) = true := decide_eq_true ⟨hlo, hhi⟩
+  rw [hd]
+
+theorem asciiLowerByte_not_upper (b : Nat) (h : ¬(65 ≤ b ∧ b ≤ 90)) :
+    asciiLowerByte b = b := by
+  unfold asciiLowerByte isAsciiUpper
+  have hd : decide (65 ≤ b ∧ b ≤ 90) = false := decide_eq_false h
+  rw [hd]
+
+theorem asciiLowerByte_not_isAsciiUpper (b : Nat) :
+    isAsciiUpper (asciiLowerByte b) = false := by
+  unfold asciiLowerByte
+  cases hu : isAsciiUpper b with
+  | false =>
+    exact hu
+  | true =>
+    dsimp only
+    have hbounds : 65 ≤ b ∧ b ≤ 90 := of_decide_eq_true hu
+    unfold isAsciiUpper
+    apply decide_eq_false
+    intro h2
+    have h97 : 97 ≤ b + 32 := Nat.add_le_add_right hbounds.1 32
+    exact Nat.not_le_of_lt (by decide : 90 < 97) (Nat.le_trans h97 h2.2)
+
+theorem asciiLowerByte_idempotent (b : Nat) :
+    asciiLowerByte (asciiLowerByte b) = asciiLowerByte b := by
+  have hnot := asciiLowerByte_not_isAsciiUpper b
+  show (match isAsciiUpper (asciiLowerByte b) with
+    | true => asciiLowerByte b + 32
+    | false => asciiLowerByte b) = asciiLowerByte b
+  rw [hnot]
+
+theorem asciiLowerByte_preserves_isByte (b : Nat) (hb : isByte b = true) :
+    isByte (asciiLowerByte b) = true := by
+  unfold asciiLowerByte
+  cases hu : isAsciiUpper b with
+  | false => exact hb
+  | true =>
+    dsimp only
+    have hbounds : 65 ≤ b ∧ b ≤ 90 := of_decide_eq_true hu
+    unfold isByte
+    apply decide_eq_true
+    exact Nat.le_trans (Nat.add_le_add_right hbounds.2 32) (by decide : 90 + 32 ≤ 255)
+
+theorem asciiLowerBytes_length (bs : List Nat) :
+    (asciiLowerBytes bs).length = bs.length := by
+  induction bs with
+  | nil => rfl
+  | cons _ tl ih =>
+    show (asciiLowerBytes tl).length + 1 = tl.length + 1
+    rw [ih]
+
+theorem asciiLowerBytes_idempotent (bs : List Nat) :
+    asciiLowerBytes (asciiLowerBytes bs) = asciiLowerBytes bs := by
+  induction bs with
+  | nil => rfl
+  | cons hd tl ih =>
+    show asciiLowerByte (asciiLowerByte hd) :: asciiLowerBytes (asciiLowerBytes tl) =
+      asciiLowerByte hd :: asciiLowerBytes tl
+    rw [asciiLowerByte_idempotent hd, ih]
+
+theorem asciiBytesEqIgnoreCase_iff (xs ys : List Nat) :
+    asciiBytesEqIgnoreCase xs ys = true ↔ asciiLowerBytes xs = asciiLowerBytes ys := by
+  induction xs generalizing ys with
+  | nil =>
+    cases ys with
+    | nil => exact ⟨fun _ => rfl, fun _ => rfl⟩
+    | cons _ _ =>
+      exact ⟨fun h => False.elim (Bool.noConfusion h), fun h => nomatch h⟩
+  | cons x xt ih =>
+    cases ys with
+    | nil =>
+      exact ⟨fun h => False.elim (Bool.noConfusion h), fun h => nomatch h⟩
+    | cons y yt =>
+      constructor
+      · intro h
+        have hhd : asciiLowerByte x = asciiLowerByte y :=
+          Nat.eq_of_beq_eq_true (bool_and_left h)
+        have htl : asciiLowerBytes xt = asciiLowerBytes yt := (ih yt).1 (bool_and_right h)
+        show asciiLowerByte x :: asciiLowerBytes xt = asciiLowerByte y :: asciiLowerBytes yt
+        rw [hhd, htl]
+      · intro h
+        have hhd : asciiLowerByte x = asciiLowerByte y := List.cons.inj h |>.1
+        have htl : asciiLowerBytes xt = asciiLowerBytes yt := List.cons.inj h |>.2
+        show (Nat.beq (asciiLowerByte x) (asciiLowerByte y) && asciiBytesEqIgnoreCase xt yt) = true
+        rw [hhd, Nat.beq_refl, (ih yt).2 htl]
+        rfl
+
+theorem asciiBytesEqIgnoreCase_refl (xs : List Nat) :
+    asciiBytesEqIgnoreCase xs xs = true :=
+  (asciiBytesEqIgnoreCase_iff xs xs).2 rfl
+
+theorem asciiBytesEqIgnoreCase_symm (xs ys : List Nat) :
+    asciiBytesEqIgnoreCase xs ys = asciiBytesEqIgnoreCase ys xs := by
+  cases hxy : asciiBytesEqIgnoreCase xs ys with
+  | true =>
+    have heq : asciiLowerBytes xs = asciiLowerBytes ys := (asciiBytesEqIgnoreCase_iff xs ys).1 hxy
+    exact ((asciiBytesEqIgnoreCase_iff ys xs).2 heq.symm).symm
+  | false =>
+    cases hyx : asciiBytesEqIgnoreCase ys xs with
+    | false => rfl
+    | true =>
+      have heq : asciiLowerBytes ys = asciiLowerBytes xs := (asciiBytesEqIgnoreCase_iff ys xs).1 hyx
+      have hcontra : asciiBytesEqIgnoreCase xs ys = true := (asciiBytesEqIgnoreCase_iff xs ys).2 heq.symm
+      rw [hxy] at hcontra
+      exact False.elim (Bool.noConfusion hcontra)
+
 end ConstellationCore.ByteSec

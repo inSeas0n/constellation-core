@@ -22,6 +22,9 @@ open ConstellationCore.WireJson
 open ConstellationCore.PairwiseWitness
 open ConstellationCore.BugCert
 open ConstellationCore.RatInterval
+open ConstellationCore.CapFlow
+open ConstellationCore.PinnedRegistry
+open ConstellationCore.GaloisControl
 
 private def jsonBool (b : Bool) : String :=
   if b then "true" else "false"
@@ -671,6 +674,127 @@ private def buildPayload : String :=
     mkShiftedV20Case "v20_three_way_tight_bound" 4 [[5, 3, 4], [3, 5, 4], [4, 4, 5]] 0 (mkQ 1 9) (mkQ 9 1) "",
     mkShiftedV20Case "v20_neg_times_neg_pos" 2 [[4, 0], [0, 4]] (-4) (mkQ (-2) 3) (mkQ (-3) 4) "quote\"end"
   ]
+  -- v2.1.0: Pillar 15 CapFlow (4 cases)
+  let mkCapFlowCase (name : String) (t1 t2 : Bool) (m1 m2 req : Nat) : String :=
+    let c1 : CapFlow.Cap := ⟨if t1 then .trusted else .untrusted, CapFlow.maskOfNat 4 m1⟩
+    let c2 : CapFlow.Cap := ⟨if t2 then .trusted else .untrusted, CapFlow.maskOfNat 4 m2⟩
+    let reqM := CapFlow.maskOfNat 4 req
+    let cj := CapFlow.capJoin c1 c2
+    let evStrict : CapFlow.TaggedEvent Nat := ⟨CapFlow.modeCap .strictPc c1 c2, 42⟩
+    let evBase : CapFlow.TaggedEvent Nat := ⟨CapFlow.modeCap .base c1 c2, 42⟩
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"t1_trusted\": " ++ jsonBool t1 ++ ",\n" ++
+    "      \"t2_trusted\": " ++ jsonBool t2 ++ ",\n" ++
+    "      \"mask1\": " ++ toString m1 ++ ",\n" ++
+    "      \"mask2\": " ++ toString m2 ++ ",\n" ++
+    "      \"req_mask\": " ++ toString req ++ ",\n" ++
+    "      \"join_trusted\": " ++ jsonBool (cj.taint == .trusted) ++ ",\n" ++
+    "      \"policy_c1\": " ++ jsonBool (CapFlow.policyAllows c1 reqM) ++ ",\n" ++
+    "      \"policy_c2\": " ++ jsonBool (CapFlow.policyAllows c2 reqM) ++ ",\n" ++
+    "      \"policy_join\": " ++ jsonBool (CapFlow.policyAllows cj reqM) ++ ",\n" ++
+    "      \"cap_le_c1_join\": " ++ jsonBool (CapFlow.capLeB c1 cj) ++ ",\n" ++
+    "      \"strict_filtered_len\": " ++ toString (CapFlow.filterTrustedEvents [evStrict]).length ++ ",\n" ++
+    "      \"base_filtered_len\": " ++ toString (CapFlow.filterTrustedEvents [evBase]).length ++ "\n" ++
+    "    }"
+  let capflowV21Cases := String.intercalate ",\n" [
+    mkCapFlowCase "cf_trusted_allow" true true 15 7 5,
+    mkCapFlowCase "cf_reader_narrow_deny" true true 6 3 6,
+    mkCapFlowCase "cf_untrusted_pc_strict_silence" false true 15 15 1,
+    mkCapFlowCase "cf_untrusted_val_deny" true false 15 15 1
+  ]
+  -- v2.1.0: Pillar 16 PinnedRegistry (4 cases)
+  let mkPinCase (name : String) (payload : String) (tamper : Bool)
+      (atkScope : Nat) (dupKey : Bool) : String :=
+    let bs := asciiBytes payload
+    let goodDig := CryptoPrim.sha256Bytes bs
+    let pinDig := if tamper then CryptoPrim.sha256IV else goodDig
+    let eMain : PinnedRegistry.PinnedEntry := ⟨1, 10, bs, pinDig⟩
+    let eAtk : PinnedRegistry.PinnedEntry := ⟨atkScope, 10, asciiBytes "atk", CryptoPrim.sha256Bytes (asciiBytes "atk")⟩
+    let reg := if dupKey then [eMain, eMain] else [eAtk, eMain]
+    let disp := PinnedRegistry.dispatchPinned reg 1 10
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"payload\": " ++ WireJson.jStr payload ++ ",\n" ++
+    "      \"tamper\": " ++ jsonBool tamper ++ ",\n" ++
+    "      \"atk_scope\": " ++ toString atkScope ++ ",\n" ++
+    "      \"dup_key\": " ++ jsonBool dupKey ++ ",\n" ++
+    "      \"hygiene_ok\": " ++ jsonBool (PinnedRegistry.entryHygieneOk bs) ++ ",\n" ++
+    "      \"pin_ok\": " ++ jsonBool (PinnedRegistry.checkEntryPin eMain) ++ ",\n" ++
+    "      \"no_shadowing\": " ++ jsonBool (PinnedRegistry.registryNoShadowing reg) ++ ",\n" ++
+    "      \"registry_valid\": " ++ jsonBool (PinnedRegistry.registryValid reg) ++ ",\n" ++
+    "      \"dispatched_ok\": " ++ jsonBool disp.isSome ++ ",\n" ++
+    "      \"sha256_hex\": " ++ WireJson.jStr (WireJson.sha256Hex bs) ++ "\n" ++
+    "    }"
+  let pinnedV21Cases := String.intercalate ",\n" [
+    mkPinCase "pin_valid_cross_scope_immune" "mcp:fs:read_file:v1" false 2 false,
+    mkPinCase "pin_rug_pull_digest_mismatch" "mcp:fs:read_file:v2" true 2 false,
+    mkPinCase "pin_duplicate_shadow_reject" "pkg:core:v2.1.0" false 2 true,
+    mkPinCase "pin_crlf_hygiene_reject" "bad\r\nheader" false 2 false
+  ]
+  -- v2.1.0: Pillar 17 GaloisControl (4 cases)
+  let mkGaloisCase (name : String) (cMask tMask : Nat) (init alpha : RatQ)
+      (factors : List RatQ) (pi tpr tnrBad tnrGood : RatQ) : String :=
+    let rel : Fin 4 → Fin 4 → Bool := fun c t =>
+      decide (c.val = t.val) || (decide (c.val = 0) && decide (t.val = 1))
+    let C : GaloisControl.Mask 4 := fun i => decide ((cMask / (2 ^ i.val)) % 2 = 1)
+    let T : GaloisControl.Mask 4 := fun i => decide ((tMask / (2 ^ i.val)) % 2 = 1)
+    let ws : Fin 4 → Int := fun i => (i.val + 1 : Int) * 10
+    let cov := GaloisControl.galoisAlpha rel C
+    let gam := GaloisControl.galoisGamma rel T
+    let covS := GaloisControl.coveredSurface 4 ws cov
+    let resS := GaloisControl.residualSurface 4 ws cov
+    let totS := FinSum.finSum 4 ws
+    let ep := GaloisControl.eProcessValue init factors
+    let ville := GaloisControl.checkVilleThreshold init alpha factors
+    let dBad := GaloisControl.ppvDen pi tpr tnrBad
+    let dGood := GaloisControl.ppvDen pi tpr tnrGood
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"c_mask\": " ++ toString cMask ++ ",\n" ++
+    "      \"t_mask\": " ++ toString tMask ++ ",\n" ++
+    "      \"alpha_le_t\": " ++ jsonBool (GaloisControl.maskLeBool cov T) ++ ",\n" ++
+    "      \"c_le_gamma_t\": " ++ jsonBool (GaloisControl.maskLeBool C gam) ++ ",\n" ++
+    "      \"covered_surface\": " ++ toString covS ++ ",\n" ++
+    "      \"residual_surface\": " ++ toString resS ++ ",\n" ++
+    "      \"total_surface\": " ++ toString totS ++ ",\n" ++
+    "      \"init\": " ++ jsonRat init ++ ",\n" ++
+    "      \"alpha\": " ++ jsonRat alpha ++ ",\n" ++
+    "      \"factors\": [" ++ String.intercalate ", " (factors.map jsonRat) ++ "],\n" ++
+    "      \"eprocess_val\": " ++ jsonRat ep ++ ",\n" ++
+    "      \"ville_ok\": " ++ jsonBool ville ++ ",\n" ++
+    "      \"pi\": " ++ jsonRat pi ++ ",\n" ++
+    "      \"tpr\": " ++ jsonRat tpr ++ ",\n" ++
+    "      \"tnr_bad\": " ++ jsonRat tnrBad ++ ",\n" ++
+    "      \"tnr_good\": " ++ jsonRat tnrGood ++ ",\n" ++
+    "      \"ppv_den_bad\": " ++ jsonRat dBad ++ ",\n" ++
+    "      \"ppv_den_good\": " ++ jsonRat dGood ++ ",\n" ++
+    "      \"tnr_lift_shrinks_den\": " ++ jsonBool (RatQ.bltRat dGood dBad) ++ "\n" ++
+    "    }"
+  let galoisV21Cases := String.intercalate ",\n" [
+    mkGaloisCase "gc_full_cover_ville_accept" 15 15 (mkQ 5 1) (mkQ 1 20) [mkQ 2 1, mkQ 5 2] (mkQ 1 10) (mkQ 9 10) (mkQ 7 10) (mkQ 19 20),
+    mkGaloisCase "gc_partial_adjunction_match" 1 3 (mkQ 1 1) (mkQ 1 10) [mkQ 1 2, mkQ 3 4] (mkQ 1 5) (mkQ 4 5) (mkQ 1 2) (mkQ 9 10),
+    mkGaloisCase "gc_adjunction_uncovered_reject" 5 3 (mkQ 2 1) (mkQ 1 10) [mkQ 5 1] (mkQ 1 4) (mkQ 3 4) (mkQ 3 5) (mkQ 4 5),
+    mkGaloisCase "gc_empty_controls_supermartingale" 0 0 (mkQ 1 1) (mkQ 1 5) [mkQ 1 2, mkQ 1 2] (mkQ 1 2) (mkQ 1 1) (mkQ 1 4) (mkQ 3 4)
+  ]
+  -- v2.1.0: ByteSec.asciiLowerByte (4 cases)
+  let mkAsciiCase (name : String) (a b : String) : String :=
+    let ba := asciiBytes a
+    let bb := asciiBytes b
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"a_bytes\": " ++ jsonNatList ba ++ ",\n" ++
+    "      \"b_bytes\": " ++ jsonNatList bb ++ ",\n" ++
+    "      \"lower_a\": " ++ jsonNatList (ByteSec.asciiLowerBytes ba) ++ ",\n" ++
+    "      \"lower_lower_a\": " ++ jsonNatList (ByteSec.asciiLowerBytes (ByteSec.asciiLowerBytes ba)) ++ ",\n" ++
+    "      \"eq_ignore_case\": " ++ jsonBool (ByteSec.asciiBytesEqIgnoreCase ba bb) ++ "\n" ++
+    "    }"
+  let bytesecAsciiV21Cases := String.intercalate ",\n" [
+    mkAsciiCase "ascii_http_header_match" "Content-Type" "content-type",
+    mkAsciiCase "ascii_boundary_64_65_90_91" "@AZ[" "@az[",
+    mkAsciiCase "ascii_mismatch_reject" "Host" "X-Host",
+    mkAsciiCase "ascii_empty_idempotent" "" ""
+  ]
   "{\n" ++
   "  \"schema\": \"constellation_core.golden_vectors.v1\",\n" ++
   "  \"lean_toolchain\": \"leanprover/lean4:v4.37.0\",\n" ++
@@ -703,7 +827,11 @@ private def buildPayload : String :=
   "  \"ratinterval_cases\": [\n" ++ ratIntervalCases ++ "\n  ],\n" ++
   "  \"ratq_v18_cases\": [\n" ++ ratV18Cases ++ "\n  ],\n" ++
   "  \"finsum_v19_cases\": [\n" ++ finsumV19Cases ++ "\n  ],\n" ++
-  "  \"shifted_v20_cases\": [\n" ++ shiftedV20Cases ++ "\n  ]\n" ++
+  "  \"shifted_v20_cases\": [\n" ++ shiftedV20Cases ++ "\n  ],\n" ++
+  "  \"capflow_v21_cases\": [\n" ++ capflowV21Cases ++ "\n  ],\n" ++
+  "  \"pinned_registry_v21_cases\": [\n" ++ pinnedV21Cases ++ "\n  ],\n" ++
+  "  \"galois_control_v21_cases\": [\n" ++ galoisV21Cases ++ "\n  ],\n" ++
+  "  \"bytesec_ascii_v21_cases\": [\n" ++ bytesecAsciiV21Cases ++ "\n  ]\n" ++
   "}\n"
 
 def main : IO Unit := do

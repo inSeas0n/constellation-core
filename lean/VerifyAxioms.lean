@@ -1,6 +1,6 @@
 /-
   ConstellationCore — Exhaustive `#print axioms` Audit Gate (100% of Public Theorems).
-  Verifies all 438 public theorems across all 14 core modules depend STRICTLY on
+  Verifies all 519 public theorems across all 17 core modules depend STRICTLY on
   axioms <= {propext} (subset of {propext, Quot.sound}; ZERO Classical.choice, ZERO Quot.sound,
   ZERO sorryAx, ZERO Lean.ofReduceBool, ZERO Lean.trustCompiler, ZERO Mathlib).
 -/
@@ -166,7 +166,7 @@ import ConstellationCore
 #print axioms ConstellationCore.CryptoPrim.padSha256_nonempty
 #print axioms ConstellationCore.CryptoPrim.padSha256_len_mod_64
 
--- Pillar 6: ConstellationCore.ByteSec (19 public theorems)
+-- Pillar 6: ConstellationCore.ByteSec (29 public theorems)
 #print axioms ConstellationCore.ByteSec.sliceInBounds_sound
 #print axioms ConstellationCore.ByteSec.sliceInBounds_complete
 #print axioms ConstellationCore.ByteSec.sliceInBounds_iff
@@ -186,6 +186,16 @@ import ConstellationCore
 #print axioms ConstellationCore.ByteSec.confinedUnderRoot_sound
 #print axioms ConstellationCore.ByteSec.clTeExclusive_rejects_dual_framing
 #print axioms ConstellationCore.ByteSec.frameBoundOk_sound
+#print axioms ConstellationCore.ByteSec.asciiLowerByte_upper
+#print axioms ConstellationCore.ByteSec.asciiLowerByte_not_upper
+#print axioms ConstellationCore.ByteSec.asciiLowerByte_not_isAsciiUpper
+#print axioms ConstellationCore.ByteSec.asciiLowerByte_idempotent
+#print axioms ConstellationCore.ByteSec.asciiLowerByte_preserves_isByte
+#print axioms ConstellationCore.ByteSec.asciiLowerBytes_length
+#print axioms ConstellationCore.ByteSec.asciiLowerBytes_idempotent
+#print axioms ConstellationCore.ByteSec.asciiBytesEqIgnoreCase_iff
+#print axioms ConstellationCore.ByteSec.asciiBytesEqIgnoreCase_refl
+#print axioms ConstellationCore.ByteSec.asciiBytesEqIgnoreCase_symm
 
 -- Pillar 7: ConstellationCore.AbstractEqSat (28 public theorems)
 #print axioms ConstellationCore.AbstractEqSat.sign_join_comm
@@ -471,3 +481,80 @@ import ConstellationCore
 #print axioms ConstellationCore.FinSum.listSum_nonneg
 #print axioms ConstellationCore.FinSum.listSum_le_of_listLe
 #print axioms ConstellationCore.FinSum.listSum_le_mul_len
+
+-- Pillar 15: ConstellationCore.CapFlow (30 public theorems)
+#print axioms ConstellationCore.CapFlow.taintJoin_comm
+#print axioms ConstellationCore.CapFlow.taintJoin_assoc
+#print axioms ConstellationCore.CapFlow.taintJoin_idem
+#print axioms ConstellationCore.CapFlow.taintJoin_trusted_left
+#print axioms ConstellationCore.CapFlow.taintJoin_untrusted_left
+#print axioms ConstellationCore.CapFlow.taintJoin_untrusted_right
+#print axioms ConstellationCore.CapFlow.readerInter_comm
+#print axioms ConstellationCore.CapFlow.readerInter_assoc
+#print axioms ConstellationCore.CapFlow.readerInter_idem
+#print axioms ConstellationCore.CapFlow.readerSubsetB_iff
+#print axioms ConstellationCore.CapFlow.readerSubset_refl
+#print axioms ConstellationCore.CapFlow.readerSubset_trans
+#print axioms ConstellationCore.CapFlow.readerInter_subset_left
+#print axioms ConstellationCore.CapFlow.readerInter_subset_right
+#print axioms ConstellationCore.CapFlow.capJoin_comm
+#print axioms ConstellationCore.CapFlow.capJoin_assoc
+#print axioms ConstellationCore.CapFlow.capJoin_idem
+#print axioms ConstellationCore.CapFlow.capLeB_iff
+#print axioms ConstellationCore.CapFlow.capJoin_ge_left
+#print axioms ConstellationCore.CapFlow.capJoin_ge_right
+#print axioms ConstellationCore.CapFlow.policyAllows_sound
+#print axioms ConstellationCore.CapFlow.policyAllows_denies_untrusted
+#print axioms ConstellationCore.CapFlow.policyAllows_monotone_join
+#print axioms ConstellationCore.CapFlow.modeCap_strictPc_untrusted_of_pc
+#print axioms ConstellationCore.CapFlow.branchPc_strictPc_absorbs_untrusted
+#print axioms ConstellationCore.CapFlow.catchPc_strictPc_retains_untrusted
+#print axioms ConstellationCore.CapFlow.filterTrustedEvents_append
+#print axioms ConstellationCore.CapFlow.filterTrustedEvents_cons_untrusted
+#print axioms ConstellationCore.CapFlow.strictPcTraceInv_emit_untrusted_left
+#print axioms ConstellationCore.CapFlow.strictPcTraceInv_implies_trusted_trace_eq
+
+-- Pillar 16: ConstellationCore.PinnedRegistry (17 public theorems)
+#print axioms ConstellationCore.PinnedRegistry.digestEq_refl
+#print axioms ConstellationCore.PinnedRegistry.digestEq_iff
+#print axioms ConstellationCore.PinnedRegistry.entryHygieneOk_sound
+#print axioms ConstellationCore.PinnedRegistry.checkEntryPin_sound
+#print axioms ConstellationCore.PinnedRegistry.checkEntryPin_certifies_hex
+#print axioms ConstellationCore.PinnedRegistry.checkEntryPin_rejects_digest_mismatch
+#print axioms ConstellationCore.PinnedRegistry.entriesDisjointKey_symm
+#print axioms ConstellationCore.PinnedRegistry.entriesDisjointKey_irrefl
+#print axioms ConstellationCore.PinnedRegistry.registryAllPinned_sound
+#print axioms ConstellationCore.PinnedRegistry.registryValid_sound
+#print axioms ConstellationCore.PinnedRegistry.lookupScoped_cons_other_scope
+#print axioms ConstellationCore.PinnedRegistry.lookupScoped_cons_same_key
+#print axioms ConstellationCore.PinnedRegistry.lookupScoped_mem_and_key
+#print axioms ConstellationCore.PinnedRegistry.lookupScoped_unique_of_noShadowing
+#print axioms ConstellationCore.PinnedRegistry.dispatchPinned_sound
+#print axioms ConstellationCore.PinnedRegistry.dispatchPinned_immune_to_other_scope_shadowing
+#print axioms ConstellationCore.PinnedRegistry.dispatchPinned_complete_of_valid
+
+-- Pillar 17: ConstellationCore.GaloisControl (24 public theorems)
+#print axioms ConstellationCore.GaloisControl.allFin_iff
+#print axioms ConstellationCore.GaloisControl.anyFin_iff
+#print axioms ConstellationCore.GaloisControl.maskLeBool_iff
+#print axioms ConstellationCore.GaloisControl.maskLe_refl
+#print axioms ConstellationCore.GaloisControl.maskLe_trans
+#print axioms ConstellationCore.GaloisControl.galois_adjunction
+#print axioms ConstellationCore.GaloisControl.galoisAlpha_mono
+#print axioms ConstellationCore.GaloisControl.galoisGamma_mono
+#print axioms ConstellationCore.GaloisControl.galoisClosure_extensive
+#print axioms ConstellationCore.GaloisControl.galoisClosure_mono
+#print axioms ConstellationCore.GaloisControl.galoisClosure_idempotent
+#print axioms ConstellationCore.GaloisControl.surface_partition_eq
+#print axioms ConstellationCore.GaloisControl.coveredSurface_mono_of_nonneg
+#print axioms ConstellationCore.GaloisControl.residualSurface_antitone_of_nonneg
+#print axioms ConstellationCore.GaloisControl.residualSurface_zero_of_full_cover
+#print axioms ConstellationCore.GaloisControl.ratListProd_nil
+#print axioms ConstellationCore.GaloisControl.ratListProd_cons
+#print axioms ConstellationCore.GaloisControl.ratListProd_pos
+#print axioms ConstellationCore.GaloisControl.ratListProd_nonneg
+#print axioms ConstellationCore.GaloisControl.ratListProd_le_one
+#print axioms ConstellationCore.GaloisControl.eProcess_supermartingale_le_init
+#print axioms ConstellationCore.GaloisControl.eProcess_pos_of_pos
+#print axioms ConstellationCore.GaloisControl.ville_threshold_sound
+#print axioms ConstellationCore.GaloisControl.ppvDen_strict_decrease_of_tnr_lift

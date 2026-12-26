@@ -1,17 +1,17 @@
 /-
   ConstellationCoreSingle.lean — Deterministic Zero-Network Single-File Amalgamation
-  Version: 2.0.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)
+  Version: 2.1.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)
   Axiom Ceiling: strictly <= {propext} (ZERO Classical.choice, ZERO Quot.sound, ZERO sorryAx)
   Author: Jordan D. Endres (Independent Researcher, Madison, WI; ORCID 0009-0007-1081-324X)
   License: MIT
-  sources_manifest_sha256: a06e1cd06aea2f1dd6b11481eb3827d158610f4be3eae99e83b2c4224e410896
+  sources_manifest_sha256: ef67d9b566ea5c59f51d339db7129d528c7f830a1940a7c5191176bd7fcf3256
   source_sha256[lean/ConstellationCore/RatQ.lean]: 03b936693296727b4a479719a3243b2d4825ae9281fc3ea1dd0b65d4aef8535d
   source_sha256[lean/ConstellationCore/LinAlg.lean]: 1d812649403145a43fb50382ac3b50e34a2cb134c7c35d78107b331fa9d75b87
   source_sha256[lean/ConstellationCore/FinSum.lean]: 11f788991af73a9efda51ce78794cd50fef9f6a815629567c3ad22a1b50fe3f2
   source_sha256[lean/ConstellationCore/CertComb.lean]: 9104f497b502d1519e95ff243fbd993ef8a18f391b31b63bf79366134dcc49ce
   source_sha256[lean/ConstellationCore/Protocol.lean]: 2d7e0f52b7756870c0a2999ee96d8db4a5026ab349b7d9496e350d8a5c1112ab
   source_sha256[lean/ConstellationCore/CryptoPrim.lean]: b67d0cf5ed8a6b904b222eab16d3c84d9010689c7d0580ad9a56968ae0202101
-  source_sha256[lean/ConstellationCore/ByteSec.lean]: 1cd715a9e9df75ee5249dc197a718ef04a2ac45c2fcc46963daa321efc67a5eb
+  source_sha256[lean/ConstellationCore/ByteSec.lean]: 4e694c3b3b42b7adab356c132ea57c106a94f43f910466346ef13e5a46408475
   source_sha256[lean/ConstellationCore/AbstractEqSat.lean]: 1a3c16ac2c596432d1faf7c2cf683b778f5d50b06cf53df3fe1c097e01d5abdd
   source_sha256[lean/ConstellationCore/MemLayout.lean]: ce0eb9d813cf07505390cd4d49114f8b81d3c6dddb280fdbdd66209df53214af
   source_sha256[lean/ConstellationCore/Consensus.lean]: fe3fb1926f1f4c96d698e40a0430a8d81d322bc9a1e004507d0f7e86291507be
@@ -19,6 +19,9 @@
   source_sha256[lean/ConstellationCore/PairwiseWitness.lean]: 3e78a5cc8b7c9e607a0e92fad2965929f92001c252055bd4d58e402946779409
   source_sha256[lean/ConstellationCore/BugCert.lean]: 0de1ad4572f9c30822e2d962132243571bd52b84529f402b8307f6db9d8116b2
   source_sha256[lean/ConstellationCore/RatInterval.lean]: d93aec7a1b80afe9dafb858021999fed06aeda257d3c6e3716acf6e75f4c3a88
+  source_sha256[lean/ConstellationCore/CapFlow.lean]: 39c169877d20ff9177da30637f2b81735b522c68197a71d8a881e6d3da24ebb9
+  source_sha256[lean/ConstellationCore/PinnedRegistry.lean]: 827fd570bd2ecb45038b7460bb226ee8ab353b7296f0c03d736bd9b9c9d6a63c
+  source_sha256[lean/ConstellationCore/GaloisControl.lean]: f65225605c8bf8e233ca8871d5328e38858b9bca1a9228d6bd544b4e4ac18705
   Generated deterministically by scripts/build_amalgamation.py — DO NOT EDIT BY HAND.
 -/
 
@@ -3028,7 +3031,7 @@ end ConstellationCore.CryptoPrim
 
 -- ============================================================================
 -- BEGIN AMALGAMATED MODULE: ConstellationCore.ByteSec (lean/ConstellationCore/ByteSec.lean)
--- sha256: 1cd715a9e9df75ee5249dc197a718ef04a2ac45c2fcc46963daa321efc67a5eb
+-- sha256: 4e694c3b3b42b7adab356c132ea57c106a94f43f910466346ef13e5a46408475
 -- ============================================================================
 /-
   ConstellationCore.ByteSec — Pillar 6: Pure-Init ASCII Byte-Slice Security-Parser Primitives
@@ -3503,6 +3506,138 @@ theorem frameBoundOk_sound (declared payload maxFrame : Nat)
     payload ≤ declared ∧ declared ≤ maxFrame ∧ payload ≤ maxFrame := by
   have hconj : declared ≤ maxFrame ∧ payload ≤ declared := of_decide_eq_true h
   exact ⟨hconj.2, hconj.1, Nat.le_trans hconj.2 hconj.1⟩
+
+/-! ### 5. ASCII Case-Folding & Case-Insensitive Byte-Slice Comparison (36-Repo Canon Motif) -/
+
+def isAsciiUpper (b : Nat) : Bool :=
+  decide (65 ≤ b ∧ b ≤ 90)
+
+def asciiLowerByte (b : Nat) : Nat :=
+  match isAsciiUpper b with
+  | true => b + 32
+  | false => b
+
+def asciiLowerBytes (bs : List Nat) : List Nat :=
+  bs.map asciiLowerByte
+
+def asciiByteEqIgnoreCase (a b : Nat) : Bool :=
+  Nat.beq (asciiLowerByte a) (asciiLowerByte b)
+
+def asciiBytesEqIgnoreCase : List Nat → List Nat → Bool
+  | [], [] => true
+  | [], _ :: _ => false
+  | _ :: _, [] => false
+  | x :: xs, y :: ys => asciiByteEqIgnoreCase x y && asciiBytesEqIgnoreCase xs ys
+
+theorem asciiLowerByte_upper (b : Nat) (hlo : 65 ≤ b) (hhi : b ≤ 90) :
+    asciiLowerByte b = b + 32 := by
+  unfold asciiLowerByte isAsciiUpper
+  have hd : decide (65 ≤ b ∧ b ≤ 90) = true := decide_eq_true ⟨hlo, hhi⟩
+  rw [hd]
+
+theorem asciiLowerByte_not_upper (b : Nat) (h : ¬(65 ≤ b ∧ b ≤ 90)) :
+    asciiLowerByte b = b := by
+  unfold asciiLowerByte isAsciiUpper
+  have hd : decide (65 ≤ b ∧ b ≤ 90) = false := decide_eq_false h
+  rw [hd]
+
+theorem asciiLowerByte_not_isAsciiUpper (b : Nat) :
+    isAsciiUpper (asciiLowerByte b) = false := by
+  unfold asciiLowerByte
+  cases hu : isAsciiUpper b with
+  | false =>
+    exact hu
+  | true =>
+    dsimp only
+    have hbounds : 65 ≤ b ∧ b ≤ 90 := of_decide_eq_true hu
+    unfold isAsciiUpper
+    apply decide_eq_false
+    intro h2
+    have h97 : 97 ≤ b + 32 := Nat.add_le_add_right hbounds.1 32
+    exact Nat.not_le_of_lt (by decide : 90 < 97) (Nat.le_trans h97 h2.2)
+
+theorem asciiLowerByte_idempotent (b : Nat) :
+    asciiLowerByte (asciiLowerByte b) = asciiLowerByte b := by
+  have hnot := asciiLowerByte_not_isAsciiUpper b
+  show (match isAsciiUpper (asciiLowerByte b) with
+    | true => asciiLowerByte b + 32
+    | false => asciiLowerByte b) = asciiLowerByte b
+  rw [hnot]
+
+theorem asciiLowerByte_preserves_isByte (b : Nat) (hb : isByte b = true) :
+    isByte (asciiLowerByte b) = true := by
+  unfold asciiLowerByte
+  cases hu : isAsciiUpper b with
+  | false => exact hb
+  | true =>
+    dsimp only
+    have hbounds : 65 ≤ b ∧ b ≤ 90 := of_decide_eq_true hu
+    unfold isByte
+    apply decide_eq_true
+    exact Nat.le_trans (Nat.add_le_add_right hbounds.2 32) (by decide : 90 + 32 ≤ 255)
+
+theorem asciiLowerBytes_length (bs : List Nat) :
+    (asciiLowerBytes bs).length = bs.length := by
+  induction bs with
+  | nil => rfl
+  | cons _ tl ih =>
+    show (asciiLowerBytes tl).length + 1 = tl.length + 1
+    rw [ih]
+
+theorem asciiLowerBytes_idempotent (bs : List Nat) :
+    asciiLowerBytes (asciiLowerBytes bs) = asciiLowerBytes bs := by
+  induction bs with
+  | nil => rfl
+  | cons hd tl ih =>
+    show asciiLowerByte (asciiLowerByte hd) :: asciiLowerBytes (asciiLowerBytes tl) =
+      asciiLowerByte hd :: asciiLowerBytes tl
+    rw [asciiLowerByte_idempotent hd, ih]
+
+theorem asciiBytesEqIgnoreCase_iff (xs ys : List Nat) :
+    asciiBytesEqIgnoreCase xs ys = true ↔ asciiLowerBytes xs = asciiLowerBytes ys := by
+  induction xs generalizing ys with
+  | nil =>
+    cases ys with
+    | nil => exact ⟨fun _ => rfl, fun _ => rfl⟩
+    | cons _ _ =>
+      exact ⟨fun h => False.elim (Bool.noConfusion h), fun h => nomatch h⟩
+  | cons x xt ih =>
+    cases ys with
+    | nil =>
+      exact ⟨fun h => False.elim (Bool.noConfusion h), fun h => nomatch h⟩
+    | cons y yt =>
+      constructor
+      · intro h
+        have hhd : asciiLowerByte x = asciiLowerByte y :=
+          Nat.eq_of_beq_eq_true (bool_and_left h)
+        have htl : asciiLowerBytes xt = asciiLowerBytes yt := (ih yt).1 (bool_and_right h)
+        show asciiLowerByte x :: asciiLowerBytes xt = asciiLowerByte y :: asciiLowerBytes yt
+        rw [hhd, htl]
+      · intro h
+        have hhd : asciiLowerByte x = asciiLowerByte y := List.cons.inj h |>.1
+        have htl : asciiLowerBytes xt = asciiLowerBytes yt := List.cons.inj h |>.2
+        show (Nat.beq (asciiLowerByte x) (asciiLowerByte y) && asciiBytesEqIgnoreCase xt yt) = true
+        rw [hhd, Nat.beq_refl, (ih yt).2 htl]
+        rfl
+
+theorem asciiBytesEqIgnoreCase_refl (xs : List Nat) :
+    asciiBytesEqIgnoreCase xs xs = true :=
+  (asciiBytesEqIgnoreCase_iff xs xs).2 rfl
+
+theorem asciiBytesEqIgnoreCase_symm (xs ys : List Nat) :
+    asciiBytesEqIgnoreCase xs ys = asciiBytesEqIgnoreCase ys xs := by
+  cases hxy : asciiBytesEqIgnoreCase xs ys with
+  | true =>
+    have heq : asciiLowerBytes xs = asciiLowerBytes ys := (asciiBytesEqIgnoreCase_iff xs ys).1 hxy
+    exact ((asciiBytesEqIgnoreCase_iff ys xs).2 heq.symm).symm
+  | false =>
+    cases hyx : asciiBytesEqIgnoreCase ys xs with
+    | false => rfl
+    | true =>
+      have heq : asciiLowerBytes ys = asciiLowerBytes xs := (asciiBytesEqIgnoreCase_iff ys xs).1 hyx
+      have hcontra : asciiBytesEqIgnoreCase xs ys = true := (asciiBytesEqIgnoreCase_iff xs ys).2 heq.symm
+      rw [hxy] at hcontra
+      exact False.elim (Bool.noConfusion hcontra)
 
 end ConstellationCore.ByteSec
 -- END AMALGAMATED MODULE: ConstellationCore.ByteSec
@@ -7129,3 +7264,1219 @@ theorem width_nonneg (iv : QInterval) : RatQ.le RatQ.zero (width iv) := by
 
 end ConstellationCore.RatInterval
 -- END AMALGAMATED MODULE: ConstellationCore.RatInterval
+
+-- ============================================================================
+-- BEGIN AMALGAMATED MODULE: ConstellationCore.CapFlow (lean/ConstellationCore/CapFlow.lean)
+-- sha256: 39c169877d20ff9177da30637f2b81735b522c68197a71d8a881e6d3da24ebb9
+-- ============================================================================
+/-
+  ConstellationCore.CapFlow — Pillar 15: Bounded Provenance Lattice & Monotonic `pc` Noninterference
+  Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero Quot.sound, zero sorryAx).
+  Axiom ceiling: strictly <= {propext} (100% zero-axiom `[]`).
+
+  Distills domain-independent capability provenance (`Taint` x arbitrary-width `ReaderMask`),
+  match-only `pc` confinement combinators (`modeCap`, `branchPc`, `catchPc`), policy monotonicity,
+  and two-phase relational trusted-trace noninterference (`StrictPcTraceInv`) from CaMeLCert
+  (arXiv:2503.18813).
+-/
+
+namespace ConstellationCore.CapFlow
+
+open ConstellationCore
+open ConstellationCore.CertComb
+
+/-! ### 1. Taint Lattice & Arbitrary-Width Structural Reader-Set Provenance -/
+
+inductive Taint where
+  | trusted
+  | untrusted
+  deriving DecidableEq, Repr
+
+/-- Match-only taint join (zero wildcards => zero `Classical.choice`). -/
+def taintJoin (a b : Taint) : Taint :=
+  match a, b with
+  | .trusted, .trusted => .trusted
+  | .trusted, .untrusted => .untrusted
+  | .untrusted, .trusted => .untrusted
+  | .untrusted, .untrusted => .untrusted
+
+/-- Boolean taint ordering (`trusted <= _`, `untrusted <= untrusted`). -/
+def taintLe (a b : Taint) : Bool :=
+  match a, b with
+  | .trusted, .trusted => true
+  | .trusted, .untrusted => true
+  | .untrusted, .trusted => false
+  | .untrusted, .untrusted => true
+
+/-- Arbitrary-width principal reader mask (LSB-first `List Bool`; trailing missing bits are `false`). -/
+abbrev ReaderMask := List Bool
+
+/-- Decode a `Nat` bitmask of width `w` into an LSB-first `ReaderMask`. -/
+def maskOfNat : Nat → Nat → ReaderMask
+  | 0, _ => []
+  | w + 1, m => Nat.beq (m % 2) 1 :: maskOfNat w (m / 2)
+
+/-- Index-wise principal lookup on an arbitrary-width `ReaderMask` (out-of-range bits are `false`). -/
+def maskGet : ReaderMask → Nat → Bool
+  | [], _ => false
+  | a :: _, 0 => a
+  | _ :: as, i + 1 => maskGet as i
+
+/-- Structural reader-set intersection (narrowing permitted audience on value combination). -/
+def readerInter : ReaderMask → ReaderMask → ReaderMask
+  | [], _ => []
+  | _ :: _, [] => []
+  | a :: as, b :: bs => (a && b) :: readerInter as bs
+
+/-- Decidable subset predicate `sub ⊆ sup` on reader masks (missing trailing bits denote `false`). -/
+def readerSubsetB : ReaderMask → ReaderMask → Bool
+  | [], _ => true
+  | a :: as, [] => !a && readerSubsetB as []
+  | a :: as, b :: bs => (!a || b) && readerSubsetB as bs
+
+/-- Semantic index-wise subset predicate on arbitrary-width reader masks. -/
+def readerSubset (sub sup : ReaderMask) : Prop :=
+  ∀ i : Nat, maskGet sub i = true → maskGet sup i = true
+
+structure Cap where
+  taint : Taint
+  readers : ReaderMask
+  deriving DecidableEq, Repr
+
+def capTrusted (readers : ReaderMask) : Cap := ⟨.trusted, readers⟩
+def capUntrusted (readers : ReaderMask) : Cap := ⟨.untrusted, readers⟩
+
+/-- Capability join: taint escalates (`trusted < untrusted`), reader set narrows (`readerInter`). -/
+def capJoin (c1 c2 : Cap) : Cap :=
+  ⟨taintJoin c1.taint c2.taint, readerInter c1.readers c2.readers⟩
+
+/-- Capability partial order (`c1 <= c2` iff `c1.taint <= c2.taint` and `c2.readers ⊆ c1.readers`). -/
+def capLe (c1 c2 : Cap) : Prop :=
+  taintLe c1.taint c2.taint = true ∧ readerSubset c2.readers c1.readers
+
+def capLeB (c1 c2 : Cap) : Bool :=
+  taintLe c1.taint c2.taint && readerSubsetB c2.readers c1.readers
+
+/-! ### 2. `pc`-Confinement Mode & Policy Gate -/
+
+inductive PcMode where
+  | base
+  | strictPc
+  deriving DecidableEq, Repr
+
+/-- Effective capability stamped onto a value or side effect under `PcMode`. -/
+def modeCap (m : PcMode) (pc v : Cap) : Cap :=
+  match m with
+  | .base => v
+  | .strictPc => capJoin pc v
+
+/-- Branch `pc` update when entering an `if` conditioned on capability `condCap`. -/
+def branchPc (m : PcMode) (pc condCap : Cap) : Cap :=
+  match m with
+  | .base => pc
+  | .strictPc => capJoin pc condCap
+
+/-- Exception-handler `pc` update (`strictPc` retains `raisedPc` across `except` handlers). -/
+def catchPc (m : PcMode) (prePc raisedPc : Cap) : Cap :=
+  match m with
+  | .base => prePc
+  | .strictPc => capJoin prePc raisedPc
+
+/-- Fail-closed capability policy gate: requires `.trusted` taint and `requiredReaders ⊆ c.readers`. -/
+def policyAllows (c : Cap) (requiredReaders : ReaderMask) : Bool :=
+  match c.taint with
+  | .trusted => readerSubsetB requiredReaders c.readers
+  | .untrusted => false
+
+/-! ### 3. Two-Phase Relational Trusted-Trace Invariant -/
+
+structure TaggedEvent (α : Type u) where
+  cap : Cap
+  payload : α
+  deriving DecidableEq, Repr
+
+def filterTrustedEvents {α : Type u} : List (TaggedEvent α) → List (TaggedEvent α)
+  | [] => []
+  | e :: es =>
+    match e.cap.taint with
+    | .trusted => e :: filterTrustedEvents es
+    | .untrusted => filterTrustedEvents es
+
+/-- Two-phase relational invariant: synchronized low-visible execution OR absorbing untrusted-`pc` silence. -/
+def StrictPcTraceInv {α : Type u} (pc1 pc2 : Cap) (tr1 tr2 : List (TaggedEvent α)) : Prop :=
+  (pc1 = pc2 ∧ tr1 = tr2) ∨
+    (pc1.taint = .untrusted ∧ pc2.taint = .untrusted ∧
+      filterTrustedEvents tr1 = filterTrustedEvents tr2)
+
+/-! ### 4. Zero-Axiom Lattice & Reader-Mask Laws (`[]`) -/
+
+theorem taintJoin_comm (a b : Taint) : taintJoin a b = taintJoin b a := by
+  cases a <;> cases b <;> rfl
+
+theorem taintJoin_assoc (a b c : Taint) :
+    taintJoin (taintJoin a b) c = taintJoin a (taintJoin b c) := by
+  cases a <;> cases b <;> cases c <;> rfl
+
+theorem taintJoin_idem (a : Taint) : taintJoin a a = a := by
+  cases a <;> rfl
+
+theorem taintJoin_trusted_left (a : Taint) : taintJoin .trusted a = a := by
+  cases a <;> rfl
+
+theorem taintJoin_untrusted_left (a : Taint) : taintJoin .untrusted a = .untrusted := by
+  cases a <;> rfl
+
+theorem taintJoin_untrusted_right (a : Taint) : taintJoin a .untrusted = .untrusted := by
+  cases a <;> rfl
+
+private theorem bool_and_comm (a b : Bool) : (a && b) = (b && a) := by
+  cases a <;> cases b <;> rfl
+
+private theorem bool_and_assoc (a b c : Bool) : ((a && b) && c) = (a && (b && c)) := by
+  cases a <;> cases b <;> cases c <;> rfl
+
+private theorem bool_and_self (a : Bool) : (a && a) = a := by
+  cases a <;> rfl
+
+private theorem bool_imp_trans {a b c : Bool}
+    (hab : (!a || b) = true) (hbc : (!b || c) = true) : (!a || c) = true := by
+  cases a <;> cases b <;> cases c <;> first | rfl | exact Bool.noConfusion hab | exact Bool.noConfusion hbc
+
+theorem readerInter_comm (r1 r2 : ReaderMask) : readerInter r1 r2 = readerInter r2 r1 := by
+  induction r1 generalizing r2 with
+  | nil => cases r2 <;> rfl
+  | cons a as ih =>
+    cases r2 with
+    | nil => rfl
+    | cons b bs =>
+      show (a && b) :: readerInter as bs = (b && a) :: readerInter bs as
+      rw [bool_and_comm a b, ih bs]
+
+theorem readerInter_assoc (r1 r2 r3 : ReaderMask) :
+    readerInter (readerInter r1 r2) r3 = readerInter r1 (readerInter r2 r3) := by
+  induction r1 generalizing r2 r3 with
+  | nil => rfl
+  | cons a as ih =>
+    cases r2 with
+    | nil => rfl
+    | cons b bs =>
+      cases r3 with
+      | nil => rfl
+      | cons c cs =>
+        show ((a && b) && c) :: readerInter (readerInter as bs) cs =
+          (a && (b && c)) :: readerInter as (readerInter bs cs)
+        rw [bool_and_assoc a b c, ih bs cs]
+
+theorem readerInter_idem (r : ReaderMask) : readerInter r r = r := by
+  induction r with
+  | nil => rfl
+  | cons a as ih =>
+    show (a && a) :: readerInter as as = a :: as
+    rw [bool_and_self a, ih]
+
+private theorem maskGet_readerInter (r1 r2 : ReaderMask) (i : Nat) :
+    maskGet (readerInter r1 r2) i = (maskGet r1 i && maskGet r2 i) := by
+  induction r1 generalizing r2 i with
+  | nil => rfl
+  | cons a as ih =>
+    cases r2 with
+    | nil =>
+      show false = (maskGet (a :: as) i && false)
+      cases maskGet (a :: as) i <;> rfl
+    | cons b bs =>
+      cases i with
+      | zero => rfl
+      | succ k => exact ih bs k
+
+theorem readerSubsetB_iff (sub sup : ReaderMask) :
+    readerSubsetB sub sup = true ↔ readerSubset sub sup := by
+  constructor
+  · intro h
+    induction sub generalizing sup with
+    | nil =>
+      intro i hi
+      exact False.elim (Bool.noConfusion hi)
+    | cons a as ih =>
+      cases sup with
+      | nil =>
+        have ha : (!a) = true := bool_and_left h
+        have has : readerSubsetB as [] = true := bool_and_right h
+        intro i hi
+        cases i with
+        | zero =>
+          cases a with
+          | false => exact False.elim (Bool.noConfusion hi)
+          | true => exact False.elim (Bool.noConfusion ha)
+        | succ k => exact ih [] has k hi
+      | cons b bs =>
+        have hab : (!a || b) = true := bool_and_left h
+        have has : readerSubsetB as bs = true := bool_and_right h
+        intro i hi
+        cases i with
+        | zero =>
+          cases a with
+          | false => exact False.elim (Bool.noConfusion hi)
+          | true =>
+            cases b with
+            | false => exact False.elim (Bool.noConfusion hab)
+            | true => rfl
+        | succ k => exact ih bs has k hi
+  · intro h
+    induction sub generalizing sup with
+    | nil => rfl
+    | cons a as ih =>
+      cases sup with
+      | nil =>
+        have ha : (!a) = true := by
+          cases a with
+          | false => rfl
+          | true => exact False.elim (Bool.noConfusion (h 0 rfl))
+        have has : readerSubsetB as [] = true := ih [] (fun k hk => h (k + 1) hk)
+        show (!a && readerSubsetB as []) = true
+        rw [ha, has]
+        rfl
+      | cons b bs =>
+        have hab : (!a || b) = true := by
+          cases a with
+          | false => rfl
+          | true =>
+            have hb : b = true := h 0 rfl
+            rw [hb]
+            rfl
+        have has : readerSubsetB as bs = true := ih bs (fun k hk => h (k + 1) hk)
+        show ((!a || b) && readerSubsetB as bs) = true
+        rw [hab, has]
+        rfl
+
+theorem readerSubset_refl (r : ReaderMask) : readerSubset r r :=
+  fun _ hi => hi
+
+theorem readerSubset_trans {a b c : ReaderMask}
+    (hab : readerSubset a b) (hbc : readerSubset b c) : readerSubset a c :=
+  fun i hi => hbc i (hab i hi)
+
+theorem readerInter_subset_left (r1 r2 : ReaderMask) :
+    readerSubset (readerInter r1 r2) r1 := by
+  intro i hi
+  rw [maskGet_readerInter] at hi
+  exact bool_and_left hi
+
+theorem readerInter_subset_right (r1 r2 : ReaderMask) :
+    readerSubset (readerInter r1 r2) r2 := by
+  intro i hi
+  rw [maskGet_readerInter] at hi
+  exact bool_and_right hi
+
+theorem capJoin_comm (c1 c2 : Cap) : capJoin c1 c2 = capJoin c2 c1 := by
+  cases c1 with
+  | mk t1 r1 =>
+    cases c2 with
+    | mk t2 r2 =>
+      unfold capJoin
+      rw [taintJoin_comm t1 t2, readerInter_comm r1 r2]
+
+theorem capJoin_assoc (c1 c2 c3 : Cap) :
+    capJoin (capJoin c1 c2) c3 = capJoin c1 (capJoin c2 c3) := by
+  cases c1 with
+  | mk t1 r1 =>
+    cases c2 with
+    | mk t2 r2 =>
+      cases c3 with
+      | mk t3 r3 =>
+        unfold capJoin
+        rw [taintJoin_assoc t1 t2 t3, readerInter_assoc r1 r2 r3]
+
+theorem capJoin_idem (c : Cap) : capJoin c c = c := by
+  cases c with
+  | mk t r =>
+    unfold capJoin
+    rw [taintJoin_idem t, readerInter_idem r]
+
+theorem capLeB_iff (c1 c2 : Cap) : capLeB c1 c2 = true ↔ capLe c1 c2 := by
+  constructor
+  · intro h
+    exact ⟨bool_and_left h, (readerSubsetB_iff c2.readers c1.readers).1 (bool_and_right h)⟩
+  · intro ⟨ht, hr⟩
+    show (taintLe c1.taint c2.taint && readerSubsetB c2.readers c1.readers) = true
+    rw [ht, (readerSubsetB_iff c2.readers c1.readers).2 hr]
+    rfl
+
+theorem capJoin_ge_left (c1 c2 : Cap) : capLe c1 (capJoin c1 c2) := by
+  cases c1 with
+  | mk t1 r1 =>
+    cases c2 with
+    | mk t2 r2 =>
+      refine ⟨?_, readerInter_subset_left r1 r2⟩
+      cases t1 <;> cases t2 <;> rfl
+
+theorem capJoin_ge_right (c1 c2 : Cap) : capLe c2 (capJoin c1 c2) := by
+  rw [capJoin_comm]
+  exact capJoin_ge_left c2 c1
+
+/-! ### 5. Policy Monotonicity & Strict-`pc` Trace Noninterference (`[]`) -/
+
+theorem policyAllows_sound (c : Cap) (req : ReaderMask) (h : policyAllows c req = true) :
+    c.taint = .trusted ∧ readerSubset req c.readers := by
+  cases ht : c.taint with
+  | trusted =>
+    unfold policyAllows at h
+    rw [ht] at h
+    exact ⟨rfl, (readerSubsetB_iff req c.readers).1 h⟩
+  | untrusted =>
+    unfold policyAllows at h
+    rw [ht] at h
+    exact False.elim (Bool.noConfusion h)
+
+theorem policyAllows_denies_untrusted (c : Cap) (req : ReaderMask)
+    (ht : c.taint = .untrusted) : policyAllows c req = false := by
+  unfold policyAllows
+  rw [ht]
+
+theorem policyAllows_monotone_join (c1 c2 : Cap) (req : ReaderMask)
+    (h : policyAllows (capJoin c1 c2) req = true) :
+    policyAllows c1 req = true ∧ policyAllows c2 req = true := by
+  have ⟨htj, hrj⟩ := policyAllows_sound (capJoin c1 c2) req h
+  cases ht1 : c1.taint with
+  | untrusted =>
+    unfold capJoin at htj
+    rw [ht1, taintJoin_untrusted_left] at htj
+    exact False.elim (Taint.noConfusion htj)
+  | trusted =>
+    cases ht2 : c2.taint with
+    | untrusted =>
+      unfold capJoin at htj
+      rw [ht2, taintJoin_untrusted_right] at htj
+      exact False.elim (Taint.noConfusion htj)
+    | trusted =>
+      have hr1 : readerSubset req c1.readers :=
+        readerSubset_trans hrj (readerInter_subset_left c1.readers c2.readers)
+      have hr2 : readerSubset req c2.readers :=
+        readerSubset_trans hrj (readerInter_subset_right c1.readers c2.readers)
+      constructor
+      · unfold policyAllows; rw [ht1]; exact (readerSubsetB_iff req c1.readers).2 hr1
+      · unfold policyAllows; rw [ht2]; exact (readerSubsetB_iff req c2.readers).2 hr2
+
+theorem modeCap_strictPc_untrusted_of_pc (pc v : Cap) (hpc : pc.taint = .untrusted) :
+    (modeCap .strictPc pc v).taint = .untrusted := by
+  show taintJoin pc.taint v.taint = .untrusted
+  rw [hpc]
+  exact taintJoin_untrusted_left v.taint
+
+theorem branchPc_strictPc_absorbs_untrusted (pc condCap : Cap)
+    (hcond : condCap.taint = .untrusted) :
+    (branchPc .strictPc pc condCap).taint = .untrusted := by
+  show taintJoin pc.taint condCap.taint = .untrusted
+  rw [hcond]
+  exact taintJoin_untrusted_right pc.taint
+
+theorem catchPc_strictPc_retains_untrusted (prePc raisedPc : Cap)
+    (hraised : raisedPc.taint = .untrusted) :
+    (catchPc .strictPc prePc raisedPc).taint = .untrusted := by
+  show taintJoin prePc.taint raisedPc.taint = .untrusted
+  rw [hraised]
+  exact taintJoin_untrusted_right prePc.taint
+
+theorem filterTrustedEvents_append {α : Type u} (xs ys : List (TaggedEvent α)) :
+    filterTrustedEvents (xs ++ ys) = filterTrustedEvents xs ++ filterTrustedEvents ys := by
+  induction xs with
+  | nil => rfl
+  | cons e es ih =>
+    cases ht : e.cap.taint with
+    | trusted =>
+      show (match e.cap.taint with
+        | .trusted => e :: filterTrustedEvents (es ++ ys)
+        | .untrusted => filterTrustedEvents (es ++ ys)) =
+        (match e.cap.taint with
+          | .trusted => e :: filterTrustedEvents es
+          | .untrusted => filterTrustedEvents es) ++ filterTrustedEvents ys
+      rw [ht, ih]
+      rfl
+    | untrusted =>
+      show (match e.cap.taint with
+        | .trusted => e :: filterTrustedEvents (es ++ ys)
+        | .untrusted => filterTrustedEvents (es ++ ys)) =
+        (match e.cap.taint with
+          | .trusted => e :: filterTrustedEvents es
+          | .untrusted => filterTrustedEvents es) ++ filterTrustedEvents ys
+      rw [ht, ih]
+
+theorem filterTrustedEvents_cons_untrusted {α : Type u} (e : TaggedEvent α)
+    (es : List (TaggedEvent α)) (hu : e.cap.taint = .untrusted) :
+    filterTrustedEvents (e :: es) = filterTrustedEvents es := by
+  show (match e.cap.taint with
+    | .trusted => e :: filterTrustedEvents es
+    | .untrusted => filterTrustedEvents es) = filterTrustedEvents es
+  rw [hu]
+
+private theorem list_append_nil_local {α : Type u} : ∀ xs : List α, xs ++ [] = xs
+  | [] => rfl
+  | x :: xs => congrArg (x :: ·) (list_append_nil_local xs)
+
+/-- Emitting an event stamped with `modeCap .strictPc` under untrusted `pc` preserves trusted traces. -/
+theorem strictPcTraceInv_emit_untrusted_left {α : Type u}
+    (pc1 pc2 v : Cap) (p : α) (tr1 tr2 : List (TaggedEvent α))
+    (hinv : StrictPcTraceInv pc1 pc2 tr1 tr2) (hpc1 : pc1.taint = .untrusted) :
+    StrictPcTraceInv pc1 pc2 (tr1 ++ [⟨modeCap .strictPc pc1 v, p⟩]) tr2 := by
+  have he : (modeCap .strictPc pc1 v).taint = .untrusted :=
+    modeCap_strictPc_untrusted_of_pc pc1 v hpc1
+  have htr : filterTrustedEvents (tr1 ++ [⟨modeCap .strictPc pc1 v, p⟩]) = filterTrustedEvents tr1 := by
+    rw [filterTrustedEvents_append, filterTrustedEvents_cons_untrusted _ [] he]
+    exact list_append_nil_local _
+  cases hinv with
+  | inl hsync =>
+    rcases hsync with ⟨hpceq, htreq⟩
+    right
+    refine ⟨hpc1, ?_, ?_⟩
+    · rw [← hpceq]; exact hpc1
+    · rw [htr, htreq]
+  | inr hsil =>
+    rcases hsil with ⟨_, hpc2, hfilt⟩
+    right
+    exact ⟨hpc1, hpc2, by rw [htr, hfilt]⟩
+
+theorem strictPcTraceInv_implies_trusted_trace_eq {α : Type u}
+    {pc1 pc2 : Cap} {tr1 tr2 : List (TaggedEvent α)}
+    (hinv : StrictPcTraceInv pc1 pc2 tr1 tr2) :
+    filterTrustedEvents tr1 = filterTrustedEvents tr2 := by
+  cases hinv with
+  | inl hsync => rw [hsync.2]
+  | inr hsil => exact hsil.2.2
+
+end ConstellationCore.CapFlow
+-- END AMALGAMATED MODULE: ConstellationCore.CapFlow
+
+-- ============================================================================
+-- BEGIN AMALGAMATED MODULE: ConstellationCore.PinnedRegistry (lean/ConstellationCore/PinnedRegistry.lean)
+-- sha256: 827fd570bd2ecb45038b7460bb226ee8ab353b7296f0c03d736bd9b9c9d6a63c
+-- ============================================================================
+/-
+  ConstellationCore.PinnedRegistry — Pillar 16: SHA-256 Hash-Pinned Scoped Registry & Non-Shadowing
+  Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero Quot.sound, zero sorryAx).
+  Axiom ceiling: strictly <= {propext}.
+
+  Composes `ByteSec`, `CryptoPrim.sha256Bytes` (NIST FIPS 180-4), `WireJson.sha256HexChars`, and
+  `CertComb.checkAllDistinctPairs` into a domain-general hash-pinned scoped dispatch registry
+  (generalizing MCP tool servers, OCI/Helm/npm/PyPI package manifests, and signed plugin registries;
+  distilled from CaMeLCert / arXiv:2503.23278).
+-/
+
+namespace ConstellationCore.PinnedRegistry
+
+open ConstellationCore
+open ConstellationCore.CryptoPrim (Digest256)
+
+/-! ### 1. Scoped Registry Entry & Fail-Closed SHA-256 Pinning -/
+
+structure PinnedEntry where
+  scopeId : Nat
+  entryId : Nat
+  payload : List Nat
+  pinnedDigest : Digest256
+  deriving DecidableEq
+
+/-- Byte-level hygiene gate: valid bytes `< 256`, zero NUL bytes, zero raw CTL/CRLF header bytes. -/
+def entryHygieneOk (payload : List Nat) : Bool :=
+  ByteSec.allBytes payload && ByteSec.noNullBytes payload && ByteSec.noCtlHeader payload
+
+/-- Fail-closed entry pin verifier: byte hygiene AND exact NIST FIPS 180-4 SHA-256 digest match. -/
+def checkEntryPin (e : PinnedEntry) : Bool :=
+  entryHygieneOk e.payload && CryptoPrim.digestEq (CryptoPrim.sha256Bytes e.payload) e.pinnedDigest
+
+/-- Pairwise scoped key disjointness (`(scopeId, entryId)` must be unique). -/
+def entriesDisjointKey (e1 e2 : PinnedEntry) : Bool :=
+  decide (e1.scopeId ≠ e2.scopeId ∨ e1.entryId ≠ e2.entryId)
+
+/-- Registry-wide non-shadowing check via `CertComb.checkAllDistinctPairs`. -/
+def registryNoShadowing (reg : List PinnedEntry) : Bool :=
+  CertComb.checkAllDistinctPairs entriesDisjointKey reg
+
+/-- Every entry in the registry passes hygiene and SHA-256 digest pinning. -/
+def registryAllPinned (reg : List PinnedEntry) : Bool :=
+  CertComb.checkAll checkEntryPin reg
+
+/-- Complete registry admission invariant: all entries pinned AND zero key shadowing. -/
+def registryValid (reg : List PinnedEntry) : Bool :=
+  registryAllPinned reg && registryNoShadowing reg
+
+/-- Scope-qualified lookup returning the first matching `(sid, eid)` entry. -/
+def lookupScoped : List PinnedEntry → Nat → Nat → Option PinnedEntry
+  | [], _, _ => none
+  | e :: rest, sid, eid =>
+    match Nat.beq e.scopeId sid && Nat.beq e.entryId eid with
+    | true => some e
+    | false => lookupScoped rest sid eid
+
+/-- Fail-closed scoped dispatcher: looks up `(sid, eid)` and re-checks `checkEntryPin`. -/
+def dispatchPinned (reg : List PinnedEntry) (sid eid : Nat) : Option PinnedEntry :=
+  match lookupScoped reg sid eid with
+  | none => none
+  | some e =>
+    match checkEntryPin e with
+    | true => some e
+    | false => none
+
+/-! ### 2. `Digest256` Equality & Hygiene Bridges -/
+
+theorem digestEq_refl (d : Digest256) : CryptoPrim.digestEq d d = true := by
+  cases d with
+  | mk h0 h1 h2 h3 h4 h5 h6 h7 =>
+    unfold CryptoPrim.digestEq
+    rw [Nat.beq_refl, Nat.beq_refl, Nat.beq_refl, Nat.beq_refl,
+        Nat.beq_refl, Nat.beq_refl, Nat.beq_refl, Nat.beq_refl]
+    rfl
+
+theorem digestEq_iff (a b : Digest256) :
+    CryptoPrim.digestEq a b = true ↔ a = b := by
+  constructor
+  · intro h
+    cases a with
+    | mk a0 a1 a2 a3 a4 a5 a6 a7 =>
+      cases b with
+      | mk b0 b1 b2 b3 b4 b5 b6 b7 =>
+        have h0123456 := CertComb.bool_and_left h
+        have h7 : a7 = b7 := Nat.eq_of_beq_eq_true (CertComb.bool_and_right h)
+        have h012345 := CertComb.bool_and_left h0123456
+        have h6 : a6 = b6 := Nat.eq_of_beq_eq_true (CertComb.bool_and_right h0123456)
+        have h01234 := CertComb.bool_and_left h012345
+        have h5 : a5 = b5 := Nat.eq_of_beq_eq_true (CertComb.bool_and_right h012345)
+        have h0123 := CertComb.bool_and_left h01234
+        have h4 : a4 = b4 := Nat.eq_of_beq_eq_true (CertComb.bool_and_right h01234)
+        have h012 := CertComb.bool_and_left h0123
+        have h3 : a3 = b3 := Nat.eq_of_beq_eq_true (CertComb.bool_and_right h0123)
+        have h01 := CertComb.bool_and_left h012
+        have h2 : a2 = b2 := Nat.eq_of_beq_eq_true (CertComb.bool_and_right h012)
+        have h0 : a0 = b0 := Nat.eq_of_beq_eq_true (CertComb.bool_and_left h01)
+        have h1 : a1 = b1 := Nat.eq_of_beq_eq_true (CertComb.bool_and_right h01)
+        rw [h0, h1, h2, h3, h4, h5, h6, h7]
+  · intro h
+    rw [h]
+    exact digestEq_refl b
+
+theorem entryHygieneOk_sound (payload : List Nat) (h : entryHygieneOk payload = true) :
+    ByteSec.allBytes payload = true ∧
+      ByteSec.noNullBytes payload = true ∧
+      ByteSec.noCtlHeader payload = true ∧
+      ByteSec.noCrLfInject payload = true := by
+  have h12 := CertComb.bool_and_left h
+  have hctl := CertComb.bool_and_right h
+  have hbytes := CertComb.bool_and_left h12
+  have hnull := CertComb.bool_and_right h12
+  exact ⟨hbytes, hnull, hctl, ByteSec.noCtlHeader_implies_noCrLf payload hctl⟩
+
+theorem checkEntryPin_sound (e : PinnedEntry) (h : checkEntryPin e = true) :
+    entryHygieneOk e.payload = true ∧
+      CryptoPrim.sha256Bytes e.payload = e.pinnedDigest := by
+  exact ⟨CertComb.bool_and_left h, (digestEq_iff _ _).1 (CertComb.bool_and_right h)⟩
+
+theorem checkEntryPin_certifies_hex (e : PinnedEntry) (h : checkEntryPin e = true) :
+    WireJson.sha256HexChars e.payload = WireJson.digest256ToHexChars e.pinnedDigest ∧
+      (WireJson.sha256HexChars e.payload).length = 64 ∧
+      WireJson.allLowerHex (WireJson.sha256HexChars e.payload) = true := by
+  have ⟨_, hsha⟩ := checkEntryPin_sound e h
+  refine ⟨?_, WireJson.sha256HexChars_length e.payload, WireJson.sha256HexChars_allLowerHex e.payload⟩
+  unfold WireJson.sha256HexChars
+  rw [hsha]
+
+theorem checkEntryPin_rejects_digest_mismatch (e : PinnedEntry)
+    (hne : CryptoPrim.sha256Bytes e.payload ≠ e.pinnedDigest) :
+    checkEntryPin e = false := by
+  apply CertComb.bool_eq_false_of_not_true
+  intro h
+  exact hne (checkEntryPin_sound e h).2
+
+/-! ### 3. Scoped Dispatch & Universal Cross-Scope Non-Shadowing -/
+
+theorem entriesDisjointKey_symm (e1 e2 : PinnedEntry) :
+    entriesDisjointKey e1 e2 = entriesDisjointKey e2 e1 := by
+  cases h12 : entriesDisjointKey e1 e2 with
+  | true =>
+    have hd : e1.scopeId ≠ e2.scopeId ∨ e1.entryId ≠ e2.entryId := of_decide_eq_true h12
+    have hrev : e2.scopeId ≠ e1.scopeId ∨ e2.entryId ≠ e1.entryId :=
+      match hd with
+      | Or.inl hs => Or.inl hs.symm
+      | Or.inr he => Or.inr he.symm
+    exact (decide_eq_true hrev).symm
+  | false =>
+    have hnot : ¬(e1.scopeId ≠ e2.scopeId ∨ e1.entryId ≠ e2.entryId) := of_decide_eq_false h12
+    have hrev : ¬(e2.scopeId ≠ e1.scopeId ∨ e2.entryId ≠ e1.entryId) := by
+      intro hc
+      exact hnot (match hc with | Or.inl hs => Or.inl hs.symm | Or.inr he => Or.inr he.symm)
+    exact (decide_eq_false hrev).symm
+
+theorem entriesDisjointKey_irrefl (e : PinnedEntry) :
+    entriesDisjointKey e e = false := by
+  unfold entriesDisjointKey
+  apply decide_eq_false
+  intro hc
+  cases hc with
+  | inl hs => exact hs rfl
+  | inr he => exact he rfl
+
+theorem registryAllPinned_sound (reg : List PinnedEntry)
+    (h : registryAllPinned reg = true) :
+    ∀ e, e ∈ reg → checkEntryPin e = true :=
+  CertComb.checkAll_sound checkEntryPin reg h
+
+theorem registryValid_sound (reg : List PinnedEntry) (h : registryValid reg = true) :
+    registryAllPinned reg = true ∧ registryNoShadowing reg = true :=
+  ⟨CertComb.bool_and_left h, CertComb.bool_and_right h⟩
+
+theorem lookupScoped_cons_other_scope (e : PinnedEntry) (reg : List PinnedEntry)
+    (sid eid : Nat) (hne : e.scopeId ≠ sid) :
+    lookupScoped (e :: reg) sid eid = lookupScoped reg sid eid := by
+  have hb : Nat.beq e.scopeId sid = false := by
+    apply CertComb.bool_eq_false_of_not_true
+    intro heq
+    exact hne (Nat.eq_of_beq_eq_true heq)
+  show (match Nat.beq e.scopeId sid && Nat.beq e.entryId eid with
+    | true => some e
+    | false => lookupScoped reg sid eid) = lookupScoped reg sid eid
+  rw [hb]
+  rfl
+
+theorem lookupScoped_cons_same_key (e : PinnedEntry) (reg : List PinnedEntry) :
+    lookupScoped (e :: reg) e.scopeId e.entryId = some e := by
+  show (match Nat.beq e.scopeId e.scopeId && Nat.beq e.entryId e.entryId with
+    | true => some e
+    | false => lookupScoped reg e.scopeId e.entryId) = some e
+  rw [Nat.beq_refl, Nat.beq_refl]
+  rfl
+
+theorem lookupScoped_mem_and_key {reg : List PinnedEntry} {sid eid : Nat} {e : PinnedEntry}
+    (h : lookupScoped reg sid eid = some e) :
+    e ∈ reg ∧ e.scopeId = sid ∧ e.entryId = eid := by
+  induction reg with
+  | nil => nomatch h
+  | cons hd tl ih =>
+    change (match Nat.beq hd.scopeId sid && Nat.beq hd.entryId eid with
+      | true => some hd
+      | false => lookupScoped tl sid eid) = some e at h
+    cases hm : (Nat.beq hd.scopeId sid && Nat.beq hd.entryId eid) with
+    | true =>
+      rw [hm] at h
+      have heq : hd = e := Option.some.inj h
+      subst heq
+      exact ⟨List.Mem.head tl,
+        Nat.eq_of_beq_eq_true (CertComb.bool_and_left hm),
+        Nat.eq_of_beq_eq_true (CertComb.bool_and_right hm)⟩
+    | false =>
+      rw [hm] at h
+      have ⟨hmem, hsid, heid⟩ := ih h
+      exact ⟨List.Mem.tail hd hmem, hsid, heid⟩
+
+theorem lookupScoped_unique_of_noShadowing (reg : List PinnedEntry)
+    (hns : registryNoShadowing reg = true) (e : PinnedEntry) (hmem : e ∈ reg) :
+    lookupScoped reg e.scopeId e.entryId = some e := by
+  induction reg with
+  | nil => cases hmem
+  | cons hd tl ih =>
+    have hhdDisj : CertComb.checkAll (entriesDisjointKey hd) tl = true := CertComb.bool_and_left hns
+    have htlNs : registryNoShadowing tl = true := CertComb.bool_and_right hns
+    cases hmem with
+    | head => exact lookupScoped_cons_same_key e tl
+    | tail _ hmemTl =>
+      have hdisj : entriesDisjointKey hd e = true :=
+        CertComb.checkAll_sound (entriesDisjointKey hd) tl hhdDisj e hmemTl
+      have hne : hd.scopeId ≠ e.scopeId ∨ hd.entryId ≠ e.entryId := of_decide_eq_true hdisj
+      have hbf : (Nat.beq hd.scopeId e.scopeId && Nat.beq hd.entryId e.entryId) = false := by
+        apply CertComb.bool_eq_false_of_not_true
+        intro hb
+        have hs := Nat.eq_of_beq_eq_true (CertComb.bool_and_left hb)
+        have he := Nat.eq_of_beq_eq_true (CertComb.bool_and_right hb)
+        cases hne with
+        | inl hnsid => exact hnsid hs
+        | inr hneid => exact hneid he
+      show (match Nat.beq hd.scopeId e.scopeId && Nat.beq hd.entryId e.entryId with
+        | true => some hd
+        | false => lookupScoped tl e.scopeId e.entryId) = some e
+      rw [hbf]
+      exact ih htlNs hmemTl
+
+theorem dispatchPinned_sound {reg : List PinnedEntry} {sid eid : Nat} {e : PinnedEntry}
+    (h : dispatchPinned reg sid eid = some e) :
+    e ∈ reg ∧ e.scopeId = sid ∧ e.entryId = eid ∧
+      entryHygieneOk e.payload = true ∧
+      CryptoPrim.sha256Bytes e.payload = e.pinnedDigest := by
+  unfold dispatchPinned at h
+  cases hl : lookupScoped reg sid eid with
+  | none =>
+    rw [hl] at h
+    nomatch h
+  | some found =>
+    rw [hl] at h
+    dsimp only at h
+    cases hp : checkEntryPin found with
+    | false =>
+      rw [hp] at h
+      nomatch h
+    | true =>
+      rw [hp] at h
+      have heq : found = e := Option.some.inj h
+      subst heq
+      have ⟨hmem, hsid, heid⟩ := lookupScoped_mem_and_key hl
+      have ⟨hhyg, hsha⟩ := checkEntryPin_sound found hp
+      exact ⟨hmem, hsid, heid, hhyg, hsha⟩
+
+theorem dispatchPinned_immune_to_other_scope_shadowing
+    (attacker : PinnedEntry) (reg : List PinnedEntry) (sid eid : Nat)
+    (hne : attacker.scopeId ≠ sid) :
+    dispatchPinned (attacker :: reg) sid eid = dispatchPinned reg sid eid := by
+  unfold dispatchPinned
+  rw [lookupScoped_cons_other_scope attacker reg sid eid hne]
+
+theorem dispatchPinned_complete_of_valid (reg : List PinnedEntry)
+    (hvalid : registryValid reg = true) (e : PinnedEntry) (hmem : e ∈ reg) :
+    dispatchPinned reg e.scopeId e.entryId = some e := by
+  have ⟨hall, hns⟩ := registryValid_sound reg hvalid
+  have hlu := lookupScoped_unique_of_noShadowing reg hns e hmem
+  have hpin := registryAllPinned_sound reg hall e hmem
+  unfold dispatchPinned
+  rw [hlu]
+  dsimp only
+  rw [hpin]
+
+end ConstellationCore.PinnedRegistry
+-- END AMALGAMATED MODULE: ConstellationCore.PinnedRegistry
+
+-- ============================================================================
+-- BEGIN AMALGAMATED MODULE: ConstellationCore.GaloisControl (lean/ConstellationCore/GaloisControl.lean)
+-- sha256: f65225605c8bf8e233ca8871d5328e38858b9bca1a9228d6bd544b4e4ac18705
+-- ============================================================================
+/-
+  ConstellationCore.GaloisControl — Pillar 17: Generic `Fin n` Galois Connections, Surface Partition & Exact `RatQ` E-Processes
+  Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero Quot.sound, zero sorryAx).
+  Axiom ceiling: strictly <= {propext}.
+
+  Distills domain-general finite Galois adjunctions (`galoisAlpha`, `galoisGamma`, `galoisClosure`),
+  weighted attack/residual surface conservation via `FinSum.finSum`, exact `List RatQ` e-process
+  products & Ville optional-stopping bounds, and two-sided TNR/PPV calibration lift (from
+  PurpleControlCert, HardConformalCert, and LttRiskCert).
+-/
+
+namespace ConstellationCore.GaloisControl
+
+open ConstellationCore
+open ConstellationCore.RatQ
+open ConstellationCore.FinSum
+open ConstellationCore.CertComb
+
+/-! ### 1. Generic `Fin n` Boolean Quantifiers & Masks -/
+
+abbrev Mask (n : Nat) := Fin n → Bool
+
+def allFin : (n : Nat) → (Fin n → Bool) → Bool
+  | 0, _ => true
+  | n + 1, p => p ⟨n, Nat.lt_succ_self n⟩ && allFin n (fun i => p ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)
+
+def anyFin : (n : Nat) → (Fin n → Bool) → Bool
+  | 0, _ => false
+  | n + 1, p => p ⟨n, Nat.lt_succ_self n⟩ || anyFin n (fun i => p ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)
+
+def maskLe {n : Nat} (a b : Mask n) : Prop :=
+  ∀ i : Fin n, a i = true → b i = true
+
+def maskLeBool {n : Nat} (a b : Mask n) : Bool :=
+  allFin n (fun i => !a i || b i)
+
+/-- Lower adjoint `alpha`: targets covered by at least one active control under `rel`. -/
+def galoisAlpha {m n : Nat} (rel : Fin m → Fin n → Bool) (C : Mask m) : Mask n :=
+  fun t => anyFin m (fun c => C c && rel c t)
+
+/-- Upper adjoint `gamma`: controls whose entire target footprint lies inside `T`. -/
+def galoisGamma {m n : Nat} (rel : Fin m → Fin n → Bool) (T : Mask n) : Mask m :=
+  fun c => allFin n (fun t => !rel c t || T t)
+
+/-- Induced closure operator `gamma ∘ alpha`. -/
+def galoisClosure {m n : Nat} (rel : Fin m → Fin n → Bool) (C : Mask m) : Mask m :=
+  galoisGamma rel (galoisAlpha rel C)
+
+/-- Weighted covered surface via `FinSum.finSum`. -/
+def coveredSurface (n : Nat) (weights : Fin n → Int) (cov : Mask n) : Int :=
+  FinSum.finSum n (fun t => if cov t then weights t else 0)
+
+/-- Weighted residual uncovered surface via `FinSum.finSum`. -/
+def residualSurface (n : Nat) (weights : Fin n → Int) (cov : Mask n) : Int :=
+  FinSum.finSum n (fun t => if cov t then 0 else weights t)
+
+/-! ### 2. Exact `List RatQ` E-Process & Two-Sided TNR/PPV Calibration -/
+
+def ratListProd : List RatQ → RatQ
+  | [] => RatQ.one
+  | x :: xs => RatQ.mul x (ratListProd xs)
+
+def eProcessValue (init : RatQ) (factors : List RatQ) : RatQ :=
+  RatQ.mul init (ratListProd factors)
+
+def checkVilleThreshold (init alpha : RatQ) (factors : List RatQ) : Bool :=
+  RatQ.bltRat RatQ.zero init &&
+    CertComb.checkAll (fun f => RatQ.bltRat RatQ.zero f) factors &&
+    RatQ.bleRat RatQ.one (RatQ.mul (eProcessValue init factors) alpha)
+
+def ppvNum (pi tpr : RatQ) : RatQ :=
+  RatQ.mul pi tpr
+
+def ppvDen (pi tpr tnr : RatQ) : RatQ :=
+  RatQ.add (RatQ.mul pi tpr) (RatQ.mul (RatQ.sub RatQ.one pi) (RatQ.sub RatQ.one tnr))
+
+/-! ### 3. `Fin n` Quantifier & Galois Adjunction Theorems -/
+
+private theorem bool_imp_iff (a b : Bool) : (!a || b) = true ↔ (a = true → b = true) := by
+  cases a <;> cases b <;> constructor <;> intro h <;> first | rfl | exact fun _ => rfl | (intro ht; exact Bool.noConfusion ht) | (exact h rfl) | exact Bool.noConfusion h
+
+theorem allFin_iff (n : Nat) (p : Fin n → Bool) :
+    allFin n p = true ↔ ∀ i : Fin n, p i = true := by
+  induction n with
+  | zero =>
+    constructor
+    · intro _ i; exact False.elim (Nat.not_lt_zero i.val i.isLt)
+    · intro _; rfl
+  | succ n ih =>
+    constructor
+    · intro h i
+      have hlast : p ⟨n, Nat.lt_succ_self n⟩ = true := bool_and_left h
+      have hrest : ∀ j : Fin n, p ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩ = true :=
+        (ih _).1 (bool_and_right h)
+      cases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ i.isLt) with
+      | inl hlt => exact hrest ⟨i.val, hlt⟩
+      | inr heq =>
+        cases i with
+        | mk v hv =>
+          dsimp only at heq
+          subst heq
+          exact hlast
+    · intro h
+      show (p ⟨n, Nat.lt_succ_self n⟩ && allFin n (fun j => p ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩)) = true
+      rw [h ⟨n, Nat.lt_succ_self n⟩, (ih _).2 (fun j => h ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩)]
+      rfl
+
+theorem anyFin_iff (n : Nat) (p : Fin n → Bool) :
+    anyFin n p = true ↔ ∃ i : Fin n, p i = true := by
+  induction n with
+  | zero =>
+    constructor
+    · intro h; exact False.elim (Bool.noConfusion h)
+    · intro ⟨i, _⟩; exact False.elim (Nat.not_lt_zero i.val i.isLt)
+  | succ n ih =>
+    constructor
+    · intro h
+      cases bool_or_cases h with
+      | inl hlast => exact ⟨⟨n, Nat.lt_succ_self n⟩, hlast⟩
+      | inr hrest =>
+        rcases (ih _).1 hrest with ⟨j, hj⟩
+        exact ⟨⟨j.val, Nat.lt_succ_of_lt j.isLt⟩, hj⟩
+    · intro ⟨i, hi⟩
+      show (p ⟨n, Nat.lt_succ_self n⟩ || anyFin n (fun j => p ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩)) = true
+      cases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ i.isLt) with
+      | inl hlt =>
+        have hrest : anyFin n (fun j => p ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩) = true :=
+          (ih _).2 ⟨⟨i.val, hlt⟩, hi⟩
+        rw [hrest]
+        cases p ⟨n, Nat.lt_succ_self n⟩ <;> rfl
+      | inr heq =>
+        cases i with
+        | mk v hv =>
+          dsimp only at heq
+          subst heq
+          rw [hi]
+          rfl
+
+theorem maskLeBool_iff {n : Nat} (a b : Mask n) :
+    maskLeBool a b = true ↔ maskLe a b := by
+  unfold maskLeBool maskLe
+  rw [allFin_iff]
+  constructor
+  · intro h i ha; exact (bool_imp_iff (a i) (b i)).1 (h i) ha
+  · intro h i; exact (bool_imp_iff (a i) (b i)).2 (h i)
+
+theorem maskLe_refl {n : Nat} (a : Mask n) : maskLe a a :=
+  fun _ h => h
+
+theorem maskLe_trans {n : Nat} {a b c : Mask n}
+    (hab : maskLe a b) (hbc : maskLe b c) : maskLe a c :=
+  fun i ha => hbc i (hab i ha)
+
+theorem galois_adjunction {m n : Nat} (rel : Fin m → Fin n → Bool)
+    (C : Mask m) (T : Mask n) :
+    maskLe (galoisAlpha rel C) T ↔ maskLe C (galoisGamma rel T) := by
+  constructor
+  · intro h c hc
+    unfold galoisGamma
+    rw [allFin_iff]
+    intro t
+    apply (bool_imp_iff (rel c t) (T t)).2
+    intro hrel
+    apply h t
+    unfold galoisAlpha
+    rw [anyFin_iff]
+    refine ⟨c, ?_⟩
+    rw [hc, hrel]
+    rfl
+  · intro h t ht
+    unfold galoisAlpha at ht
+    rw [anyFin_iff] at ht
+    rcases ht with ⟨c, hcr⟩
+    have hc : C c = true := bool_and_left hcr
+    have hrel : rel c t = true := bool_and_right hcr
+    have hgc : galoisGamma rel T c = true := h c hc
+    unfold galoisGamma at hgc
+    exact (bool_imp_iff (rel c t) (T t)).1 ((allFin_iff n _).1 hgc t) hrel
+
+theorem galoisAlpha_mono {m n : Nat} (rel : Fin m → Fin n → Bool)
+    {C1 C2 : Mask m} (hle : maskLe C1 C2) :
+    maskLe (galoisAlpha rel C1) (galoisAlpha rel C2) := by
+  intro t ht
+  unfold galoisAlpha at ht ⊢
+  rw [anyFin_iff] at ht ⊢
+  rcases ht with ⟨c, hcr⟩
+  refine ⟨c, ?_⟩
+  rw [hle c (bool_and_left hcr), bool_and_right hcr]
+  rfl
+
+theorem galoisGamma_mono {m n : Nat} (rel : Fin m → Fin n → Bool)
+    {T1 T2 : Mask n} (hle : maskLe T1 T2) :
+    maskLe (galoisGamma rel T1) (galoisGamma rel T2) := by
+  exact (galois_adjunction rel (galoisGamma rel T1) T2).1
+    (maskLe_trans ((galois_adjunction rel (galoisGamma rel T1) T1).2 (maskLe_refl _)) hle)
+
+theorem galoisClosure_extensive {m n : Nat} (rel : Fin m → Fin n → Bool) (C : Mask m) :
+    maskLe C (galoisClosure rel C) :=
+  (galois_adjunction rel C (galoisAlpha rel C)).1 (maskLe_refl _)
+
+theorem galoisClosure_mono {m n : Nat} (rel : Fin m → Fin n → Bool)
+    {C1 C2 : Mask m} (hle : maskLe C1 C2) :
+    maskLe (galoisClosure rel C1) (galoisClosure rel C2) :=
+  galoisGamma_mono rel (galoisAlpha_mono rel hle)
+
+theorem galoisClosure_idempotent {m n : Nat} (rel : Fin m → Fin n → Bool) (C : Mask m) :
+    maskLe (galoisClosure rel (galoisClosure rel C)) (galoisClosure rel C) := by
+  have h1 : maskLe (galoisAlpha rel (galoisClosure rel C)) (galoisAlpha rel C) :=
+    (galois_adjunction rel (galoisClosure rel C) (galoisAlpha rel C)).2 (maskLe_refl _)
+  exact galoisGamma_mono rel h1
+
+/-! ### 4. Weighted Surface Conservation & Monotonicity (`FinSum`) -/
+
+theorem surface_partition_eq (n : Nat) (weights : Fin n → Int) (cov : Mask n) :
+    coveredSurface n weights cov + residualSurface n weights cov = FinSum.finSum n weights := by
+  unfold coveredSurface residualSurface
+  rw [← FinSum.finSum_add]
+  apply FinSum.finSum_congr
+  intro i
+  cases cov i with
+  | true => exact Int.add_zero (weights i)
+  | false => exact Int.zero_add (weights i)
+
+theorem coveredSurface_mono_of_nonneg (n : Nat) (weights : Fin n → Int)
+    (hw : ∀ i : Fin n, (0 : Int) ≤ weights i) {c1 c2 : Mask n} (hle : maskLe c1 c2) :
+    coveredSurface n weights c1 ≤ coveredSurface n weights c2 := by
+  unfold coveredSurface
+  apply FinSum.finSum_le_of_pointwise
+  intro i
+  cases h1 : c1 i with
+  | true =>
+    have h2 : c2 i = true := hle i h1
+    rw [h2]
+    exact Int.le_refl (weights i)
+  | false =>
+    cases c2 i with
+    | true => exact hw i
+    | false => exact Int.le_refl 0
+
+theorem residualSurface_antitone_of_nonneg (n : Nat) (weights : Fin n → Int)
+    (hw : ∀ i : Fin n, (0 : Int) ≤ weights i) {c1 c2 : Mask n} (hle : maskLe c1 c2) :
+    residualSurface n weights c2 ≤ residualSurface n weights c1 := by
+  unfold residualSurface
+  apply FinSum.finSum_le_of_pointwise
+  intro i
+  cases h1 : c1 i with
+  | true =>
+    have h2 : c2 i = true := hle i h1
+    rw [h2]
+    exact Int.le_refl 0
+  | false =>
+    cases c2 i with
+    | true => exact hw i
+    | false => exact Int.le_refl (weights i)
+
+theorem residualSurface_zero_of_full_cover (n : Nat) (weights : Fin n → Int) (cov : Mask n)
+    (hfull : ∀ i : Fin n, cov i = true) :
+    residualSurface n weights cov = 0 := by
+  unfold residualSurface
+  have hz : FinSum.finSum n (fun t => if cov t then (0 : Int) else weights t) =
+      FinSum.finSum n (fun _ => (0 : Int)) := by
+    apply FinSum.finSum_congr
+    intro i
+    rw [hfull i]
+    rfl
+  rw [hz]
+  clear hz hfull cov weights
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    rw [FinSum.finSum_succ, ih, Int.add_zero]
+
+/-! ### 5. Exact `List RatQ` E-Process, Ville Bound & TNR/PPV Lift -/
+
+theorem ratListProd_nil : ratListProd [] = RatQ.one := rfl
+
+theorem ratListProd_cons (x : RatQ) (xs : List RatQ) :
+    ratListProd (x :: xs) = RatQ.mul x (ratListProd xs) := rfl
+
+theorem ratListProd_pos (xs : List RatQ) (h : ∀ f, f ∈ xs → RatQ.lt RatQ.zero f) :
+    RatQ.lt RatQ.zero (ratListProd xs) := by
+  induction xs with
+  | nil =>
+    show RatQ.lt RatQ.zero RatQ.one
+    unfold RatQ.lt RatQ.zero RatQ.one
+    decide
+  | cons hd tl ih =>
+    rw [ratListProd_cons]
+    exact RatQ.mul_pos (h hd (List.Mem.head tl))
+      (ih (fun f hf => h f (List.Mem.tail hd hf)))
+
+theorem ratListProd_nonneg (xs : List RatQ) (h : ∀ f, f ∈ xs → RatQ.le RatQ.zero f) :
+    RatQ.le RatQ.zero (ratListProd xs) := by
+  induction xs with
+  | nil =>
+    show RatQ.le RatQ.zero RatQ.one
+    unfold RatQ.le RatQ.zero RatQ.one
+    decide
+  | cons hd tl ih =>
+    rw [ratListProd_cons]
+    exact RatQ.mul_nonneg (h hd (List.Mem.head tl))
+      (ih (fun f hf => h f (List.Mem.tail hd hf)))
+
+private theorem ratq_mul_one_le (x : RatQ) : RatQ.le (RatQ.mul x RatQ.one) x := by
+  unfold RatQ.le RatQ.mul RatQ.one RatQ.ofInt
+  dsimp only
+  rw [Int.mul_one, Nat.mul_one]
+  exact Int.le_refl _
+
+private theorem ratq_mul_le_self_of_le_one {a b : RatQ}
+    (ha : RatQ.le RatQ.zero a) (hb : RatQ.le b RatQ.one) :
+    RatQ.le (RatQ.mul a b) a :=
+  RatQ.le_trans (RatQ.mul_le_mul_of_nonneg_left hb ha) (ratq_mul_one_le a)
+
+theorem ratListProd_le_one (xs : List RatQ)
+    (h : ∀ f, f ∈ xs → RatQ.le RatQ.zero f ∧ RatQ.le f RatQ.one) :
+    RatQ.le (ratListProd xs) RatQ.one := by
+  induction xs with
+  | nil => exact RatQ.le_refl RatQ.one
+  | cons hd tl ih =>
+    rw [ratListProd_cons]
+    have hhd := h hd (List.Mem.head tl)
+    have htl := ih (fun f hf => h f (List.Mem.tail hd hf))
+    exact RatQ.le_trans (ratq_mul_le_self_of_le_one hhd.1 htl) hhd.2
+
+theorem eProcess_supermartingale_le_init (init : RatQ) (factors : List RatQ)
+    (hinit : RatQ.le RatQ.zero init)
+    (hf : ∀ f, f ∈ factors → RatQ.le RatQ.zero f ∧ RatQ.le f RatQ.one) :
+    RatQ.le (eProcessValue init factors) init :=
+  ratq_mul_le_self_of_le_one hinit (ratListProd_le_one factors hf)
+
+theorem eProcess_pos_of_pos (init : RatQ) (factors : List RatQ)
+    (hinit : RatQ.lt RatQ.zero init)
+    (hf : ∀ f, f ∈ factors → RatQ.lt RatQ.zero f) :
+    RatQ.lt RatQ.zero (eProcessValue init factors) :=
+  RatQ.mul_pos hinit (ratListProd_pos factors hf)
+
+theorem ville_threshold_sound (init alpha : RatQ) (factors : List RatQ)
+    (h : checkVilleThreshold init alpha factors = true) :
+    RatQ.lt RatQ.zero (eProcessValue init factors) ∧
+      RatQ.le RatQ.one (RatQ.mul (eProcessValue init factors) alpha) := by
+  have h12 := bool_and_left h
+  have hville := (RatQ.bleRat_iff _ _).1 (bool_and_right h)
+  have hinit := (RatQ.bltRat_iff _ _).1 (bool_and_left h12)
+  have hfs := CertComb.checkAll_sound (fun f => RatQ.bltRat RatQ.zero f) factors (bool_and_right h12)
+  have hpos := eProcess_pos_of_pos init factors hinit (fun f hf => (RatQ.bltRat_iff _ _).1 (hfs f hf))
+  exact ⟨hpos, hville⟩
+
+private theorem ratq_sub_pos_of_lt {a b : RatQ} (h : RatQ.lt a b) :
+    RatQ.lt RatQ.zero (RatQ.sub b a) := by
+  unfold RatQ.lt at h
+  unfold RatQ.lt RatQ.zero RatQ.ofInt RatQ.sub RatQ.add RatQ.neg
+  dsimp only
+  rw [Int.zero_mul, Int.natCast_one, Int.mul_one, Int.neg_mul, ← Int.sub_eq_add_neg]
+  exact Int.sub_pos.mpr h
+
+private theorem ratq_neg_lt_neg {a b : RatQ} (h : RatQ.lt a b) :
+    RatQ.lt (RatQ.neg b) (RatQ.neg a) := by
+  unfold RatQ.lt at h
+  unfold RatQ.lt RatQ.neg
+  dsimp only
+  rw [Int.neg_mul, Int.neg_mul]
+  exact Int.neg_lt_neg h
+
+private theorem ratq_mul_lt_mul_of_pos_left {k a b : RatQ}
+    (hk : RatQ.lt RatQ.zero k) (hab : RatQ.lt a b) :
+    RatQ.lt (RatQ.mul k a) (RatQ.mul k b) := by
+  unfold RatQ.lt at hab
+  have hkn : (0 : Int) < k.num := RatQ.pos_num_of_zero_lt hk
+  unfold RatQ.lt RatQ.mul
+  dsimp only
+  have hkd : (0 : Int) < (k.den : Int) := RatQ.den_int_pos k
+  have hkpos : (0 : Int) < k.num * (k.den : Int) := RatQ.int_mul_pos hkn hkd
+  have hdiff : (0 : Int) < (b.num * (a.den : Int) - a.num * (b.den : Int)) * (k.num * (k.den : Int)) :=
+    RatQ.int_mul_pos (Int.sub_pos.mpr hab) hkpos
+  rw [Int.sub_mul] at hdiff
+  have hlt := Int.sub_pos.mp hdiff
+  rw [Int.natCast_mul, Int.natCast_mul]
+  have l1 : k.num * a.num * ((k.den : Int) * (b.den : Int)) =
+      a.num * (b.den : Int) * (k.num * (k.den : Int)) := by
+    rw [Int.mul_assoc, Int.mul_assoc, Int.mul_comm k.num, Int.mul_assoc]
+    congr 1
+    rw [Int.mul_comm ((k.den : Int) * (b.den : Int)) k.num, ← Int.mul_assoc,
+        Int.mul_comm (k.num * (k.den : Int)) (b.den : Int)]
+  have l2 : k.num * b.num * ((k.den : Int) * (a.den : Int)) =
+      b.num * (a.den : Int) * (k.num * (k.den : Int)) := by
+    rw [Int.mul_assoc, Int.mul_assoc, Int.mul_comm k.num, Int.mul_assoc]
+    congr 1
+    rw [Int.mul_comm ((k.den : Int) * (a.den : Int)) k.num, ← Int.mul_assoc,
+        Int.mul_comm (k.num * (k.den : Int)) (a.den : Int)]
+  rw [l1, l2]
+  exact hlt
+
+private theorem ratq_add_lt_add_left (c : RatQ) {a b : RatQ} (hab : RatQ.lt a b) :
+    RatQ.lt (RatQ.add c a) (RatQ.add c b) := by
+  unfold RatQ.lt at hab
+  unfold RatQ.lt RatQ.add
+  dsimp only
+  have hcd : (0 : Int) < (c.den : Int) := RatQ.den_int_pos c
+  have hcsq : (0 : Int) < (c.den : Int) * (c.den : Int) := RatQ.int_mul_pos hcd hcd
+  have hdiff : (0 : Int) < (b.num * (a.den : Int) - a.num * (b.den : Int)) * ((c.den : Int) * (c.den : Int)) :=
+    RatQ.int_mul_pos (Int.sub_pos.mpr hab) hcsq
+  rw [Int.sub_mul] at hdiff
+  have hlt := Int.sub_pos.mp hdiff
+  rw [Int.natCast_mul, Int.natCast_mul, Int.add_mul, Int.add_mul]
+  have hsame : c.num * (a.den : Int) * ((c.den : Int) * (b.den : Int)) =
+      c.num * (b.den : Int) * ((c.den : Int) * (a.den : Int)) := by
+    rw [Int.mul_assoc, Int.mul_assoc]
+    congr 1
+    rw [Int.mul_comm (a.den : Int) ((c.den : Int) * (b.den : Int)), Int.mul_assoc,
+        Int.mul_comm (b.den : Int) (a.den : Int), ← Int.mul_assoc]
+    exact Int.mul_comm ((c.den : Int) * (a.den : Int)) (b.den : Int)
+  have r1 : a.num * (c.den : Int) * ((c.den : Int) * (b.den : Int)) =
+      a.num * (b.den : Int) * ((c.den : Int) * (c.den : Int)) := by
+    rw [Int.mul_assoc, Int.mul_assoc]
+    congr 1
+    rw [← Int.mul_assoc, Int.mul_comm ((c.den : Int) * (c.den : Int)) (b.den : Int)]
+  have r2 : b.num * (c.den : Int) * ((c.den : Int) * (a.den : Int)) =
+      b.num * (a.den : Int) * ((c.den : Int) * (c.den : Int)) := by
+    rw [Int.mul_assoc, Int.mul_assoc]
+    congr 1
+    rw [← Int.mul_assoc, Int.mul_comm ((c.den : Int) * (c.den : Int)) (a.den : Int)]
+  rw [hsame, r1, r2]
+  exact Int.add_lt_add_left hlt (c.num * (b.den : Int) * ((c.den : Int) * (a.den : Int)))
+
+/-- Strict PPV denominator contraction: raising `TNR` strictly shrinks `ppvDen` under `pi < 1`. -/
+theorem ppvDen_strict_decrease_of_tnr_lift (pi tpr tnrBad tnrGood : RatQ)
+    (hpi : RatQ.lt pi RatQ.one) (htnr : RatQ.lt tnrBad tnrGood) :
+    RatQ.lt (ppvDen pi tpr tnrGood) (ppvDen pi tpr tnrBad) := by
+  unfold ppvDen
+  apply ratq_add_lt_add_left
+  apply ratq_mul_lt_mul_of_pos_left
+  · exact ratq_sub_pos_of_lt hpi
+  · unfold RatQ.sub
+    exact ratq_add_lt_add_left RatQ.one (ratq_neg_lt_neg htnr)
+
+end ConstellationCore.GaloisControl
+-- END AMALGAMATED MODULE: ConstellationCore.GaloisControl

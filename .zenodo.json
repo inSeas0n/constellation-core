@@ -1,11 +1,11 @@
 {
-  "title": "ConstellationCore: Pure-Init Lean 4.37.0 14-Pillar Shared Proof Canon, FinSum, ByteSec, AbstractEqSat, MemLayout, Consensus, WireJson, PairwiseWitness, BugCert, RatInterval, Offline Amalgamation & Binder-Modulo Proof Hypergraph",
+  "title": "ConstellationCore: Pure-Init Lean 4.37.0 17-Pillar Shared Proof Canon, CapFlow, PinnedRegistry, GaloisControl, FinSum, ByteSec, AbstractEqSat, MemLayout, Consensus, WireJson, PairwiseWitness, BugCert, RatInterval, Offline Amalgamation & Binder-Modulo Proof Hypergraph",
   "upload_type": "software",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "publication_date": "2026-12-25",
   "license": "MIT",
   "access_right": "open",
-  "description": "ConstellationCore v2.0.0 is a 14-pillar Pure-Init Lean 4.37.0 shared proof library (RatQ [incl. ofIntDen, mkQ, mkNorm, reduce/half/clip, divPos order iff, tail-recursive zero-axiom isqrtNat with floor+upper-bound, SublinearGrowth hConst/hSqrtInt/hLog2Int, le_of_lt, minQ/maxQ, equiv/ring-hom add_zero_eqv/add_assoc_eqv/add_eqv_congr/le_congr/le_of_eqv_left/le_of_eqv_right/mul_assoc_eqv/mul_add_eqv/mul_eqv_mul/mul_pos/sq_nonneg, eValue_convex_avg_le & cbf_discrete_margin_preserve], LinAlg, FinSum [zero-choice finSum, sumRange, listSum, exhaustive listLe & pointwise/scaled/cardinality bounds], CertComb [incl. checkAllZip], Protocol, CryptoPrim [incl. padSha256 & 64-byte alignment], ByteSec, AbstractEqSat [arXiv:2612.00698], MemLayout, Consensus, WireJson [big-endian BE16/32/64 codecs, lower-hex encoding, sha256Hex NIST bridge, boolJson/natListJson/jRow, plus scoped WireJson.Golden GoldenVector/mkRow/jsonIntList/renderJson/renderGoldenVectorsJson/renderRowChars/jsonEscape/jsonEscapeChars/buildGoldenJson/buildGoldenRowsChars/checkJsonSafeBytes], PairwiseWitness [checkAllNatPairs, checkOneNatPair_sound, witness_count_of_check, witness_all_nonzero_of_check, checkAllValid_mono, witness_valid_all, witness_pairs_nat_ok, witness_cert_valid_and_pairs_lift, ShiftedProj/mkVec/shiftedProjDot/checkShiftedProjBound/checkAllShiftedProjPairs & shifted-Nat inner-product bound bridges], BugCert [disproof, buggy_not_safe, nonvacuous, ClauseResult/SlotSummary aggregation, symmetric Protocol.TransSys violation-observer latches, and ParityRow differential parity combinators], and RatInterval [exact outward QInterval enclosures, add/neg/sub/widenPad/hull soundness, width_nonneg & decidable containment]; 438 audited public theorems, 108 flagship Challenge.lean theorems, zero Mathlib, zero Classical.choice, zero Quot.sound, zero sorryAx, axioms strictly <= {propext}) certified across all 5/5 Palomar kernels (lean-kernel-challenge, leanchecker-paranoid, nanoda_bin, con-leche, con-ron). Ships a deterministic zero-network 14-module single-file amalgamation (dist/ConstellationCoreSingle.lean, 318,445 B), 87 bit-exact differential golden vectors, 15 ReplayBench consumer proofs achieving 88.16% LOC reduction (309 vs. 2,609 LOC), 33 failing Lean kernel negative controls, an allowlisted 96-repo SHIPPED_ZENODO binder-modulo proof hypergraph miner (arXiv:2611.29603, 197,225 declarations, 1,081 equivalence classes, 763 taint-free canon mappings, clean_taint_leaks == 0), and a portable out-of-repo SQLite + FTS5 proof graph with exact SQLite == Parquet == DuckDB parity. Pre-mint local seal pending human release (Concept DOI: 10.5281/zenodo.25448872; prior v1.8.0 DOI: 10.5281/zenodo.25642332). Independent research by Jordan D. Endres; not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.",
+  "description": "ConstellationCore v2.1.0 is a 17-pillar Pure-Init Lean 4.37.0 shared proof library adding Pillar 15 CapFlow (bounded taint x arbitrary-width ReaderMask join-semilattice, policy monotonicity & strict-pc trusted-trace noninterference, arXiv:2503.18813), Pillar 16 PinnedRegistry (domain-general SHA-256 hash-pinned scoped dispatch & cross-scope non-shadowing, arXiv:2503.23278), Pillar 17 GaloisControl (arbitrary Fin n Galois adjunction, FinSum weighted surface partition, List RatQ e-process supermartingale/Ville bounds & two-sided TNR/PPV lift), and ByteSec.asciiLowerByte (36-repo case-folding motif) alongside all 14 existing v2.0.0 pillars (RatQ, LinAlg, FinSum, CertComb, Protocol, CryptoPrim, ByteSec, AbstractEqSat, MemLayout, Consensus, WireJson, PairwiseWitness, BugCert, RatInterval; 519 audited public theorems, 128 flagship Challenge.lean theorems, zero Mathlib, zero Classical.choice, zero Quot.sound, zero sorryAx, axioms strictly <= {propext}) certified across all 5/5 Palomar kernels (lean-kernel-challenge, leanchecker-paranoid, nanoda_bin, con-leche, con-ron). Ships a deterministic zero-network 17-module single-file amalgamation (dist/ConstellationCoreSingle.lean, 371,144 B) verified across 5 downstream repos in isolated TempDir builds, 103 bit-exact differential golden vectors, 18 ReplayBench consumer proofs achieving 87.99% LOC reduction (359 vs. 2,988 LOC), 41 failing Lean kernel negative controls, an allowlisted 111-repo SHIPPED_ZENODO binder-modulo proof hypergraph miner (arXiv:2611.29603, 211,359 declarations, 1,323 equivalence classes, 936 taint-free canon mappings, clean_taint_leaks == 0), and a portable out-of-repo SQLite + FTS5 proof graph. Pre-mint local seal on feat/v2.1.0-canon pending human release (Concept DOI: 10.5281/zenodo.25448872; prior minted v2.0.0 DOI: 10.5281/zenodo.25647524). Independent research by Jordan D. Endres; not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.",
   "creators": [
     {
       "name": "Endres, Jordan D.",
@@ -19,12 +19,13 @@
     "proof-canon",
     "proof-hypergraph",
     "binder-modulo-hashing",
+    "capflow",
+    "pinned-registry",
+    "galois-control",
     "bytesec",
     "abstract-eqsat",
     "memlayout",
     "consensus",
-    "raft",
-    "mvcc",
     "sha256",
     "rational-arithmetic",
     "palomar"
