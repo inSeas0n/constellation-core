@@ -4,12 +4,14 @@
   Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero Quot.sound, zero sorryAx).
   Axiom ceiling: strictly <= {propext} (39 [], 12 [propext] across all 51 public theorems; 0 Quot.sound).
 -/
+import ConstellationCore.RatQ
 import ConstellationCore.CertComb
 import ConstellationCore.CryptoPrim
 import ConstellationCore.ByteSec
 
 namespace ConstellationCore.WireJson
 
+open ConstellationCore
 open ConstellationCore.CertComb
 open ConstellationCore.CryptoPrim
 open ConstellationCore.ByteSec
@@ -763,6 +765,401 @@ theorem buildGoldenRowsChars_noRawCrLf
     (noRawCrLfChars_append _ _ rfl
       (joinRowChars_noRawCrLf _ (renderRowsList_noRawCrLf rows h)))
     rfl
+
+/-! ### 7. Cross-Repo `v2.2.0` Canonical Rational JSON Serializer (`jRat`, Exact Sign/Den & Roundtrip Soundness) -/
+
+/-- Canonical ASCII decimal digit (`'0'`..`'9'`) for `n % 10`. -/
+def decDigit (n : Nat) : Char :=
+  match n % 10 with
+  | 0 => '0'
+  | 1 => '1'
+  | 2 => '2'
+  | 3 => '3'
+  | 4 => '4'
+  | 5 => '5'
+  | 6 => '6'
+  | 7 => '7'
+  | 8 => '8'
+  | _ + 9 => '9'
+
+/-- Predicate checking that `c` is an ASCII decimal digit (`'0'`..`'9'`). -/
+def isDecDigitChar (c : Char) : Bool :=
+  decide (48 ≤ c.val.toNat) && decide (c.val.toNat ≤ 57)
+
+/-- Predicate checking that every character in a list is an ASCII decimal digit. -/
+def allDecDigits : List Char → Bool
+  | [] => true
+  | c :: rest => isDecDigitChar c && allDecDigits rest
+
+/-- Numeric value of an ASCII decimal digit character. -/
+def decDigitVal (c : Char) : Nat := c.val.toNat - 48
+
+/-- Base-10 digit accumulator parser for verifying exact decimal formatting roundtrip. -/
+def evalDecCharsAcc (acc : Nat) : List Char → Nat
+  | [] => acc
+  | c :: cs => evalDecCharsAcc (acc * 10 + decDigitVal c) cs
+
+/-- Exact base-10 natural-number evaluator for decimal character lists. -/
+def evalDecChars (cs : List Char) : Nat :=
+  evalDecCharsAcc 0 cs
+
+/-- Exact signed base-10 integer evaluator (`'-'` prefix negates unsigned digits). -/
+def evalIntChars : List Char → Int
+  | [] => 0
+  | c :: cs =>
+    match decide (c.val.toNat = 45) with
+    | true => -(evalDecChars cs : Int)
+    | false => (evalDecChars (c :: cs) : Int)
+
+/-- Structural-fuel base-10 character accumulator (most-significant first, zero `Classical.choice`). -/
+def natToDecAcc : Nat → Nat → List Char → List Char
+  | 0, n, acc => decDigit n :: acc
+  | fuel + 1, n, acc =>
+    match Nat.blt n 10 with
+    | true => decDigit n :: acc
+    | false => natToDecAcc fuel (n / 10) (decDigit (n % 10) :: acc)
+
+/-- Pure-`Init` structural-fuel base-10 decimal character encoder for `Nat`. -/
+def natToDecChars (n : Nat) : List Char :=
+  natToDecAcc n n []
+
+/-- Pure-`Init` exact signed base-10 decimal character encoder for `Int`. -/
+def intToDecChars : Int → List Char
+  | Int.ofNat n => natToDecChars n
+  | Int.negSucc k => '-' :: natToDecChars (k + 1)
+
+private def jRatCharsPrefix : List Char :=
+  ['{', '"', 'n', 'u', 'm', '"', ':', ' ']
+
+private def jRatCharsMid : List Char :=
+  [',', ' ', '"', 'd', 'e', 'n', '"', ':', ' ']
+
+private def jRatCharsSuffix : List Char := ['}']
+
+/-- Zero-axiom character-level canonical rational JSON object serializer:
+    `{"num": <num>, "den": <den>}` (guaranteed positive `den`, exact sign, zero raw CR/LF). -/
+def jRatChars (r : RatQ) : List Char :=
+  jRatCharsPrefix ++ intToDecChars r.num ++ jRatCharsMid ++ natToDecChars r.den ++ jRatCharsSuffix
+
+/-- Canonical rational JSON object serializer `{"num": <num>, "den": <den>}` matching
+    cross-repo `jRat` / `jsonRat` golden-vector emitters. -/
+def jRat (r : RatQ) : String :=
+  String.ofList (jRatChars r)
+
+/-- Canonical reduced rational JSON object serializer (`RatQ.reduce` before formatting). -/
+def jRatNorm (r : RatQ) : String :=
+  jRat (RatQ.reduce r)
+
+/-- Zero-axiom character-level rational JSON pair serializer `[<num>, <den>]`. -/
+def jRatPairChars (r : RatQ) : List Char :=
+  ['['] ++ intToDecChars r.num ++ [',', ' '] ++ natToDecChars r.den ++ [']']
+
+/-- Canonical rational JSON array-pair serializer `[<num>, <den>]`. -/
+def jRatPair (r : RatQ) : String :=
+  String.ofList (jRatPairChars r)
+
+private theorem isDecDigitChar_decDigit_fin :
+    ∀ x : Fin 10, isDecDigitChar (decDigit x.val) = true := by
+  decide
+
+private theorem decDigitVal_decDigit_fin :
+    ∀ x : Fin 10, decDigitVal (decDigit x.val) = x.val := by
+  decide
+
+theorem isDecDigitChar_decDigit (n : Nat) : isDecDigitChar (decDigit n) = true := by
+  have hmod : decDigit n = decDigit (n % 10) := by
+    unfold decDigit
+    rw [Nat.mod_mod]
+  rw [hmod]
+  exact isDecDigitChar_decDigit_fin ⟨n % 10, Nat.mod_lt n (by decide : 0 < 10)⟩
+
+private theorem decDigitVal_decDigit_lt (n : Nat) (h : n < 10) :
+    decDigitVal (decDigit n) = n :=
+  decDigitVal_decDigit_fin ⟨n, h⟩
+
+private theorem natToDecAcc_allDecDigits :
+    ∀ (fuel n : Nat) (acc : List Char),
+      allDecDigits acc = true → allDecDigits (natToDecAcc fuel n acc) = true
+  | 0, n, acc, hacc => by
+    show (isDecDigitChar (decDigit n) && allDecDigits acc) = true
+    rw [isDecDigitChar_decDigit, hacc]
+    rfl
+  | fuel + 1, n, acc, hacc => by
+    unfold natToDecAcc
+    cases Nat.blt n 10 with
+    | true =>
+      show (isDecDigitChar (decDigit n) && allDecDigits acc) = true
+      rw [isDecDigitChar_decDigit, hacc]
+      rfl
+    | false =>
+      apply natToDecAcc_allDecDigits fuel (n / 10) (decDigit (n % 10) :: acc)
+      show (isDecDigitChar (decDigit (n % 10)) && allDecDigits acc) = true
+      rw [isDecDigitChar_decDigit, hacc]
+      rfl
+
+theorem natToDecChars_allDecDigits (n : Nat) :
+    allDecDigits (natToDecChars n) = true :=
+  natToDecAcc_allDecDigits n n [] rfl
+
+private theorem allDecDigits_mem {cs : List Char} (h : allDecDigits cs = true) :
+    ∀ c, c ∈ cs → isDecDigitChar c = true := by
+  induction cs with
+  | nil =>
+    intro _ hc
+    cases hc
+  | cons x xs ih =>
+    intro c hc
+    cases hc with
+    | head => exact CertComb.bool_and_left h
+    | tail _ hmem => exact ih (CertComb.bool_and_right h) c hmem
+
+private theorem isDecDigitChar_noRawCrLf (c : Char) (h : isDecDigitChar c = true) :
+    ((!decide (c.val.toNat = 13)) && (!decide (c.val.toNat = 10))) = true := by
+  have hge48 : 48 ≤ c.val.toNat := of_decide_eq_true (CertComb.bool_and_left h)
+  have hne13 : decide (c.val.toNat = 13) = false :=
+    CertComb.bool_eq_false_of_not_true (fun ht => by
+      have heq : c.val.toNat = 13 := of_decide_eq_true ht
+      rw [heq] at hge48
+      exact absurd hge48 (by decide))
+  have hne10 : decide (c.val.toNat = 10) = false :=
+    CertComb.bool_eq_false_of_not_true (fun ht => by
+      have heq : c.val.toNat = 10 := of_decide_eq_true ht
+      rw [heq] at hge48
+      exact absurd hge48 (by decide))
+  rw [hne13, hne10]
+  rfl
+
+private theorem allDecDigits_noRawCrLf :
+    ∀ (cs : List Char), allDecDigits cs = true → noRawCrLfChars cs = true
+  | [], _ => rfl
+  | c :: cs, h => by
+    show ((!decide (c.val.toNat = 13)) && (!decide (c.val.toNat = 10)) && noRawCrLfChars cs) = true
+    rw [isDecDigitChar_noRawCrLf c (CertComb.bool_and_left h),
+        allDecDigits_noRawCrLf cs (CertComb.bool_and_right h)]
+    rfl
+
+theorem natToDecChars_noRawCrLf (n : Nat) :
+    noRawCrLfChars (natToDecChars n) = true :=
+  allDecDigits_noRawCrLf (natToDecChars n) (natToDecChars_allDecDigits n)
+
+theorem intToDecChars_noRawCrLf (z : Int) :
+    noRawCrLfChars (intToDecChars z) = true := by
+  cases z with
+  | ofNat n => exact natToDecChars_noRawCrLf n
+  | negSucc k =>
+    show ((!decide (('-').val.toNat = 13)) && (!decide (('-').val.toNat = 10)) &&
+          noRawCrLfChars (natToDecChars (k + 1))) = true
+    rw [natToDecChars_noRawCrLf (k + 1)]
+    rfl
+
+private theorem nat_ge_10_of_blt_false {n : Nat} (h : Nat.blt n 10 = false) : 10 ≤ n := by
+  cases Nat.lt_or_ge n 10 with
+  | inl hlt =>
+    have ht : Nat.blt n 10 = true := Nat.ble_eq_true_of_le hlt
+    rw [h] at ht
+    exact Bool.noConfusion ht
+  | inr hge => exact hge
+
+private theorem nat_div_10_lt_self_nochoice {n : Nat} (hpos : 0 < n) : n / 10 < n := by
+  cases Nat.lt_or_ge (n / 10) n with
+  | inl hlt => exact hlt
+  | inr hge =>
+    have hmul : n * 10 ≤ (n / 10) * 10 := Nat.mul_le_mul_right 10 hge
+    have hle : (n / 10) * 10 ≤ n := Nat.div_mul_le_self n 10
+    have hn10 : n * 10 ≤ n := Nat.le_trans hmul hle
+    have h2 : n + n ≤ n * 10 := by
+      have h2le10 : 2 ≤ 10 := by decide
+      have hm := Nat.mul_le_mul_left n h2le10
+      rw [Nat.mul_two] at hm
+      exact hm
+    have hnn : n + n ≤ n := Nat.le_trans h2 hn10
+    have hlt : n < n + n := by
+      have h0 := Nat.add_lt_add_left hpos n
+      rw [Nat.add_zero] at h0
+      exact h0
+    exact False.elim (Nat.not_lt_of_ge hnn hlt)
+
+private theorem evalDecCharsAcc_natToDecAcc :
+    ∀ (fuel n : Nat) (acc : List Char), n ≤ fuel →
+      evalDecCharsAcc 0 (natToDecAcc fuel n acc) = evalDecCharsAcc n acc
+  | 0, n, acc, hle => by
+    have hn0 : n = 0 := Nat.le_zero.mp hle
+    subst hn0
+    rfl
+  | fuel + 1, n, acc, hle => by
+    unfold natToDecAcc
+    cases hblt : Nat.blt n 10 with
+    | true =>
+      have hlt : n < 10 := Nat.le_of_ble_eq_true hblt
+      show evalDecCharsAcc (0 * 10 + decDigitVal (decDigit n)) acc = evalDecCharsAcc n acc
+      rw [Nat.zero_mul, Nat.zero_add, decDigitVal_decDigit_lt n hlt]
+    | false =>
+      have hge10 : 10 ≤ n := nat_ge_10_of_blt_false hblt
+      have hpos : 0 < n := Nat.lt_of_lt_of_le (by decide : 0 < 10) hge10
+      have hdiv_lt : n / 10 < n := nat_div_10_lt_self_nochoice hpos
+      have hdiv_le : n / 10 ≤ fuel := Nat.le_of_lt_succ (Nat.lt_of_lt_of_le hdiv_lt hle)
+      have ih := evalDecCharsAcc_natToDecAcc fuel (n / 10) (decDigit (n % 10) :: acc) hdiv_le
+      rw [ih]
+      show evalDecCharsAcc ((n / 10) * 10 + decDigitVal (decDigit (n % 10))) acc =
+           evalDecCharsAcc n acc
+      rw [decDigitVal_decDigit_lt (n % 10) (Nat.mod_lt n (by decide : 0 < 10)),
+          Nat.mul_comm (n / 10) 10, Nat.div_add_mod n 10]
+
+theorem evalDecChars_natToDecChars (n : Nat) :
+    evalDecChars (natToDecChars n) = n :=
+  evalDecCharsAcc_natToDecAcc n n [] (Nat.le_refl n)
+
+theorem evalIntChars_intToDecChars (z : Int) :
+    evalIntChars (intToDecChars z) = z := by
+  cases z with
+  | ofNat n =>
+    have hall : allDecDigits (natToDecChars n) = true := natToDecChars_allDecDigits n
+    have hev : evalDecChars (natToDecChars n) = n := evalDecChars_natToDecChars n
+    show evalIntChars (natToDecChars n) = (n : Int)
+    cases hcs : natToDecChars n with
+    | nil =>
+      rw [hcs] at hev
+      show (0 : Int) = (n : Int)
+      rw [← hev]
+      rfl
+    | cons c rest =>
+      rw [hcs] at hall
+      have hge48 : 48 ≤ c.val.toNat := of_decide_eq_true (CertComb.bool_and_left (CertComb.bool_and_left hall))
+      have hne45 : decide (c.val.toNat = 45) = false :=
+        CertComb.bool_eq_false_of_not_true (fun ht => by
+          have heq : c.val.toNat = 45 := of_decide_eq_true ht
+          rw [heq] at hge48
+          exact absurd hge48 (by decide))
+      show (match decide (c.val.toNat = 45) with
+            | true => -(evalDecChars rest : Int)
+            | false => (evalDecChars (c :: rest) : Int)) = (n : Int)
+      rw [hne45, ← hcs, hev]
+  | negSucc k =>
+    show -(evalDecChars (natToDecChars (k + 1)) : Int) = Int.negSucc k
+    rw [evalDecChars_natToDecChars (k + 1)]
+    rfl
+
+theorem jRatChars_noRawCrLf (r : RatQ) :
+    noRawCrLfChars (jRatChars r) = true := by
+  unfold jRatChars
+  exact noRawCrLfChars_append _ _
+    (noRawCrLfChars_append _ _
+      (noRawCrLfChars_append _ _
+        (noRawCrLfChars_append _ _ rfl (intToDecChars_noRawCrLf r.num))
+        rfl)
+      (natToDecChars_noRawCrLf r.den))
+    rfl
+
+theorem jRatPairChars_noRawCrLf (r : RatQ) :
+    noRawCrLfChars (jRatPairChars r) = true := by
+  unfold jRatPairChars
+  exact noRawCrLfChars_append _ _
+    (noRawCrLfChars_append _ _
+      (noRawCrLfChars_append _ _
+        (noRawCrLfChars_append _ _ rfl (intToDecChars_noRawCrLf r.num))
+        rfl)
+      (natToDecChars_noRawCrLf r.den))
+    rfl
+
+theorem jRatChars_exact_format (r : RatQ) :
+    jRatChars r =
+      ['{', '"', 'n', 'u', 'm', '"', ':', ' '] ++ intToDecChars r.num ++
+      [',', ' ', '"', 'd', 'e', 'n', '"', ':', ' '] ++ natToDecChars r.den ++ ['}'] :=
+  rfl
+
+theorem jRatChars_sign_den_sound (r : RatQ) :
+    evalIntChars (intToDecChars r.num) = r.num ∧
+    evalDecChars (natToDecChars r.den) = r.den ∧
+    0 < evalDecChars (natToDecChars r.den) ∧
+    allDecDigits (natToDecChars r.den) = true ∧
+    (r.num < 0 → intToDecChars r.num = '-' :: natToDecChars r.num.natAbs) ∧
+    ((0 : Int) ≤ r.num → allDecDigits (intToDecChars r.num) = true) ∧
+    noRawCrLfChars (jRatChars r) = true := by
+  refine ⟨evalIntChars_intToDecChars r.num,
+    evalDecChars_natToDecChars r.den,
+    by rw [evalDecChars_natToDecChars r.den]; exact r.den_pos,
+    natToDecChars_allDecDigits r.den, ?_, ?_, jRatChars_noRawCrLf r⟩
+  · intro hneg
+    cases h : r.num with
+    | ofNat n =>
+      rw [h] at hneg
+      exact False.elim (Int.not_lt.mpr (Int.natCast_nonneg n) hneg)
+    | negSucc k => rfl
+  · intro hnn
+    cases h : r.num with
+    | ofNat n => exact natToDecChars_allDecDigits n
+    | negSucc k =>
+      rw [h] at hnn
+      exact False.elim (Int.not_le.mpr (Int.negSucc_lt_zero k) hnn)
+
+private theorem list_append_cancel_left {α : Type u} :
+    ∀ {pfx xs ys : List α}, pfx ++ xs = pfx ++ ys → xs = ys
+  | [], _, _, h => h
+  | _ :: pfx, _, _, h => list_append_cancel_left (pfx := pfx) (List.cons.inj h).2
+
+private theorem list_append_eq_of_sep_not_mem {α : Type u} {sep : α} :
+    ∀ {xs1 xs2 ys1 ys2 : List α},
+    (∀ x, x ∈ xs1 → x ≠ sep) → (∀ x, x ∈ xs2 → x ≠ sep) →
+    xs1 ++ sep :: ys1 = xs2 ++ sep :: ys2 → xs1 = xs2 ∧ ys1 = ys2
+  | [], [], _, _, _, _, h => ⟨rfl, (List.cons.inj h).2⟩
+  | [], x :: _, _, _, _, h2, h =>
+    False.elim (h2 x (List.Mem.head _) (List.cons.inj h).1.symm)
+  | x :: _, [], _, _, h1, _, h =>
+    False.elim (h1 x (List.Mem.head _) (List.cons.inj h).1)
+  | x1 :: xs1, x2 :: xs2, ys1, ys2, h1, h2, h => by
+    have hhd : x1 = x2 := (List.cons.inj h).1
+    have htl : xs1 ++ sep :: ys1 = xs2 ++ sep :: ys2 := (List.cons.inj h).2
+    have ⟨hxs, hys⟩ := list_append_eq_of_sep_not_mem
+      (fun x hx => h1 x (List.Mem.tail _ hx))
+      (fun x hx => h2 x (List.Mem.tail _ hx)) htl
+    exact ⟨by rw [hhd, hxs], hys⟩
+
+private theorem intToDecChars_no_comma (z : Int) :
+    ∀ c, c ∈ intToDecChars z → c ≠ ',' := by
+  cases z with
+  | ofNat n =>
+    intro c hc hcomma
+    have hd := allDecDigits_mem (natToDecChars_allDecDigits n) c hc
+    rw [hcomma] at hd
+    exact Bool.noConfusion hd
+  | negSucc k =>
+    intro c hc hcomma
+    cases hc with
+    | head => exact absurd hcomma (by decide : '-' ≠ ',')
+    | tail _ hmem =>
+      have hd := allDecDigits_mem (natToDecChars_allDecDigits (k + 1)) c hmem
+      rw [hcomma] at hd
+      exact Bool.noConfusion hd
+
+private theorem natToDecChars_no_rbrace (n : Nat) :
+    ∀ c, c ∈ natToDecChars n → c ≠ '}' := by
+  intro c hc hrbrace
+  have hd := allDecDigits_mem (natToDecChars_allDecDigits n) c hc
+  rw [hrbrace] at hd
+  exact Bool.noConfusion hd
+
+theorem jRatChars_injective {r1 r2 : RatQ} (h : jRatChars r1 = jRatChars r2) :
+    r1.num = r2.num ∧ r1.den = r2.den := by
+  unfold jRatChars at h
+  simp only [List.append_assoc] at h
+  have h1 := list_append_cancel_left (pfx := jRatCharsPrefix) h
+  have ⟨hnum_cs, hrest⟩ := list_append_eq_of_sep_not_mem (sep := ',')
+    (intToDecChars_no_comma r1.num) (intToDecChars_no_comma r2.num) h1
+  have h2 := list_append_cancel_left
+    (pfx := [' ', '"', 'd', 'e', 'n', '"', ':', ' ']) hrest
+  have ⟨hden_cs, _⟩ := list_append_eq_of_sep_not_mem (sep := '}')
+    (natToDecChars_no_rbrace r1.den) (natToDecChars_no_rbrace r2.den) h2
+  have hnum : r1.num = r2.num := by
+    rw [← evalIntChars_intToDecChars r1.num, ← evalIntChars_intToDecChars r2.num, hnum_cs]
+  have hden : r1.den = r2.den := by
+    rw [← evalDecChars_natToDecChars r1.den, ← evalDecChars_natToDecChars r2.den, hden_cs]
+  exact ⟨hnum, hden⟩
+
+theorem jRat_zero : jRat RatQ.zero = "{\"num\": 0, \"den\": 1}" := rfl
+
+theorem jRat_neg_half : jRat (RatQ.mkQ (-1) 2) = "{\"num\": -1, \"den\": 2}" := rfl
+
+theorem jRatPair_neg_half : jRatPair (RatQ.mkQ (-1) 2) = "[-1, 2]" := rfl
 
 end Golden
 

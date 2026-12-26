@@ -795,6 +795,54 @@ private def buildPayload : String :=
     mkAsciiCase "ascii_mismatch_reject" "Host" "X-Host",
     mkAsciiCase "ascii_empty_idempotent" "" ""
   ]
+  -- v2.2.0: WireJson.Golden.jRat, PairwiseWitness.normSq & RatQ mul_zero/mul_lt_mul_of_pos (6 cases)
+  let mkV22Case (name : String) (a b c : RatQ) (xs : List Int) (sh : Nat) (coords : List Nat) : String :=
+    let p : PairwiseWitness.ShiftedProj := PairwiseWitness.mkVec sh coords
+    let jratS := WireJson.Golden.jRat a
+    let jratNormS := WireJson.Golden.jRatNorm a
+    let jratPairS := WireJson.Golden.jRatPair a
+    let noCrLf := WireJson.noRawCrLfChars (WireJson.Golden.jRatChars a)
+    let evalNum := WireJson.Golden.evalIntChars (WireJson.Golden.intToDecChars a.num)
+    let evalDen := WireJson.Golden.evalDecChars (WireJson.Golden.natToDecChars a.den)
+    let nsq := PairwiseWitness.normSq xs
+    let spNsq := PairwiseWitness.shiftedProjNormSq p
+    let mulZeroOk := RatQ.beqRat (RatQ.mul a RatQ.zero) RatQ.zero
+    let zeroMulOk := RatQ.beqRat (RatQ.mul RatQ.zero a) RatQ.zero
+    let ltRightOk := RatQ.bltRat (RatQ.mul a c) (RatQ.mul b c)
+    let ltLeftOk := RatQ.bltRat (RatQ.mul c a) (RatQ.mul c b)
+    let leRightOk := RatQ.bleRat (RatQ.mul a c) (RatQ.mul b c)
+    let leLeftOk := RatQ.bleRat (RatQ.mul c a) (RatQ.mul c b)
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"a\": " ++ jsonRat a ++ ",\n" ++
+    "      \"b\": " ++ jsonRat b ++ ",\n" ++
+    "      \"c\": " ++ jsonRat c ++ ",\n" ++
+    "      \"xs\": " ++ emitIntList xs ++ ",\n" ++
+    "      \"shift\": " ++ toString sh ++ ",\n" ++
+    "      \"coords\": " ++ jsonNatList coords ++ ",\n" ++
+    "      \"jrat\": " ++ jStr jratS ++ ",\n" ++
+    "      \"jrat_norm\": " ++ jStr jratNormS ++ ",\n" ++
+    "      \"jrat_pair\": " ++ jStr jratPairS ++ ",\n" ++
+    "      \"jrat_no_crlf\": " ++ jsonBool noCrLf ++ ",\n" ++
+    "      \"eval_num\": " ++ toString evalNum ++ ",\n" ++
+    "      \"eval_den\": " ++ toString evalDen ++ ",\n" ++
+    "      \"norm_sq\": " ++ toString nsq ++ ",\n" ++
+    "      \"shifted_proj_norm_sq\": " ++ toString spNsq ++ ",\n" ++
+    "      \"mul_zero_eqv\": " ++ jsonBool mulZeroOk ++ ",\n" ++
+    "      \"zero_mul_eqv\": " ++ jsonBool zeroMulOk ++ ",\n" ++
+    "      \"mul_lt_right\": " ++ jsonBool ltRightOk ++ ",\n" ++
+    "      \"mul_lt_left\": " ++ jsonBool ltLeftOk ++ ",\n" ++
+    "      \"mul_le_right\": " ++ jsonBool leRightOk ++ ",\n" ++
+    "      \"mul_le_left\": " ++ jsonBool leLeftOk ++ "\n" ++
+    "    }"
+  let canonV22Cases := String.intercalate ",\n" [
+    mkV22Case "v22_pos_mult_strict" (RatQ.mkQ 1 2) (RatQ.mkQ 3 4) (RatQ.mkQ 2 5) [3, -4, 0] 2 [5, 0, 2],
+    mkV22Case "v22_neg_rat_reducible" (RatQ.mkQ (-6) 8) (RatQ.mkQ 1 3) (RatQ.mkQ 7 2) [0, 0, 0] 4 [4, 4, 4],
+    mkV22Case "v22_zero_mult_rejects_lt" (RatQ.mkQ 1 2) (RatQ.mkQ 3 4) RatQ.zero [] 0 [],
+    mkV22Case "v22_neg_mult_reverses" (RatQ.mkQ 1 2) (RatQ.mkQ 3 4) (RatQ.mkQ (-1) 3) [-5, 12] 10 [5, 22],
+    mkV22Case "v22_eq_operands_nonstrict" (RatQ.mkQ 2 4) (RatQ.mkQ 1 2) (RatQ.mkQ 9 7) [1, -1, 1, -1] 1 [2, 0, 2, 0],
+    mkV22Case "v22_large_dec_roundtrip" (RatQ.mkQ (-1048576) 99991) (RatQ.mkQ 1048576 99991) (RatQ.mkQ 101 17) [100, -200, 300] 5 [105, 0, 15]
+  ]
   "{\n" ++
   "  \"schema\": \"constellation_core.golden_vectors.v1\",\n" ++
   "  \"lean_toolchain\": \"leanprover/lean4:v4.37.0\",\n" ++
@@ -831,7 +879,8 @@ private def buildPayload : String :=
   "  \"capflow_v21_cases\": [\n" ++ capflowV21Cases ++ "\n  ],\n" ++
   "  \"pinned_registry_v21_cases\": [\n" ++ pinnedV21Cases ++ "\n  ],\n" ++
   "  \"galois_control_v21_cases\": [\n" ++ galoisV21Cases ++ "\n  ],\n" ++
-  "  \"bytesec_ascii_v21_cases\": [\n" ++ bytesecAsciiV21Cases ++ "\n  ]\n" ++
+  "  \"bytesec_ascii_v21_cases\": [\n" ++ bytesecAsciiV21Cases ++ "\n  ],\n" ++
+  "  \"canon_v22_cases\": [\n" ++ canonV22Cases ++ "\n  ]\n" ++
   "}\n"
 
 def main : IO Unit := do

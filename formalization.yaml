@@ -5,24 +5,25 @@ project:
   name: "ConstellationCore: Pure-Init Lean 4.37.0 17-Pillar Shared Proof Canon, CapFlow, PinnedRegistry, GaloisControl, FinSum, RatInterval, BugCert, PairwiseWitness, WireJson, Consensus, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
   description: >-
     Pure Init-only Lean 4 (v4.37.0, 0 Mathlib, 0 Classical.choice, 0 Quot.sound) shared proof
-    library across seventeen curated pillars adding CapFlow (bounded taint x arbitrary-width
-    ReaderMask lattice, policy monotonicity, strict-pc trusted-trace noninterference,
-    arXiv:2503.18813), PinnedRegistry (SHA-256 hash-pinned scoped dispatch & cross-scope
-    non-shadowing, arXiv:2503.23278), GaloisControl (arbitrary Fin n Galois adjunction,
-    FinSum surface partition, List RatQ e-process/Ville bounds & TNR/PPV lift), and
-    ByteSec.asciiLowerByte (36-repo motif) alongside all fourteen v2.0.0 pillars (RatQ,
-    LinAlg, FinSum, CertComb, Protocol, CryptoPrim, ByteSec, AbstractEqSat [arXiv:2612.00698],
-    MemLayout, Consensus, WireJson, PairwiseWitness, BugCert, RatInterval; 519 audited public
-    theorems in lean/VerifyAxioms.lean, 128 flagship theorems restated and axiom-pinned in
-    lean/Challenge.lean, 0 sorryAx, 0 native_decide, 0 Lean.ofReduceBool, 0 grind). Axioms
-    are strictly within {propext} (279 of 519 public theorems, 30/30 Consensus, 38/38 BugCert,
-    30/30 CapFlow, and 59/128 flagship theorems are zero-axiom). Paired with a deterministic
+    library across seventeen curated pillars (ConstellationCore v2.2.0) absorbing live
+    Evergreen top-MDL cross-repo families WireJson.Golden.jRat (exact base-10 sign/den
+    roundtrip, injectivity & noRawCrLf), PairwiseWitness.normSq (normSq_nonneg,
+    normSq_eq_zero_iff, normSq_pos_of_nonzero_mem, shiftedProjNormSq_eq_normSq), and RatQ
+    (mul_zero_eqv, zero_mul_eqv, lt_congr, mul_lt_mul_of_pos_{right,left}, non-strict
+    monotonicity & positive cancellation companions) on top of all seventeen v2.1.0 pillars
+    (RatQ, LinAlg, FinSum, CertComb, Protocol, CryptoPrim, ByteSec, AbstractEqSat
+    [arXiv:2612.00698], MemLayout, Consensus, WireJson, PairwiseWitness, BugCert, RatInterval,
+    CapFlow [arXiv:2503.18813], PinnedRegistry [arXiv:2503.23278], GaloisControl; 554 audited
+    public theorems in lean/VerifyAxioms.lean, 163 flagship theorems restated and axiom-pinned
+    in lean/Challenge.lean, 0 sorryAx, 0 native_decide, 0 Lean.ofReduceBool, 0 grind). Axioms
+    are strictly within {propext} (286 of 554 public theorems, 30/30 Consensus, 38/38 BugCert,
+    30/30 CapFlow, and 66/163 flagship theorems are zero-axiom). Paired with a deterministic
     zero-network 17-module single-file amalgamation (dist/ConstellationCoreSingle.lean,
-    372,174 B) verified across 5 downstream repos in TempDir builds, 103 bit-exact differential
+    397,824 B) verified across 5 downstream repos in TempDir builds, 109 bit-exact differential
     golden vectors, 18 ReplayBench consumer proofs achieving 87.99% LOC reduction (359 vs.
-    2,988 LOC), 41 failing kernel negative controls (lean/neg/), an allowlisted 111-repo
-    SHIPPED_ZENODO binder-modulo proof hypergraph miner (arXiv:2611.29603, 211,367 decls,
-    1,323 eq classes, 936 canon maps), and a portable out-of-repo SQLite + FTS5 proof graph.
+    2,988 LOC), 47 failing kernel negative controls (lean/neg/), an allowlisted 111-repo
+    SHIPPED_ZENODO binder-modulo proof hypergraph miner (arXiv:2611.29603, 211,511 decls,
+    1,325 eq classes, 938 canon maps), and a portable out-of-repo SQLite + FTS5 proof graph.
   authors:
     - "Jordan D. Endres"
   responsible_maintainers:
@@ -777,4 +778,179 @@ status:
       file: "lean/ConstellationCore/GaloisControl.lean"
       sorry_count: 0
       axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.mul_zero_eqv"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.zero_mul_eqv"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.lt_congr"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.mul_lt_mul_of_pos_right"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.mul_lt_mul_of_pos_left"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.mul_le_mul_of_pos_right"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.mul_le_mul_of_pos_left"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.mul_le_mul"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.mul_lt_mul_of_pos"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.le_of_mul_le_mul_of_pos_right"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.le_of_mul_le_mul_of_pos_left"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.lt_of_mul_lt_mul_of_pos_right"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.lt_of_mul_lt_mul_of_pos_left"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PairwiseWitness.normSq_nil"
+      file: "lean/ConstellationCore/PairwiseWitness.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PairwiseWitness.normSq_cons"
+      file: "lean/ConstellationCore/PairwiseWitness.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PairwiseWitness.normSq_append"
+      file: "lean/ConstellationCore/PairwiseWitness.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PairwiseWitness.normSq_nonneg"
+      file: "lean/ConstellationCore/PairwiseWitness.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PairwiseWitness.normSq_eq_zero_iff"
+      file: "lean/ConstellationCore/PairwiseWitness.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PairwiseWitness.normSq_pos_of_nonzero_mem"
+      file: "lean/ConstellationCore/PairwiseWitness.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PairwiseWitness.shiftedProjNormSq_eq_normSq"
+      file: "lean/ConstellationCore/PairwiseWitness.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PairwiseWitness.shiftedProjNormSq_nonneg"
+      file: "lean/ConstellationCore/PairwiseWitness.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WireJson.Golden.isDecDigitChar_decDigit"
+      file: "lean/ConstellationCore/WireJson.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WireJson.Golden.natToDecChars_allDecDigits"
+      file: "lean/ConstellationCore/WireJson.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WireJson.Golden.natToDecChars_noRawCrLf"
+      file: "lean/ConstellationCore/WireJson.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WireJson.Golden.intToDecChars_noRawCrLf"
+      file: "lean/ConstellationCore/WireJson.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WireJson.Golden.evalDecChars_natToDecChars"
+      file: "lean/ConstellationCore/WireJson.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WireJson.Golden.evalIntChars_intToDecChars"
+      file: "lean/ConstellationCore/WireJson.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WireJson.Golden.jRatChars_noRawCrLf"
+      file: "lean/ConstellationCore/WireJson.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WireJson.Golden.jRatPairChars_noRawCrLf"
+      file: "lean/ConstellationCore/WireJson.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WireJson.Golden.jRatChars_exact_format"
+      file: "lean/ConstellationCore/WireJson.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WireJson.Golden.jRatChars_sign_den_sound"
+      file: "lean/ConstellationCore/WireJson.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WireJson.Golden.jRatChars_injective"
+      file: "lean/ConstellationCore/WireJson.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WireJson.Golden.jRat_zero"
+      file: "lean/ConstellationCore/WireJson.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WireJson.Golden.jRat_neg_half"
+      file: "lean/ConstellationCore/WireJson.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WireJson.Golden.jRatPair_neg_half"
+      file: "lean/ConstellationCore/WireJson.lean"
+      sorry_count: 0
+      axioms: []
       comparator_config: "comparator.json"

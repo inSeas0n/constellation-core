@@ -1051,6 +1051,106 @@ theorem mul_pos {a b : RatQ} (ha : lt zero a) (hb : lt zero b) : lt zero (mul a 
 theorem sq_nonneg (a : RatQ) : le zero (sq a) :=
   ratq_sq_nonneg a
 
+/-! ### 9. Cross-Repo `v2.2.0` Absorbing-Zero & Strict/Non-Strict Multiplicative Monotonicity -/
+
+/-- Right zero annihilation under rational equivalence (`a * 0 ≈ 0`). -/
+theorem mul_zero_eqv (a : RatQ) : eqv (mul a zero) zero := by
+  show (a.num * 0) * ((1 : Nat) : Int) = (0 : Int) * ((a.den * 1 : Nat) : Int)
+  rw [Int.mul_zero, Int.zero_mul, Int.zero_mul]
+
+/-- Left zero annihilation under rational equivalence (`0 * a ≈ 0`). -/
+theorem zero_mul_eqv (a : RatQ) : eqv (mul zero a) zero := by
+  show (0 * a.num) * ((1 : Nat) : Int) = (0 : Int) * ((1 * a.den : Nat) : Int)
+  rw [Int.zero_mul, Int.zero_mul, Int.zero_mul]
+
+/-- Strict order transport across rational equivalence (`a ≈ b → c ≈ d → a < c → b < d`). -/
+theorem lt_congr {a b c d : RatQ} (hab : eqv a b) (hcd : eqv c d) (hac : lt a c) : lt b d :=
+  lt_of_le_of_lt (le_of_eqv (eqv_symm hab)) (lt_of_lt_of_le hac (le_of_eqv hcd))
+
+/-- Strict right multiplication monotonicity for strictly positive multipliers (`a < b → 0 < c → a*c < b*c`). -/
+theorem mul_lt_mul_of_pos_right {a b c : RatQ} (h : lt a b) (hc : lt zero c) :
+    lt (mul a c) (mul b c) := by
+  have hcnum : (0 : Int) < c.num := pos_num_of_zero_lt hc
+  have hcf : (0 : Int) < c.num * (c.den : Int) := int_mul_pos hcnum (den_int_pos c)
+  show (a.num * c.num) * ((b.den * c.den : Nat) : Int) <
+       (b.num * c.num) * ((a.den * c.den : Nat) : Int)
+  rw [Int.natCast_mul, Int.natCast_mul]
+  rw [int_mul4 a.num c.num (b.den : Int) (c.den : Int),
+      int_mul4 b.num c.num (a.den : Int) (c.den : Int)]
+  exact Int.mul_lt_mul_of_pos_right h hcf
+
+/-- Strict left multiplication monotonicity for strictly positive multipliers (`a < b → 0 < c → c*a < c*b`). -/
+theorem mul_lt_mul_of_pos_left {a b c : RatQ} (h : lt a b) (hc : lt zero c) :
+    lt (mul c a) (mul c b) := by
+  have hcnum : (0 : Int) < c.num := pos_num_of_zero_lt hc
+  have hcf : (0 : Int) < c.num * (c.den : Int) := int_mul_pos hcnum (den_int_pos c)
+  show (c.num * a.num) * ((c.den * b.den : Nat) : Int) <
+       (c.num * b.num) * ((c.den * a.den : Nat) : Int)
+  rw [Int.natCast_mul, Int.natCast_mul]
+  rw [int_mul4 c.num a.num (c.den : Int) (b.den : Int),
+      int_mul4 c.num b.num (c.den : Int) (a.den : Int)]
+  exact Int.mul_lt_mul_of_pos_left h hcf
+
+/-- Non-strict right multiplication monotonicity companion for strictly positive multipliers. -/
+theorem mul_le_mul_of_pos_right {a b c : RatQ} (h : le a b) (hc : lt zero c) :
+    le (mul a c) (mul b c) :=
+  mul_le_mul_of_nonneg_right h (le_of_lt hc)
+
+/-- Non-strict left multiplication monotonicity companion for strictly positive multipliers. -/
+theorem mul_le_mul_of_pos_left {a b c : RatQ} (h : le a b) (hc : lt zero c) :
+    le (mul c a) (mul c b) :=
+  mul_le_mul_of_nonneg_left h (le_of_lt hc)
+
+/-- Two-sided non-strict product monotonicity companion (`a ≤ b → c ≤ d → 0 ≤ c → 0 ≤ b → a*c ≤ b*d`). -/
+theorem mul_le_mul {a b c d : RatQ} (hab : le a b) (hcd : le c d)
+    (hc : le zero c) (hb : le zero b) : le (mul a c) (mul b d) :=
+  le_trans (mul_le_mul_of_nonneg_right hab hc) (mul_le_mul_of_nonneg_left hcd hb)
+
+/-- Two-sided strict product monotonicity companion (`a < b → c < d → 0 < c → 0 < b → a*c < b*d`). -/
+theorem mul_lt_mul_of_pos {a b c d : RatQ} (hab : lt a b) (hcd : lt c d)
+    (hc : lt zero c) (hb : lt zero b) : lt (mul a c) (mul b d) :=
+  lt_of_lt_of_le (mul_lt_mul_of_pos_right hab hc) (le_of_lt (mul_lt_mul_of_pos_left hcd hb))
+
+/-- Non-strict right cancellation for strictly positive multipliers (`a*c ≤ b*c → 0 < c → a ≤ b`). -/
+theorem le_of_mul_le_mul_of_pos_right {a b c : RatQ} (h : le (mul a c) (mul b c))
+    (hc : lt zero c) : le a b := by
+  have hcf : (0 : Int) < c.num * (c.den : Int) :=
+    int_mul_pos (pos_num_of_zero_lt hc) (den_int_pos c)
+  have h' : a.num * (b.den : Int) * (c.num * (c.den : Int)) ≤
+            b.num * (a.den : Int) * (c.num * (c.den : Int)) := by
+    have hm : (a.num * c.num) * ((b.den * c.den : Nat) : Int) ≤
+              (b.num * c.num) * ((a.den * c.den : Nat) : Int) := h
+    rw [Int.natCast_mul, Int.natCast_mul,
+        int_mul4 a.num c.num (b.den : Int) (c.den : Int),
+        int_mul4 b.num c.num (a.den : Int) (c.den : Int)] at hm
+    exact hm
+  exact int_le_of_mul_le_mul_right h' hcf
+
+/-- Non-strict left cancellation for strictly positive multipliers (`c*a ≤ c*b → 0 < c → a ≤ b`). -/
+theorem le_of_mul_le_mul_of_pos_left {a b c : RatQ} (h : le (mul c a) (mul c b))
+    (hc : lt zero c) : le a b :=
+  le_of_mul_le_mul_of_pos_right (le_congr (mul_comm_eqv c a) (mul_comm_eqv c b) h) hc
+
+/-- Strict right cancellation for strictly positive multipliers (`a*c < b*c → 0 < c → a < b`). -/
+theorem lt_of_mul_lt_mul_of_pos_right {a b c : RatQ} (h : lt (mul a c) (mul b c))
+    (hc : lt zero c) : lt a b := by
+  have hcf : (0 : Int) < c.num * (c.den : Int) :=
+    int_mul_pos (pos_num_of_zero_lt hc) (den_int_pos c)
+  have h' : a.num * (b.den : Int) * (c.num * (c.den : Int)) <
+            b.num * (a.den : Int) * (c.num * (c.den : Int)) := by
+    have hm : (a.num * c.num) * ((b.den * c.den : Nat) : Int) <
+              (b.num * c.num) * ((a.den * c.den : Nat) : Int) := h
+    rw [Int.natCast_mul, Int.natCast_mul,
+        int_mul4 a.num c.num (b.den : Int) (c.den : Int),
+        int_mul4 b.num c.num (a.den : Int) (c.den : Int)] at hm
+    exact hm
+  exact int_lt_of_mul_lt_mul_right h' hcf
+
+/-- Strict left cancellation for strictly positive multipliers (`c*a < c*b → 0 < c → a < b`). -/
+theorem lt_of_mul_lt_mul_of_pos_left {a b c : RatQ} (h : lt (mul c a) (mul c b))
+    (hc : lt zero c) : lt a b :=
+  lt_of_mul_lt_mul_of_pos_right (lt_congr (mul_comm_eqv c a) (mul_comm_eqv c b) h) hc
+
 end RatQ
 
 end ConstellationCore

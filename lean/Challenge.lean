@@ -7,14 +7,16 @@ import ConstellationCore
 convention (Pure `Init`-only Lean 4.37.0, `0` Mathlib, `0` external libraries):
 - Definitional `example`s verify by `rfl` how every core structure and operator unfolds into
   primitive Lean `Init` types (`Nat`, `Int`, `Bool`, `Fin`, `List`, `UInt32`, `UInt64`).
-- 128 curated flagship theorems (spanning all 17 pillars: `RatQ`, `LinAlg`, `FinSum`,
+- 163 curated flagship theorems (spanning all 17 pillars: `RatQ`, `LinAlg`, `FinSum`,
   `CertComb`, `Protocol`, `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`,
   `WireJson`, `PairwiseWitness`, `BugCert`, `RatInterval`, `CapFlow`, `PinnedRegistry`,
   `GaloisControl`, including `v1.8.0` constructive `isqrtNat`, `reduce`, `clip`, sublinear
   envelopes, `E8` motif bridges, `v1.9.0` `RatQ` ring-hom/e-value/CBF, Pillar 14 `FinSum`,
   scoped `WireJson.Golden`, `CryptoPrim.padSha256`, `v2.0.0` `PairwiseWitness.ShiftedProj`/`mkVec`,
   `RatQ` `mul_eqv_mul`/`le_of_eqv_left`/`mul_pos`, `WireJson.Golden.buildGoldenRowsChars_noRawCrLf`,
-  and `v2.1.0` `ByteSec.asciiLowerByte`, `CapFlow`, `PinnedRegistry`, `GaloisControl`) are
+  `v2.1.0` `ByteSec.asciiLowerByte`, `CapFlow`, `PinnedRegistry`, `GaloisControl`, and `v2.2.0`
+  `RatQ` `mul_zero_eqv`/`zero_mul_eqv`/`mul_lt_mul_of_pos_{right,left}` + monotonicity/cancellation
+  companions, `PairwiseWitness.normSq`, and `WireJson.Golden.jRat`) are
   restated as anonymous `example`s with full un-abbreviated types.
 - Every `#guard_msgs` block pins the exact live axiom footprint strictly within
   `{propext}` (subset of `{propext, Quot.sound}`; ZERO `Classical.choice`, ZERO `sorryAx`,
@@ -157,6 +159,14 @@ example (i l p : List Char) (e : Bool) :
 example (id label payload : String) (expected : Bool) :
     WireJson.Golden.mkRow id label expected payload = ⟨id, label, expected, payload⟩ := rfl
 example (msg : List Nat) : CryptoPrim.padSha256 msg = CryptoPrim.sha256Pad msg := rfl
+example (a : Int) (as : List Int) :
+    PairwiseWitness.normSq (a :: as) = a * a + PairwiseWitness.normSq as := rfl
+example (p : PairwiseWitness.ShiftedProj) :
+    PairwiseWitness.shiftedProjNormSq p = PairwiseWitness.shiftedProjDot p p := rfl
+example (r : RatQ) :
+    WireJson.Golden.jRat r = String.ofList (WireJson.Golden.jRatChars r) := rfl
+example (r : RatQ) :
+    WireJson.Golden.jRatPair r = String.ofList (WireJson.Golden.jRatPairChars r) := rfl
 example (bs : List Nat) : ByteSec.asciiLowerBytes bs = bs.map ByteSec.asciiLowerByte := rfl
 example (a b : Nat) :
     ByteSec.asciiByteEqIgnoreCase a b = Nat.beq (ByteSec.asciiLowerByte a) (ByteSec.asciiLowerByte b) := rfl
@@ -1353,5 +1363,281 @@ example (pi tpr tnrBad tnrGood : RatQ)
 /-- info: 'ConstellationCore.GaloisControl.ppvDen_strict_decrease_of_tnr_lift' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ConstellationCore.GaloisControl.ppvDen_strict_decrease_of_tnr_lift
+
+/-! ## `v2.2.0` Canon Extensions: `RatQ` Absorbing-Zero & Strict/Non-Strict Monotonicity, `PairwiseWitness.normSq` & `WireJson.Golden.jRat` (35 Flagship Theorems) -/
+
+example (a : RatQ) : RatQ.eqv (RatQ.mul a RatQ.zero) RatQ.zero :=
+  RatQ.mul_zero_eqv a
+
+example (a : RatQ) : RatQ.eqv (RatQ.mul RatQ.zero a) RatQ.zero :=
+  RatQ.zero_mul_eqv a
+
+example {a b c d : RatQ} (hab : RatQ.eqv a b) (hcd : RatQ.eqv c d) (hac : RatQ.lt a c) :
+    RatQ.lt b d :=
+  RatQ.lt_congr hab hcd hac
+
+example {a b c : RatQ} (h : RatQ.lt a b) (hc : RatQ.lt RatQ.zero c) :
+    RatQ.lt (RatQ.mul a c) (RatQ.mul b c) :=
+  RatQ.mul_lt_mul_of_pos_right h hc
+
+example {a b c : RatQ} (h : RatQ.lt a b) (hc : RatQ.lt RatQ.zero c) :
+    RatQ.lt (RatQ.mul c a) (RatQ.mul c b) :=
+  RatQ.mul_lt_mul_of_pos_left h hc
+
+example {a b c : RatQ} (h : RatQ.le a b) (hc : RatQ.lt RatQ.zero c) :
+    RatQ.le (RatQ.mul a c) (RatQ.mul b c) :=
+  RatQ.mul_le_mul_of_pos_right h hc
+
+example {a b c : RatQ} (h : RatQ.le a b) (hc : RatQ.lt RatQ.zero c) :
+    RatQ.le (RatQ.mul c a) (RatQ.mul c b) :=
+  RatQ.mul_le_mul_of_pos_left h hc
+
+example {a b c d : RatQ} (hab : RatQ.le a b) (hcd : RatQ.le c d)
+    (hc : RatQ.le RatQ.zero c) (hb : RatQ.le RatQ.zero b) :
+    RatQ.le (RatQ.mul a c) (RatQ.mul b d) :=
+  RatQ.mul_le_mul hab hcd hc hb
+
+example {a b c d : RatQ} (hab : RatQ.lt a b) (hcd : RatQ.lt c d)
+    (hc : RatQ.lt RatQ.zero c) (hb : RatQ.lt RatQ.zero b) :
+    RatQ.lt (RatQ.mul a c) (RatQ.mul b d) :=
+  RatQ.mul_lt_mul_of_pos hab hcd hc hb
+
+example {a b c : RatQ} (h : RatQ.le (RatQ.mul a c) (RatQ.mul b c))
+    (hc : RatQ.lt RatQ.zero c) : RatQ.le a b :=
+  RatQ.le_of_mul_le_mul_of_pos_right h hc
+
+example {a b c : RatQ} (h : RatQ.le (RatQ.mul c a) (RatQ.mul c b))
+    (hc : RatQ.lt RatQ.zero c) : RatQ.le a b :=
+  RatQ.le_of_mul_le_mul_of_pos_left h hc
+
+example {a b c : RatQ} (h : RatQ.lt (RatQ.mul a c) (RatQ.mul b c))
+    (hc : RatQ.lt RatQ.zero c) : RatQ.lt a b :=
+  RatQ.lt_of_mul_lt_mul_of_pos_right h hc
+
+example {a b c : RatQ} (h : RatQ.lt (RatQ.mul c a) (RatQ.mul c b))
+    (hc : RatQ.lt RatQ.zero c) : RatQ.lt a b :=
+  RatQ.lt_of_mul_lt_mul_of_pos_left h hc
+
+example : PairwiseWitness.normSq [] = 0 :=
+  PairwiseWitness.normSq_nil
+
+example (a : Int) (as : List Int) :
+    PairwiseWitness.normSq (a :: as) = a * a + PairwiseWitness.normSq as :=
+  PairwiseWitness.normSq_cons a as
+
+example (xs ys : List Int) :
+    PairwiseWitness.normSq (xs ++ ys) = PairwiseWitness.normSq xs + PairwiseWitness.normSq ys :=
+  PairwiseWitness.normSq_append xs ys
+
+example (xs : List Int) : (0 : Int) ≤ PairwiseWitness.normSq xs :=
+  PairwiseWitness.normSq_nonneg xs
+
+example (xs : List Int) : PairwiseWitness.normSq xs = 0 ↔ ∀ x, x ∈ xs → x = 0 :=
+  PairwiseWitness.normSq_eq_zero_iff xs
+
+example {xs : List Int} {x : Int} (hmem : x ∈ xs) (hne : x ≠ 0) :
+    (0 : Int) < PairwiseWitness.normSq xs :=
+  PairwiseWitness.normSq_pos_of_nonzero_mem hmem hne
+
+example (p : PairwiseWitness.ShiftedProj) :
+    PairwiseWitness.shiftedProjNormSq p =
+      PairwiseWitness.normSq (p.coords.map (fun (a : Nat) => (a : Int) - (p.shift : Int))) :=
+  PairwiseWitness.shiftedProjNormSq_eq_normSq p
+
+example (p : PairwiseWitness.ShiftedProj) : (0 : Int) ≤ PairwiseWitness.shiftedProjNormSq p :=
+  PairwiseWitness.shiftedProjNormSq_nonneg p
+
+example (n : Nat) : WireJson.Golden.isDecDigitChar (WireJson.Golden.decDigit n) = true :=
+  WireJson.Golden.isDecDigitChar_decDigit n
+
+example (n : Nat) : WireJson.Golden.allDecDigits (WireJson.Golden.natToDecChars n) = true :=
+  WireJson.Golden.natToDecChars_allDecDigits n
+
+example (n : Nat) : WireJson.noRawCrLfChars (WireJson.Golden.natToDecChars n) = true :=
+  WireJson.Golden.natToDecChars_noRawCrLf n
+
+example (z : Int) : WireJson.noRawCrLfChars (WireJson.Golden.intToDecChars z) = true :=
+  WireJson.Golden.intToDecChars_noRawCrLf z
+
+example (n : Nat) : WireJson.Golden.evalDecChars (WireJson.Golden.natToDecChars n) = n :=
+  WireJson.Golden.evalDecChars_natToDecChars n
+
+example (z : Int) : WireJson.Golden.evalIntChars (WireJson.Golden.intToDecChars z) = z :=
+  WireJson.Golden.evalIntChars_intToDecChars z
+
+example (r : RatQ) : WireJson.noRawCrLfChars (WireJson.Golden.jRatChars r) = true :=
+  WireJson.Golden.jRatChars_noRawCrLf r
+
+example (r : RatQ) : WireJson.noRawCrLfChars (WireJson.Golden.jRatPairChars r) = true :=
+  WireJson.Golden.jRatPairChars_noRawCrLf r
+
+example (r : RatQ) :
+    WireJson.Golden.jRatChars r =
+      ['{', '"', 'n', 'u', 'm', '"', ':', ' '] ++ WireJson.Golden.intToDecChars r.num ++
+      [',', ' ', '"', 'd', 'e', 'n', '"', ':', ' '] ++ WireJson.Golden.natToDecChars r.den ++ ['}'] :=
+  WireJson.Golden.jRatChars_exact_format r
+
+example (r : RatQ) :
+    WireJson.Golden.evalIntChars (WireJson.Golden.intToDecChars r.num) = r.num ∧
+    WireJson.Golden.evalDecChars (WireJson.Golden.natToDecChars r.den) = r.den ∧
+    0 < WireJson.Golden.evalDecChars (WireJson.Golden.natToDecChars r.den) ∧
+    WireJson.Golden.allDecDigits (WireJson.Golden.natToDecChars r.den) = true ∧
+    (r.num < 0 → WireJson.Golden.intToDecChars r.num = '-' :: WireJson.Golden.natToDecChars r.num.natAbs) ∧
+    ((0 : Int) ≤ r.num → WireJson.Golden.allDecDigits (WireJson.Golden.intToDecChars r.num) = true) ∧
+    WireJson.noRawCrLfChars (WireJson.Golden.jRatChars r) = true :=
+  WireJson.Golden.jRatChars_sign_den_sound r
+
+example {r1 r2 : RatQ} (h : WireJson.Golden.jRatChars r1 = WireJson.Golden.jRatChars r2) :
+    r1.num = r2.num ∧ r1.den = r2.den :=
+  WireJson.Golden.jRatChars_injective h
+
+example : WireJson.Golden.jRat RatQ.zero = "{\"num\": 0, \"den\": 1}" :=
+  WireJson.Golden.jRat_zero
+
+example : WireJson.Golden.jRat (RatQ.mkQ (-1) 2) = "{\"num\": -1, \"den\": 2}" :=
+  WireJson.Golden.jRat_neg_half
+
+example : WireJson.Golden.jRatPair (RatQ.mkQ (-1) 2) = "[-1, 2]" :=
+  WireJson.Golden.jRatPair_neg_half
+
+/-- info: 'ConstellationCore.RatQ.mul_zero_eqv' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.mul_zero_eqv
+
+/-- info: 'ConstellationCore.RatQ.zero_mul_eqv' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.zero_mul_eqv
+
+/-- info: 'ConstellationCore.RatQ.lt_congr' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.lt_congr
+
+/-- info: 'ConstellationCore.RatQ.mul_lt_mul_of_pos_right' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.mul_lt_mul_of_pos_right
+
+/-- info: 'ConstellationCore.RatQ.mul_lt_mul_of_pos_left' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.mul_lt_mul_of_pos_left
+
+/-- info: 'ConstellationCore.RatQ.mul_le_mul_of_pos_right' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.mul_le_mul_of_pos_right
+
+/-- info: 'ConstellationCore.RatQ.mul_le_mul_of_pos_left' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.mul_le_mul_of_pos_left
+
+/-- info: 'ConstellationCore.RatQ.mul_le_mul' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.mul_le_mul
+
+/-- info: 'ConstellationCore.RatQ.mul_lt_mul_of_pos' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.mul_lt_mul_of_pos
+
+/-- info: 'ConstellationCore.RatQ.le_of_mul_le_mul_of_pos_right' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.le_of_mul_le_mul_of_pos_right
+
+/-- info: 'ConstellationCore.RatQ.le_of_mul_le_mul_of_pos_left' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.le_of_mul_le_mul_of_pos_left
+
+/-- info: 'ConstellationCore.RatQ.lt_of_mul_lt_mul_of_pos_right' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.lt_of_mul_lt_mul_of_pos_right
+
+/-- info: 'ConstellationCore.RatQ.lt_of_mul_lt_mul_of_pos_left' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.lt_of_mul_lt_mul_of_pos_left
+
+/-- info: 'ConstellationCore.PairwiseWitness.normSq_nil' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PairwiseWitness.normSq_nil
+
+/-- info: 'ConstellationCore.PairwiseWitness.normSq_cons' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PairwiseWitness.normSq_cons
+
+/-- info: 'ConstellationCore.PairwiseWitness.normSq_append' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PairwiseWitness.normSq_append
+
+/-- info: 'ConstellationCore.PairwiseWitness.normSq_nonneg' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PairwiseWitness.normSq_nonneg
+
+/-- info: 'ConstellationCore.PairwiseWitness.normSq_eq_zero_iff' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PairwiseWitness.normSq_eq_zero_iff
+
+/-- info: 'ConstellationCore.PairwiseWitness.normSq_pos_of_nonzero_mem' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PairwiseWitness.normSq_pos_of_nonzero_mem
+
+/-- info: 'ConstellationCore.PairwiseWitness.shiftedProjNormSq_eq_normSq' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PairwiseWitness.shiftedProjNormSq_eq_normSq
+
+/-- info: 'ConstellationCore.PairwiseWitness.shiftedProjNormSq_nonneg' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PairwiseWitness.shiftedProjNormSq_nonneg
+
+/-- info: 'ConstellationCore.WireJson.Golden.isDecDigitChar_decDigit' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WireJson.Golden.isDecDigitChar_decDigit
+
+/-- info: 'ConstellationCore.WireJson.Golden.natToDecChars_allDecDigits' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WireJson.Golden.natToDecChars_allDecDigits
+
+/-- info: 'ConstellationCore.WireJson.Golden.natToDecChars_noRawCrLf' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WireJson.Golden.natToDecChars_noRawCrLf
+
+/-- info: 'ConstellationCore.WireJson.Golden.intToDecChars_noRawCrLf' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WireJson.Golden.intToDecChars_noRawCrLf
+
+/-- info: 'ConstellationCore.WireJson.Golden.evalDecChars_natToDecChars' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WireJson.Golden.evalDecChars_natToDecChars
+
+/-- info: 'ConstellationCore.WireJson.Golden.evalIntChars_intToDecChars' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WireJson.Golden.evalIntChars_intToDecChars
+
+/-- info: 'ConstellationCore.WireJson.Golden.jRatChars_noRawCrLf' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WireJson.Golden.jRatChars_noRawCrLf
+
+/-- info: 'ConstellationCore.WireJson.Golden.jRatPairChars_noRawCrLf' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WireJson.Golden.jRatPairChars_noRawCrLf
+
+/-- info: 'ConstellationCore.WireJson.Golden.jRatChars_exact_format' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WireJson.Golden.jRatChars_exact_format
+
+/-- info: 'ConstellationCore.WireJson.Golden.jRatChars_sign_den_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WireJson.Golden.jRatChars_sign_den_sound
+
+/-- info: 'ConstellationCore.WireJson.Golden.jRatChars_injective' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WireJson.Golden.jRatChars_injective
+
+/-- info: 'ConstellationCore.WireJson.Golden.jRat_zero' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WireJson.Golden.jRat_zero
+
+/-- info: 'ConstellationCore.WireJson.Golden.jRat_neg_half' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WireJson.Golden.jRat_neg_half
+
+/-- info: 'ConstellationCore.WireJson.Golden.jRatPair_neg_half' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WireJson.Golden.jRatPair_neg_half
 
 end ConstellationCore.Challenge

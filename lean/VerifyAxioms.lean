@@ -1,12 +1,12 @@
 /-
   ConstellationCore — Exhaustive `#print axioms` Audit Gate (100% of Public Theorems).
-  Verifies all 519 public theorems across all 17 core modules depend STRICTLY on
+  Verifies all 554 public theorems across all 17 core modules depend STRICTLY on
   axioms <= {propext} (subset of {propext, Quot.sound}; ZERO Classical.choice, ZERO Quot.sound,
   ZERO sorryAx, ZERO Lean.ofReduceBool, ZERO Lean.trustCompiler, ZERO Mathlib).
 -/
 import ConstellationCore
 
--- Pillar 1: ConstellationCore.RatQ (91 public theorems)
+-- Pillar 1: ConstellationCore.RatQ (104 public theorems)
 #print axioms ConstellationCore.RatQ.int_mul4
 #print axioms ConstellationCore.RatQ.int_mul_mul_mul_comm
 #print axioms ConstellationCore.RatQ.int_sq_nonneg
@@ -98,6 +98,19 @@ import ConstellationCore
 #print axioms ConstellationCore.RatQ.le_of_eqv_right
 #print axioms ConstellationCore.RatQ.mul_pos
 #print axioms ConstellationCore.RatQ.sq_nonneg
+#print axioms ConstellationCore.RatQ.mul_zero_eqv
+#print axioms ConstellationCore.RatQ.zero_mul_eqv
+#print axioms ConstellationCore.RatQ.lt_congr
+#print axioms ConstellationCore.RatQ.mul_lt_mul_of_pos_right
+#print axioms ConstellationCore.RatQ.mul_lt_mul_of_pos_left
+#print axioms ConstellationCore.RatQ.mul_le_mul_of_pos_right
+#print axioms ConstellationCore.RatQ.mul_le_mul_of_pos_left
+#print axioms ConstellationCore.RatQ.mul_le_mul
+#print axioms ConstellationCore.RatQ.mul_lt_mul_of_pos
+#print axioms ConstellationCore.RatQ.le_of_mul_le_mul_of_pos_right
+#print axioms ConstellationCore.RatQ.le_of_mul_le_mul_of_pos_left
+#print axioms ConstellationCore.RatQ.lt_of_mul_lt_mul_of_pos_right
+#print axioms ConstellationCore.RatQ.lt_of_mul_lt_mul_of_pos_left
 
 -- Pillar 2: ConstellationCore.LinAlg (17 public theorems)
 #print axioms ConstellationCore.LinAlg.sumInt_append
@@ -285,7 +298,7 @@ import ConstellationCore
 #print axioms ConstellationCore.Consensus.range_empty_reject
 #print axioms ConstellationCore.Consensus.keyInRangeBool_empty_false
 
--- Pillar 10: ConstellationCore.WireJson (51 public theorems)
+-- Pillar 10: ConstellationCore.WireJson (65 public theorems)
 #print axioms ConstellationCore.WireJson.writeBE16_length
 #print axioms ConstellationCore.WireJson.writeBE32_length
 #print axioms ConstellationCore.WireJson.writeBE64_length
@@ -337,8 +350,22 @@ import ConstellationCore
 #print axioms ConstellationCore.WireJson.Golden.jsonEscapeChars_noRawCrLf
 #print axioms ConstellationCore.WireJson.Golden.buildGoldenRowsChars_nil
 #print axioms ConstellationCore.WireJson.Golden.buildGoldenRowsChars_noRawCrLf
+#print axioms ConstellationCore.WireJson.Golden.isDecDigitChar_decDigit
+#print axioms ConstellationCore.WireJson.Golden.natToDecChars_allDecDigits
+#print axioms ConstellationCore.WireJson.Golden.natToDecChars_noRawCrLf
+#print axioms ConstellationCore.WireJson.Golden.intToDecChars_noRawCrLf
+#print axioms ConstellationCore.WireJson.Golden.evalDecChars_natToDecChars
+#print axioms ConstellationCore.WireJson.Golden.evalIntChars_intToDecChars
+#print axioms ConstellationCore.WireJson.Golden.jRatChars_noRawCrLf
+#print axioms ConstellationCore.WireJson.Golden.jRatPairChars_noRawCrLf
+#print axioms ConstellationCore.WireJson.Golden.jRatChars_exact_format
+#print axioms ConstellationCore.WireJson.Golden.jRatChars_sign_den_sound
+#print axioms ConstellationCore.WireJson.Golden.jRatChars_injective
+#print axioms ConstellationCore.WireJson.Golden.jRat_zero
+#print axioms ConstellationCore.WireJson.Golden.jRat_neg_half
+#print axioms ConstellationCore.WireJson.Golden.jRatPair_neg_half
 
--- Pillar 11: ConstellationCore.PairwiseWitness (51 public theorems)
+-- Pillar 11: ConstellationCore.PairwiseWitness (59 public theorems)
 #print axioms ConstellationCore.PairwiseWitness.checkNatPairRow_sound
 #print axioms ConstellationCore.PairwiseWitness.checkNatPairRow_complete
 #print axioms ConstellationCore.PairwiseWitness.checkNatPairRow_iff
@@ -390,6 +417,14 @@ import ConstellationCore
 #print axioms ConstellationCore.PairwiseWitness.shiftedProjDot_self_nonneg
 #print axioms ConstellationCore.PairwiseWitness.checkShiftedProjBound_sound
 #print axioms ConstellationCore.PairwiseWitness.checkAllShiftedProjPairs_sound
+#print axioms ConstellationCore.PairwiseWitness.normSq_nil
+#print axioms ConstellationCore.PairwiseWitness.normSq_cons
+#print axioms ConstellationCore.PairwiseWitness.normSq_append
+#print axioms ConstellationCore.PairwiseWitness.normSq_nonneg
+#print axioms ConstellationCore.PairwiseWitness.normSq_eq_zero_iff
+#print axioms ConstellationCore.PairwiseWitness.normSq_pos_of_nonzero_mem
+#print axioms ConstellationCore.PairwiseWitness.shiftedProjNormSq_eq_normSq
+#print axioms ConstellationCore.PairwiseWitness.shiftedProjNormSq_nonneg
 
 -- Pillar 12: ConstellationCore.BugCert (38 public theorems)
 #print axioms ConstellationCore.BugCert.not_forall_of_counterexample

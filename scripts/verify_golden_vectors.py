@@ -869,6 +869,55 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         ):
             raise ValueError(f"V21_BYTESEC_ASCII_MISMATCH[{name}]")
 
+    # 21. v2.2.0 WireJson.Golden.jRat, PairwiseWitness.normSq & RatQ mul_zero/mul_lt_mul_of_pos verification
+    canon_v22_cases = data.get("canon_v22_cases", [])
+    if len(canon_v22_cases) < 6:
+        raise ValueError(f"Expected >= 6 canon_v22_cases, got {len(canon_v22_cases)}")
+    for case in canon_v22_cases:
+        name = str(case["name"])
+        fa = _to_fraction(case["a"], f"{name}.a")
+        fb = _to_fraction(case["b"], f"{name}.b")
+        fc = _to_fraction(case["c"], f"{name}.c")
+        a_num = int(case["a"]["num"])
+        a_den = int(case["a"]["den"])
+        xs = [int(x) for x in case["xs"]]
+        shift = int(case["shift"])
+        coords = [int(x) for x in case["coords"]]
+        exp_jrat = f'{{"num": {a_num}, "den": {a_den}}}'
+        exp_jrat_norm = f'{{"num": {fa.numerator}, "den": {fa.denominator}}}'
+        exp_jrat_pair = f"[{a_num}, {a_den}]"
+        if case.get("jrat") != exp_jrat:
+            raise ValueError(f"V22_JRAT_MISMATCH[{name}]: {case.get('jrat')!r} != {exp_jrat!r}")
+        if case.get("jrat_norm") != exp_jrat_norm:
+            raise ValueError(f"V22_JRAT_NORM_MISMATCH[{name}]: {case.get('jrat_norm')!r} != {exp_jrat_norm!r}")
+        if case.get("jrat_pair") != exp_jrat_pair:
+            raise ValueError(f"V22_JRAT_PAIR_MISMATCH[{name}]: {case.get('jrat_pair')!r} != {exp_jrat_pair!r}")
+        jrat_parsed = json.loads(str(case["jrat"]))
+        if jrat_parsed != {"num": a_num, "den": a_den}:
+            raise ValueError(f"V22_JRAT_JSON_PARSE_MISMATCH[{name}]: {jrat_parsed!r}")
+        if case.get("jrat_no_crlf") is not True or "\r" in str(case["jrat"]) or "\n" in str(case["jrat"]):
+            raise ValueError(f"V22_JRAT_CRLF[{name}]")
+        if int(case["eval_num"]) != a_num or int(case["eval_den"]) != a_den:
+            raise ValueError(f"V22_JRAT_ROUNDTRIP_MISMATCH[{name}]")
+        exp_norm_sq = sum(x * x for x in xs)
+        exp_sp_norm_sq = sum((x - shift) * (x - shift) for x in coords)
+        if int(case["norm_sq"]) != exp_norm_sq or exp_norm_sq < 0:
+            raise ValueError(f"V22_NORMSQ_MISMATCH[{name}]: {case['norm_sq']} != {exp_norm_sq}")
+        if (exp_norm_sq == 0) != all(x == 0 for x in xs):
+            raise ValueError(f"V22_NORMSQ_ZERO_IFF_MISMATCH[{name}]")
+        if int(case["shifted_proj_norm_sq"]) != exp_sp_norm_sq or exp_sp_norm_sq < 0:
+            raise ValueError(f"V22_SP_NORMSQ_MISMATCH[{name}]: {case['shifted_proj_norm_sq']} != {exp_sp_norm_sq}")
+        for field, exp in (
+            ("mul_zero_eqv", True),
+            ("zero_mul_eqv", True),
+            ("mul_lt_right", (fa * fc) < (fb * fc)),
+            ("mul_lt_left", (fc * fa) < (fc * fb)),
+            ("mul_le_right", (fa * fc) <= (fb * fc)),
+            ("mul_le_left", (fc * fa) <= (fc * fb)),
+        ):
+            if case.get(field) is not exp:
+                raise ValueError(f"V22_RATQ_MISMATCH[{name}.{field}]: {case.get(field)!r} != {exp!r}")
+
     return {
         "ratq_cases": len(ratq_cases),
         "linalg_cases": len(linalg_cases),
@@ -890,6 +939,7 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         "pinned_registry_v21_cases": len(pinned_v21_cases),
         "galois_control_v21_cases": len(galois_v21_cases),
         "bytesec_ascii_v21_cases": len(bytesec_ascii_v21_cases),
+        "canon_v22_cases": len(canon_v22_cases),
     }
 
 

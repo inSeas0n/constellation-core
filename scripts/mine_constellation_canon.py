@@ -43,7 +43,7 @@ import duckdb
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-CONSTELLATION_CORE_VERSION = "2.1.0"
+CONSTELLATION_CORE_VERSION = "2.2.0"
 DEFAULT_MIN_SHIPPED_REPOS = 62
 FTS5_LATENCY_GATE_MS = 5.0
 REPO_ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -162,6 +162,18 @@ CANON_PILLAR_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
             "le_of_eqv_left",
             "le_of_eqv_right",
             "mul_pos",
+            "mul_zero_eqv",
+            "zero_mul_eqv",
+            "lt_congr",
+            "mul_lt_mul_of_pos_right",
+            "mul_lt_mul_of_pos_left",
+            "mul_le_mul_of_pos_right",
+            "mul_le_mul_of_pos_left",
+            "mul_lt_mul_of_pos",
+            "le_of_mul_le_mul_of_pos_right",
+            "le_of_mul_le_mul_of_pos_left",
+            "lt_of_mul_lt_mul_of_pos_right",
+            "lt_of_mul_lt_mul_of_pos_left",
             "half_le_half",
             "half_add_self_eqv",
             "evalue_convex_avg",
@@ -250,6 +262,13 @@ CANON_PILLAR_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
             "checkshiftedprojbound",
             "checkallshiftedprojpairs",
             "mkvec",
+            "normsq_nil",
+            "normsq_cons",
+            "normsq_append",
+            "normsq_nonneg",
+            "normsq_eq_zero_iff",
+            "normsq_pos_of_nonzero_mem",
+            "shiftedprojnormsq",
         ),
     ),
     (
@@ -410,6 +429,18 @@ CANON_PILLAR_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
             "jsonescape",
             "jsonescapechars",
             "buildgoldenrowschars",
+            "jrat",
+            "jratchars",
+            "jratnorm",
+            "jratpair",
+            "jratpairchars",
+            "decdigit",
+            "isdecdigitchar",
+            "alldecdigits",
+            "nattodecchars",
+            "inttodecchars",
+            "evaldecchars",
+            "evalintchars",
         ),
     ),
     (

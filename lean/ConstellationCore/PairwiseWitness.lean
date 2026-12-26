@@ -661,4 +661,124 @@ theorem checkAllShiftedProjPairs_sound (bound : Int) (ps : List ShiftedProj)
     (fun p q => p.shift = q.shift ∧ p.coords.length = q.coords.length ∧ shiftedProjDot p q ≤ bound)
     ps h (fun p q hpq => checkShiftedProjBound_sound bound p q hpq)
 
+/-! ### 7. Cross-Repo `v2.2.0` Canonical List Squared-Norm (`normSq`, `normSq_nonneg`, `normSq_eq_zero_iff`) -/
+
+/-- Exact squared Euclidean norm `∑ x_i^2` of an integer coordinate vector (`List Int`). -/
+def normSq : List Int → Int
+  | [] => 0
+  | a :: as => a * a + normSq as
+
+/-- Squared Euclidean norm of a shifted-Nat projection witness (`shiftedProjDot p p`). -/
+def shiftedProjNormSq (p : ShiftedProj) : Int :=
+  shiftedProjDot p p
+
+private theorem int_sq_eq_zero_iff (a : Int) : a * a = 0 ↔ a = 0 := by
+  constructor
+  · intro h
+    cases a with
+    | ofNat n =>
+      cases n with
+      | zero => rfl
+      | succ k =>
+        have hpos : (0 : Int) < ((k + 1) * (k + 1) : Nat) :=
+          Int.ofNat_lt.mpr (Nat.mul_pos (Nat.succ_pos k) (Nat.succ_pos k))
+        have heq : (Int.ofNat (k + 1)) * (Int.ofNat (k + 1)) = ((k + 1) * (k + 1) : Nat) := rfl
+        rw [heq] at h
+        rw [h] at hpos
+        exact False.elim (Int.lt_irrefl 0 hpos)
+    | negSucc k =>
+      have hpos : (0 : Int) < ((k + 1) * (k + 1) : Nat) :=
+        Int.ofNat_lt.mpr (Nat.mul_pos (Nat.succ_pos k) (Nat.succ_pos k))
+      have heq : Int.negSucc k * Int.negSucc k = ((k + 1) * (k + 1) : Nat) := rfl
+      rw [heq] at h
+      rw [h] at hpos
+      exact False.elim (Int.lt_irrefl 0 hpos)
+  · intro h
+    rw [h]
+    rfl
+
+private theorem int_add_eq_zero_of_nonneg {x y : Int}
+    (hx : (0 : Int) ≤ x) (hy : (0 : Int) ≤ y) (hxy : x + y = 0) :
+    x = 0 ∧ y = 0 := by
+  have hxle : x ≤ 0 := by
+    have h1 : x + 0 ≤ x + y := Int.add_le_add_left hy x
+    rw [Int.add_zero, hxy] at h1
+    exact h1
+  have hx0 : x = 0 := Int.le_antisymm hxle hx
+  rw [hx0, Int.zero_add] at hxy
+  exact ⟨hx0, hxy⟩
+
+theorem normSq_nil : normSq [] = 0 := rfl
+
+theorem normSq_cons (a : Int) (as : List Int) : normSq (a :: as) = a * a + normSq as := rfl
+
+theorem normSq_append (xs ys : List Int) : normSq (xs ++ ys) = normSq xs + normSq ys := by
+  induction xs with
+  | nil =>
+    show normSq ys = 0 + normSq ys
+    rw [Int.zero_add]
+  | cons a as ih =>
+    show a * a + normSq (as ++ ys) = (a * a + normSq as) + normSq ys
+    rw [ih, Int.add_assoc]
+
+theorem normSq_nonneg : ∀ (xs : List Int), (0 : Int) ≤ normSq xs
+  | [] => Int.le_refl 0
+  | a :: as => Int.add_nonneg (RatQ.int_sq_nonneg a) (normSq_nonneg as)
+
+theorem normSq_eq_zero_iff (xs : List Int) : normSq xs = 0 ↔ ∀ x, x ∈ xs → x = 0 := by
+  induction xs with
+  | nil =>
+    constructor
+    · intro _ _ hx
+      cases hx
+    · intro _
+      rfl
+  | cons a as ih =>
+    constructor
+    · intro h
+      have ⟨haa0, has0⟩ := int_add_eq_zero_of_nonneg (RatQ.int_sq_nonneg a) (normSq_nonneg as) h
+      have ha0 : a = 0 := (int_sq_eq_zero_iff a).mp haa0
+      have hrest : ∀ x, x ∈ as → x = 0 := ih.mp has0
+      intro x hx
+      cases hx with
+      | head => exact ha0
+      | tail _ hmem => exact hrest x hmem
+    · intro hall
+      have ha0 : a = 0 := hall a (List.Mem.head as)
+      have has0 : normSq as = 0 := ih.mpr (fun y hy => hall y (List.Mem.tail a hy))
+      show a * a + normSq as = 0
+      rw [ha0, has0]
+      rfl
+
+theorem normSq_pos_of_nonzero_mem {xs : List Int} {x : Int}
+    (hmem : x ∈ xs) (hne : x ≠ 0) : (0 : Int) < normSq xs := by
+  have hnn : (0 : Int) ≤ normSq xs := normSq_nonneg xs
+  have hnz : normSq xs ≠ 0 := by
+    intro h0
+    exact hne ((normSq_eq_zero_iff xs).mp h0 x hmem)
+  cases h : normSq xs with
+  | ofNat n =>
+    cases n with
+    | zero => exact False.elim (hnz h)
+    | succ k => exact Int.ofNat_lt.mpr (Nat.succ_pos k)
+  | negSucc k =>
+    rw [h] at hnn
+    exact False.elim (Int.not_le.mpr (Int.negSucc_lt_zero k) hnn)
+
+private theorem dotShiftedInt_self_eq_normSq (s : Int) :
+    ∀ (xs : List Nat),
+      dotShiftedInt s s xs xs = normSq (xs.map (fun (a : Nat) => (a : Int) - s))
+  | [] => rfl
+  | a :: as => by
+    show ((a : Int) - s) * ((a : Int) - s) + dotShiftedInt s s as as =
+         ((a : Int) - s) * ((a : Int) - s) + normSq (as.map (fun (b : Nat) => (b : Int) - s))
+    rw [dotShiftedInt_self_eq_normSq s as]
+
+theorem shiftedProjNormSq_eq_normSq (p : ShiftedProj) :
+    shiftedProjNormSq p = normSq (p.coords.map (fun (a : Nat) => (a : Int) - (p.shift : Int))) :=
+  dotShiftedInt_self_eq_normSq (p.shift : Int) p.coords
+
+theorem shiftedProjNormSq_nonneg (p : ShiftedProj) : (0 : Int) ≤ shiftedProjNormSq p :=
+  shiftedProjDot_self_nonneg p
+
 end ConstellationCore.PairwiseWitness

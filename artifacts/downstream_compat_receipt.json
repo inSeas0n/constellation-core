@@ -1,8 +1,8 @@
 {
   "schema_version": "constellation-core-downstream-compat-v1",
-  "version": "2.1.0",
-  "single_file_sha256": "2f7808b152ace4374a19f925c6ac35dcb330354a95a7bd8c2811cd940cd3a4e2",
-  "single_file_bytes": 372174,
+  "version": "2.2.0",
+  "single_file_sha256": "16443bff28d999c038b104fd14c2f6923a65ed131dcbf3a3e9d0050be8ffcbf3",
+  "single_file_bytes": 397824,
   "isolated_tempdir": true,
   "all_passed": true,
   "repos": [
@@ -13,7 +13,7 @@
       ],
       "returncode": 0,
       "passed": true,
-      "elapsed_sec": 16.59
+      "elapsed_sec": 13.9
     },
     {
       "repo": "hazardcert-frontier",
@@ -22,7 +22,7 @@
       ],
       "returncode": 0,
       "passed": true,
-      "elapsed_sec": 17.26
+      "elapsed_sec": 12.3
     },
     {
       "repo": "openssh-codecert",
@@ -31,7 +31,7 @@
       ],
       "returncode": 0,
       "passed": true,
-      "elapsed_sec": 15.67
+      "elapsed_sec": 13.54
     },
     {
       "repo": "camelcert-frontier",
@@ -40,7 +40,7 @@
       ],
       "returncode": 0,
       "passed": true,
-      "elapsed_sec": 19.62
+      "elapsed_sec": 14.84
     },
     {
       "repo": "purplecontrolcert-frontier",
@@ -49,7 +49,7 @@
       ],
       "returncode": 0,
       "passed": true,
-      "elapsed_sec": 18.38
+      "elapsed_sec": 13.4
     }
   ]
 }

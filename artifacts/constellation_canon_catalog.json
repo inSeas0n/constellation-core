@@ -1,6 +1,6 @@
 {
   "schema": "constellation_core.canon_catalog.v1",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "ledger_lineage_sha256": "20df50c83c8375040d0fa65c6ffa8f1dc8b76670f5bc96983b157c1251e42bdb",
   "allowlist_status": "SHIPPED_ZENODO",
   "law_c4_min_shipped_repos": 62,
@@ -16,31 +16,31 @@
   },
   "lean_repos_scanned": 109,
   "lean_files_scanned": 2328,
-  "total_declarations": 211367,
-  "clean_declarations": 210638,
+  "total_declarations": 211511,
+  "clean_declarations": 210782,
   "tainted_declarations": 729,
   "clean_taint_leaks": 0,
   "pillar_count": 17,
-  "shared_equivalence_classes": 1323,
-  "positive_mdl_classes": 1321,
-  "total_positive_mdl_chars": 8561456.31,
-  "canon_mappings_exported": 936,
+  "shared_equivalence_classes": 1325,
+  "positive_mdl_classes": 1323,
+  "total_positive_mdl_chars": 8561153.83,
+  "canon_mappings_exported": 938,
   "pillar_summary": {
     "ConstellationCore.RatQ": {
-      "mapped_classes": 325,
-      "positive_mdl_chars": 1484662.49
+      "mapped_classes": 324,
+      "positive_mdl_chars": 1484544.59
     },
     "ConstellationCore.FinSum": {
       "mapped_classes": 33,
       "positive_mdl_chars": 31104.66
     },
     "ConstellationCore.LinAlg": {
-      "mapped_classes": 72,
-      "positive_mdl_chars": 688021.35
+      "mapped_classes": 73,
+      "positive_mdl_chars": 688045.68
     },
     "ConstellationCore.PairwiseWitness": {
       "mapped_classes": 70,
-      "positive_mdl_chars": 697339.46
+      "positive_mdl_chars": 697195.46
     },
     "ConstellationCore.BugCert": {
       "mapped_classes": 61,
@@ -63,8 +63,8 @@
       "positive_mdl_chars": 799717.74
     },
     "ConstellationCore.WireJson": {
-      "mapped_classes": 95,
-      "positive_mdl_chars": 502937.97
+      "mapped_classes": 97,
+      "positive_mdl_chars": 502851.21
     },
     "ConstellationCore.ByteSec": {
       "mapped_classes": 35,
@@ -80,7 +80,7 @@
     },
     "ConstellationCore.Consensus": {
       "mapped_classes": 41,
-      "positive_mdl_chars": 548852.35
+      "positive_mdl_chars": 548874.2
     },
     "ConstellationCore.CapFlow": {
       "mapped_classes": 12,
@@ -96,10 +96,10 @@
     }
   },
   "parquet_rows": {
-    "declarations": 211367,
-    "equivalence_classes": 1323,
-    "dependency_edges": 144253,
-    "canon_mappings": 936
+    "declarations": 211511,
+    "equivalence_classes": 1325,
+    "dependency_edges": 144821,
+    "canon_mappings": 938
   },
   "top_equivalence_classes": [
     {
@@ -459,17 +459,17 @@
     "journal_mode": "delete",
     "triple_engine_parity_verified": true,
     "table_rows": {
-      "nodes": 211367,
-      "equiv_classes": 1323,
-      "edges": 144253,
-      "canon_mappings": 936,
-      "nodes_fts": 211367
+      "nodes": 211511,
+      "equiv_classes": 1325,
+      "edges": 144821,
+      "canon_mappings": 938,
+      "nodes_fts": 211511
     },
     "split_content_sha256": {
-      "declarations": "f8cb86046fc87e6176f764eab66fe338eb43e2fdeaaba7ba8748fdcb77c6f375",
-      "equivalence_classes": "08c1fc52a21fe651070a60a0d6f33472e2d4bc1dfcf1c00dbd3aa89c22448eb7",
-      "dependency_edges": "7ccaf407969a5b1906ff7e2a822f29f77eb678504eda954ea7cb184697365b3b",
-      "canon_mappings": "c39c8118f455f2f2e28fce1959d0e90b7ce67a2e5222ed81ba8f594afc41fcf4"
+      "declarations": "194d9c4ec91a64046afaadfb8726959d0391aa02a71f7c5bc7f203db056063f4",
+      "equivalence_classes": "5b29f12679351991a797dde8e69bdd55e9a797abf1db3a8d2aec3c2782532b4b",
+      "dependency_edges": "23735b375b04d89a7e4c94f7c54e4b37d1a5bf35bcdec2bed7d367dac498b3e2",
+      "canon_mappings": "c65d54d7ef6ae4e7b5145ec9f60e6f1a3b6dc9b9e09f140b7930b01f52ad74b6"
     },
     "fts5_queries": 20,
     "fts5_latency_gate_ms": 5.0,
