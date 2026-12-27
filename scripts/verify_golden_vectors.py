@@ -918,6 +918,39 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
             if case.get(field) is not exp:
                 raise ValueError(f"V22_RATQ_MISMATCH[{name}.{field}]: {case.get(field)!r} != {exp!r}")
 
+    # 22. v2.3.0 Evergreen E8 Canon (reduceRat, not_le_of_lt, sumFinRatQ_le_sum, containsNat, AntiGoodhartDualTcbSpec)
+    canon_v23_cases = data.get("canon_v23_cases", [])
+    if len(canon_v23_cases) < 6:
+        raise ValueError(f"Expected >= 6 canon_v23_cases, got {len(canon_v23_cases)}")
+    for case in canon_v23_cases:
+        name = str(case["name"])
+        fa = _to_fraction(case["a"], f"{name}.a")
+        fb = _to_fraction(case["b"], f"{name}.b")
+        fra = _to_fraction(case["reduce_a"], f"{name}.reduce_a")
+        fsum = _to_fraction(case["sum_fin_ab"], f"{name}.sum_fin_ab")
+        if fra != fa or int(case["reduce_a"]["num"]) != fa.numerator or int(case["reduce_a"]["den"]) != fa.denominator:
+            raise ValueError(f"V23_REDUCERAT_MISMATCH[{name}]: {case['reduce_a']} vs {fa}")
+        if fsum != fa + fb:
+            raise ValueError(f"V23_SUMFINRATQ_MISMATCH[{name}]: {fsum} != {fa + fb}")
+        if case.get("lt_ab") is not (fa < fb) or case.get("le_ba") is not (fb <= fa):
+            raise ValueError(f"V23_ORDER_MISMATCH[{name}]")
+        if (fa < fb) and (fb <= fa):
+            raise ValueError(f"V23_NOT_LE_OF_LT_VIOLATION[{name}]")
+        probe = int(case["probe"])
+        xs = [int(v) for v in case["xs"]]
+        ys = [int(v) for v in case["ys"]]
+        if case.get("contains_xs") is not (probe in xs) or case.get("contains_app") is not (probe in (xs + ys)):
+            raise ValueError(f"V23_CONTAINSNAT_MISMATCH[{name}]")
+        exp_tcb = (
+            bool(case["lean_safe"])
+            and bool(case["impl_safe"])
+            and (not bool(case["buggy_safe"]))
+            and bool(case["has_mutant_witness"])
+            and bool(case["tcb_parity_ok"])
+        )
+        if case.get("dual_tcb_ok") is not exp_tcb:
+            raise ValueError(f"V23_DUALTCB_MISMATCH[{name}]: {case.get('dual_tcb_ok')!r} != {exp_tcb!r}")
+
     return {
         "ratq_cases": len(ratq_cases),
         "linalg_cases": len(linalg_cases),
@@ -940,6 +973,7 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         "galois_control_v21_cases": len(galois_v21_cases),
         "bytesec_ascii_v21_cases": len(bytesec_ascii_v21_cases),
         "canon_v22_cases": len(canon_v22_cases),
+        "canon_v23_cases": len(canon_v23_cases),
     }
 
 

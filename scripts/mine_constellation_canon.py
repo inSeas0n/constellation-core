@@ -43,7 +43,7 @@ import duckdb
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-CONSTELLATION_CORE_VERSION = "2.2.0"
+CONSTELLATION_CORE_VERSION = "2.3.0"
 DEFAULT_MIN_SHIPPED_REPOS = 62
 FTS5_LATENCY_GATE_MS = 5.0
 REPO_ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -178,6 +178,11 @@ CANON_PILLAR_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
             "half_add_self_eqv",
             "evalue_convex_avg",
             "cbf_discrete_margin",
+            "reducerat",
+            "equiv_trans",
+            "ratq_le_of_eqv_right",
+            "not_le_of_lt",
+            "lt_of_not_le",
         ),
     ),
     (
@@ -211,6 +216,7 @@ CANON_PILLAR_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
         "ConstellationCore.LinAlg",
         (
             "sumfin",
+            "sumfinratq",
             "sumint",
             "vecadd",
             "vecscale",
@@ -295,6 +301,7 @@ CANON_PILLAR_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
             "allparitymatch",
             "countparitymatches",
             "parity_witness_refutes",
+            "antigoodhartdualtcb",
             "goldenvectors",
             "canonicalgoldencases",
             "golden_vector",
@@ -335,6 +342,7 @@ CANON_PILLAR_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
             "checkcoset",
             "checkcut",
             "checkexploration",
+            "containsnat",
             "witnessall",
             "witness_all",
             "checkmargin",

@@ -3,6 +3,7 @@
   "lean_check_level": "KERNEL_PARANOID",
   "paranoid": true,
   "palomar_ready": true,
+  "check_ux": true,
   "kernels_passed": [
     "con-leche",
     "con-ron",
@@ -17,7 +18,7 @@
   "site_root": "",
   "include_staging": false,
   "online": false,
-  "duration_ms": 30689,
+  "duration_ms": 35170,
   "total_repos": 1,
   "failed_repos": 0,
   "repos": [
@@ -28,13 +29,19 @@
       "doi_synced": true,
       "sha256_policy": "full",
       "sha256_verified": true,
-      "sha256_count": 137,
+      "sha256_count": 140,
+      "ux_checked": true,
+      "ux_clean": true,
+      "readme_bytes": 12164,
+      "readme_badges": 2,
+      "readme_max_para_words": 26,
+      "llms_txt_bytes": 2451,
       "lean_lexical_clean": true,
-      "lean_total_files": 106,
+      "lean_total_files": 109,
       "lean_pos_files": 59,
-      "lean_neg_files": 47,
-      "lean_pos_theorems": 1501,
-      "comparator_hash": "355e0d99b4cce3741e1a5b6410eef1192b8586dc27173310513febcbd6ac6e77",
+      "lean_neg_files": 50,
+      "lean_pos_theorems": 1537,
+      "comparator_hash": "c3c02ba1b4961f13515dc190e5b7a79dc14c76354a3b58a2548daf9b971a3eb6",
       "kernels_passed": [
         "con-leche",
         "con-ron",
@@ -47,15 +54,14 @@
         "lean4lean:incompatible_olean_header_v4.37.1"
       ],
       "paranoid_checked_files": 2,
-      "paranoid_theorems_checked": 717,
+      "paranoid_theorems_checked": 747,
       "palomar_ready": true,
       "tex_files": 0,
       "tex_thm_envs": 0,
-      "version": "2.2.0",
+      "version": "2.3.0",
       "version_doi": "10.5281/zenodo.25448872",
       "violations": []
     }
   ],
-  "site_violations": [],
-  "audit_scope": "clean_live_checkout_5kernel_paranoid"
+  "site_violations": []
 }

@@ -1,6 +1,6 @@
 [project]
 name = "constellation-core"
-version = "2.2.0"
+version = "2.3.0"
 description = "ConstellationCore: 17-pillar Pure-Init Lean 4.37.0 shared proof canon (incl. CapFlow, PinnedRegistry, GaloisControl, ByteSec.asciiLowerByte, FinSum, RatQ ring-hom/isqrtNat/mul_zero/mul_lt_mul, WireJson.Golden/jRat, CryptoPrim.padSha256, AbstractEqSat, MemLayout, Consensus, PairwiseWitness/normSq, BugCert & RatInterval), offline amalgamation, differential verifier, SQLite FTS5 proof graph, and binder-modulo proof hypergraph."
 readme = "README.md"
 license = { text = "MIT" }

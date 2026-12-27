@@ -1640,4 +1640,100 @@ example : WireJson.Golden.jRatPair (RatQ.mkQ (-1) 2) = "[-1, 2]" :=
 #guard_msgs (whitespace := lax) in
 #print axioms ConstellationCore.WireJson.Golden.jRatPair_neg_half
 
+/-! ## `v2.3.0` Evergreen E8 Canon: `reduceRatQ`, `equiv_trans`, `ratq_le_of_eqv_right`, `not_le_of_lt`, `sumFinRatQ_le_sum`, `containsNat` & `AntiGoodhartDualTcbSpec` (12 Flagship Theorems) -/
+
+example (a : RatQ) : RatQ.eqv (RatQ.reduceRatQ a) a :=
+  RatQ.reduceRatQ_eqv a
+
+example {a b c : RatQ} (hab : RatQ.equiv a b) (hbc : RatQ.equiv b c) : RatQ.equiv a c :=
+  RatQ.equiv_trans hab hbc
+
+example {a b c : RatQ} (hab : RatQ.le a b) (hbc : RatQ.eqv b c) : RatQ.le a c :=
+  RatQ.ratq_le_of_eqv_right hab hbc
+
+example {a b : RatQ} (h : RatQ.lt a b) : ¬ RatQ.le b a :=
+  RatQ.not_le_of_lt h
+
+example {n : Nat} {f g : Fin n → RatQ} (h : ∀ i, RatQ.le (f i) (g i)) :
+    RatQ.le (LinAlg.sumFinRatQ f) (LinAlg.sumFinRatQ g) :=
+  LinAlg.sumFinRatQ_le_sum h
+
+example {n : Nat} (f g : Fin n → RatQ) :
+    RatQ.eqv (LinAlg.sumFinRatQ (fun i => RatQ.add (f i) (g i)))
+             (RatQ.add (LinAlg.sumFinRatQ f) (LinAlg.sumFinRatQ g)) :=
+  LinAlg.sumFinRatQ_add_eqv f g
+
+example (x : Nat) (xs : List Nat) (h : CertComb.containsNat x xs = true) : x ∈ xs :=
+  CertComb.containsNat_sound x xs h
+
+example (x : Nat) (xs : List Nat) : CertComb.containsNat x xs = true ↔ x ∈ xs :=
+  CertComb.containsNat_iff x xs
+
+example (x : Nat) (xs ys : List Nat) :
+    CertComb.containsNat x (xs ++ ys) = (CertComb.containsNat x xs || CertComb.containsNat x ys) :=
+  CertComb.containsNat_append x xs ys
+
+example (s : BugCert.AntiGoodhartDualTcbSpec) (h : BugCert.antiGoodhartDualTcbOk s = true) :
+    s.leanSafe = true ∧ s.implSafe = true ∧ s.buggySafe = false ∧
+    s.hasMutantWitness = true ∧ s.tcbParityOk = true :=
+  BugCert.antiGoodhartDualTcbOk_sound s h
+
+example (s : BugCert.AntiGoodhartDualTcbSpec) :
+    BugCert.antiGoodhartDualTcbOk s = true ↔
+      (s.leanSafe = true ∧ s.implSafe = true ∧ s.buggySafe = false ∧
+       s.hasMutantWitness = true ∧ s.tcbParityOk = true) :=
+  BugCert.antiGoodhartDualTcbOk_iff s
+
+example (s : BugCert.AntiGoodhartDualTcbSpec) (hb : s.buggySafe = true) :
+    BugCert.antiGoodhartDualTcbOk s = false :=
+  BugCert.antiGoodhartDualTcb_rejects_buggy_safe s hb
+
+/-- info: 'ConstellationCore.RatQ.reduceRatQ_eqv' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.reduceRatQ_eqv
+
+/-- info: 'ConstellationCore.RatQ.equiv_trans' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.equiv_trans
+
+/-- info: 'ConstellationCore.RatQ.ratq_le_of_eqv_right' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.ratq_le_of_eqv_right
+
+/-- info: 'ConstellationCore.RatQ.not_le_of_lt' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.RatQ.not_le_of_lt
+
+/-- info: 'ConstellationCore.LinAlg.sumFinRatQ_le_sum' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.LinAlg.sumFinRatQ_le_sum
+
+/-- info: 'ConstellationCore.LinAlg.sumFinRatQ_add_eqv' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.LinAlg.sumFinRatQ_add_eqv
+
+/-- info: 'ConstellationCore.CertComb.containsNat_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertComb.containsNat_sound
+
+/-- info: 'ConstellationCore.CertComb.containsNat_iff' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertComb.containsNat_iff
+
+/-- info: 'ConstellationCore.CertComb.containsNat_append' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertComb.containsNat_append
+
+/-- info: 'ConstellationCore.BugCert.antiGoodhartDualTcbOk_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.BugCert.antiGoodhartDualTcbOk_sound
+
+/-- info: 'ConstellationCore.BugCert.antiGoodhartDualTcbOk_iff' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.BugCert.antiGoodhartDualTcbOk_iff
+
+/-- info: 'ConstellationCore.BugCert.antiGoodhartDualTcb_rejects_buggy_safe' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.BugCert.antiGoodhartDualTcb_rejects_buggy_safe
+
 end ConstellationCore.Challenge

@@ -843,6 +843,44 @@ private def buildPayload : String :=
     mkV22Case "v22_eq_operands_nonstrict" (RatQ.mkQ 2 4) (RatQ.mkQ 1 2) (RatQ.mkQ 9 7) [1, -1, 1, -1] 1 [2, 0, 2, 0],
     mkV22Case "v22_large_dec_roundtrip" (RatQ.mkQ (-1048576) 99991) (RatQ.mkQ 1048576 99991) (RatQ.mkQ 101 17) [100, -200, 300] 5 [105, 0, 15]
   ]
+  -- v2.3.0: reduceRatQ, not_le_of_lt, sumFinRatQ_le_sum, containsNat & AntiGoodhartDualTcbSpec (6 cases)
+  let mkV23Case (name : String) (a b : RatQ) (probe : Nat) (xs ys : List Nat)
+      (spec : BugCert.AntiGoodhartDualTcbSpec) : String :=
+    let ra := RatQ.reduceRatQ a
+    let ltAB := RatQ.bltRat a b
+    let leBA := RatQ.bleRat b a
+    let sum2 := LinAlg.sumFinRatQ (n := 2) (fun i => if i.val == 0 then a else b)
+    let inXs := CertComb.containsNat probe xs
+    let inApp := CertComb.containsNat probe (xs ++ ys)
+    let tcbOk := BugCert.antiGoodhartDualTcbOk spec
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"a\": " ++ jsonRat a ++ ",\n" ++
+    "      \"b\": " ++ jsonRat b ++ ",\n" ++
+    "      \"reduce_a\": " ++ jsonRat ra ++ ",\n" ++
+    "      \"lt_ab\": " ++ jsonBool ltAB ++ ",\n" ++
+    "      \"le_ba\": " ++ jsonBool leBA ++ ",\n" ++
+    "      \"sum_fin_ab\": " ++ jsonRat sum2 ++ ",\n" ++
+    "      \"probe\": " ++ toString probe ++ ",\n" ++
+    "      \"xs\": " ++ jsonNatList xs ++ ",\n" ++
+    "      \"ys\": " ++ jsonNatList ys ++ ",\n" ++
+    "      \"contains_xs\": " ++ jsonBool inXs ++ ",\n" ++
+    "      \"contains_app\": " ++ jsonBool inApp ++ ",\n" ++
+    "      \"lean_safe\": " ++ jsonBool spec.leanSafe ++ ",\n" ++
+    "      \"impl_safe\": " ++ jsonBool spec.implSafe ++ ",\n" ++
+    "      \"buggy_safe\": " ++ jsonBool spec.buggySafe ++ ",\n" ++
+    "      \"has_mutant_witness\": " ++ jsonBool spec.hasMutantWitness ++ ",\n" ++
+    "      \"tcb_parity_ok\": " ++ jsonBool spec.tcbParityOk ++ ",\n" ++
+    "      \"dual_tcb_ok\": " ++ jsonBool tcbOk ++ "\n" ++
+    "    }"
+  let canonV23Cases := String.intercalate ",\n" [
+    mkV23Case "v23_pass_strict_and_tcb" (RatQ.mkQ 6 12) (RatQ.mkQ 3 4) 7 [2, 7, 11] [13, 17] ⟨true, true, false, true, true⟩,
+    mkV23Case "v23_neg_reduce_and_tail_mem" (RatQ.mkQ (-15) 25) (RatQ.mkQ (-1) 5) 19 [1, 3] [19, 23] ⟨true, true, false, true, true⟩,
+    mkV23Case "v23_buggy_safe_rejected" (RatQ.mkQ 0 9) (RatQ.mkQ 1 2) 5 [1, 2] [3, 4] ⟨true, true, true, true, true⟩,
+    mkV23Case "v23_missing_mutant_rejected" (RatQ.mkQ 4 8) (RatQ.mkQ 1 2) 0 [] [0] ⟨true, true, false, false, true⟩,
+    mkV23Case "v23_parity_fail_rejected" (RatQ.mkQ 9 6) (RatQ.mkQ 2 1) 42 [42] [] ⟨true, true, false, true, false⟩,
+    mkV23Case "v23_reverse_order_and_empty" (RatQ.mkQ 5 3) (RatQ.mkQ 4 3) 99 [] [] ⟨false, true, false, true, true⟩
+  ]
   "{\n" ++
   "  \"schema\": \"constellation_core.golden_vectors.v1\",\n" ++
   "  \"lean_toolchain\": \"leanprover/lean4:v4.37.0\",\n" ++
@@ -880,7 +918,8 @@ private def buildPayload : String :=
   "  \"pinned_registry_v21_cases\": [\n" ++ pinnedV21Cases ++ "\n  ],\n" ++
   "  \"galois_control_v21_cases\": [\n" ++ galoisV21Cases ++ "\n  ],\n" ++
   "  \"bytesec_ascii_v21_cases\": [\n" ++ bytesecAsciiV21Cases ++ "\n  ],\n" ++
-  "  \"canon_v22_cases\": [\n" ++ canonV22Cases ++ "\n  ]\n" ++
+  "  \"canon_v22_cases\": [\n" ++ canonV22Cases ++ "\n  ],\n" ++
+  "  \"canon_v23_cases\": [\n" ++ canonV23Cases ++ "\n  ]\n" ++
   "}\n"
 
 def main : IO Unit := do

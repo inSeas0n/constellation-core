@@ -196,6 +196,66 @@ theorem sumFinRatQ_nonneg {n : Nat} {f : Fin n → RatQ} (h : ∀ i, RatQ.le Rat
     exact RatQ.le_trans (RatQ.le_of_eqv (by show (0 : Int) * 1 = (0 * 1 + 0 * 1) * 1; rfl))
       (RatQ.add_le_add h1 h2)
 
+/-- Pointwise equivalence congruence for finite rational sums (`v2.3.0`). -/
+theorem sumFinRatQ_congr {n : Nat} {f g : Fin n → RatQ} (h : ∀ i, RatQ.eqv (f i) (g i)) :
+    RatQ.eqv (sumFinRatQ f) (sumFinRatQ g) := by
+  induction n with
+  | zero => exact RatQ.eqv_refl RatQ.zero
+  | succ n ih =>
+    show RatQ.eqv
+      (RatQ.add (sumFinRatQ (fun i : Fin n => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
+                (f ⟨n, Nat.lt_succ_self n⟩))
+      (RatQ.add (sumFinRatQ (fun i : Fin n => g ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
+                (g ⟨n, Nat.lt_succ_self n⟩))
+    exact RatQ.add_eqv_congr
+      (ih (fun i => h ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
+      (h ⟨n, Nat.lt_succ_self n⟩)
+
+/-- Pointwise order monotonicity for finite rational sums (`v2.3.0`, 3-repo Evergreen E8 canon). -/
+theorem sumFinRatQ_le_sum {n : Nat} {f g : Fin n → RatQ} (h : ∀ i, RatQ.le (f i) (g i)) :
+    RatQ.le (sumFinRatQ f) (sumFinRatQ g) := by
+  induction n with
+  | zero => exact RatQ.le_refl RatQ.zero
+  | succ n ih =>
+    show RatQ.le
+      (RatQ.add (sumFinRatQ (fun i : Fin n => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
+                (f ⟨n, Nat.lt_succ_self n⟩))
+      (RatQ.add (sumFinRatQ (fun i : Fin n => g ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
+                (g ⟨n, Nat.lt_succ_self n⟩))
+    exact RatQ.add_le_add
+      (ih (fun i => h ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
+      (h ⟨n, Nat.lt_succ_self n⟩)
+
+/-- Additivity of finite rational sums modulo `RatQ.eqv` (`v2.3.0`). -/
+theorem sumFinRatQ_add_eqv {n : Nat} (f g : Fin n → RatQ) :
+    RatQ.eqv (sumFinRatQ (fun i => RatQ.add (f i) (g i)))
+             (RatQ.add (sumFinRatQ f) (sumFinRatQ g)) := by
+  induction n with
+  | zero => exact RatQ.eqv_symm (RatQ.add_zero_eqv RatQ.zero)
+  | succ n ih =>
+    let sf := sumFinRatQ (fun i : Fin n => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)
+    let sg := sumFinRatQ (fun i : Fin n => g ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)
+    let fl := f ⟨n, Nat.lt_succ_self n⟩
+    let gl := g ⟨n, Nat.lt_succ_self n⟩
+    have hstep : RatQ.eqv (RatQ.add (sumFinRatQ (fun i : Fin n =>
+        RatQ.add (f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩) (g ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)))
+        (RatQ.add fl gl))
+      (RatQ.add (RatQ.add sf sg) (RatQ.add fl gl)) :=
+      RatQ.add_eqv_congr
+        (ih (fun i => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩) (fun i => g ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
+        (RatQ.eqv_refl (RatQ.add fl gl))
+    have hrearr : RatQ.eqv (RatQ.add (RatQ.add sf sg) (RatQ.add fl gl))
+                           (RatQ.add (RatQ.add sf fl) (RatQ.add sg gl)) :=
+      RatQ.eqv_trans (RatQ.add_assoc_eqv sf sg (RatQ.add fl gl))
+        (RatQ.eqv_trans
+          (RatQ.add_eqv_congr (RatQ.eqv_refl sf)
+            (RatQ.eqv_trans (RatQ.eqv_symm (RatQ.add_assoc_eqv sg fl gl))
+              (RatQ.eqv_trans
+                (RatQ.add_eqv_congr (RatQ.add_comm_eqv sg fl) (RatQ.eqv_refl gl))
+                (RatQ.add_assoc_eqv fl sg gl))))
+          (RatQ.eqv_symm (RatQ.add_assoc_eqv sf fl (RatQ.add sg gl))))
+    exact RatQ.eqv_trans hstep hrearr
+
 /-! ### Inner Product, Norm & Exact Integer Cauchy-Schwarz (Lagrange Double Sum) -/
 
 theorem dotInt_comm {n : Nat} (u v : Fin n → Int) : dotInt u v = dotInt v u :=

@@ -111,8 +111,14 @@ import ConstellationCore
 #print axioms ConstellationCore.RatQ.le_of_mul_le_mul_of_pos_left
 #print axioms ConstellationCore.RatQ.lt_of_mul_lt_mul_of_pos_right
 #print axioms ConstellationCore.RatQ.lt_of_mul_lt_mul_of_pos_left
+#print axioms ConstellationCore.RatQ.reduceRatQ_eqv
+#print axioms ConstellationCore.RatQ.reduceRatQ_nonneg
+#print axioms ConstellationCore.RatQ.equiv_trans
+#print axioms ConstellationCore.RatQ.ratq_le_of_eqv_right
+#print axioms ConstellationCore.RatQ.not_le_of_lt
+#print axioms ConstellationCore.RatQ.lt_of_not_le
 
--- Pillar 2: ConstellationCore.LinAlg (17 public theorems)
+-- Pillar 2: ConstellationCore.LinAlg (20 public theorems)
 #print axioms ConstellationCore.LinAlg.sumInt_append
 #print axioms ConstellationCore.LinAlg.sumFin_congr
 #print axioms ConstellationCore.LinAlg.sumFin_add
@@ -123,6 +129,9 @@ import ConstellationCore
 #print axioms ConstellationCore.LinAlg.sumFin_le_sum
 #print axioms ConstellationCore.LinAlg.sumFin_swap
 #print axioms ConstellationCore.LinAlg.sumFinRatQ_nonneg
+#print axioms ConstellationCore.LinAlg.sumFinRatQ_congr
+#print axioms ConstellationCore.LinAlg.sumFinRatQ_le_sum
+#print axioms ConstellationCore.LinAlg.sumFinRatQ_add_eqv
 #print axioms ConstellationCore.LinAlg.dotInt_comm
 #print axioms ConstellationCore.LinAlg.dotInt_add_left
 #print axioms ConstellationCore.LinAlg.dotInt_scale_left
@@ -131,7 +140,7 @@ import ConstellationCore
 #print axioms ConstellationCore.LinAlg.cauchy_schwarz_int
 #print axioms ConstellationCore.LinAlg.matMul_scale_left
 
--- Pillar 3: ConstellationCore.CertComb (18 public theorems)
+-- Pillar 3: ConstellationCore.CertComb (22 public theorems)
 #print axioms ConstellationCore.CertComb.bool_and_left
 #print axioms ConstellationCore.CertComb.bool_and_right
 #print axioms ConstellationCore.CertComb.bool_or_cases
@@ -150,6 +159,10 @@ import ConstellationCore
 #print axioms ConstellationCore.CertComb.checkAllZip_complete
 #print axioms ConstellationCore.CertComb.checkAllZip_iff
 #print axioms ConstellationCore.CertComb.checkAllZip_append
+#print axioms ConstellationCore.CertComb.containsNat_sound
+#print axioms ConstellationCore.CertComb.containsNat_complete
+#print axioms ConstellationCore.CertComb.containsNat_iff
+#print axioms ConstellationCore.CertComb.containsNat_append
 
 -- Pillar 4: ConstellationCore.Protocol (10 public theorems)
 #print axioms ConstellationCore.Protocol.inv_holds_all_reachable
@@ -465,6 +478,11 @@ import ConstellationCore
 #print axioms ConstellationCore.BugCert.disproof
 #print axioms ConstellationCore.BugCert.buggy_not_safe
 #print axioms ConstellationCore.BugCert.nonvacuous
+#print axioms ConstellationCore.BugCert.antiGoodhartDualTcbOk_sound
+#print axioms ConstellationCore.BugCert.antiGoodhartDualTcbOk_complete
+#print axioms ConstellationCore.BugCert.antiGoodhartDualTcbOk_iff
+#print axioms ConstellationCore.BugCert.antiGoodhartDualTcb_rejects_buggy_safe
+#print axioms ConstellationCore.BugCert.antiGoodhartDualTcb_rejects_missing_mutant
 
 -- Pillar 13: ConstellationCore.RatInterval (24 public theorems)
 #print axioms ConstellationCore.RatInterval.contains_lo

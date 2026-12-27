@@ -1151,6 +1151,35 @@ theorem lt_of_mul_lt_mul_of_pos_left {a b c : RatQ} (h : lt (mul c a) (mul c b))
     (hc : lt zero c) : lt a b :=
   lt_of_mul_lt_mul_of_pos_right (lt_congr (mul_comm_eqv c a) (mul_comm_eqv c b) h) hc
 
+/-! ### 10. Cross-Repo `v2.3.0` Evergreen E8 Canon: `reduceRatQ`, `equiv_trans`, `ratq_le_of_eqv_right` & `not_le_of_lt` -/
+
+/-- Canonical GCD-reduced rational normalization alias (`reduceRatQ`, collision-free with `_root_.reduceRat`). -/
+def reduceRatQ (a : RatQ) : RatQ := reduce a
+
+/-- Canonical equivalence preservation for `reduceRatQ` (`reduceRatQ a ≈ a`). -/
+theorem reduceRatQ_eqv (a : RatQ) : eqv (reduceRatQ a) a :=
+  reduce_eqv a
+
+/-- Nonnegativity preservation under canonical `reduceRatQ` normalization. -/
+theorem reduceRatQ_nonneg {a : RatQ} (ha : le zero a) : le zero (reduceRatQ a) :=
+  le_of_eqv_right (eqv_symm (reduceRatQ_eqv a)) ha
+
+/-- Transitivity under canonical `equiv` alias (Evergreen E8 `equiv_trans` motif). -/
+theorem equiv_trans {a b c : RatQ} (hab : equiv a b) (hbc : equiv b c) : equiv a c :=
+  eqv_trans hab hbc
+
+/-- Right order transport matching 2-repo Evergreen E8 `ratq_le_of_eqv_right` argument order. -/
+theorem ratq_le_of_eqv_right {a b c : RatQ} (hab : le a b) (hbc : eqv b c) : le a c :=
+  le_of_eqv_right hbc hab
+
+/-- Strict order refutes reverse non-strict inequality (`a < b → ¬ (b ≤ a)`), 5-repo canon. -/
+theorem not_le_of_lt {a b : RatQ} (h : lt a b) : ¬ le b a :=
+  fun hba => Int.lt_irrefl _ (Int.lt_of_lt_of_le h hba)
+
+/-- Constructive converse (`¬ (b ≤ a) → a < b`) with zero `Classical.choice`. -/
+theorem lt_of_not_le {a b : RatQ} (h : ¬ le b a) : lt a b :=
+  Int.not_le.mp h
+
 end RatQ
 
 end ConstellationCore

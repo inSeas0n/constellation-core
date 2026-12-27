@@ -5,25 +5,25 @@ project:
   name: "ConstellationCore: Pure-Init Lean 4.37.0 17-Pillar Shared Proof Canon, CapFlow, PinnedRegistry, GaloisControl, FinSum, RatInterval, BugCert, PairwiseWitness, WireJson, Consensus, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
   description: >-
     Pure Init-only Lean 4 (v4.37.0, 0 Mathlib, 0 Classical.choice, 0 Quot.sound) shared proof
-    library across seventeen curated pillars (ConstellationCore v2.2.0) absorbing live
-    Evergreen top-MDL cross-repo families WireJson.Golden.jRat (exact base-10 sign/den
-    roundtrip, injectivity & noRawCrLf), PairwiseWitness.normSq (normSq_nonneg,
-    normSq_eq_zero_iff, normSq_pos_of_nonzero_mem, shiftedProjNormSq_eq_normSq), and RatQ
-    (mul_zero_eqv, zero_mul_eqv, lt_congr, mul_lt_mul_of_pos_{right,left}, non-strict
-    monotonicity & positive cancellation companions) on top of all seventeen v2.1.0 pillars
-    (RatQ, LinAlg, FinSum, CertComb, Protocol, CryptoPrim, ByteSec, AbstractEqSat
-    [arXiv:2612.00698], MemLayout, Consensus, WireJson, PairwiseWitness, BugCert, RatInterval,
-    CapFlow [arXiv:2503.18813], PinnedRegistry [arXiv:2503.23278], GaloisControl; 554 audited
-    public theorems in lean/VerifyAxioms.lean, 163 flagship theorems restated and axiom-pinned
-    in lean/Challenge.lean, 0 sorryAx, 0 native_decide, 0 Lean.ofReduceBool, 0 grind). Axioms
-    are strictly within {propext} (286 of 554 public theorems, 30/30 Consensus, 38/38 BugCert,
-    30/30 CapFlow, and 66/163 flagship theorems are zero-axiom). Paired with a deterministic
-    zero-network 17-module single-file amalgamation (dist/ConstellationCoreSingle.lean,
-    397,824 B) verified across 5 downstream repos in TempDir builds, 109 bit-exact differential
-    golden vectors, 18 ReplayBench consumer proofs achieving 87.99% LOC reduction (359 vs.
-    2,988 LOC), 47 failing kernel negative controls (lean/neg/), an allowlisted 111-repo
-    SHIPPED_ZENODO binder-modulo proof hypergraph miner (arXiv:2611.29603, 211,511 decls,
-    1,325 eq classes, 938 canon maps), and a portable out-of-repo SQLite + FTS5 proof graph.
+    library across seventeen curated pillars (ConstellationCore v2.3.0) absorbing live
+    Evergreen E8 cross-repo proof motifs RatQ (reduceRatQ/reduceRatQ_eqv/reduceRatQ_nonneg,
+    equiv_trans, ratq_le_of_eqv_right, not_le_of_lt, lt_of_not_le), LinAlg
+    (sumFinRatQ_congr/sumFinRatQ_le_sum/sumFinRatQ_add_eqv), CertComb (containsNat
+    sound/complete/iff/append), and BugCert (AntiGoodhartDualTcbSpec & zero-axiom
+    antiGoodhartDualTcbOk soundness/completeness/buggy-rejection) on top of all seventeen
+    v2.2.0 pillars (RatQ, LinAlg, FinSum, CertComb, Protocol, CryptoPrim, ByteSec,
+    AbstractEqSat [arXiv:2612.00698], MemLayout, Consensus, WireJson, PairwiseWitness,
+    BugCert, RatInterval, CapFlow [arXiv:2503.18813], PinnedRegistry [arXiv:2503.23278],
+    GaloisControl; 572 audited public theorems in lean/VerifyAxioms.lean, 175 flagship
+    theorems restated and axiom-pinned in lean/Challenge.lean, 0 sorryAx, 0 native_decide,
+    0 Lean.ofReduceBool, 0 grind). Axioms are strictly within {propext} (295 of 572 public
+    theorems, 30/30 Consensus, 43/43 BugCert, 30/30 CapFlow, and 72/175 flagship theorems
+    are zero-axiom). Paired with a deterministic zero-network 17-module single-file
+    amalgamation (dist/ConstellationCoreSingle.lean, 406,604 B) verified across 5 downstream
+    repos in TempDir builds, 115 bit-exact differential golden vectors, 18 ReplayBench
+    consumer proofs achieving 87.99% LOC reduction (359 vs. 2,988 LOC), 50 failing kernel
+    negative controls (lean/neg/), an allowlisted 111-repo SHIPPED_ZENODO binder-modulo
+    proof hypergraph miner (arXiv:2611.29603), and a portable out-of-repo SQLite + FTS5 proof graph.
   authors:
     - "Jordan D. Endres"
   responsible_maintainers:
@@ -951,6 +951,66 @@ status:
       comparator_config: "comparator.json"
     - declaration: "ConstellationCore.WireJson.Golden.jRatPair_neg_half"
       file: "lean/ConstellationCore/WireJson.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.reduceRatQ_eqv"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.equiv_trans"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.ratq_le_of_eqv_right"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.RatQ.not_le_of_lt"
+      file: "lean/ConstellationCore/RatQ.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.LinAlg.sumFinRatQ_le_sum"
+      file: "lean/ConstellationCore/LinAlg.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.LinAlg.sumFinRatQ_add_eqv"
+      file: "lean/ConstellationCore/LinAlg.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CertComb.containsNat_sound"
+      file: "lean/ConstellationCore/CertComb.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CertComb.containsNat_iff"
+      file: "lean/ConstellationCore/CertComb.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CertComb.containsNat_append"
+      file: "lean/ConstellationCore/CertComb.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.BugCert.antiGoodhartDualTcbOk_sound"
+      file: "lean/ConstellationCore/BugCert.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.BugCert.antiGoodhartDualTcbOk_iff"
+      file: "lean/ConstellationCore/BugCert.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.BugCert.antiGoodhartDualTcb_rejects_buggy_safe"
+      file: "lean/ConstellationCore/BugCert.lean"
       sorry_count: 0
       axioms: []
       comparator_config: "comparator.json"

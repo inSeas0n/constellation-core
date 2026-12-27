@@ -190,4 +190,51 @@ theorem checkAllZip_append {α : Type u} {β : Type v} (p : α → β → Bool) 
     rw [checkAllZip_append p xs1 xs2 ys1 ys2 (Nat.succ.inj hlen)]
     cases p x y <;> cases checkAllZip p xs1 ys1 <;> cases checkAllZip p xs2 ys2 <;> rfl
 
+/-! ### `v2.3.0` Evergreen E8 Canon: Zero-Axiom `containsNat` Membership Combinators -/
+
+/-- Decidable `Nat` list membership checker unifying 4-repo `containsNat` canon (`sum_in_deg = 72`). -/
+def containsNat (x : Nat) : List Nat → Bool
+  | [] => false
+  | y :: ys => decide (x = y) || containsNat x ys
+
+theorem containsNat_sound (x : Nat) (xs : List Nat) (h : containsNat x xs = true) : x ∈ xs := by
+  induction xs with
+  | nil => exact False.elim (Bool.noConfusion h)
+  | cons y ys ih =>
+    cases bool_or_cases h with
+    | inl heq =>
+      have hxy : x = y := of_decide_eq_true heq
+      rw [hxy]
+      exact List.Mem.head ys
+    | inr htl =>
+      exact List.Mem.tail y (ih htl)
+
+theorem containsNat_complete (x : Nat) (xs : List Nat) (h : x ∈ xs) : containsNat x xs = true := by
+  induction xs with
+  | nil => cases h
+  | cons y ys ih =>
+    cases h with
+    | head =>
+      show (decide (x = x) || containsNat x ys) = true
+      have hxx : decide (x = x) = true := decide_eq_true rfl
+      rw [hxx]
+      rfl
+    | tail _ hmem =>
+      show (decide (x = y) || containsNat x ys) = true
+      rw [ih hmem]
+      cases decide (x = y) <;> rfl
+
+theorem containsNat_iff (x : Nat) (xs : List Nat) : containsNat x xs = true ↔ x ∈ xs :=
+  ⟨containsNat_sound x xs, containsNat_complete x xs⟩
+
+theorem containsNat_append (x : Nat) (xs ys : List Nat) :
+    containsNat x (xs ++ ys) = (containsNat x xs || containsNat x ys) := by
+  induction xs with
+  | nil => rfl
+  | cons z zs ih =>
+    show (decide (x = z) || containsNat x (zs ++ ys)) =
+      ((decide (x = z) || containsNat x zs) || containsNat x ys)
+    rw [ih]
+    cases decide (x = z) <;> cases containsNat x zs <;> cases containsNat x ys <;> rfl
+
 end ConstellationCore.CertComb

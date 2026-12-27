@@ -430,4 +430,59 @@ theorem nonvacuous {α : Type u} {β : Type v}
     P (clean w) ∧ ¬ P (buggy w) ∧ clean ≠ buggy :=
   nonvacuous_of_witness_pair w hc hb
 
+/-! ### 6. `v2.3.0` Evergreen E8 Canon: `AntiGoodhartDualTcbSpec` Dual-TCB Contract (7-Repo Canon) -/
+
+/-- Universal dual-TCB certification contract unifying 7-repo `AntiGoodhartDualTcbSpec` canon:
+    requires clean Lean model safe, live implementation safe, injected mutant unsafe, an explicit
+    separating mutant witness, and bit-exact Tier-1/Tier-2 TCB parity. -/
+structure AntiGoodhartDualTcbSpec where
+  leanSafe : Bool
+  implSafe : Bool
+  buggySafe : Bool
+  hasMutantWitness : Bool
+  tcbParityOk : Bool
+deriving DecidableEq, Repr
+
+/-- Executable zero-axiom checker for an `AntiGoodhartDualTcbSpec` dual-TCB receipt. -/
+def antiGoodhartDualTcbOk (s : AntiGoodhartDualTcbSpec) : Bool :=
+  s.leanSafe && s.implSafe && !s.buggySafe && s.hasMutantWitness && s.tcbParityOk
+
+theorem antiGoodhartDualTcbOk_sound (s : AntiGoodhartDualTcbSpec)
+    (h : antiGoodhartDualTcbOk s = true) :
+    s.leanSafe = true ∧ s.implSafe = true ∧ s.buggySafe = false ∧
+    s.hasMutantWitness = true ∧ s.tcbParityOk = true := by
+  cases s with
+  | mk l i b m p =>
+    cases l <;> cases i <;> cases b <;> cases m <;> cases p <;>
+      first
+      | exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+      | exact False.elim (Bool.noConfusion h)
+
+theorem antiGoodhartDualTcbOk_complete (s : AntiGoodhartDualTcbSpec)
+    (hl : s.leanSafe = true) (hi : s.implSafe = true) (hb : s.buggySafe = false)
+    (hm : s.hasMutantWitness = true) (hp : s.tcbParityOk = true) :
+    antiGoodhartDualTcbOk s = true := by
+  cases s with
+  | mk l i b m p =>
+    simp only at hl hi hb hm hp
+    rw [hl, hi, hb, hm, hp]
+    rfl
+
+theorem antiGoodhartDualTcbOk_iff (s : AntiGoodhartDualTcbSpec) :
+    antiGoodhartDualTcbOk s = true ↔
+      (s.leanSafe = true ∧ s.implSafe = true ∧ s.buggySafe = false ∧
+       s.hasMutantWitness = true ∧ s.tcbParityOk = true) :=
+  ⟨antiGoodhartDualTcbOk_sound s, fun h =>
+    antiGoodhartDualTcbOk_complete s h.1 h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2⟩
+
+theorem antiGoodhartDualTcb_rejects_buggy_safe (s : AntiGoodhartDualTcbSpec)
+    (hb : s.buggySafe = true) : antiGoodhartDualTcbOk s = false :=
+  bool_eq_false_of_not_true fun htrue =>
+    Bool.noConfusion (hb.symm.trans (antiGoodhartDualTcbOk_sound s htrue).2.2.1)
+
+theorem antiGoodhartDualTcb_rejects_missing_mutant (s : AntiGoodhartDualTcbSpec)
+    (hm : s.hasMutantWitness = false) : antiGoodhartDualTcbOk s = false :=
+  bool_eq_false_of_not_true fun htrue =>
+    Bool.noConfusion (hm.symm.trans (antiGoodhartDualTcbOk_sound s htrue).2.2.2.1)
+
 end ConstellationCore.BugCert

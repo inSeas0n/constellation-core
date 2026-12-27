@@ -1,14 +1,14 @@
 /-
   ConstellationCoreSingle.lean — Deterministic Zero-Network Single-File Amalgamation
-  Version: 2.2.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)
+  Version: 2.3.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)
   Axiom Ceiling: strictly <= {propext} (ZERO Classical.choice, ZERO Quot.sound, ZERO sorryAx)
   Author: Jordan D. Endres (Independent Researcher, Madison, WI; ORCID 0009-0007-1081-324X)
   License: MIT
-  sources_manifest_sha256: 4ba81b67a11e96abbe1369a48ffee49b58d197e95ae91cb8e2eb9bc503432d7e
-  source_sha256[lean/ConstellationCore/RatQ.lean]: 2c41917c59a32fa9e0d7fd06112c589b0d54947b5d986626cbe8bae7a3cb4454
-  source_sha256[lean/ConstellationCore/LinAlg.lean]: 1d812649403145a43fb50382ac3b50e34a2cb134c7c35d78107b331fa9d75b87
+  sources_manifest_sha256: 19bd81ec00beeaee6a17ae3b4e9e61b24a7dbb7f95c0555c6835c14d94223273
+  source_sha256[lean/ConstellationCore/RatQ.lean]: 24ebf90805d4a3cf8be79a3c7db68b6dcbafa186ecfb1000f06ff1b4f9c8735f
+  source_sha256[lean/ConstellationCore/LinAlg.lean]: 9fcaa2c431582d98bafe61732dbf78eb2d0ffdbcb170cdcd456a292d7e4d136d
   source_sha256[lean/ConstellationCore/FinSum.lean]: 11f788991af73a9efda51ce78794cd50fef9f6a815629567c3ad22a1b50fe3f2
-  source_sha256[lean/ConstellationCore/CertComb.lean]: 9104f497b502d1519e95ff243fbd993ef8a18f391b31b63bf79366134dcc49ce
+  source_sha256[lean/ConstellationCore/CertComb.lean]: 1bbbc4e7a928779f79e32476f183404948467c6d0b3743e935d709deb781cf4c
   source_sha256[lean/ConstellationCore/Protocol.lean]: 2d7e0f52b7756870c0a2999ee96d8db4a5026ab349b7d9496e350d8a5c1112ab
   source_sha256[lean/ConstellationCore/CryptoPrim.lean]: b67d0cf5ed8a6b904b222eab16d3c84d9010689c7d0580ad9a56968ae0202101
   source_sha256[lean/ConstellationCore/ByteSec.lean]: 4e694c3b3b42b7adab356c132ea57c106a94f43f910466346ef13e5a46408475
@@ -17,7 +17,7 @@
   source_sha256[lean/ConstellationCore/Consensus.lean]: fe3fb1926f1f4c96d698e40a0430a8d81d322bc9a1e004507d0f7e86291507be
   source_sha256[lean/ConstellationCore/WireJson.lean]: fe87c145fcc737c29593812eba3b27e6a159b789b14cdb0d1690a263b1f54769
   source_sha256[lean/ConstellationCore/PairwiseWitness.lean]: 29353bb5c4e481ba8e88839f0be6da6d86459413cfd87ac8d4bd2ca50af70070
-  source_sha256[lean/ConstellationCore/BugCert.lean]: 0de1ad4572f9c30822e2d962132243571bd52b84529f402b8307f6db9d8116b2
+  source_sha256[lean/ConstellationCore/BugCert.lean]: ff0fa9f4563a56b6e73efa7eca2dd8ec2fd941a2101929b97477b5cfb4db1550
   source_sha256[lean/ConstellationCore/RatInterval.lean]: d93aec7a1b80afe9dafb858021999fed06aeda257d3c6e3716acf6e75f4c3a88
   source_sha256[lean/ConstellationCore/CapFlow.lean]: 39c169877d20ff9177da30637f2b81735b522c68197a71d8a881e6d3da24ebb9
   source_sha256[lean/ConstellationCore/PinnedRegistry.lean]: 827fd570bd2ecb45038b7460bb226ee8ab353b7296f0c03d736bd9b9c9d6a63c
@@ -27,7 +27,7 @@
 
 -- ============================================================================
 -- BEGIN AMALGAMATED MODULE: ConstellationCore.RatQ (lean/ConstellationCore/RatQ.lean)
--- sha256: 2c41917c59a32fa9e0d7fd06112c589b0d54947b5d986626cbe8bae7a3cb4454
+-- sha256: 24ebf90805d4a3cf8be79a3c7db68b6dcbafa186ecfb1000f06ff1b4f9c8735f
 -- ============================================================================
 /-
   ConstellationCore.RatQ — Pillar 1: Division-Free Ordered Rationals & Int Inequalities
@@ -1182,6 +1182,35 @@ theorem lt_of_mul_lt_mul_of_pos_left {a b c : RatQ} (h : lt (mul c a) (mul c b))
     (hc : lt zero c) : lt a b :=
   lt_of_mul_lt_mul_of_pos_right (lt_congr (mul_comm_eqv c a) (mul_comm_eqv c b) h) hc
 
+/-! ### 10. Cross-Repo `v2.3.0` Evergreen E8 Canon: `reduceRatQ`, `equiv_trans`, `ratq_le_of_eqv_right` & `not_le_of_lt` -/
+
+/-- Canonical GCD-reduced rational normalization alias (`reduceRatQ`, collision-free with `_root_.reduceRat`). -/
+def reduceRatQ (a : RatQ) : RatQ := reduce a
+
+/-- Canonical equivalence preservation for `reduceRatQ` (`reduceRatQ a ≈ a`). -/
+theorem reduceRatQ_eqv (a : RatQ) : eqv (reduceRatQ a) a :=
+  reduce_eqv a
+
+/-- Nonnegativity preservation under canonical `reduceRatQ` normalization. -/
+theorem reduceRatQ_nonneg {a : RatQ} (ha : le zero a) : le zero (reduceRatQ a) :=
+  le_of_eqv_right (eqv_symm (reduceRatQ_eqv a)) ha
+
+/-- Transitivity under canonical `equiv` alias (Evergreen E8 `equiv_trans` motif). -/
+theorem equiv_trans {a b c : RatQ} (hab : equiv a b) (hbc : equiv b c) : equiv a c :=
+  eqv_trans hab hbc
+
+/-- Right order transport matching 2-repo Evergreen E8 `ratq_le_of_eqv_right` argument order. -/
+theorem ratq_le_of_eqv_right {a b c : RatQ} (hab : le a b) (hbc : eqv b c) : le a c :=
+  le_of_eqv_right hbc hab
+
+/-- Strict order refutes reverse non-strict inequality (`a < b → ¬ (b ≤ a)`), 5-repo canon. -/
+theorem not_le_of_lt {a b : RatQ} (h : lt a b) : ¬ le b a :=
+  fun hba => Int.lt_irrefl _ (Int.lt_of_lt_of_le h hba)
+
+/-- Constructive converse (`¬ (b ≤ a) → a < b`) with zero `Classical.choice`. -/
+theorem lt_of_not_le {a b : RatQ} (h : ¬ le b a) : lt a b :=
+  Int.not_le.mp h
+
 end RatQ
 
 end ConstellationCore
@@ -1189,7 +1218,7 @@ end ConstellationCore
 
 -- ============================================================================
 -- BEGIN AMALGAMATED MODULE: ConstellationCore.LinAlg (lean/ConstellationCore/LinAlg.lean)
--- sha256: 1d812649403145a43fb50382ac3b50e34a2cb134c7c35d78107b331fa9d75b87
+-- sha256: 9fcaa2c431582d98bafe61732dbf78eb2d0ffdbcb170cdcd456a292d7e4d136d
 -- ============================================================================
 /-
   ConstellationCore.LinAlg — Pillar 2: Fin/Int/RatQ Sums, Dot Products, MatMul & Cauchy-Schwarz
@@ -1387,6 +1416,66 @@ theorem sumFinRatQ_nonneg {n : Nat} {f : Fin n → RatQ} (h : ∀ i, RatQ.le Rat
     have h2 := h ⟨n, Nat.lt_succ_self n⟩
     exact RatQ.le_trans (RatQ.le_of_eqv (by show (0 : Int) * 1 = (0 * 1 + 0 * 1) * 1; rfl))
       (RatQ.add_le_add h1 h2)
+
+/-- Pointwise equivalence congruence for finite rational sums (`v2.3.0`). -/
+theorem sumFinRatQ_congr {n : Nat} {f g : Fin n → RatQ} (h : ∀ i, RatQ.eqv (f i) (g i)) :
+    RatQ.eqv (sumFinRatQ f) (sumFinRatQ g) := by
+  induction n with
+  | zero => exact RatQ.eqv_refl RatQ.zero
+  | succ n ih =>
+    show RatQ.eqv
+      (RatQ.add (sumFinRatQ (fun i : Fin n => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
+                (f ⟨n, Nat.lt_succ_self n⟩))
+      (RatQ.add (sumFinRatQ (fun i : Fin n => g ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
+                (g ⟨n, Nat.lt_succ_self n⟩))
+    exact RatQ.add_eqv_congr
+      (ih (fun i => h ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
+      (h ⟨n, Nat.lt_succ_self n⟩)
+
+/-- Pointwise order monotonicity for finite rational sums (`v2.3.0`, 3-repo Evergreen E8 canon). -/
+theorem sumFinRatQ_le_sum {n : Nat} {f g : Fin n → RatQ} (h : ∀ i, RatQ.le (f i) (g i)) :
+    RatQ.le (sumFinRatQ f) (sumFinRatQ g) := by
+  induction n with
+  | zero => exact RatQ.le_refl RatQ.zero
+  | succ n ih =>
+    show RatQ.le
+      (RatQ.add (sumFinRatQ (fun i : Fin n => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
+                (f ⟨n, Nat.lt_succ_self n⟩))
+      (RatQ.add (sumFinRatQ (fun i : Fin n => g ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
+                (g ⟨n, Nat.lt_succ_self n⟩))
+    exact RatQ.add_le_add
+      (ih (fun i => h ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
+      (h ⟨n, Nat.lt_succ_self n⟩)
+
+/-- Additivity of finite rational sums modulo `RatQ.eqv` (`v2.3.0`). -/
+theorem sumFinRatQ_add_eqv {n : Nat} (f g : Fin n → RatQ) :
+    RatQ.eqv (sumFinRatQ (fun i => RatQ.add (f i) (g i)))
+             (RatQ.add (sumFinRatQ f) (sumFinRatQ g)) := by
+  induction n with
+  | zero => exact RatQ.eqv_symm (RatQ.add_zero_eqv RatQ.zero)
+  | succ n ih =>
+    let sf := sumFinRatQ (fun i : Fin n => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)
+    let sg := sumFinRatQ (fun i : Fin n => g ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)
+    let fl := f ⟨n, Nat.lt_succ_self n⟩
+    let gl := g ⟨n, Nat.lt_succ_self n⟩
+    have hstep : RatQ.eqv (RatQ.add (sumFinRatQ (fun i : Fin n =>
+        RatQ.add (f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩) (g ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)))
+        (RatQ.add fl gl))
+      (RatQ.add (RatQ.add sf sg) (RatQ.add fl gl)) :=
+      RatQ.add_eqv_congr
+        (ih (fun i => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩) (fun i => g ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
+        (RatQ.eqv_refl (RatQ.add fl gl))
+    have hrearr : RatQ.eqv (RatQ.add (RatQ.add sf sg) (RatQ.add fl gl))
+                           (RatQ.add (RatQ.add sf fl) (RatQ.add sg gl)) :=
+      RatQ.eqv_trans (RatQ.add_assoc_eqv sf sg (RatQ.add fl gl))
+        (RatQ.eqv_trans
+          (RatQ.add_eqv_congr (RatQ.eqv_refl sf)
+            (RatQ.eqv_trans (RatQ.eqv_symm (RatQ.add_assoc_eqv sg fl gl))
+              (RatQ.eqv_trans
+                (RatQ.add_eqv_congr (RatQ.add_comm_eqv sg fl) (RatQ.eqv_refl gl))
+                (RatQ.add_assoc_eqv fl sg gl))))
+          (RatQ.eqv_symm (RatQ.add_assoc_eqv sf fl (RatQ.add sg gl))))
+    exact RatQ.eqv_trans hstep hrearr
 
 /-! ### Inner Product, Norm & Exact Integer Cauchy-Schwarz (Lagrange Double Sum) -/
 
@@ -1714,7 +1803,7 @@ end ConstellationCore.FinSum
 
 -- ============================================================================
 -- BEGIN AMALGAMATED MODULE: ConstellationCore.CertComb (lean/ConstellationCore/CertComb.lean)
--- sha256: 9104f497b502d1519e95ff243fbd993ef8a18f391b31b63bf79366134dcc49ce
+-- sha256: 1bbbc4e7a928779f79e32476f183404948467c6d0b3743e935d709deb781cf4c
 -- ============================================================================
 /-
   ConstellationCore.CertComb — Pillar 3: Decidable Certificate & Witness Soundness Combinators
@@ -1906,6 +1995,53 @@ theorem checkAllZip_append {α : Type u} {β : Type v} (p : α → β → Bool) 
       ((p x y && checkAllZip p xs1 ys1) && checkAllZip p xs2 ys2)
     rw [checkAllZip_append p xs1 xs2 ys1 ys2 (Nat.succ.inj hlen)]
     cases p x y <;> cases checkAllZip p xs1 ys1 <;> cases checkAllZip p xs2 ys2 <;> rfl
+
+/-! ### `v2.3.0` Evergreen E8 Canon: Zero-Axiom `containsNat` Membership Combinators -/
+
+/-- Decidable `Nat` list membership checker unifying 4-repo `containsNat` canon (`sum_in_deg = 72`). -/
+def containsNat (x : Nat) : List Nat → Bool
+  | [] => false
+  | y :: ys => decide (x = y) || containsNat x ys
+
+theorem containsNat_sound (x : Nat) (xs : List Nat) (h : containsNat x xs = true) : x ∈ xs := by
+  induction xs with
+  | nil => exact False.elim (Bool.noConfusion h)
+  | cons y ys ih =>
+    cases bool_or_cases h with
+    | inl heq =>
+      have hxy : x = y := of_decide_eq_true heq
+      rw [hxy]
+      exact List.Mem.head ys
+    | inr htl =>
+      exact List.Mem.tail y (ih htl)
+
+theorem containsNat_complete (x : Nat) (xs : List Nat) (h : x ∈ xs) : containsNat x xs = true := by
+  induction xs with
+  | nil => cases h
+  | cons y ys ih =>
+    cases h with
+    | head =>
+      show (decide (x = x) || containsNat x ys) = true
+      have hxx : decide (x = x) = true := decide_eq_true rfl
+      rw [hxx]
+      rfl
+    | tail _ hmem =>
+      show (decide (x = y) || containsNat x ys) = true
+      rw [ih hmem]
+      cases decide (x = y) <;> rfl
+
+theorem containsNat_iff (x : Nat) (xs : List Nat) : containsNat x xs = true ↔ x ∈ xs :=
+  ⟨containsNat_sound x xs, containsNat_complete x xs⟩
+
+theorem containsNat_append (x : Nat) (xs ys : List Nat) :
+    containsNat x (xs ++ ys) = (containsNat x xs || containsNat x ys) := by
+  induction xs with
+  | nil => rfl
+  | cons z zs ih =>
+    show (decide (x = z) || containsNat x (zs ++ ys)) =
+      ((decide (x = z) || containsNat x zs) || containsNat x ys)
+    rw [ih]
+    cases decide (x = z) <;> cases containsNat x zs <;> cases containsNat x ys <;> rfl
 
 end ConstellationCore.CertComb
 -- END AMALGAMATED MODULE: ConstellationCore.CertComb
@@ -7231,7 +7367,7 @@ end ConstellationCore.PairwiseWitness
 
 -- ============================================================================
 -- BEGIN AMALGAMATED MODULE: ConstellationCore.BugCert (lean/ConstellationCore/BugCert.lean)
--- sha256: 0de1ad4572f9c30822e2d962132243571bd52b84529f402b8307f6db9d8116b2
+-- sha256: ff0fa9f4563a56b6e73efa7eca2dd8ec2fd941a2101929b97477b5cfb4db1550
 -- ============================================================================
 /-
   ConstellationCore.BugCert — Pillar 12: Constructive Bug-Injection Disproof,
@@ -7662,6 +7798,61 @@ theorem nonvacuous {α : Type u} {β : Type v}
     (hc : P (clean w)) (hb : ¬ P (buggy w)) :
     P (clean w) ∧ ¬ P (buggy w) ∧ clean ≠ buggy :=
   nonvacuous_of_witness_pair w hc hb
+
+/-! ### 6. `v2.3.0` Evergreen E8 Canon: `AntiGoodhartDualTcbSpec` Dual-TCB Contract (7-Repo Canon) -/
+
+/-- Universal dual-TCB certification contract unifying 7-repo `AntiGoodhartDualTcbSpec` canon:
+    requires clean Lean model safe, live implementation safe, injected mutant unsafe, an explicit
+    separating mutant witness, and bit-exact Tier-1/Tier-2 TCB parity. -/
+structure AntiGoodhartDualTcbSpec where
+  leanSafe : Bool
+  implSafe : Bool
+  buggySafe : Bool
+  hasMutantWitness : Bool
+  tcbParityOk : Bool
+deriving DecidableEq, Repr
+
+/-- Executable zero-axiom checker for an `AntiGoodhartDualTcbSpec` dual-TCB receipt. -/
+def antiGoodhartDualTcbOk (s : AntiGoodhartDualTcbSpec) : Bool :=
+  s.leanSafe && s.implSafe && !s.buggySafe && s.hasMutantWitness && s.tcbParityOk
+
+theorem antiGoodhartDualTcbOk_sound (s : AntiGoodhartDualTcbSpec)
+    (h : antiGoodhartDualTcbOk s = true) :
+    s.leanSafe = true ∧ s.implSafe = true ∧ s.buggySafe = false ∧
+    s.hasMutantWitness = true ∧ s.tcbParityOk = true := by
+  cases s with
+  | mk l i b m p =>
+    cases l <;> cases i <;> cases b <;> cases m <;> cases p <;>
+      first
+      | exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+      | exact False.elim (Bool.noConfusion h)
+
+theorem antiGoodhartDualTcbOk_complete (s : AntiGoodhartDualTcbSpec)
+    (hl : s.leanSafe = true) (hi : s.implSafe = true) (hb : s.buggySafe = false)
+    (hm : s.hasMutantWitness = true) (hp : s.tcbParityOk = true) :
+    antiGoodhartDualTcbOk s = true := by
+  cases s with
+  | mk l i b m p =>
+    simp only at hl hi hb hm hp
+    rw [hl, hi, hb, hm, hp]
+    rfl
+
+theorem antiGoodhartDualTcbOk_iff (s : AntiGoodhartDualTcbSpec) :
+    antiGoodhartDualTcbOk s = true ↔
+      (s.leanSafe = true ∧ s.implSafe = true ∧ s.buggySafe = false ∧
+       s.hasMutantWitness = true ∧ s.tcbParityOk = true) :=
+  ⟨antiGoodhartDualTcbOk_sound s, fun h =>
+    antiGoodhartDualTcbOk_complete s h.1 h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2⟩
+
+theorem antiGoodhartDualTcb_rejects_buggy_safe (s : AntiGoodhartDualTcbSpec)
+    (hb : s.buggySafe = true) : antiGoodhartDualTcbOk s = false :=
+  bool_eq_false_of_not_true fun htrue =>
+    Bool.noConfusion (hb.symm.trans (antiGoodhartDualTcbOk_sound s htrue).2.2.1)
+
+theorem antiGoodhartDualTcb_rejects_missing_mutant (s : AntiGoodhartDualTcbSpec)
+    (hm : s.hasMutantWitness = false) : antiGoodhartDualTcbOk s = false :=
+  bool_eq_false_of_not_true fun htrue =>
+    Bool.noConfusion (hm.symm.trans (antiGoodhartDualTcbOk_sound s htrue).2.2.2.1)
 
 end ConstellationCore.BugCert
 -- END AMALGAMATED MODULE: ConstellationCore.BugCert

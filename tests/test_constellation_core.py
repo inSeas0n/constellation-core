@@ -1,4 +1,4 @@
-"""Offline hard-negative & adversarial test suite (TC1-TC25) for ConstellationCore v2.2.0."""
+"""Offline hard-negative & adversarial test suite (TC1-TC26) for ConstellationCore v2.3.0."""
 
 from __future__ import annotations
 
@@ -217,8 +217,9 @@ def test_hn6_golden_vector_corruption_rejection(tmp_path: Path) -> None:
     assert counts["galois_control_v21_cases"] == 4
     assert counts["bytesec_ascii_v21_cases"] == 4
     assert counts["canon_v22_cases"] == 6
+    assert counts["canon_v23_cases"] == 6
     assert counts["certcomb_checks"] == 6
-    assert sum(counts.values()) == 109
+    assert sum(counts.values()) == 115
     assert verify_golden_vectors.main(["--input", str(golden_src)]) == 0
 
     # Case A: flip 1 hex digit in NIST SHA-256 "abc"
@@ -363,11 +364,24 @@ def test_hn6_golden_vector_corruption_rejection(tmp_path: Path) -> None:
         bad_v22_path.write_text(json.dumps(bad_v22), encoding="utf-8")
         assert verify_golden_vectors.main(["--input", str(bad_v22_path)]) == 1
 
+    # Case P: corrupt 1 case in v2.3.0 canon_v23_cases (reduce_a, lt_ab, contains_xs, dual_tcb_ok)
+    for key, mut in (
+        ("reduce_a", lambda d: d["reduce_a"].__setitem__("num", int(d["reduce_a"]["num"]) + 1)),
+        ("lt_ab", lambda d: d.__setitem__("lt_ab", not d["lt_ab"])),
+        ("contains_xs", lambda d: d.__setitem__("contains_xs", not d["contains_xs"])),
+        ("dual_tcb_ok", lambda d: d.__setitem__("dual_tcb_ok", not d["dual_tcb_ok"])),
+    ):
+        bad_v23 = json.loads(json.dumps(payload))
+        mut(bad_v23["canon_v23_cases"][0])
+        bad_v23_path = tmp_path / f"bad_v23_{key}.json"
+        bad_v23_path.write_text(json.dumps(bad_v23), encoding="utf-8")
+        assert verify_golden_vectors.main(["--input", str(bad_v23_path)]) == 1
+
 
 def test_hn7_parquet_roundtrip_and_hygiene(tmp_path: Path) -> None:
     """TC7 (HN7): 111 repos, 17 pillars, PyArrow == DuckDB parity, 0 local paths, 0 secrets, 0 embargo leaks."""
     catalog = json.loads((ARTIFACTS_DIR / "constellation_canon_catalog.json").read_text("utf-8"))
-    assert catalog["version"] == "2.2.0"
+    assert catalog["version"] == "2.3.0"
     assert catalog["pillar_count"] == 17
     assert catalog["shipped_repos_admitted"] >= 67
     assert "ConstellationCore.FinSum" in catalog["pillar_summary"]
@@ -455,7 +469,7 @@ def test_hn7_parquet_roundtrip_and_hygiene(tmp_path: Path) -> None:
         tbl = pq.read_table(path)
         assert tbl.schema.metadata is not None
         assert tbl.schema.metadata.get(b"ledger_lineage_sha256") == expected_lineage
-        assert tbl.schema.metadata.get(b"constellation_core_version") == b"2.2.0"
+        assert tbl.schema.metadata.get(b"constellation_core_version") == b"2.3.0"
         for col_name in tbl.column_names:
             col = tbl[col_name]
             if str(col.type) == "string":
@@ -701,12 +715,12 @@ def test_tc11_live_out_of_repo_sqlite_and_bytesec_pillar() -> None:
 
 
 def test_tc12_layout_toolchain_amalgamation_and_axioms() -> None:
-    """TC12: 17-module v2.2.0 amalgamation standalone compile, 100% VerifyAxioms coverage (554 theorems)."""
+    """TC12: 17-module v2.3.0 amalgamation standalone compile, 100% VerifyAxioms coverage (572 theorems)."""
     assert not (REPO_ROOT / "lean-toolchain").exists()
     assert (LEAN_DIR / "lean-toolchain").read_text("utf-8").strip() == "leanprover/lean4:v4.37.0"
 
     single_text = (REPO_ROOT / "dist" / "ConstellationCoreSingle.lean").read_text("utf-8")
-    assert "Version: 2.2.0" in single_text
+    assert "Version: 2.3.0" in single_text
     assert "BEGIN AMALGAMATED MODULE: ConstellationCore.FinSum" in single_text
     assert "BEGIN AMALGAMATED MODULE: ConstellationCore.ByteSec" in single_text
     assert "BEGIN AMALGAMATED MODULE: ConstellationCore.AbstractEqSat" in single_text
@@ -739,7 +753,7 @@ def test_tc12_layout_toolchain_amalgamation_and_axioms() -> None:
                 or f"#print axioms {fqn_golden}" in verify_text
             ), f"Missing from VerifyAxioms.lean: {fqn}"
             core_theorems += 1
-    assert core_theorems == 554
+    assert core_theorems == 572
 
 
 def test_miner_stop_file_fail_closed_rc3(tmp_path: Path) -> None:
@@ -765,7 +779,7 @@ def test_miner_stop_file_fail_closed_rc3(tmp_path: Path) -> None:
 
 
 def test_lean_verify_axioms_zero_classical_choice() -> None:
-    """Run VerifyAxioms.lean: 554/554 <= {propext}, Consensus 30/30, BugCert 38/38 & CapFlow 30/30 zero-axiom & 0 Quot.sound across all 17 pillars."""
+    """Run VerifyAxioms.lean: 572/572 <= {propext}, Consensus 30/30, BugCert 43/43 & CapFlow 30/30 zero-axiom & 0 Quot.sound across all 17 pillars."""
     proc = subprocess.run(
         ["lake", "env", "lean", "-D", "warningAsError=true", "-D", "warn.sorry=true", "VerifyAxioms.lean"],
         cwd=LEAN_DIR,
@@ -777,8 +791,9 @@ def test_lean_verify_axioms_zero_classical_choice() -> None:
     assert proc.returncode == 0, f"VerifyAxioms failed:\n{proc.stdout}\n{proc.stderr}"
     norm = re.sub(r"\r?\n\s+", " ", proc.stdout)
     lines = [ln for ln in norm.splitlines() if "ConstellationCore." in ln]
-    assert len(lines) == 554
+    assert len(lines) == 572
     ratq_lines = [ln for ln in lines if "ConstellationCore.RatQ." in ln]
+    linalg_lines = [ln for ln in lines if "ConstellationCore.LinAlg." in ln]
     finsum_lines = [ln for ln in lines if "ConstellationCore.FinSum." in ln]
     certcomb_lines = [ln for ln in lines if "ConstellationCore.CertComb." in ln]
     cryptoprim_lines = [ln for ln in lines if "ConstellationCore.CryptoPrim." in ln]
@@ -793,9 +808,10 @@ def test_lean_verify_axioms_zero_classical_choice() -> None:
     capflow_lines = [ln for ln in lines if "ConstellationCore.CapFlow." in ln]
     pinned_lines = [ln for ln in lines if "ConstellationCore.PinnedRegistry." in ln]
     galois_lines = [ln for ln in lines if "ConstellationCore.GaloisControl." in ln]
-    assert len(ratq_lines) == 104
+    assert len(ratq_lines) == 110
+    assert len(linalg_lines) == 20
     assert len(finsum_lines) == 23
-    assert len(certcomb_lines) == 18
+    assert len(certcomb_lines) == 22
     assert len(cryptoprim_lines) == 14
     assert len(bytesec_lines) == 29
     assert len(eqsat_lines) == 28
@@ -803,12 +819,12 @@ def test_lean_verify_axioms_zero_classical_choice() -> None:
     assert len(consensus_lines) == 30
     assert len(wirejson_lines) == 65
     assert len(pw_lines) == 59
-    assert len(bugcert_lines) == 38
+    assert len(bugcert_lines) == 43
     assert len(rativ_lines) == 24
     assert len(capflow_lines) == 30
     assert len(pinned_lines) == 17
     assert len(galois_lines) == 24
-    assert len(lines) == 554
+    assert len(lines) == 572
     for ln in lines:
         assert "Classical.choice" not in ln, f"Forbidden Classical.choice leak: {ln}"
         assert "Quot.sound" not in ln, f"Forbidden Quot.sound leak: {ln}"
@@ -824,13 +840,13 @@ def test_lean_verify_axioms_zero_classical_choice() -> None:
     cf_zero = [ln for ln in capflow_lines if "does not depend on any axioms" in ln]
     assert len(cf_zero) == 30
     all_zero = [ln for ln in lines if "does not depend on any axioms" in ln]
-    assert len(all_zero) == 286
+    assert len(all_zero) == 295
 
 
 def test_lean_neg_controls_genuine_kernel_refutations(tmp_path: Path) -> None:
-    """All 47 lean/neg/neg_01..47_*.lean + dynamic tmp_path sorry probe must exit rc=1 on genuine kernel refutation."""
+    """All 50 lean/neg/neg_01..50_*.lean + dynamic tmp_path sorry probe must exit rc=1 on genuine kernel refutation."""
     neg_files = sorted((LEAN_DIR / "neg").glob("neg_*.lean"))
-    assert len(neg_files) == 47
+    assert len(neg_files) == 50
     for neg_path in neg_files:
         proc = subprocess.run(
             ["lake", "env", "lean", "-D", "warningAsError=true", "-D", "warn.sorry=true", str(neg_path)],
@@ -1253,7 +1269,7 @@ def test_tc19_bugcert_and_sha256hex_exports_parity_and_classification(tmp_path: 
     # Version parity across pyproject.toml, uv.lock, AGENTS.md, and hero SVGs ([H1]/[M3] regression lock)
     for rel in ("pyproject.toml", "uv.lock", "AGENTS.md", "assets/hero-light.svg", "assets/hero-dark.svg"):
         txt = (REPO_ROOT / rel).read_text("utf-8")
-        assert "2.2.0" in txt, f"Version 2.2.0 missing from {rel}"
+        assert "2.3.0" in txt, f"Version 2.3.0 missing from {rel}"
 
     repos_dir = tmp_path / "repos"
     for rname in ("codecert-alpha", "codecert-beta"):
@@ -1761,19 +1777,19 @@ def test_tc24_v21_capflow_pinnedregistry_galoiscontrol_and_ascii_lower() -> None
     ):
         assert mine_constellation_canon.classify_canon_pillar(sym, ": Prop") == exp_pillar, sym
 
-    # R1: automated formalization.yaml <-> Challenge.lean <-> VerifyAxioms live axiom parity check (163/163)
+    # R1: automated formalization.yaml <-> Challenge.lean <-> VerifyAxioms live axiom parity check (175/175)
     fy_text = (REPO_ROOT / "formalization.yaml").read_text("utf-8")
     fy_entries = re.findall(
         r'- declaration: "([^"]+)"\n\s+file: "([^"]+)"\n\s+sorry_count: 0\n\s+axioms: \[([^\]]*)\]',
         fy_text,
     )
-    assert len(fy_entries) == 163, f"Expected 163 formalization.yaml main_results, got {len(fy_entries)}"
+    assert len(fy_entries) == 175, f"Expected 175 formalization.yaml main_results, got {len(fy_entries)}"
     ch_text = (LEAN_DIR / "Challenge.lean").read_text("utf-8")
     ch_guards = re.findall(
         r"/-- info: '([^']+)' (does not depend on any axioms|depends on axioms: \[[^\]]+\]) -/",
         ch_text,
     )
-    assert len(ch_guards) == 163, f"Expected 163 Challenge.lean #guard_msgs, got {len(ch_guards)}"
+    assert len(ch_guards) == 175, f"Expected 175 Challenge.lean #guard_msgs, got {len(ch_guards)}"
     zero_count = 0
     for (fy_decl, _fy_file, fy_ax_raw), (ch_decl, ch_ax_msg) in zip(fy_entries, ch_guards, strict=True):
         assert fy_decl == ch_decl, f"Order mismatch: {fy_decl} != {ch_decl}"
@@ -1785,11 +1801,11 @@ def test_tc24_v21_capflow_pinnedregistry_galoiscontrol_and_ascii_lower() -> None
             assert ch_ax_msg == f"depends on axioms: [{', '.join(fy_ax)}]", (
                 f"Axiom mismatch on {fy_decl}: yaml={fy_ax} vs challenge={ch_ax_msg}"
             )
-    assert zero_count == 66, f"Expected 66 zero-axiom flagship theorems, got {zero_count}"
+    assert zero_count == 72, f"Expected 72 zero-axiom flagship theorems, got {zero_count}"
 
     # 5-repo TempDir downstream drop-in compatibility receipt check
     compat = json.loads((ARTIFACTS_DIR / "downstream_compat_receipt.json").read_text("utf-8"))
-    assert compat["version"] == "2.2.0"
+    assert compat["version"] == "2.3.0"
     assert compat["isolated_tempdir"] is True
     assert compat["all_passed"] is True
     assert len(compat["repos"]) == 5
@@ -1864,6 +1880,70 @@ def test_tc25_v22_jrat_normsq_and_ratq_monotonicity() -> None:
         ("mul_lt_mul_of_pos_left", "ConstellationCore.RatQ"),
         ("mul_le_mul_of_pos_right", "ConstellationCore.RatQ"),
         ("mul_le_mul_of_pos_left", "ConstellationCore.RatQ"),
+    ):
+        assert mine_constellation_canon.classify_canon_pillar(sym, ": Prop") == exp_pillar, sym
+
+
+def test_tc26_v23_evergreen_e8_canon() -> None:
+    """TC26: v2.3.0 Evergreen E8 cross-repo canon (reduceRatQ, sumFinRatQ_le_sum, containsNat, AntiGoodhartDualTcbSpec)."""
+    single_src = (REPO_ROOT / "dist" / "ConstellationCoreSingle.lean").read_text("utf-8")
+    for rel_mod, decls in (
+        (
+            "RatQ.lean",
+            (
+                "def reduceRatQ",
+                "theorem reduceRatQ_eqv",
+                "theorem reduceRatQ_nonneg",
+                "theorem equiv_trans",
+                "theorem ratq_le_of_eqv_right",
+                "theorem not_le_of_lt",
+                "theorem lt_of_not_le",
+            ),
+        ),
+        (
+            "LinAlg.lean",
+            (
+                "theorem sumFinRatQ_congr",
+                "theorem sumFinRatQ_le_sum",
+                "theorem sumFinRatQ_add_eqv",
+            ),
+        ),
+        (
+            "CertComb.lean",
+            (
+                "def containsNat",
+                "theorem containsNat_sound",
+                "theorem containsNat_complete",
+                "theorem containsNat_iff",
+                "theorem containsNat_append",
+            ),
+        ),
+        (
+            "BugCert.lean",
+            (
+                "structure AntiGoodhartDualTcbSpec",
+                "def antiGoodhartDualTcbOk",
+                "theorem antiGoodhartDualTcbOk_sound",
+                "theorem antiGoodhartDualTcbOk_complete",
+                "theorem antiGoodhartDualTcbOk_iff",
+                "theorem antiGoodhartDualTcb_rejects_buggy_safe",
+                "theorem antiGoodhartDualTcb_rejects_missing_mutant",
+            ),
+        ),
+    ):
+        mod_src = (LEAN_DIR / "ConstellationCore" / rel_mod).read_text("utf-8")
+        for decl in decls:
+            assert decl in mod_src, f"Missing {decl} in {rel_mod}"
+            assert decl in single_src, f"Missing {decl} in Single"
+
+    for sym, exp_pillar in (
+        ("reduceRatQ_eqv", "ConstellationCore.RatQ"),
+        ("equiv_trans", "ConstellationCore.RatQ"),
+        ("ratq_le_of_eqv_right", "ConstellationCore.RatQ"),
+        ("not_le_of_lt", "ConstellationCore.RatQ"),
+        ("sumFinRatQ_le_sum", "ConstellationCore.LinAlg"),
+        ("containsNat_iff", "ConstellationCore.CertComb"),
+        ("antiGoodhartDualTcbOk_iff", "ConstellationCore.BugCert"),
     ):
         assert mine_constellation_canon.classify_canon_pillar(sym, ": Prop") == exp_pillar, sym
 
