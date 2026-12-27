@@ -2544,5 +2544,39 @@
       "gate_ok": false,
       "gate_after_hoist": false
     }
+  ],
+  "proofmesh_v27_cases": [
+    {
+      "name": "pm_accept_six_pillar_bundle",
+      "sandbox_ok": true,
+      "pq_ok": true,
+      "crdt_ok": true,
+      "mastery_gain": 15,
+      "bundle_ok": true
+    },
+    {
+      "name": "pm_reject_os_host_write_escape",
+      "sandbox_ok": false,
+      "pq_ok": true,
+      "crdt_ok": true,
+      "mastery_gain": 15,
+      "bundle_ok": false
+    },
+    {
+      "name": "pm_reject_pq_precommit_peek",
+      "sandbox_ok": true,
+      "pq_ok": false,
+      "crdt_ok": true,
+      "mastery_gain": 15,
+      "bundle_ok": false
+    },
+    {
+      "name": "pm_reject_no_mutant_illusion",
+      "sandbox_ok": true,
+      "pq_ok": true,
+      "crdt_ok": true,
+      "mastery_gain": 0,
+      "bundle_ok": false
+    }
   ]
 }

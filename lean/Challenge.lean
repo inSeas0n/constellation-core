@@ -2335,4 +2335,134 @@ example :
 #guard_msgs (whitespace := lax) in
 #print axioms ConstellationCore.TrustedClosure.trustedClosure_concrete_witness
 
+/-! ## Pillar 25: `ConstellationCore.ProofMesh` (6 Flagship Theorems) -/
+
+example (s : ProofMesh.SandboxReceipt) (h : ProofMesh.sandboxAdmit s = true) :
+    s.nnpEnabled = true ∧
+    s.seccompArchOk = true ∧
+    s.hostWrites = 0 ∧
+    s.effectiveRights = ProofMesh.attenuateRights s.parentRights s.policyRights ∧
+    ProofMesh.rightsSubset s.effectiveRights s.parentRights = true ∧
+    s.effectiveRights.writeHost = false ∧
+    s.effectiveRights.netAccess = false ∧
+    s.effectiveRights.privEsc = false :=
+  ProofMesh.sandboxAdmit_sound s h
+
+example (c : ProofMesh.PqCredential) (h : ProofMesh.verifyPqCredential c = true) :
+    c.commitTag = .commitTag ∧
+    c.revealTag = .receiptTag ∧
+    c.commitRound < c.revealRound ∧
+    c.preCommitLeak = 0 ∧
+    c.commitDigest = c.expectedCommitDigest ∧
+    0 < c.wotsChainLen ∧
+    c.wotsStepsVerified = c.wotsChainLen ∧
+    c.merkleRoot = c.expectedMerkleRoot :=
+  ProofMesh.verifyPqCredential_sound c h
+
+example (y : Nat) (a b : List Nat) :
+    ProofMesh.memId y (ProofMesh.mergeIds a b) = ProofMesh.memId y (ProofMesh.mergeIds b a) :=
+  ProofMesh.mergeIds_comm_mem y a b
+
+example (log : List Nat) (blk : ProofMesh.CrdtBlock)
+    (h : ProofMesh.admitCrdtBlock log blk = true) :
+    blk.blockTag = .crdtNodeTag ∧
+    blk.contentHash = blk.expectedHash ∧
+    (blk.isGenesis = true ∨ ProofMesh.memId blk.parentId log = true) :=
+  ProofMesh.admitCrdtBlock_sound log blk h
+
+example (b : ProofMesh.ProofMeshBundle) (h : ProofMesh.verifyProofMeshBundle b = true) :
+    b.sandbox.nnpEnabled = true ∧
+    b.sandbox.seccompArchOk = true ∧
+    b.sandbox.hostWrites = 0 ∧
+    b.sandbox.effectiveRights.writeHost = false ∧
+    b.sandbox.effectiveRights.privEsc = false ∧
+    b.pq.commitRound < b.pq.revealRound ∧
+    b.pq.preCommitLeak = 0 ∧
+    b.pq.merkleRoot = b.pq.expectedMerkleRoot ∧
+    b.crdtBlock.contentHash = b.crdtBlock.expectedHash ∧
+    (b.crdtBlock.isGenesis = true ∨ ProofMesh.memId b.crdtBlock.parentId b.crdtLog = true) ∧
+    0 < ProofMesh.boundedMasteryGain b.mutantCaught b.rawMasteryGain b.maxMasteryCap ∧
+    ProofMesh.boundedMasteryGain b.mutantCaught b.rawMasteryGain b.maxMasteryCap ≤ b.maxMasteryCap ∧
+    b.detritivore.recycledNegControls = b.detritivore.failedAttempts ∧
+    b.detritivore.toxicAdmitted = 0 ∧
+    b.kernel6.smuggledCount = 0 ∧
+    b.kernel6.forbiddenAxioms = 0 ∧
+    b.kernel6.axiomStubs = 0 :=
+  ProofMesh.proofMesh_end_to_end_verified_learning_sound b h
+
+example :
+    let validSb : ProofMesh.SandboxReceipt :=
+      { parentRights := { readSpec := true, execMutant := true, emitReceipt := true,
+                          writeHost := true, netAccess := true, privEsc := false }
+        policyRights := ProofMesh.hermeticPolicy
+        effectiveRights := ProofMesh.hermeticPolicy
+        nnpEnabled := true
+        seccompArchOk := true
+        hostWrites := 0 }
+    let validPq : ProofMesh.PqCredential :=
+      { commitTag := .commitTag
+        revealTag := .receiptTag
+        commitRound := 1
+        revealRound := 2
+        preCommitLeak := 0
+        commitDigest := 4201
+        expectedCommitDigest := 4201
+        wotsChainLen := 16
+        wotsStepsVerified := 16
+        merkleRoot := 9901
+        expectedMerkleRoot := 9901 }
+    let validBlk : ProofMesh.CrdtBlock :=
+      { nodeId := 102
+        parentId := 101
+        isGenesis := false
+        blockTag := .crdtNodeTag
+        contentHash := 7711
+        expectedHash := 7711 }
+    let validDet : ProofMesh.DetritivoreRecord :=
+      { failedAttempts := 5, recycledNegControls := 5, leachedFailures := 0, toxicAdmitted := 0 }
+    let validK6 : TrustedClosure.QedLeafInputs :=
+      ⟨28, 28, 0, 0, 0, 0, 0, 12, 100, 1, 1⟩
+    let bundle : ProofMesh.ProofMeshBundle :=
+      { sandbox := validSb
+        pq := validPq
+        crdtLog := [100, 101]
+        crdtBlock := validBlk
+        mutantCaught := true
+        rawMasteryGain := 15
+        maxMasteryCap := 20
+        detritivore := validDet
+        kernel6 := validK6 }
+    ProofMesh.verifyProofMeshBundle bundle = true ∧
+    ProofMesh.verifyProofMeshBundle { bundle with sandbox := { validSb with hostWrites := 1 } } = false ∧
+    ProofMesh.verifyProofMeshBundle { bundle with pq := { validPq with preCommitLeak := 1 } } = false ∧
+    ProofMesh.verifyProofMeshBundle { bundle with crdtBlock := { validBlk with parentId := 999 } } = false ∧
+    ProofMesh.verifyProofMeshBundle { bundle with mutantCaught := false } = false ∧
+    ProofMesh.boundedMasteryGain false 15 20 = 0 ∧
+    ProofMesh.memId 102 (ProofMesh.mergeIds [100, 101] [101, 102]) = true :=
+  ProofMesh.proofMesh_concrete_witness
+
+/-- info: 'ConstellationCore.ProofMesh.sandboxAdmit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofMesh.sandboxAdmit_sound
+
+/-- info: 'ConstellationCore.ProofMesh.verifyPqCredential_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofMesh.verifyPqCredential_sound
+
+/-- info: 'ConstellationCore.ProofMesh.mergeIds_comm_mem' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofMesh.mergeIds_comm_mem
+
+/-- info: 'ConstellationCore.ProofMesh.admitCrdtBlock_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofMesh.admitCrdtBlock_sound
+
+/-- info: 'ConstellationCore.ProofMesh.proofMesh_end_to_end_verified_learning_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofMesh.proofMesh_end_to_end_verified_learning_sound
+
+/-- info: 'ConstellationCore.ProofMesh.proofMesh_concrete_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofMesh.proofMesh_concrete_witness
+
 end ConstellationCore.Challenge

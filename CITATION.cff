@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use ConstellationCore or its Pure-Init Lean 4.37.0 proof canon, single-file amalgamation, or binder-modulo proof hypergraph, please cite this work."
-title: "ConstellationCore: Pure-Init Lean 4.37.0 24-Pillar Six-Mission Shared Proof Canon (TrustedClosure, BiomeCalculus, PedagogyDSR, OSKernel, DecentralizedCRDT, PQThreshold, FenchelDual, CapFlow, PinnedRegistry, GaloisControl, FinSum, ByteSec, AbstractEqSat, MemLayout, Consensus, WireJson, PairwiseWitness, BugCert, RatInterval), Offline Amalgamation & Binder-Modulo Proof Hypergraph"
-version: "2.6.0"
+title: "ConstellationCore: Pure-Init Lean 4.37.0 25-Pillar Six-Mission Shared Proof Canon (ProofMesh, TrustedClosure, BiomeCalculus, PedagogyDSR, OSKernel, DecentralizedCRDT, PQThreshold, FenchelDual, CapFlow, PinnedRegistry, GaloisControl, FinSum, ByteSec, AbstractEqSat, MemLayout, Consensus, WireJson, PairwiseWitness, BugCert, RatInterval), Offline Amalgamation & Binder-Modulo Proof Hypergraph"
+version: "2.7.0"
 date-released: "2026-12-27"
 doi: "10.5281/zenodo.25448872"
 type: software

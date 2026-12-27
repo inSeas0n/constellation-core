@@ -821,3 +821,28 @@ import ConstellationCore
 #print axioms ConstellationCore.TrustedClosure.evalQedLeafGate_rejects_incomplete
 #print axioms ConstellationCore.TrustedClosure.evalQedLeafGate_rejects_forbidden_axiom
 #print axioms ConstellationCore.TrustedClosure.trustedClosure_concrete_witness
+
+-- Pillar 25: ConstellationCore.ProofMesh (23 theorems: 16 [], 7 [propext])
+#print axioms ConstellationCore.ProofMesh.attenuateRights_comm
+#print axioms ConstellationCore.ProofMesh.attenuateRights_assoc
+#print axioms ConstellationCore.ProofMesh.attenuateRights_idem
+#print axioms ConstellationCore.ProofMesh.attenuateRights_subset_left
+#print axioms ConstellationCore.ProofMesh.attenuateRights_subset_right
+#print axioms ConstellationCore.ProofMesh.sandboxAdmit_sound
+#print axioms ConstellationCore.ProofMesh.sandboxAdmit_rejects_host_write
+#print axioms ConstellationCore.ProofMesh.tagByte_injective
+#print axioms ConstellationCore.ProofMesh.verifyPqCredential_sound
+#print axioms ConstellationCore.ProofMesh.verifyPqCredential_rejects_peek
+#print axioms ConstellationCore.ProofMesh.verifyPqCredential_rejects_tampered_root
+#print axioms ConstellationCore.ProofMesh.memId_insertId_iff
+#print axioms ConstellationCore.ProofMesh.memId_mergeIds_iff
+#print axioms ConstellationCore.ProofMesh.mergeIds_comm_mem
+#print axioms ConstellationCore.ProofMesh.mergeIds_assoc_mem
+#print axioms ConstellationCore.ProofMesh.mergeIds_idem_mem
+#print axioms ConstellationCore.ProofMesh.admitCrdtBlock_sound
+#print axioms ConstellationCore.ProofMesh.admitCrdtBlock_rejects_orphan
+#print axioms ConstellationCore.ProofMesh.mastery_gain_zero_without_mutant
+#print axioms ConstellationCore.ProofMesh.mastery_gain_le_cap
+#print axioms ConstellationCore.ProofMesh.detritivoreGate_sound
+#print axioms ConstellationCore.ProofMesh.proofMesh_end_to_end_verified_learning_sound
+#print axioms ConstellationCore.ProofMesh.proofMesh_concrete_witness

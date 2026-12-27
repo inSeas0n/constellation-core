@@ -1312,3 +1312,33 @@ status:
       sorry_count: 0
       axioms: []
       comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofMesh.sandboxAdmit_sound"
+      file: "lean/ConstellationCore/ProofMesh.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofMesh.verifyPqCredential_sound"
+      file: "lean/ConstellationCore/ProofMesh.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofMesh.mergeIds_comm_mem"
+      file: "lean/ConstellationCore/ProofMesh.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofMesh.admitCrdtBlock_sound"
+      file: "lean/ConstellationCore/ProofMesh.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofMesh.proofMesh_end_to_end_verified_learning_sound"
+      file: "lean/ConstellationCore/ProofMesh.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofMesh.proofMesh_concrete_witness"
+      file: "lean/ConstellationCore/ProofMesh.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"

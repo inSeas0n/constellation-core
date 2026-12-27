@@ -1280,6 +1280,66 @@ private def buildPayload : String :=
     mkTrustedClosureV26Case "tc_reject_axiom_stub_even_zero_smuggle" true
       tcEnvBug 2 [1] 3 ⟨30, 30, 0, 1, 0, 0, 0, 10, 100, 1, 1⟩
   ]
+  let pmValidSb : ProofMesh.SandboxReceipt :=
+    { parentRights := { readSpec := true, execMutant := true, emitReceipt := true,
+                        writeHost := true, netAccess := true, privEsc := false }
+      policyRights := ProofMesh.hermeticPolicy
+      effectiveRights := ProofMesh.hermeticPolicy
+      nnpEnabled := true
+      seccompArchOk := true
+      hostWrites := 0 }
+  let pmValidPq : ProofMesh.PqCredential :=
+    { commitTag := .commitTag
+      revealTag := .receiptTag
+      commitRound := 1
+      revealRound := 2
+      preCommitLeak := 0
+      commitDigest := 4201
+      expectedCommitDigest := 4201
+      wotsChainLen := 16
+      wotsStepsVerified := 16
+      merkleRoot := 9901
+      expectedMerkleRoot := 9901 }
+  let pmValidBlk : ProofMesh.CrdtBlock :=
+    { nodeId := 102
+      parentId := 101
+      isGenesis := false
+      blockTag := .crdtNodeTag
+      contentHash := 7711
+      expectedHash := 7711 }
+  let pmValidBundle : ProofMesh.ProofMeshBundle :=
+    { sandbox := pmValidSb
+      pq := pmValidPq
+      crdtLog := [100, 101]
+      crdtBlock := pmValidBlk
+      mutantCaught := true
+      rawMasteryGain := 15
+      maxMasteryCap := 20
+      detritivore := { failedAttempts := 5, recycledNegControls := 5, leachedFailures := 0, toxicAdmitted := 0 }
+      kernel6 := ⟨28, 28, 0, 0, 0, 0, 0, 12, 100, 1, 1⟩ }
+  let mkProofMeshV27Case := fun (name : String) (b : ProofMesh.ProofMeshBundle) =>
+    let sbOk := ProofMesh.sandboxAdmit b.sandbox
+    let pqOk := ProofMesh.verifyPqCredential b.pq
+    let crdtOk := ProofMesh.admitCrdtBlock b.crdtLog b.crdtBlock
+    let gain := ProofMesh.boundedMasteryGain b.mutantCaught b.rawMasteryGain b.maxMasteryCap
+    let e2eOk := ProofMesh.verifyProofMeshBundle b
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"sandbox_ok\": " ++ jsonBool sbOk ++ ",\n" ++
+    "      \"pq_ok\": " ++ jsonBool pqOk ++ ",\n" ++
+    "      \"crdt_ok\": " ++ jsonBool crdtOk ++ ",\n" ++
+    "      \"mastery_gain\": " ++ toString gain ++ ",\n" ++
+    "      \"bundle_ok\": " ++ jsonBool e2eOk ++ "\n" ++
+    "    }"
+  let proofMeshV27Cases := String.intercalate ",\n" [
+    mkProofMeshV27Case "pm_accept_six_pillar_bundle" pmValidBundle,
+    mkProofMeshV27Case "pm_reject_os_host_write_escape"
+      { pmValidBundle with sandbox := { pmValidSb with hostWrites := 1 } },
+    mkProofMeshV27Case "pm_reject_pq_precommit_peek"
+      { pmValidBundle with pq := { pmValidPq with preCommitLeak := 1 } },
+    mkProofMeshV27Case "pm_reject_no_mutant_illusion"
+      { pmValidBundle with mutantCaught := false }
+  ]
   "{\n" ++
   "  \"schema\": \"constellation_core.golden_vectors.v1\",\n" ++
   "  \"lean_toolchain\": \"leanprover/lean4:v4.37.0\",\n" ++
@@ -1327,7 +1387,8 @@ private def buildPayload : String :=
   "  \"oskernel_v25_cases\": [\n" ++ oskernelV25Cases ++ "\n  ],\n" ++
   "  \"decentralized_v25_cases\": [\n" ++ decentralizedV25Cases ++ "\n  ],\n" ++
   "  \"pqthreshold_v25_cases\": [\n" ++ pqthresholdV25Cases ++ "\n  ],\n" ++
-  "  \"trusted_closure_v26_cases\": [\n" ++ trustedClosureV26Cases ++ "\n  ]\n" ++
+  "  \"trusted_closure_v26_cases\": [\n" ++ trustedClosureV26Cases ++ "\n  ],\n" ++
+  "  \"proofmesh_v27_cases\": [\n" ++ proofMeshV27Cases ++ "\n  ]\n" ++
   "}\n"
 
 def main (args : List String) : IO Unit := do

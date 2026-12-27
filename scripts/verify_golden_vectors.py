@@ -1375,6 +1375,30 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         ):
             raise ValueError(f"V26_TRUSTED_CLOSURE_MISMATCH[{name}]")
 
+    # 32. v2.7.0 Pillar 25 ProofMesh (4 cases)
+    pm_v27_cases = data.get("proofmesh_v27_cases", [])
+    if len(pm_v27_cases) < 4:
+        raise ValueError(f"Expected >= 4 proofmesh_v27_cases, got {len(pm_v27_cases)}")
+    exp_pm = {
+        "pm_accept_six_pillar_bundle": (True, True, True, 15, True),
+        "pm_reject_os_host_write_escape": (False, True, True, 15, False),
+        "pm_reject_pq_precommit_peek": (True, False, True, 15, False),
+        "pm_reject_no_mutant_illusion": (True, True, True, 0, False),
+    }
+    for case in pm_v27_cases:
+        name = str(case["name"])
+        if name not in exp_pm:
+            raise ValueError(f"V27_PROOFMESH_UNKNOWN_CASE[{name}]")
+        esb, epq, ecr, egain, ebok = exp_pm[name]
+        if (
+            case.get("sandbox_ok") is not esb
+            or case.get("pq_ok") is not epq
+            or case.get("crdt_ok") is not ecr
+            or int(case["mastery_gain"]) != egain
+            or case.get("bundle_ok") is not ebok
+        ):
+            raise ValueError(f"V27_PROOFMESH_MISMATCH[{name}]")
+
     return {
         "ratq_cases": len(ratq_cases),
         "linalg_cases": len(linalg_cases),
@@ -1407,6 +1431,7 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         "decentralized_v25_cases": len(decent_v25_cases),
         "pqthreshold_v25_cases": len(pq_v25_cases),
         "trusted_closure_v26_cases": len(tc_v26_cases),
+        "proofmesh_v27_cases": len(pm_v27_cases),
     }
 
 
