@@ -1342,3 +1342,33 @@ status:
       sorry_count: 0
       axioms: []
       comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriTapFabric.seL4Admit_sound"
+      file: "lean/ConstellationCore/VeriTapFabric.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriTapFabric.tapAdmit_sound"
+      file: "lean/ConstellationCore/VeriTapFabric.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriTapFabric.verifyHybridKem_sound"
+      file: "lean/ConstellationCore/VeriTapFabric.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriTapFabric.mysticeti_quorum_intersection"
+      file: "lean/ConstellationCore/VeriTapFabric.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriTapFabric.veritapFabricAdmit_sound"
+      file: "lean/ConstellationCore/VeriTapFabric.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriTapFabric.veritapFabric_concrete_witness"
+      file: "lean/ConstellationCore/VeriTapFabric.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"

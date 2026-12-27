@@ -1340,6 +1340,80 @@ private def buildPayload : String :=
     mkProofMeshV27Case "pm_reject_no_mutant_illusion"
       { pmValidBundle with mutantCaught := false }
   ]
+  let vtValidSeL4 : VeriTapFabric.SeL4CapState :=
+    { capParent := 15, capMask := 5, capChild := 5, cnodeUserMapped := false,
+      ipcGrant := false, badge := 77, expectedBadge := 77, cspaceRootValid := true }
+  let vtValidTap : VeriTapFabric.TapToolCall :=
+    { sopCompliant := true, callerContextId := 42, ownerContextId := 42,
+      taskCancelled := false, guardVerified := true, promptInjected := true }
+  let vtKemX25519 : VeriTapFabric.HybridKemTranscript :=
+    { suite := .x25519MLKEM768, concatOrder := .pqFirst, pqShareBytes := 32,
+      clShareBytes := 32, outputBytes := 64, clAllZero := false,
+      transcriptBoundHkdf := true, pqUnbroken := true, clUnbroken := false }
+  let vtKemP256 : VeriTapFabric.HybridKemTranscript :=
+    { suite := .secP256r1MLKEM768, concatOrder := .classicalFirst, pqShareBytes := 32,
+      clShareBytes := 32, outputBytes := 64, clAllZero := false,
+      transcriptBoundHkdf := true, pqUnbroken := false, clUnbroken := true }
+  let vtKemP384 : VeriTapFabric.HybridKemTranscript :=
+    { suite := .secP384r1MLKEM1024, concatOrder := .classicalFirst, pqShareBytes := 32,
+      clShareBytes := 48, outputBytes := 80, clAllZero := false,
+      transcriptBoundHkdf := true, pqUnbroken := true, clUnbroken := true }
+  let vtKemSsh : VeriTapFabric.HybridKemTranscript :=
+    { suite := .sshMlkem768X25519Sha256, concatOrder := .pqFirst, pqShareBytes := 32,
+      clShareBytes := 32, outputBytes := 32, clAllZero := false,
+      transcriptBoundHkdf := true, pqUnbroken := true, clUnbroken := true }
+  let vtDagDirect : VeriTapFabric.MysticetiRound :=
+    { f := 1, n := 4, byz := 1, certBlocks := 3, skipPatterns := 1,
+      indirectAnchorCommitted := false, certifiedLinkFromAnchor := false }
+  let vtDagIndirect : VeriTapFabric.MysticetiRound :=
+    { f := 1, n := 4, byz := 1, certBlocks := 2, skipPatterns := 1,
+      indirectAnchorCommitted := true, certifiedLinkFromAnchor := true }
+  let vtValidRepro : VeriTapFabric.ReproBuildReceipt :=
+    { undeclaredHostInputs := 0, toolchainDigest := 4370, pinnedToolchainDigest := 4370,
+      sourceDigest := 8601, pinnedSourceDigest := 8601, rebuildDigestA := 9942,
+      rebuildDigestB := 9942 }
+  let vtValidSoc : VeriTapFabric.SocraticRepairSession :=
+    { commitRound := 1, revealRound := 2, preCommitPeek := 0, mutantCaught := true,
+      rawGain := 18, maxGain := 25, failedAttempts := 4, recycledNegControls := 4 }
+  let vtValidK6 : TrustedClosure.QedLeafInputs :=
+    ⟨32, 32, 0, 0, 0, 0, 0, 12, 100, 1, 1⟩
+  let vtBase : VeriTapFabric.VeriTapFabricBundle :=
+    { sel4 := vtValidSeL4, tap := vtValidTap, kem := vtKemX25519, dag := vtDagDirect,
+      repro := vtValidRepro, socratic := vtValidSoc, kernel6 := vtValidK6 }
+  let mkVeriTapV28Case := fun (name : String) (b : VeriTapFabric.VeriTapFabricBundle) =>
+    let sel4Ok := VeriTapFabric.seL4Admit b.sel4
+    let tapOk := VeriTapFabric.tapAdmit b.tap
+    let kemOk := VeriTapFabric.verifyHybridKem b.kem
+    let dagOk := VeriTapFabric.mysticetiAdmit b.dag
+    let reproOk := VeriTapFabric.reproBuildAdmit b.repro
+    let socOk := VeriTapFabric.socraticRepairAdmit b.socratic
+    let gain := VeriTapFabric.socraticMasteryGain b.socratic
+    let bundleOk := VeriTapFabric.veritapFabricAdmit b
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"sel4_ok\": " ++ jsonBool sel4Ok ++ ",\n" ++
+    "      \"tap_ok\": " ++ jsonBool tapOk ++ ",\n" ++
+    "      \"kem_ok\": " ++ jsonBool kemOk ++ ",\n" ++
+    "      \"dag_ok\": " ++ jsonBool dagOk ++ ",\n" ++
+    "      \"repro_ok\": " ++ jsonBool reproOk ++ ",\n" ++
+    "      \"socratic_ok\": " ++ jsonBool socOk ++ ",\n" ++
+    "      \"mastery_gain\": " ++ toString gain ++ ",\n" ++
+    "      \"bundle_ok\": " ++ jsonBool bundleOk ++ "\n" ++
+    "    }"
+  let veritapV28Cases := String.intercalate ",\n" [
+    mkVeriTapV28Case "vt_accept_x25519_direct" vtBase,
+    mkVeriTapV28Case "vt_accept_secp256r1_direct" { vtBase with kem := vtKemP256 },
+    mkVeriTapV28Case "vt_accept_secp384r1_indirect" { vtBase with kem := vtKemP384, dag := vtDagIndirect },
+    mkVeriTapV28Case "vt_accept_ssh_mlkem768" { vtBase with kem := vtKemSsh },
+    mkVeriTapV28Case "vt_reject_sel4_cap_amplify"
+      { vtBase with sel4 := { vtValidSeL4 with capChild := 15 } },
+    mkVeriTapV28Case "vt_reject_tap_cancelled"
+      { vtBase with tap := { vtValidTap with taskCancelled := true } },
+    mkVeriTapV28Case "vt_reject_rfc10024_order_swap"
+      { vtBase with kem := { vtKemX25519 with concatOrder := .classicalFirst } },
+    mkVeriTapV28Case "vt_reject_mysticeti_underquorum"
+      { vtBase with dag := { vtDagDirect with certBlocks := 2 } }
+  ]
   "{\n" ++
   "  \"schema\": \"constellation_core.golden_vectors.v1\",\n" ++
   "  \"lean_toolchain\": \"leanprover/lean4:v4.37.0\",\n" ++
@@ -1388,7 +1462,8 @@ private def buildPayload : String :=
   "  \"decentralized_v25_cases\": [\n" ++ decentralizedV25Cases ++ "\n  ],\n" ++
   "  \"pqthreshold_v25_cases\": [\n" ++ pqthresholdV25Cases ++ "\n  ],\n" ++
   "  \"trusted_closure_v26_cases\": [\n" ++ trustedClosureV26Cases ++ "\n  ],\n" ++
-  "  \"proofmesh_v27_cases\": [\n" ++ proofMeshV27Cases ++ "\n  ]\n" ++
+  "  \"proofmesh_v27_cases\": [\n" ++ proofMeshV27Cases ++ "\n  ],\n" ++
+  "  \"veritap_v28_cases\": [\n" ++ veritapV28Cases ++ "\n  ]\n" ++
   "}\n"
 
 def main (args : List String) : IO Unit := do

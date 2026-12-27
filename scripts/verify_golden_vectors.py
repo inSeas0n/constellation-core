@@ -1399,6 +1399,42 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         ):
             raise ValueError(f"V27_PROOFMESH_MISMATCH[{name}]")
 
+    # 33. Pillar 26 VeriTapFabric (v2.8.0 Six-Pillar "Beyond" Synthesis) differential verification
+    vt_v28_cases = data.get("veritap_v28_cases", [])
+    if len(vt_v28_cases) < 8:
+        raise ValueError(f"Expected >= 8 veritap_v28_cases, got {len(vt_v28_cases)}")
+    exp_vt = {
+        "vt_accept_x25519_direct": (True, True, True, True, True, True, 18, True),
+        "vt_accept_secp256r1_direct": (True, True, True, True, True, True, 18, True),
+        "vt_accept_secp384r1_indirect": (True, True, True, True, True, True, 18, True),
+        "vt_accept_ssh_mlkem768": (True, True, True, True, True, True, 18, True),
+        "vt_reject_sel4_cap_amplify": (False, True, True, True, True, True, 18, False),
+        "vt_reject_tap_cancelled": (True, False, True, True, True, True, 18, False),
+        "vt_reject_rfc10024_order_swap": (True, True, False, True, True, True, 18, False),
+        "vt_reject_mysticeti_underquorum": (True, True, True, False, True, True, 18, False),
+    }
+    seen_vt: set[str] = set()
+    for case in vt_v28_cases:
+        name = str(case["name"])
+        seen_vt.add(name)
+        if name not in exp_vt:
+            raise ValueError(f"V28_VERITAP_UNKNOWN_CASE[{name}]")
+        es4, etap, ekem, edag, erep, esoc, egain, ebok = exp_vt[name]
+        if (
+            case.get("sel4_ok") is not es4
+            or case.get("tap_ok") is not etap
+            or case.get("kem_ok") is not ekem
+            or case.get("dag_ok") is not edag
+            or case.get("repro_ok") is not erep
+            or case.get("socratic_ok") is not esoc
+            or int(case["mastery_gain"]) != egain
+            or case.get("bundle_ok") is not ebok
+        ):
+            raise ValueError(f"V28_VERITAP_MISMATCH[{name}]")
+    missing_vt = set(exp_vt) - seen_vt
+    if missing_vt:
+        raise ValueError(f"V28_VERITAP_MISSING_CASES: {sorted(missing_vt)}")
+
     return {
         "ratq_cases": len(ratq_cases),
         "linalg_cases": len(linalg_cases),
@@ -1432,6 +1468,7 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         "pqthreshold_v25_cases": len(pq_v25_cases),
         "trusted_closure_v26_cases": len(tc_v26_cases),
         "proofmesh_v27_cases": len(pm_v27_cases),
+        "veritap_v28_cases": len(vt_v28_cases),
     }
 
 

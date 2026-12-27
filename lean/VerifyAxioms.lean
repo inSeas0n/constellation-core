@@ -846,3 +846,35 @@ import ConstellationCore
 #print axioms ConstellationCore.ProofMesh.detritivoreGate_sound
 #print axioms ConstellationCore.ProofMesh.proofMesh_end_to_end_verified_learning_sound
 #print axioms ConstellationCore.ProofMesh.proofMesh_concrete_witness
+
+-- Pillar 26: ConstellationCore.VeriTapFabric (30 theorems: 25 [], 5 [propext])
+#print axioms ConstellationCore.VeriTapFabric.capAttenuate_comm
+#print axioms ConstellationCore.VeriTapFabric.capAttenuate_assoc
+#print axioms ConstellationCore.VeriTapFabric.capAttenuate_idem_mask
+#print axioms ConstellationCore.VeriTapFabric.capAttenuate_subset_parent
+#print axioms ConstellationCore.VeriTapFabric.seL4Admit_sound
+#print axioms ConstellationCore.VeriTapFabric.seL4Admit_rejects_user_cnode
+#print axioms ConstellationCore.VeriTapFabric.seL4Admit_rejects_ipc_grant
+#print axioms ConstellationCore.VeriTapFabric.seL4Admit_rejects_badge_forgery
+#print axioms ConstellationCore.VeriTapFabric.tapAdmit_sound
+#print axioms ConstellationCore.VeriTapFabric.tapAdmit_invariant_under_prompt_injection
+#print axioms ConstellationCore.VeriTapFabric.tapAdmit_rejects_cancelled
+#print axioms ConstellationCore.VeriTapFabric.tapAdmit_rejects_context_mismatch
+#print axioms ConstellationCore.VeriTapFabric.rfc10024_order_disambiguation
+#print axioms ConstellationCore.VeriTapFabric.verifyHybridKem_sound
+#print axioms ConstellationCore.VeriTapFabric.verifyHybridKem_rejects_order_swap
+#print axioms ConstellationCore.VeriTapFabric.verifyHybridKem_rejects_x25519_all_zero
+#print axioms ConstellationCore.VeriTapFabric.verifyHybridKem_resilience_both_broken_rejected
+#print axioms ConstellationCore.VeriTapFabric.mysticeti_quorum_intersection
+#print axioms ConstellationCore.VeriTapFabric.mysticetiDirectAdmit_sound
+#print axioms ConstellationCore.VeriTapFabric.mysticetiDirectAdmit_rejects_underquorum
+#print axioms ConstellationCore.VeriTapFabric.mysticetiIndirectCommitAdmit_sound
+#print axioms ConstellationCore.VeriTapFabric.mysticetiIndirectCommitAdmit_rejects_missing_link
+#print axioms ConstellationCore.VeriTapFabric.reproBuildAdmit_sound
+#print axioms ConstellationCore.VeriTapFabric.reproBuildAdmit_rejects_host_input
+#print axioms ConstellationCore.VeriTapFabric.socraticMasteryGain_zero_without_mutant
+#print axioms ConstellationCore.VeriTapFabric.socraticMasteryGain_le_max
+#print axioms ConstellationCore.VeriTapFabric.socraticRepairAdmit_sound
+#print axioms ConstellationCore.VeriTapFabric.socraticRepairAdmit_rejects_precommit_peek
+#print axioms ConstellationCore.VeriTapFabric.veritapFabricAdmit_sound
+#print axioms ConstellationCore.VeriTapFabric.veritapFabric_concrete_witness

@@ -29,9 +29,9 @@ LEAN_DIR = REPO_ROOT / "lean"
 ARTIFACTS_DIR = REPO_ROOT / "artifacts"
 _LEAN_BLOCK_COMMENT_RE = re.compile(r"/-.*?-/", re.DOTALL)
 _LEAN_LINE_COMMENT_RE = re.compile(r"--[^\n]*")
-_EXPECTED_TOTAL_VECTORS = 155
-_EXPECTED_PUBLIC_THEOREMS = 791
-_EXPECTED_ZERO_AXIOM_THEOREMS = 385
+_EXPECTED_TOTAL_VECTORS = 163
+_EXPECTED_PUBLIC_THEOREMS = 821
+_EXPECTED_ZERO_AXIOM_THEOREMS = 410
 
 
 def _lf_sha256(path: Path) -> str:
@@ -241,6 +241,19 @@ def _extract_polarity_pairs(lean_doc: dict[str, Any]) -> list[tuple[str, bool, b
         pairs.append((f"proofmesh:{c['name']}:sandbox", bool(c["sandbox_ok"]), exp_sb))
         pairs.append((f"proofmesh:{c['name']}:pq", bool(c["pq_ok"]), exp_pq))
         pairs.append((f"proofmesh:{c['name']}:bundle", bool(c["bundle_ok"]), exp_bundle))
+
+    # Pillar 26 (v2.8.0 VeriTapFabric 2026 Six-Pillar Synthesis): accept & reject polarity coverage
+    for c in lean_doc.get("veritap_v28_cases", []):
+        exp_bundle = c["name"].startswith("vt_accept_")
+        exp_sel4 = c["name"] != "vt_reject_sel4_cap_amplify"
+        exp_tap = c["name"] != "vt_reject_tap_cancelled"
+        exp_kem = c["name"] != "vt_reject_rfc10024_order_swap"
+        exp_dag = c["name"] != "vt_reject_mysticeti_underquorum"
+        pairs.append((f"veritap:{c['name']}:sel4", bool(c["sel4_ok"]), exp_sel4))
+        pairs.append((f"veritap:{c['name']}:tap", bool(c["tap_ok"]), exp_tap))
+        pairs.append((f"veritap:{c['name']}:kem", bool(c["kem_ok"]), exp_kem))
+        pairs.append((f"veritap:{c['name']}:dag", bool(c["dag_ok"]), exp_dag))
+        pairs.append((f"veritap:{c['name']}:bundle", bool(c["bundle_ok"]), exp_bundle))
 
     return pairs
 

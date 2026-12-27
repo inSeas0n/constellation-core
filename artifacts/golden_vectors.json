@@ -2578,5 +2578,95 @@
       "mastery_gain": 0,
       "bundle_ok": false
     }
+  ],
+  "veritap_v28_cases": [
+    {
+      "name": "vt_accept_x25519_direct",
+      "sel4_ok": true,
+      "tap_ok": true,
+      "kem_ok": true,
+      "dag_ok": true,
+      "repro_ok": true,
+      "socratic_ok": true,
+      "mastery_gain": 18,
+      "bundle_ok": true
+    },
+    {
+      "name": "vt_accept_secp256r1_direct",
+      "sel4_ok": true,
+      "tap_ok": true,
+      "kem_ok": true,
+      "dag_ok": true,
+      "repro_ok": true,
+      "socratic_ok": true,
+      "mastery_gain": 18,
+      "bundle_ok": true
+    },
+    {
+      "name": "vt_accept_secp384r1_indirect",
+      "sel4_ok": true,
+      "tap_ok": true,
+      "kem_ok": true,
+      "dag_ok": true,
+      "repro_ok": true,
+      "socratic_ok": true,
+      "mastery_gain": 18,
+      "bundle_ok": true
+    },
+    {
+      "name": "vt_accept_ssh_mlkem768",
+      "sel4_ok": true,
+      "tap_ok": true,
+      "kem_ok": true,
+      "dag_ok": true,
+      "repro_ok": true,
+      "socratic_ok": true,
+      "mastery_gain": 18,
+      "bundle_ok": true
+    },
+    {
+      "name": "vt_reject_sel4_cap_amplify",
+      "sel4_ok": false,
+      "tap_ok": true,
+      "kem_ok": true,
+      "dag_ok": true,
+      "repro_ok": true,
+      "socratic_ok": true,
+      "mastery_gain": 18,
+      "bundle_ok": false
+    },
+    {
+      "name": "vt_reject_tap_cancelled",
+      "sel4_ok": true,
+      "tap_ok": false,
+      "kem_ok": true,
+      "dag_ok": true,
+      "repro_ok": true,
+      "socratic_ok": true,
+      "mastery_gain": 18,
+      "bundle_ok": false
+    },
+    {
+      "name": "vt_reject_rfc10024_order_swap",
+      "sel4_ok": true,
+      "tap_ok": true,
+      "kem_ok": false,
+      "dag_ok": true,
+      "repro_ok": true,
+      "socratic_ok": true,
+      "mastery_gain": 18,
+      "bundle_ok": false
+    },
+    {
+      "name": "vt_reject_mysticeti_underquorum",
+      "sel4_ok": true,
+      "tap_ok": true,
+      "kem_ok": true,
+      "dag_ok": false,
+      "repro_ok": true,
+      "socratic_ok": true,
+      "mastery_gain": 18,
+      "bundle_ok": false
+    }
   ]
 }

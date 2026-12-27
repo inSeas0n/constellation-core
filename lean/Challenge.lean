@@ -2465,4 +2465,189 @@ example :
 #guard_msgs (whitespace := lax) in
 #print axioms ConstellationCore.ProofMesh.proofMesh_concrete_witness
 
+/-! ## Pillar 26: `ConstellationCore.VeriTapFabric` (6 Flagship Theorems) -/
+
+example (s : VeriTapFabric.SeL4CapState) (h : VeriTapFabric.seL4Admit s = true) :
+    s.cspaceRootValid = true ∧
+    s.cnodeUserMapped = false ∧
+    s.ipcGrant = false ∧
+    s.capChild = VeriTapFabric.capAttenuate s.capParent s.capMask ∧
+    VeriTapFabric.capSubset s.capChild s.capParent = true ∧
+    s.badge = s.expectedBadge :=
+  VeriTapFabric.seL4Admit_sound s h
+
+example (t : VeriTapFabric.TapToolCall) (h : VeriTapFabric.tapAdmit t = true) :
+    t.sopCompliant = true ∧
+    t.callerContextId = t.ownerContextId ∧
+    t.taskCancelled = false ∧
+    t.guardVerified = true :=
+  VeriTapFabric.tapAdmit_sound t h
+
+example (k : VeriTapFabric.HybridKemTranscript) (h : VeriTapFabric.verifyHybridKem k = true) :
+    k.concatOrder = VeriTapFabric.expectedConcatOrder k.suite ∧
+    k.pqShareBytes = VeriTapFabric.expectedPqBytes k.suite ∧
+    k.clShareBytes = VeriTapFabric.expectedClBytes k.suite ∧
+    k.outputBytes = VeriTapFabric.expectedOutputBytes k.suite ∧
+    k.clAllZero = false ∧
+    k.transcriptBoundHkdf = true ∧
+    (k.pqUnbroken = true ∨ k.clUnbroken = true) :=
+  VeriTapFabric.verifyHybridKem_sound k h
+
+example (f n byz qCommit qSkip : Nat)
+    (hn : n = 3 * f + 1) (hbyz : byz ≤ f)
+    (hc : 2 * f + 1 ≤ qCommit) (hs : 2 * f + 1 ≤ qSkip) :
+    f + 1 ≤ qCommit + qSkip - n ∧
+    byz < qCommit + qSkip - n ∧
+    1 ≤ (qCommit + qSkip - n) - byz :=
+  VeriTapFabric.mysticeti_quorum_intersection f n byz qCommit qSkip hn hbyz hc hs
+
+example (b : VeriTapFabric.VeriTapFabricBundle) (h : VeriTapFabric.veritapFabricAdmit b = true) :
+    b.sel4.cnodeUserMapped = false ∧
+    b.sel4.ipcGrant = false ∧
+    b.sel4.capChild = VeriTapFabric.capAttenuate b.sel4.capParent b.sel4.capMask ∧
+    b.tap.sopCompliant = true ∧
+    b.tap.callerContextId = b.tap.ownerContextId ∧
+    b.tap.taskCancelled = false ∧
+    b.tap.guardVerified = true ∧
+    b.kem.concatOrder = VeriTapFabric.expectedConcatOrder b.kem.suite ∧
+    b.kem.clAllZero = false ∧
+    (b.kem.pqUnbroken = true ∨ b.kem.clUnbroken = true) ∧
+    b.dag.n = 3 * b.dag.f + 1 ∧
+    b.dag.byz ≤ b.dag.f ∧
+    (2 * b.dag.f + 1 ≤ b.dag.certBlocks ∨
+      (b.dag.indirectAnchorCommitted = true ∧ b.dag.certifiedLinkFromAnchor = true)) ∧
+    b.repro.undeclaredHostInputs = 0 ∧
+    b.repro.rebuildDigestA = b.repro.rebuildDigestB ∧
+    b.socratic.commitRound < b.socratic.revealRound ∧
+    0 < VeriTapFabric.socraticMasteryGain b.socratic ∧
+    VeriTapFabric.socraticMasteryGain b.socratic ≤ b.socratic.maxGain ∧
+    b.kernel6.smuggledCount = 0 ∧
+    b.kernel6.forbiddenAxioms = 0 ∧
+    b.kernel6.axiomStubs = 0 :=
+  VeriTapFabric.veritapFabricAdmit_sound b h
+
+example :
+    let validSeL4 : VeriTapFabric.SeL4CapState :=
+      { capParent := 15
+        capMask := 5
+        capChild := 5
+        cnodeUserMapped := false
+        ipcGrant := false
+        badge := 77
+        expectedBadge := 77
+        cspaceRootValid := true }
+    let validTap : VeriTapFabric.TapToolCall :=
+      { sopCompliant := true
+        callerContextId := 42
+        ownerContextId := 42
+        taskCancelled := false
+        guardVerified := true
+        promptInjected := true }
+    let validKemX25519 : VeriTapFabric.HybridKemTranscript :=
+      { suite := .x25519MLKEM768
+        concatOrder := .pqFirst
+        pqShareBytes := 32
+        clShareBytes := 32
+        outputBytes := 64
+        clAllZero := false
+        transcriptBoundHkdf := true
+        pqUnbroken := true
+        clUnbroken := false }
+    let validKemP256 : VeriTapFabric.HybridKemTranscript :=
+      { suite := .secP256r1MLKEM768
+        concatOrder := .classicalFirst
+        pqShareBytes := 32
+        clShareBytes := 32
+        outputBytes := 64
+        clAllZero := false
+        transcriptBoundHkdf := true
+        pqUnbroken := false
+        clUnbroken := true }
+    let validKemP384 : VeriTapFabric.HybridKemTranscript :=
+      { suite := .secP384r1MLKEM1024
+        concatOrder := .classicalFirst
+        pqShareBytes := 32
+        clShareBytes := 48
+        outputBytes := 80
+        clAllZero := false
+        transcriptBoundHkdf := true
+        pqUnbroken := true
+        clUnbroken := true }
+    let validKemSsh : VeriTapFabric.HybridKemTranscript :=
+      { suite := .sshMlkem768X25519Sha256
+        concatOrder := .pqFirst
+        pqShareBytes := 32
+        clShareBytes := 32
+        outputBytes := 32
+        clAllZero := false
+        transcriptBoundHkdf := true
+        pqUnbroken := true
+        clUnbroken := true }
+    let validDag : VeriTapFabric.MysticetiRound :=
+      { f := 1, n := 4, byz := 1, certBlocks := 3, skipPatterns := 1,
+        indirectAnchorCommitted := false, certifiedLinkFromAnchor := false }
+    let validRepro : VeriTapFabric.ReproBuildReceipt :=
+      { undeclaredHostInputs := 0
+        toolchainDigest := 4370
+        pinnedToolchainDigest := 4370
+        sourceDigest := 8601
+        pinnedSourceDigest := 8601
+        rebuildDigestA := 9942
+        rebuildDigestB := 9942 }
+    let validSoc : VeriTapFabric.SocraticRepairSession :=
+      { commitRound := 1
+        revealRound := 2
+        preCommitPeek := 0
+        mutantCaught := true
+        rawGain := 18
+        maxGain := 25
+        failedAttempts := 4
+        recycledNegControls := 4 }
+    let validK6 : TrustedClosure.QedLeafInputs :=
+      ⟨32, 32, 0, 0, 0, 0, 0, 12, 100, 1, 1⟩
+    let bundle : VeriTapFabric.VeriTapFabricBundle :=
+      { sel4 := validSeL4
+        tap := validTap
+        kem := validKemX25519
+        dag := validDag
+        repro := validRepro
+        socratic := validSoc
+        kernel6 := validK6 }
+    VeriTapFabric.veritapFabricAdmit bundle = true ∧
+    VeriTapFabric.verifyHybridKem validKemP256 = true ∧
+    VeriTapFabric.verifyHybridKem validKemP384 = true ∧
+    VeriTapFabric.verifyHybridKem validKemSsh = true ∧
+    VeriTapFabric.veritapFabricAdmit { bundle with sel4 := { validSeL4 with capChild := 15 } } = false ∧
+    VeriTapFabric.veritapFabricAdmit { bundle with tap := { validTap with taskCancelled := true } } = false ∧
+    VeriTapFabric.veritapFabricAdmit { bundle with kem := { validKemX25519 with concatOrder := .classicalFirst } } = false ∧
+    VeriTapFabric.veritapFabricAdmit { bundle with kem := { validKemX25519 with clAllZero := true } } = false ∧
+    VeriTapFabric.veritapFabricAdmit { bundle with dag := { validDag with certBlocks := 2 } } = false ∧
+    VeriTapFabric.veritapFabricAdmit { bundle with repro := { validRepro with undeclaredHostInputs := 1 } } = false ∧
+    VeriTapFabric.veritapFabricAdmit { bundle with socratic := { validSoc with revealRound := 1 } } = false :=
+  VeriTapFabric.veritapFabric_concrete_witness
+
+/-- info: 'ConstellationCore.VeriTapFabric.seL4Admit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriTapFabric.seL4Admit_sound
+
+/-- info: 'ConstellationCore.VeriTapFabric.tapAdmit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriTapFabric.tapAdmit_sound
+
+/-- info: 'ConstellationCore.VeriTapFabric.verifyHybridKem_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriTapFabric.verifyHybridKem_sound
+
+/-- info: 'ConstellationCore.VeriTapFabric.mysticeti_quorum_intersection' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriTapFabric.mysticeti_quorum_intersection
+
+/-- info: 'ConstellationCore.VeriTapFabric.veritapFabricAdmit_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriTapFabric.veritapFabricAdmit_sound
+
+/-- info: 'ConstellationCore.VeriTapFabric.veritapFabric_concrete_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriTapFabric.veritapFabric_concrete_witness
+
 end ConstellationCore.Challenge

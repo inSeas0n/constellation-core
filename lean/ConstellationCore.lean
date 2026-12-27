@@ -1,5 +1,5 @@
 /-
-  ConstellationCore — Root Umbrella Module (25-Pillar Pure-Init Lean 4.37.0 Shared Proof Canon)
+  ConstellationCore — Root Umbrella Module (26-Pillar Pure-Init Lean 4.37.0 Shared Proof Canon)
   Zero Mathlib · Zero Classical.choice · Zero sorryAx · Axioms strictly <= {propext}.
 -/
 import ConstellationCore.RatQ
@@ -27,3 +27,4 @@ import ConstellationCore.DecentralizedCRDT
 import ConstellationCore.PQThreshold
 import ConstellationCore.TrustedClosure
 import ConstellationCore.ProofMesh
+import ConstellationCore.VeriTapFabric
