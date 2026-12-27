@@ -1,6 +1,6 @@
 /-
   ConstellationCore — Exhaustive `#print axioms` Audit Gate (100% of Public Theorems).
-  Verifies all 614 public theorems across all 17 core modules depend STRICTLY on
+  Verifies all 647 public theorems across all 18 core modules depend STRICTLY on
   axioms <= {propext} (subset of {propext, Quot.sound}; ZERO Classical.choice, ZERO Quot.sound,
   ZERO sorryAx, ZERO Lean.ofReduceBool, ZERO Lean.trustCompiler, ZERO Mathlib).
 -/
@@ -653,3 +653,38 @@ import ConstellationCore
 #print axioms ConstellationCore.GaloisControl.eProcess_pos_of_pos
 #print axioms ConstellationCore.GaloisControl.ville_threshold_sound
 #print axioms ConstellationCore.GaloisControl.ppvDen_strict_decrease_of_tnr_lift
+
+-- Pillar 18: ConstellationCore.FenchelDual (33 public theorems)
+#print axioms ConstellationCore.FenchelDual.intAbs_mul
+#print axioms ConstellationCore.FenchelDual.mul_le_intAbs_mul
+#print axioms ConstellationCore.FenchelDual.neg_intAbs_mul_le_mul
+#print axioms ConstellationCore.FenchelDual.fenchel_sq_ineq
+#print axioms ConstellationCore.FenchelDual.fenchel_dual_single_lag_lb
+#print axioms ConstellationCore.FenchelDual.fenchel_entry_checkBounds_sound
+#print axioms ConstellationCore.FenchelDual.fenchel_dual_sum_decomp
+#print axioms ConstellationCore.FenchelDual.fenchel_dual_list_sum_lb
+#print axioms ConstellationCore.FenchelDual.fenchel_dual_list_decomp_lb
+#print axioms ConstellationCore.FenchelDual.fenchel_dual_list_cert_sound
+#print axioms ConstellationCore.FenchelDual.normSqIntList_nonneg
+#print axioms ConstellationCore.FenchelDual.lagrange_cross_identity
+#print axioms ConstellationCore.FenchelDual.lagrange_cross_nonneg
+#print axioms ConstellationCore.FenchelDual.lagrange_identity_list
+#print axioms ConstellationCore.FenchelDual.cauchy_schwarz_sq_list
+#print axioms ConstellationCore.FenchelDual.cauchy_schwarz_sq_nat
+#print axioms ConstellationCore.FenchelDual.xorBits_lt
+#print axioms ConstellationCore.FenchelDual.xorBits_involutive
+#print axioms ConstellationCore.FenchelDual.xorBits_comm
+#print axioms ConstellationCore.FenchelDual.xorBits_self
+#print axioms ConstellationCore.FenchelDual.xor_residual_u16_roundtrip
+#print axioms ConstellationCore.FenchelDual.xor_residual_u16_comm
+#print axioms ConstellationCore.FenchelDual.xor_residual_u16_self
+#print axioms ConstellationCore.FenchelDual.bitplane_u16_split_join_exact
+#print axioms ConstellationCore.FenchelDual.bitplane_u16_join_split_exact
+#print axioms ConstellationCore.FenchelDual.step_improvement_add_of_mod_eq
+#print axioms ConstellationCore.FenchelDual.step_improvement_of_mod_eq
+#print axioms ConstellationCore.FenchelDual.step4_improvement_of_mod4_eq
+#print axioms ConstellationCore.FenchelDual.step8_improvement_of_mod8_eq
+#print axioms ConstellationCore.FenchelDual.fenchel_dual_concrete_witness
+#print axioms ConstellationCore.FenchelDual.cauchy_schwarz_concrete_witness
+#print axioms ConstellationCore.FenchelDual.xor_residual_concrete_witness
+#print axioms ConstellationCore.FenchelDual.step8_mod8_concrete_witness

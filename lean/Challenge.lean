@@ -41,6 +41,7 @@ open ConstellationCore.RatInterval
 open ConstellationCore.CapFlow
 open ConstellationCore.PinnedRegistry
 open ConstellationCore.GaloisControl
+open ConstellationCore.FenchelDual
 
 namespace ConstellationCore.Challenge
 
@@ -213,6 +214,19 @@ example (init alpha : RatQ) (factors : List RatQ) :
 example (pi tpr tnr : RatQ) :
     GaloisControl.ppvDen pi tpr tnr =
       RatQ.add (RatQ.mul pi tpr) (RatQ.mul (RatQ.sub RatQ.one pi) (RatQ.sub RatQ.one tnr)) := rfl
+example (e : FenchelDual.FenchelLagEntry) :
+    e.c = e.K + e.lin + e.quad := rfl
+example (M : Int) (e : FenchelDual.FenchelLagEntry) :
+    e.dualLowerBound M =
+      2 * M * (e.w * e.K) - e.w * e.w -
+        2 * M * (AbstractEqSat.intAbs e.w * e.L) -
+        2 * M * (AbstractEqSat.intAbs e.w * e.q) := rfl
+example (k k_hat : UInt16) :
+    FenchelDual.xorU16 k k_hat = UInt16.ofNat (FenchelDual.xorBits 16 k.toNat k_hat.toNat) := rfl
+example (x : UInt16) :
+    FenchelDual.splitU16 x = (FenchelDual.splitHiU16 x, FenchelDual.splitLoU16 x) := rfl
+example (hi lo : UInt8) :
+    FenchelDual.joinU16 hi lo = UInt16.ofNat (hi.toNat * 256 + lo.toNat) := rfl
 
 /-! ## Pillar 1: `ConstellationCore.RatQ` (6 Flagship Theorems) -/
 
@@ -1735,5 +1749,145 @@ example (s : BugCert.AntiGoodhartDualTcbSpec) (hb : s.buggySafe = true) :
 /-- info: 'ConstellationCore.BugCert.antiGoodhartDualTcb_rejects_buggy_safe' does not depend on any axioms -/
 #guard_msgs (whitespace := lax) in
 #print axioms ConstellationCore.BugCert.antiGoodhartDualTcb_rejects_buggy_safe
+
+/-! ## Pillar 18: `ConstellationCore.FenchelDual` (`v2.4.0`, 15 Flagship Theorems) -/
+
+example (M w c : Int) :
+    M * M * (c * c) ≥ 2 * M * (w * c) - w * w :=
+  FenchelDual.fenchel_sq_ineq M w c
+
+example (M w K lin quad L q : Int)
+    (hM : (0 : Int) ≤ M)
+    (hlin : AbstractEqSat.intAbs lin ≤ L)
+    (hquad : AbstractEqSat.intAbs quad ≤ q) :
+    M * M * ((K + lin + quad) * (K + lin + quad)) ≥
+      2 * M * (w * K) - w * w -
+        2 * M * (AbstractEqSat.intAbs w * L) -
+        2 * M * (AbstractEqSat.intAbs w * q) :=
+  FenchelDual.fenchel_dual_single_lag_lb M w K lin quad L q hM hlin hquad
+
+example (M : Int) (hM : (0 : Int) ≤ M) (xs : List FenchelDual.FenchelLagEntry)
+    (hB : ∀ e, e ∈ xs → e.boundsOk) :
+    FenchelDual.fenchelPrimalEnergy M xs ≥ FenchelDual.fenchelDualSum M xs :=
+  FenchelDual.fenchel_dual_list_sum_lb M hM xs hB
+
+example (M target : Int) (xs : List FenchelDual.FenchelLagEntry)
+    (h : FenchelDual.fenchelCheckListCert M target xs = true) :
+    FenchelDual.fenchelPrimalEnergy M xs ≥ target :=
+  FenchelDual.fenchel_dual_list_cert_sound M target xs h
+
+example (xs ys : List Int) (hlen : xs.length = ys.length) :
+    FenchelDual.lagrangePairsSum xs ys =
+      LinAlg.normSqIntList xs * LinAlg.normSqIntList ys -
+        LinAlg.dotIntList xs ys * LinAlg.dotIntList xs ys :=
+  FenchelDual.lagrange_identity_list xs ys hlen
+
+example (xs ys : List Int) :
+    LinAlg.dotIntList xs ys * LinAlg.dotIntList xs ys ≤
+      LinAlg.normSqIntList xs * LinAlg.normSqIntList ys :=
+  FenchelDual.cauchy_schwarz_sq_list xs ys
+
+example (xs ys : List Nat) :
+    FenchelDual.dotNatList xs ys * FenchelDual.dotNatList xs ys ≤
+      FenchelDual.normSqNatList xs * FenchelDual.normSqNatList ys :=
+  FenchelDual.cauchy_schwarz_sq_nat xs ys
+
+example (k k_hat : UInt16) :
+    FenchelDual.xorU16 (FenchelDual.xorU16 k k_hat) k_hat = k :=
+  FenchelDual.xor_residual_u16_roundtrip k k_hat
+
+example (x : UInt16) :
+    FenchelDual.joinU16 (FenchelDual.splitHiU16 x) (FenchelDual.splitLoU16 x) = x :=
+  FenchelDual.bitplane_u16_split_join_exact x
+
+example {e U m : Nat} (hlt : e < U) (hmod : e % m = U % m) (hm : 0 < m) :
+    e ≤ U - m :=
+  FenchelDual.step_improvement_of_mod_eq hlt hmod hm
+
+example {e U : Nat} (hlt : e < U) (hmod : e % 8 = U % 8) :
+    e ≤ U - 8 :=
+  FenchelDual.step8_improvement_of_mod8_eq hlt hmod
+
+example :
+    FenchelDual.fenchelCheckListCert 2 50
+      [⟨3, 5, -1, -1, 1, 1⟩, ⟨-2, -7, 1, 0, 1, 1⟩] = true :=
+  FenchelDual.fenchel_dual_concrete_witness
+
+example :
+    decide (LinAlg.dotIntList [3, -4, 5] [2, 1, -2] * LinAlg.dotIntList [3, -4, 5] [2, 1, -2] ≤
+      LinAlg.normSqIntList [3, -4, 5] * LinAlg.normSqIntList [2, 1, -2]) = true ∧
+    decide (FenchelDual.dotNatList [3, 4, 5] [2, 1, 6] * FenchelDual.dotNatList [3, 4, 5] [2, 1, 6] ≤
+      FenchelDual.normSqNatList [3, 4, 5] * FenchelDual.normSqNatList [2, 1, 6]) = true :=
+  FenchelDual.cauchy_schwarz_concrete_witness
+
+example :
+    FenchelDual.xorU16 (FenchelDual.xorU16 0xCAFE 0xBEEF) 0xBEEF = 0xCAFE ∧
+    FenchelDual.joinU16 (FenchelDual.splitHiU16 0xCAFE) (FenchelDual.splitLoU16 0xCAFE) = 0xCAFE ∧
+    FenchelDual.splitU16 (FenchelDual.joinU16 0xCA 0xFE) = (0xCA, 0xFE) :=
+  FenchelDual.xor_residual_concrete_witness
+
+example :
+    decide (19 < 35 ∧ 19 % 8 = 35 % 8 ∧ 19 ≤ 35 - 8) = true :=
+  FenchelDual.step8_mod8_concrete_witness
+
+/-- info: 'ConstellationCore.FenchelDual.fenchel_sq_ineq' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.FenchelDual.fenchel_sq_ineq
+
+/-- info: 'ConstellationCore.FenchelDual.fenchel_dual_single_lag_lb' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.FenchelDual.fenchel_dual_single_lag_lb
+
+/-- info: 'ConstellationCore.FenchelDual.fenchel_dual_list_sum_lb' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.FenchelDual.fenchel_dual_list_sum_lb
+
+/-- info: 'ConstellationCore.FenchelDual.fenchel_dual_list_cert_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.FenchelDual.fenchel_dual_list_cert_sound
+
+/-- info: 'ConstellationCore.FenchelDual.lagrange_identity_list' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.FenchelDual.lagrange_identity_list
+
+/-- info: 'ConstellationCore.FenchelDual.cauchy_schwarz_sq_list' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.FenchelDual.cauchy_schwarz_sq_list
+
+/-- info: 'ConstellationCore.FenchelDual.cauchy_schwarz_sq_nat' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.FenchelDual.cauchy_schwarz_sq_nat
+
+/-- info: 'ConstellationCore.FenchelDual.xor_residual_u16_roundtrip' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.FenchelDual.xor_residual_u16_roundtrip
+
+/-- info: 'ConstellationCore.FenchelDual.bitplane_u16_split_join_exact' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.FenchelDual.bitplane_u16_split_join_exact
+
+/-- info: 'ConstellationCore.FenchelDual.step_improvement_of_mod_eq' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.FenchelDual.step_improvement_of_mod_eq
+
+/-- info: 'ConstellationCore.FenchelDual.step8_improvement_of_mod8_eq' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.FenchelDual.step8_improvement_of_mod8_eq
+
+/-- info: 'ConstellationCore.FenchelDual.fenchel_dual_concrete_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.FenchelDual.fenchel_dual_concrete_witness
+
+/-- info: 'ConstellationCore.FenchelDual.cauchy_schwarz_concrete_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.FenchelDual.cauchy_schwarz_concrete_witness
+
+/-- info: 'ConstellationCore.FenchelDual.xor_residual_concrete_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.FenchelDual.xor_residual_concrete_witness
+
+/-- info: 'ConstellationCore.FenchelDual.step8_mod8_concrete_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.FenchelDual.step8_mod8_concrete_witness
 
 end ConstellationCore.Challenge

@@ -1014,3 +1014,78 @@ status:
       sorry_count: 0
       axioms: []
       comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.FenchelDual.fenchel_sq_ineq"
+      file: "lean/ConstellationCore/FenchelDual.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.FenchelDual.fenchel_dual_single_lag_lb"
+      file: "lean/ConstellationCore/FenchelDual.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.FenchelDual.fenchel_dual_list_sum_lb"
+      file: "lean/ConstellationCore/FenchelDual.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.FenchelDual.fenchel_dual_list_cert_sound"
+      file: "lean/ConstellationCore/FenchelDual.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.FenchelDual.lagrange_identity_list"
+      file: "lean/ConstellationCore/FenchelDual.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.FenchelDual.cauchy_schwarz_sq_list"
+      file: "lean/ConstellationCore/FenchelDual.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.FenchelDual.cauchy_schwarz_sq_nat"
+      file: "lean/ConstellationCore/FenchelDual.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.FenchelDual.xor_residual_u16_roundtrip"
+      file: "lean/ConstellationCore/FenchelDual.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.FenchelDual.bitplane_u16_split_join_exact"
+      file: "lean/ConstellationCore/FenchelDual.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.FenchelDual.step_improvement_of_mod_eq"
+      file: "lean/ConstellationCore/FenchelDual.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.FenchelDual.step8_improvement_of_mod8_eq"
+      file: "lean/ConstellationCore/FenchelDual.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.FenchelDual.fenchel_dual_concrete_witness"
+      file: "lean/ConstellationCore/FenchelDual.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.FenchelDual.cauchy_schwarz_concrete_witness"
+      file: "lean/ConstellationCore/FenchelDual.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.FenchelDual.xor_residual_concrete_witness"
+      file: "lean/ConstellationCore/FenchelDual.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.FenchelDual.step8_mod8_concrete_witness"
+      file: "lean/ConstellationCore/FenchelDual.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"

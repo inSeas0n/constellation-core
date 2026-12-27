@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Deterministic zero-network single-file amalgamator for ConstellationCore v2.3.0.
 
-Topologically merges the 17 Pure-Init Lean 4.37.0 modules:
+Topologically merges the 18 Pure-Init Lean 4.37.0 modules:
   RatQ.lean -> LinAlg.lean -> FinSum.lean -> CertComb.lean -> Protocol.lean -> CryptoPrim.lean ->
   ByteSec.lean -> AbstractEqSat.lean -> MemLayout.lean -> Consensus.lean -> WireJson.lean ->
   PairwiseWitness.lean -> BugCert.lean -> RatInterval.lean -> CapFlow.lean ->
-  PinnedRegistry.lean -> GaloisControl.lean
+  PinnedRegistry.lean -> GaloisControl.lean -> FenchelDual.lean
 into `dist/ConstellationCoreSingle.lean` with a SHA-256 manifest header, drift
 checking (`--check`), standalone compilation check (`--verify-compile`), and
 ReplayBench LOC compression receipt emission (`--write-replay-receipt`).
@@ -40,6 +40,7 @@ TOPO_MODULES: tuple[str, ...] = (
     "CapFlow.lean",
     "PinnedRegistry.lean",
     "GaloisControl.lean",
+    "FenchelDual.lean",
 )
 
 REPLAY_PAIRS: tuple[tuple[str, str, str], ...] = (

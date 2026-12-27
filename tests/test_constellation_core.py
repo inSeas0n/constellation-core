@@ -186,7 +186,7 @@ def test_hn5_amalgamation_drift_rejection(tmp_path: Path) -> None:
     tmp_dist.mkdir(parents=True)
     shutil.copy2(REPO_ROOT / "dist" / "ConstellationCoreSingle.lean", tmp_dist / "ConstellationCoreSingle.lean")
 
-    assert len(build_amalgamation.TOPO_MODULES) == 17
+    assert len(build_amalgamation.TOPO_MODULES) == 18
     assert build_amalgamation.main(["--root", str(tmp_path), "--check"]) == 0
 
     for mod_name in build_amalgamation.TOPO_MODULES:
@@ -747,6 +747,7 @@ def test_tc12_layout_toolchain_amalgamation_and_axioms() -> None:
     assert "BEGIN AMALGAMATED MODULE: ConstellationCore.CapFlow" in single_text
     assert "BEGIN AMALGAMATED MODULE: ConstellationCore.PinnedRegistry" in single_text
     assert "BEGIN AMALGAMATED MODULE: ConstellationCore.GaloisControl" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.FenchelDual" in single_text
     assert build_amalgamation.main(["--root", str(REPO_ROOT), "--check", "--verify-compile"]) == 0
 
     verify_text = (LEAN_DIR / "VerifyAxioms.lean").read_text("utf-8")
@@ -767,7 +768,7 @@ def test_tc12_layout_toolchain_amalgamation_and_axioms() -> None:
                 or f"#print axioms {fqn_golden}" in verify_text
             ), f"Missing from VerifyAxioms.lean: {fqn}"
             core_theorems += 1
-    assert core_theorems == 614
+    assert core_theorems == 647
 
 
 def test_miner_stop_file_fail_closed_rc3(tmp_path: Path) -> None:
@@ -805,7 +806,7 @@ def test_lean_verify_axioms_zero_classical_choice() -> None:
     assert proc.returncode == 0, f"VerifyAxioms failed:\n{proc.stdout}\n{proc.stderr}"
     norm = re.sub(r"\r?\n\s+", " ", proc.stdout)
     lines = [ln for ln in norm.splitlines() if "ConstellationCore." in ln]
-    assert len(lines) == 614
+    assert len(lines) == 647
     ratq_lines = [ln for ln in lines if "ConstellationCore.RatQ." in ln]
     linalg_lines = [ln for ln in lines if "ConstellationCore.LinAlg." in ln]
     finsum_lines = [ln for ln in lines if "ConstellationCore.FinSum." in ln]
@@ -822,6 +823,7 @@ def test_lean_verify_axioms_zero_classical_choice() -> None:
     capflow_lines = [ln for ln in lines if "ConstellationCore.CapFlow." in ln]
     pinned_lines = [ln for ln in lines if "ConstellationCore.PinnedRegistry." in ln]
     galois_lines = [ln for ln in lines if "ConstellationCore.GaloisControl." in ln]
+    fenchel_lines = [ln for ln in lines if "ConstellationCore.FenchelDual." in ln]
     assert len(ratq_lines) == 110
     assert len(linalg_lines) == 20
     assert len(finsum_lines) == 23
@@ -838,7 +840,8 @@ def test_lean_verify_axioms_zero_classical_choice() -> None:
     assert len(capflow_lines) == 30
     assert len(pinned_lines) == 17
     assert len(galois_lines) == 24
-    assert len(lines) == 614
+    assert len(fenchel_lines) == 33
+    assert len(lines) == 647
     for ln in lines:
         assert "Classical.choice" not in ln, f"Forbidden Classical.choice leak: {ln}"
         assert "Quot.sound" not in ln, f"Forbidden Quot.sound leak: {ln}"
@@ -854,13 +857,13 @@ def test_lean_verify_axioms_zero_classical_choice() -> None:
     cf_zero = [ln for ln in capflow_lines if "does not depend on any axioms" in ln]
     assert len(cf_zero) == 30
     all_zero = [ln for ln in lines if "does not depend on any axioms" in ln]
-    assert len(all_zero) == 324
+    assert len(all_zero) == 332
 
 
 def test_lean_neg_controls_genuine_kernel_refutations(tmp_path: Path) -> None:
-    """All 53 lean/neg/neg_01..53_*.lean + dynamic tmp_path sorry probe must exit rc=1 on genuine kernel refutation."""
+    """All 56 lean/neg/neg_01..56_*.lean + dynamic tmp_path sorry probe must exit rc=1 on genuine kernel refutation."""
     neg_files = sorted((LEAN_DIR / "neg").glob("neg_*.lean"))
-    assert len(neg_files) == 53
+    assert len(neg_files) == 56
     for neg_path in neg_files:
         proc = subprocess.run(
             ["lake", "env", "lean", "-D", "warningAsError=true", "-D", "warn.sorry=true", str(neg_path)],
@@ -1797,13 +1800,13 @@ def test_tc24_v21_capflow_pinnedregistry_galoiscontrol_and_ascii_lower() -> None
         r'- declaration: "([^"]+)"\n\s+file: "([^"]+)"\n\s+sorry_count: 0\n\s+axioms: \[([^\]]*)\]',
         fy_text,
     )
-    assert len(fy_entries) == 175, f"Expected 175 formalization.yaml main_results, got {len(fy_entries)}"
+    assert len(fy_entries) == 190, f"Expected 190 formalization.yaml main_results, got {len(fy_entries)}"
     ch_text = (LEAN_DIR / "Challenge.lean").read_text("utf-8")
     ch_guards = re.findall(
         r"/-- info: '([^']+)' (does not depend on any axioms|depends on axioms: \[[^\]]+\]) -/",
         ch_text,
     )
-    assert len(ch_guards) == 175, f"Expected 175 Challenge.lean #guard_msgs, got {len(ch_guards)}"
+    assert len(ch_guards) == 190, f"Expected 190 Challenge.lean #guard_msgs, got {len(ch_guards)}"
     zero_count = 0
     for (fy_decl, _fy_file, fy_ax_raw), (ch_decl, ch_ax_msg) in zip(fy_entries, ch_guards, strict=True):
         assert fy_decl == ch_decl, f"Order mismatch: {fy_decl} != {ch_decl}"
@@ -1815,7 +1818,7 @@ def test_tc24_v21_capflow_pinnedregistry_galoiscontrol_and_ascii_lower() -> None
             assert ch_ax_msg == f"depends on axioms: [{', '.join(fy_ax)}]", (
                 f"Axiom mismatch on {fy_decl}: yaml={fy_ax} vs challenge={ch_ax_msg}"
             )
-    assert zero_count == 72, f"Expected 72 zero-axiom flagship theorems, got {zero_count}"
+    assert zero_count == 76, f"Expected 76 zero-axiom flagship theorems, got {zero_count}"
 
     # 5-repo TempDir downstream drop-in compatibility receipt check
     compat = json.loads((ARTIFACTS_DIR / "downstream_compat_receipt.json").read_text("utf-8"))
