@@ -29,9 +29,9 @@ LEAN_DIR = REPO_ROOT / "lean"
 ARTIFACTS_DIR = REPO_ROOT / "artifacts"
 _LEAN_BLOCK_COMMENT_RE = re.compile(r"/-.*?-/", re.DOTALL)
 _LEAN_LINE_COMMENT_RE = re.compile(r"--[^\n]*")
-_EXPECTED_TOTAL_VECTORS = 127
-_EXPECTED_PUBLIC_THEOREMS = 654
-_EXPECTED_ZERO_AXIOM_THEOREMS = 339
+_EXPECTED_TOTAL_VECTORS = 147
+_EXPECTED_PUBLIC_THEOREMS = 746
+_EXPECTED_ZERO_AXIOM_THEOREMS = 357
 
 
 def _lf_sha256(path: Path) -> str:
@@ -188,6 +188,43 @@ def _extract_polarity_pairs(lean_doc: dict[str, Any]) -> list[tuple[str, bool, b
         pairs.append((f"fenchel:{c['name']}:cert", bool(c["cert_ok"]), (m_val >= 0) and exp_bounds and (target <= exp_dual)))
         e_val, u_val = int(c["e_val"]), int(c["u_val"])
         pairs.append((f"fenchel:{c['name']}:step8", bool(c["step8_holds"]), e_val < u_val and e_val % 8 == u_val % 8 and e_val <= u_val - 8))
+
+    # Pillars 19-23 (v2.5.0 Six-Pillar Canon): accept & reject polarity coverage
+    for c in lean_doc.get("biome_v25_cases", []):
+        exp_adm = (
+            (int(c["recycled"]) + int(c["leached"]) == int(c["dead"]))
+            and bool(c["redacted"])
+            and (not bool(c["toxic"]))
+            and int(c["recycled"]) > 0
+        )
+        pairs.append((f"biome:{c['name']}:admit", bool(c["admit"]), exp_adm))
+        pairs.append((f"biome:{c['name']}:burn", bool(c["burn_allowed"]), (not bool(c["freeze_immutable"])) and (not bool(c["protected"]))))
+
+    for c in lean_doc.get("pedagogy_dsr_v25_cases", []):
+        ci = verify_golden_vectors._to_fraction(c["clt_intrinsic"], "ped.ci")
+        ce = verify_golden_vectors._to_fraction(c["clt_extraneous"], "ped.ce")
+        cg = verify_golden_vectors._to_fraction(c["clt_germane"], "ped.cg")
+        cap = verify_golden_vectors._to_fraction(c["clt_cap"], "ped.cap")
+        pairs.append((f"pedagogy:{c['name']}:clt", bool(c["clt_ok"]), ci >= 0 and ce >= 0 and cg >= 0 and (ci + ce + cg) <= cap))
+        pl = verify_golden_vectors._to_fraction(c["bkt_pl"], "ped.pl")
+        cn = verify_golden_vectors._to_fraction(c["bkt_corr_num"], "ped.cn")
+        cd = verify_golden_vectors._to_fraction(c["bkt_corr_den"], "ped.cd")
+        pairs.append((f"pedagogy:{c['name']}:bkt", bool(c["bkt_lift_ok"]), pl * cd < cn))
+        tau = verify_golden_vectors._to_fraction(c["unlock_tau"], "ped.tau")
+        pms = [verify_golden_vectors._to_fraction(v, "ped.pm") for v in c["prereq_masteries"]]
+        pairs.append((f"pedagogy:{c['name']}:unlock", bool(c["unlock_ok"]), all(v >= tau for v in pms)))
+
+    for c in lean_doc.get("oskernel_v25_cases", []):
+        exp_ll = c["name"] in ("os_accept_hippo_eevdf_and_landlock", "os_accept_weighted_eevdf_short_slice")
+        pairs.append((f"oskernel:{c['name']}:landlock", bool(c["landlock_allow"]), exp_ll))
+
+    for c in lean_doc.get("decentralized_v25_cases", []):
+        exp_ni = c["name"] != "decent_reject_interleaved_blocks"
+        pairs.append((f"decentralized:{c['name']}:no_interleave", bool(c["no_interleave"]), exp_ni))
+
+    for c in lean_doc.get("pqthreshold_v25_cases", []):
+        exp_ok = c["name"] == "pq_accept_2of2_and_fswa_rewind"
+        pairs.append((f"pqthreshold:{c['name']}:agg", bool(c["verify_agg_ok"]), exp_ok))
 
     return pairs
 

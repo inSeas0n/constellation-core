@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use ConstellationCore or its Pure-Init Lean 4.37.0 proof canon, single-file amalgamation, or binder-modulo proof hypergraph, please cite this work."
-title: "ConstellationCore: Pure-Init Lean 4.37.0 18-Pillar Shared Proof Canon, FenchelDual, CapFlow, PinnedRegistry, GaloisControl, FinSum, ByteSec, AbstractEqSat, MemLayout, Consensus, WireJson, PairwiseWitness, BugCert, RatInterval, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
-version: "2.4.0"
+title: "ConstellationCore: Pure-Init Lean 4.37.0 23-Pillar Six-Mission Shared Proof Canon (BiomeCalculus, PedagogyDSR, OSKernel, DecentralizedCRDT, PQThreshold, FenchelDual, CapFlow, PinnedRegistry, GaloisControl, FinSum, ByteSec, AbstractEqSat, MemLayout, Consensus, WireJson, PairwiseWitness, BugCert, RatInterval), Offline Amalgamation & Binder-Modulo Proof Hypergraph"
+version: "2.5.0"
 date-released: "2026-12-27"
 doi: "10.5281/zenodo.25448872"
 type: software
@@ -18,7 +18,7 @@ repository-code: "https://github.com/inSeas0n/constellation-core"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25448872"
-    description: "Zenodo concept DOI representing all versions (v2.4.0 pre-mint branch)"
+    description: "Zenodo concept DOI representing all versions (v2.5.0 pre-mint branch)"
   - type: doi
     value: "10.5281/zenodo.25647524"
     description: "Zenodo prior v2.0.0 version archive"

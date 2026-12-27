@@ -1,5 +1,5 @@
 /-
-  ConstellationCore — Root Umbrella Module (18-Pillar Pure-Init Lean 4.37.0 Shared Proof Canon)
+  ConstellationCore — Root Umbrella Module (23-Pillar Pure-Init Lean 4.37.0 Shared Proof Canon)
   Zero Mathlib · Zero Classical.choice · Zero sorryAx · Axioms strictly <= {propext}.
 -/
 import ConstellationCore.RatQ
@@ -20,3 +20,8 @@ import ConstellationCore.CapFlow
 import ConstellationCore.PinnedRegistry
 import ConstellationCore.GaloisControl
 import ConstellationCore.FenchelDual
+import ConstellationCore.BiomeCalculus
+import ConstellationCore.PedagogyDSR
+import ConstellationCore.OSKernel
+import ConstellationCore.DecentralizedCRDT
+import ConstellationCore.PQThreshold

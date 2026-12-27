@@ -1,6 +1,6 @@
 /-
   ConstellationCore — Exhaustive `#print axioms` Audit Gate (100% of Public Theorems).
-  Verifies all 654 public theorems across all 18 core modules depend STRICTLY on
+  Verifies all 746 public theorems across all 23 core modules depend STRICTLY on
   axioms <= {propext} (subset of {propext, Quot.sound}; ZERO Classical.choice, ZERO Quot.sound,
   ZERO sorryAx, ZERO Lean.ofReduceBool, ZERO Lean.trustCompiler, ZERO Mathlib).
 -/
@@ -695,3 +695,105 @@ import ConstellationCore
 #print axioms ConstellationCore.FenchelDual.cauchy_schwarz_concrete_witness
 #print axioms ConstellationCore.FenchelDual.xor_residual_concrete_witness
 #print axioms ConstellationCore.FenchelDual.step8_mod8_concrete_witness
+
+-- Pillar 19: ConstellationCore.BiomeCalculus (19 public theorems)
+#print axioms ConstellationCore.BiomeCalculus.bm1_jc_den_pos
+#print axioms ConstellationCore.BiomeCalculus.bm1_jc_weighted_survival_gt
+#print axioms ConstellationCore.BiomeCalculus.bm1_jc_dominant_share_contracts
+#print axioms ConstellationCore.BiomeCalculus.bm2_clamp_le_one
+#print axioms ConstellationCore.BiomeCalculus.bm2_clamp_ge_floor
+#print axioms ConstellationCore.BiomeCalculus.bm3_admit_implies_mass_balance
+#print axioms ConstellationCore.BiomeCalculus.bm3_admit_implies_recycled_le_dead
+#print axioms ConstellationCore.BiomeCalculus.bm3_admit_rejects_toxic
+#print axioms ConstellationCore.BiomeCalculus.bm3_admit_rejects_unredacted
+#print axioms ConstellationCore.BiomeCalculus.bm4_two_stratum_strictly_dominates
+#print axioms ConstellationCore.BiomeCalculus.bm5_germinate_sound
+#print axioms ConstellationCore.BiomeCalculus.bm6_quarantine_tainted_zero
+#print axioms ConstellationCore.BiomeCalculus.bm6_quarantine_unverified_zero
+#print axioms ConstellationCore.BiomeCalculus.bm8_complexity_le_one
+#print axioms ConstellationCore.BiomeCalculus.bm8_complexity_peak_half
+#print axioms ConstellationCore.BiomeCalculus.bm9_freeze_immutable_blocks_burn
+#print axioms ConstellationCore.BiomeCalculus.bm10_ecotone_intra_biome_zero
+#print axioms ConstellationCore.BiomeCalculus.bm10_ecotone_nonneg
+#print axioms ConstellationCore.BiomeCalculus.biome_concrete_witness
+
+-- Pillar 20: ConstellationCore.PedagogyDSR (18 public theorems)
+#print axioms ConstellationCore.PedagogyDSR.ratPow_pos
+#print axioms ConstellationCore.PedagogyDSR.ratPow_le_mono
+#print axioms ConstellationCore.PedagogyDSR.ratPow_lt_mono
+#print axioms ConstellationCore.PedagogyDSR.fsrsDenomBase_ge_stability
+#print axioms ConstellationCore.PedagogyDSR.fsrsDenomBase_pos
+#print axioms ConstellationCore.PedagogyDSR.fsrs_retrievability_le_one
+#print axioms ConstellationCore.PedagogyDSR.fsrs_retrievability_pos
+#print axioms ConstellationCore.PedagogyDSR.fsrs_retrievability_strict_decay
+#print axioms ConstellationCore.PedagogyDSR.fsrs_recall_strictly_grows
+#print axioms ConstellationCore.PedagogyDSR.fsrs_recall_desirable_difficulty
+#print axioms ConstellationCore.PedagogyDSR.fsrs_post_lapse_le_prior
+#print axioms ConstellationCore.PedagogyDSR.fsrs_post_lapse_le_raw
+#print axioms ConstellationCore.PedagogyDSR.fsrs_unclamped_lapse_counterexample
+#print axioms ConstellationCore.PedagogyDSR.bkt_correct_strictly_increases_mastery
+#print axioms ConstellationCore.PedagogyDSR.bkt_unlock_sound
+#print axioms ConstellationCore.PedagogyDSR.clt_budget_sound
+#print axioms ConstellationCore.PedagogyDSR.clt_reducing_extraneous_increases_headroom
+#print axioms ConstellationCore.PedagogyDSR.pedagogy_concrete_witness
+
+-- Pillar 21: ConstellationCore.OSKernel (20 public theorems)
+#print axioms ConstellationCore.OSKernel.sumWeightedLag_formula
+#print axioms ConstellationCore.OSKernel.eevdf_weighted_lag_conservation
+#print axioms ConstellationCore.OSKernel.sumWeightedLag_neg_of_findFirstEligible_none
+#print axioms ConstellationCore.OSKernel.eevdf_exists_eligible_of_nonempty
+#print axioms ConstellationCore.OSKernel.deadlineLe_refl
+#print axioms ConstellationCore.OSKernel.deadlineLe_trans
+#print axioms ConstellationCore.OSKernel.deadlineLe_total
+#print axioms ConstellationCore.OSKernel.pickMinDeadlineAux_mem
+#print axioms ConstellationCore.OSKernel.pickMinDeadlineAux_le
+#print axioms ConstellationCore.OSKernel.pickEevdf_sound_and_optimal
+#print axioms ConstellationCore.OSKernel.rightGet_rightsInter
+#print axioms ConstellationCore.OSKernel.rightsInter_subset_left
+#print axioms ConstellationCore.OSKernel.rightsInter_subset_right
+#print axioms ConstellationCore.OSKernel.rightsSubset_trans
+#print axioms ConstellationCore.OSKernel.rightsSubsetB_sound
+#print axioms ConstellationCore.OSKernel.landlock_effectiveRights_subset_base
+#print axioms ConstellationCore.OSKernel.effectiveRights_append
+#print axioms ConstellationCore.OSKernel.landlock_restrict_monotone
+#print axioms ConstellationCore.OSKernel.landlock_child_access_implies_parent
+#print axioms ConstellationCore.OSKernel.oskernel_concrete_witness
+
+-- Pillar 22: ConstellationCore.DecentralizedCRDT (20 public theorems)
+#print axioms ConstellationCore.DecentralizedCRDT.gcJoin_comm
+#print axioms ConstellationCore.DecentralizedCRDT.gcJoin_assoc
+#print axioms ConstellationCore.DecentralizedCRDT.gcJoin_idem
+#print axioms ConstellationCore.DecentralizedCRDT.gcJoin_sec_converges_reorder_dup
+#print axioms ConstellationCore.DecentralizedCRDT.opIdLt_irrefl
+#print axioms ConstellationCore.DecentralizedCRDT.opIdLt_trans
+#print axioms ConstellationCore.DecentralizedCRDT.opIdLt_trichotomy
+#print axioms ConstellationCore.DecentralizedCRDT.lwwJoin_idem
+#print axioms ConstellationCore.DecentralizedCRDT.lwwJoin_comm
+#print axioms ConstellationCore.DecentralizedCRDT.noInterleave_all_second
+#print axioms ConstellationCore.DecentralizedCRDT.noInterleave_append_blocks
+#print axioms ConstellationCore.DecentralizedCRDT.fugue_concurrent_blocks_non_interleaving
+#print axioms ConstellationCore.DecentralizedCRDT.countFinAux_partition
+#print axioms ConstellationCore.DecentralizedCRDT.countFinAux_le_bound
+#print axioms ConstellationCore.DecentralizedCRDT.countFinAux_exists_true
+#print axioms ConstellationCore.DecentralizedCRDT.countFinAux_sub_byz
+#print axioms ConstellationCore.DecentralizedCRDT.bullshark_f_plus_1_contains_honest
+#print axioms ConstellationCore.DecentralizedCRDT.bullshark_quorum_honest_intersection
+#print axioms ConstellationCore.DecentralizedCRDT.bullshark_anchor_commit_causal_link
+#print axioms ConstellationCore.DecentralizedCRDT.decentralized_concrete_witness
+
+-- Pillar 23: ConstellationCore.PQThreshold (15 public theorems)
+#print axioms ConstellationCore.PQThreshold.int_natAbs_add_le
+#print axioms ConstellationCore.PQThreshold.int_natAbs_sub_le
+#print axioms ConstellationCore.PQThreshold.vecInfNorm_le_iff
+#print axioms ConstellationCore.PQThreshold.vecInfNorm_add_le
+#print axioms ConstellationCore.PQThreshold.vecInfNorm_sub_le
+#print axioms ConstellationCore.PQThreshold.threshold_response_linearity
+#print axioms ConstellationCore.PQThreshold.agg_inf_norm_le_mul_bound
+#print axioms ConstellationCore.PQThreshold.checkPartialSig_sound
+#print axioms ConstellationCore.PQThreshold.checkPartialSig_rejects_commit_tamper
+#print axioms ConstellationCore.PQThreshold.verifyThresholdAgg_sound
+#print axioms ConstellationCore.PQThreshold.verifyThresholdAgg_rejects_below_threshold
+#print axioms ConstellationCore.PQThreshold.fswa_rewind_extract_linear
+#print axioms ConstellationCore.PQThreshold.fswa_rewind_witness_bound
+#print axioms ConstellationCore.PQThreshold.fswa_distinct_challenge_nonzero_diff
+#print axioms ConstellationCore.PQThreshold.pqthreshold_concrete_witness

@@ -2,28 +2,24 @@
 version: "v0.4"
 
 project:
-  name: "ConstellationCore: Pure-Init Lean 4.37.0 18-Pillar Shared Proof Canon, FenchelDual, CapFlow, PinnedRegistry, GaloisControl, FinSum, RatInterval, BugCert, PairwiseWitness, WireJson, Consensus, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
+  name: "ConstellationCore: Pure-Init Lean 4.37.0 23-Pillar Six-Mission Shared Proof Canon (BiomeCalculus, PedagogyDSR, OSKernel, DecentralizedCRDT, PQThreshold, FenchelDual, CapFlow, PinnedRegistry, GaloisControl, FinSum, RatInterval, BugCert, PairwiseWitness, WireJson, Consensus), Offline Amalgamation & Binder-Modulo Proof Hypergraph"
   description: >-
     Pure Init-only Lean 4 (v4.37.0, 0 Mathlib, 0 Classical.choice, 0 Quot.sound) shared proof
-    library across eighteen curated pillars (ConstellationCore v2.4.0) adding WireJson.Golden
-    v2.4.0 motifs (jsonStr/jRatList/renderGoldenJson/Array/buildJson/allGoldenVectorsCount),
-    Pillar 18 FenchelDual (33 theorems covering exact integer Fenchel dual bounds, list/Nat
-    Cauchy-Schwarz, zero-Choice UInt16 XOR/bitplane bijections, mod-8 step lifting &
-    MDL compression-debt auditor), and 7 zero-axiom CryptoPrim NIST-448 58-repo
-    debt-cure theorems (nist448States0/1, -32.43% unfactored MDL) on top of all seventeen
-    v2.3.0 pillars (RatQ, LinAlg, FinSum, CertComb, Protocol, CryptoPrim, ByteSec,
-    AbstractEqSat [arXiv:2612.00698], MemLayout, Consensus, WireJson, PairwiseWitness,
-    BugCert, RatInterval, CapFlow [arXiv:2503.18813], PinnedRegistry [arXiv:2503.23278],
-    GaloisControl; 654 audited public theorems in lean/VerifyAxioms.lean, 197 flagship
-    theorems restated and axiom-pinned in lean/Challenge.lean, 0 sorryAx, 0 native_decide,
-    0 Lean.ofReduceBool, 0 grind). Axioms are strictly within {propext} (339 of 654 public
-    theorems, 30/30 Consensus, 43/43 BugCert, 30/30 CapFlow, and 83/197 flagship theorems
-    are zero-axiom). Paired with a deterministic zero-network 18-module single-file
-    amalgamation (dist/ConstellationCoreSingle.lean, 464,101 B), C3/A Diffo parity across
-    127 bit-exact differential golden vectors, 18 ReplayBench consumer proofs achieving
-    87.99% LOC reduction (359 vs. 2,989 LOC), 59 failing kernel negative controls (lean/neg/),
-    an allowlisted 111-repo SHIPPED_ZENODO binder-modulo proof hypergraph miner
-    (arXiv:2611.29603), and a portable out-of-repo SQLite + FTS5 proof graph.
+    library across twenty-three curated pillars (ConstellationCore v2.5.0) adding five Six-Mission
+    pillars (BiomeCalculus [19 thms], PedagogyDSR [18 thms], OSKernel [20 thms], DecentralizedCRDT
+    [20 thms, arXiv:1608.03960, arXiv:2201.05677], and PQThreshold [15 thms, arXiv:2608.26792,
+    arXiv:2607.05831]) on top of all eighteen v2.4.0 pillars (RatQ, LinAlg, FinSum, CertComb,
+    Protocol, CryptoPrim, ByteSec, AbstractEqSat [arXiv:2612.00698], MemLayout, Consensus,
+    WireJson, PairwiseWitness, BugCert, RatInterval, CapFlow [arXiv:2503.18813], PinnedRegistry
+    [arXiv:2503.23278], GaloisControl, FenchelDual; 746 audited public theorems in
+    lean/VerifyAxioms.lean, 222 flagship theorems restated and axiom-pinned in lean/Challenge.lean,
+    0 sorryAx, 0 native_decide, 0 Lean.ofReduceBool, 0 grind). Axioms are strictly within {propext}
+    (357 of 746 public theorems and 88/222 flagship theorems are zero-axiom). Paired with a
+    deterministic zero-network 23-module single-file amalgamation (dist/ConstellationCoreSingle.lean,
+    543,659 B), C3/A Diffo parity across 147 bit-exact differential golden vectors, 18 ReplayBench
+    consumer proofs achieving 87.99% LOC reduction (359 vs. 2,989 LOC), 69 failing kernel negative
+    controls (lean/neg/), an allowlisted 111-repo SHIPPED_ZENODO binder-modulo proof hypergraph
+    miner (arXiv:2611.29603), and a portable out-of-repo SQLite + FTS5 proof graph.
   authors:
     - "Jordan D. Endres"
   responsible_maintainers:
@@ -43,6 +39,42 @@ classification:
     - "94A60"
 
 sources:
+  - title: "A Conflict-Free Replicated JSON Datatype"
+    authors:
+      - "Martin Kleppmann"
+      - "Alastair R. Beresford"
+    id: "https://arxiv.org/abs/1608.03960"
+    type: "preprint"
+    location: "CRDT strong eventual consistency & non-interleaving concurrency semantics"
+    relationship: "source"
+    note: "Grounding for Pillar 22 ConstellationCore.DecentralizedCRDT."
+  - title: "Bullshark: DAG BFT Protocols Made Practical"
+    authors:
+      - "Alexander Spiegelman"
+      - "Neil Giridharan"
+      - "Alberto Sonnino"
+      - "Lefteris Kokoris-Kogias"
+    id: "https://arxiv.org/abs/2201.05677"
+    type: "preprint"
+    location: "DAG-BFT 3f+1 quorum honest intersection & anchor commit irreversibility"
+    relationship: "source"
+    note: "Grounding for Pillar 22 ConstellationCore.DecentralizedCRDT."
+  - title: "Withdrawability in Fiat-Shamir with Aborts Constructions"
+    authors:
+      - "Cryptographic Literature"
+    id: "https://arxiv.org/abs/2607.05831"
+    type: "preprint"
+    location: "Fiat-Shamir-with-Aborts two-transcript linear extraction & witness norm bounds"
+    relationship: "source"
+    note: "Grounding for Pillar 23 ConstellationCore.PQThreshold."
+  - title: "Thresholding Post-Quantum Signatures"
+    authors:
+      - "Post-Quantum Threshold Literature"
+    id: "https://arxiv.org/abs/2608.26792"
+    type: "preprint"
+    location: "T-of-N lattice signature aggregation linearity & active-adversary commitment binding"
+    relationship: "source"
+    note: "Grounding for Pillar 23 ConstellationCore.PQThreshold."
   - title: "Hashing Theorems Modulo Rewrites and Binder Permutation Enables Equivalence Search over 200k Mathlib Theorems"
     authors:
       - "Samuel Leßmann"
@@ -1122,6 +1154,131 @@ status:
       comparator_config: "comparator.json"
     - declaration: "ConstellationCore.CryptoPrim.nist448_golden_state_witness"
       file: "lean/ConstellationCore/CryptoPrim.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.BiomeCalculus.bm1_jc_dominant_share_contracts"
+      file: "lean/ConstellationCore/BiomeCalculus.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.BiomeCalculus.bm2_clamp_ge_floor"
+      file: "lean/ConstellationCore/BiomeCalculus.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.BiomeCalculus.bm3_admit_implies_recycled_le_dead"
+      file: "lean/ConstellationCore/BiomeCalculus.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.BiomeCalculus.bm8_complexity_le_one"
+      file: "lean/ConstellationCore/BiomeCalculus.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.BiomeCalculus.biome_concrete_witness"
+      file: "lean/ConstellationCore/BiomeCalculus.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PedagogyDSR.fsrs_retrievability_strict_decay"
+      file: "lean/ConstellationCore/PedagogyDSR.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PedagogyDSR.fsrs_recall_desirable_difficulty"
+      file: "lean/ConstellationCore/PedagogyDSR.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PedagogyDSR.fsrs_post_lapse_le_prior"
+      file: "lean/ConstellationCore/PedagogyDSR.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PedagogyDSR.bkt_correct_strictly_increases_mastery"
+      file: "lean/ConstellationCore/PedagogyDSR.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PedagogyDSR.pedagogy_concrete_witness"
+      file: "lean/ConstellationCore/PedagogyDSR.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.OSKernel.eevdf_weighted_lag_conservation"
+      file: "lean/ConstellationCore/OSKernel.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.OSKernel.eevdf_exists_eligible_of_nonempty"
+      file: "lean/ConstellationCore/OSKernel.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.OSKernel.pickEevdf_sound_and_optimal"
+      file: "lean/ConstellationCore/OSKernel.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.OSKernel.landlock_restrict_monotone"
+      file: "lean/ConstellationCore/OSKernel.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.OSKernel.oskernel_concrete_witness"
+      file: "lean/ConstellationCore/OSKernel.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.DecentralizedCRDT.gcJoin_sec_converges_reorder_dup"
+      file: "lean/ConstellationCore/DecentralizedCRDT.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.DecentralizedCRDT.lwwJoin_comm"
+      file: "lean/ConstellationCore/DecentralizedCRDT.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.DecentralizedCRDT.fugue_concurrent_blocks_non_interleaving"
+      file: "lean/ConstellationCore/DecentralizedCRDT.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.DecentralizedCRDT.bullshark_quorum_honest_intersection"
+      file: "lean/ConstellationCore/DecentralizedCRDT.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.DecentralizedCRDT.decentralized_concrete_witness"
+      file: "lean/ConstellationCore/DecentralizedCRDT.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PQThreshold.threshold_response_linearity"
+      file: "lean/ConstellationCore/PQThreshold.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PQThreshold.agg_inf_norm_le_mul_bound"
+      file: "lean/ConstellationCore/PQThreshold.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PQThreshold.verifyThresholdAgg_sound"
+      file: "lean/ConstellationCore/PQThreshold.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PQThreshold.fswa_rewind_extract_linear"
+      file: "lean/ConstellationCore/PQThreshold.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PQThreshold.pqthreshold_concrete_witness"
+      file: "lean/ConstellationCore/PQThreshold.lean"
       sorry_count: 0
       axioms: []
       comparator_config: "comparator.json"

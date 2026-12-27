@@ -1202,6 +1202,155 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
     ):
         raise ValueError(f"V24_NIST256_SINGLE_MISMATCH: {csingle!r}")
 
+    # 26. v2.5.0 Pillar 19 BiomeCalculus (4 cases)
+    biome_v25_cases = data.get("biome_v25_cases", [])
+    if len(biome_v25_cases) < 4:
+        raise ValueError(f"Expected >= 4 biome_v25_cases, got {len(biome_v25_cases)}")
+    for case in biome_v25_cases:
+        name = str(case["name"])
+        exp_adm = (
+            (int(case["recycled"]) + int(case["leached"]) == int(case["dead"]))
+            and bool(case["redacted"])
+            and (not bool(case["toxic"]))
+            and int(case["recycled"]) > 0
+        )
+        e_val = _to_fraction(case["e_val"], f"biome[{name}].e_val")
+        exp_eg = Fraction(4, 1) * e_val * (Fraction(1, 1) - e_val)
+        exp_burn = (not bool(case["freeze_immutable"])) and (not bool(case["protected"]))
+        exp_eco = (
+            Fraction(0, 1)
+            if int(case["biome_a"]) == int(case["biome_b"])
+            else Fraction(7, 10) * Fraction(4, 5)
+        )
+        if (
+            case.get("admit") is not exp_adm
+            or _to_fraction(case["eg_complexity"], f"biome[{name}].eg") != exp_eg
+            or case.get("eg_le_one") is not (exp_eg <= Fraction(1, 1))
+            or case.get("burn_allowed") is not exp_burn
+            or _to_fraction(case["ecotone_score"], f"biome[{name}].eco") != exp_eco
+        ):
+            raise ValueError(f"V25_BIOME_MISMATCH[{name}]")
+
+    # 27. v2.5.0 Pillar 20 PedagogyDSR (4 cases)
+    pedagogy_v25_cases = data.get("pedagogy_dsr_v25_cases", [])
+    if len(pedagogy_v25_cases) < 4:
+        raise ValueError(f"Expected >= 4 pedagogy_dsr_v25_cases, got {len(pedagogy_v25_cases)}")
+    for case in pedagogy_v25_cases:
+        name = str(case["name"])
+        t1 = _to_fraction(case["t1"], f"ped[{name}].t1")
+        t2 = _to_fraction(case["t2"], f"ped[{name}].t2")
+        s = _to_fraction(case["stability"], f"ped[{name}].s")
+        f = _to_fraction(case["factor"], f"ped[{name}].f")
+        k = int(case["decay_exp"])
+        exp_r1 = (s**k) / ((s + f * t1) ** k)
+        exp_r2 = (s**k) / ((s + f * t2) ** k)
+        gain = _to_fraction(case["gain_coeff"], f"ped[{name}].gain")
+        exp_rec1 = s * (Fraction(1) + gain * (Fraction(1) - exp_r1))
+        exp_rec2 = s * (Fraction(1) + gain * (Fraction(1) - exp_r2))
+        s_raw = _to_fraction(case["s_raw_lapse"], f"ped[{name}].s_raw")
+        exp_clamped = min(s, s_raw)
+        ci = _to_fraction(case["clt_intrinsic"], f"ped[{name}].ci")
+        ce = _to_fraction(case["clt_extraneous"], f"ped[{name}].ce")
+        cg = _to_fraction(case["clt_germane"], f"ped[{name}].cg")
+        cap = _to_fraction(case["clt_cap"], f"ped[{name}].cap")
+        exp_clt = ci >= 0 and ce >= 0 and cg >= 0 and (ci + ce + cg) <= cap
+        p_l = _to_fraction(case["bkt_pl"], f"ped[{name}].pL")
+        p_slip = _to_fraction(case["bkt_slip"], f"ped[{name}].slip")
+        p_guess = _to_fraction(case["bkt_guess"], f"ped[{name}].guess")
+        exp_cnum = p_l * (Fraction(1) - p_slip)
+        exp_cden = exp_cnum + (Fraction(1) - p_l) * p_guess
+        exp_lift = (p_l * exp_cden) < exp_cnum
+        tau = _to_fraction(case["unlock_tau"], f"ped[{name}].tau")
+        prereqs = [_to_fraction(p, f"ped[{name}].p") for p in case["prereq_masteries"]]
+        exp_unlock = all(p >= tau for p in prereqs)
+        if (
+            _to_fraction(case["r1"], f"ped[{name}].r1") != exp_r1
+            or _to_fraction(case["r2"], f"ped[{name}].r2") != exp_r2
+            or _to_fraction(case["recall_at_r1"], f"ped[{name}].rec1") != exp_rec1
+            or _to_fraction(case["recall_at_r2"], f"ped[{name}].rec2") != exp_rec2
+            or _to_fraction(case["post_lapse_clamped"], f"ped[{name}].clamped") != exp_clamped
+            or case.get("clt_ok") is not exp_clt
+            or _to_fraction(case["bkt_corr_num"], f"ped[{name}].cnum") != exp_cnum
+            or _to_fraction(case["bkt_corr_den"], f"ped[{name}].cden") != exp_cden
+            or case.get("bkt_lift_ok") is not exp_lift
+            or case.get("unlock_ok") is not exp_unlock
+        ):
+            raise ValueError(f"V25_PEDAGOGY_DSR_MISMATCH[{name}]")
+
+    # 28. v2.5.0 Pillar 21 OSKernel (4 cases)
+    oskernel_v25_cases = data.get("oskernel_v25_cases", [])
+    if len(oskernel_v25_cases) < 4:
+        raise ValueError(f"Expected >= 4 oskernel_v25_cases, got {len(oskernel_v25_cases)}")
+    exp_os = {
+        "os_accept_hippo_eevdf_and_landlock": (3072, 30720, 0, 1, True),
+        "os_reject_landlock_stripped_right": (3072, 30720, 0, 1, False),
+        "os_reject_landlock_path_escape": (3072, 15360, 0, 20, False),
+        "os_accept_weighted_eevdf_short_slice": (3072, 30720, 0, 20, True),
+    }
+    for case in oskernel_v25_cases:
+        name = str(case["name"])
+        if name not in exp_os:
+            raise ValueError(f"V25_OSKERNEL_UNKNOWN_CASE[{name}]")
+        ew, em, elag, ewin, ell = exp_os[name]
+        if (
+            int(case["total_weight"]) != ew
+            or int(case["weighted_vruntime"]) != em
+            or int(case["sum_weighted_lag"]) != elag
+            or int(case["winner_tid"]) != ewin
+            or case.get("landlock_allow") is not ell
+        ):
+            raise ValueError(f"V25_OSKERNEL_MISMATCH[{name}]")
+
+    # 29. v2.5.0 Pillar 22 DecentralizedCRDT (4 cases)
+    decent_v25_cases = data.get("decentralized_v25_cases", [])
+    if len(decent_v25_cases) < 4:
+        raise ValueError(f"Expected >= 4 decentralized_v25_cases, got {len(decent_v25_cases)}")
+    exp_decent = {
+        "decent_accept_sec_fugue_bullshark4": ([3, 5, 1], 20, True, 1),
+        "decent_reject_interleaved_blocks": ([1, 2], 99, False, 1),
+        "decent_reject_3f_splitbrain_zero_honest": ([7, 7], 42, True, 0),
+        "decent_accept_reverse_replica_order": ([4, 3, 9], 8, True, 1),
+    }
+    for case in decent_v25_cases:
+        name = str(case["name"])
+        if name not in exp_decent:
+            raise ValueError(f"V25_DECENTRALIZED_UNKNOWN_CASE[{name}]")
+        egc, elww, enoint, ehon = exp_decent[name]
+        if (
+            case.get("gc_join") != egc
+            or int(case["lww_winner_val"]) != elww
+            or case.get("no_interleave") is not enoint
+            or int(case["honest_intersection_count"]) != ehon
+        ):
+            raise ValueError(f"V25_DECENTRALIZED_MISMATCH[{name}]")
+
+    # 30. v2.5.0 Pillar 23 PQThreshold (4 cases)
+    pq_v25_cases = data.get("pqthreshold_v25_cases", [])
+    if len(pq_v25_cases) < 4:
+        raise ValueError(f"Expected >= 4 pqthreshold_v25_cases, got {len(pq_v25_cases)}")
+    exp_pq = {
+        "pq_accept_2of2_and_fswa_rewind": (True, [8, -4, 20], 20, 4),
+        "pq_reject_tampered_commit": (False, [3, -1], 3, 1),
+        "pq_reject_abort_bound_exceeded": (False, [8, -8], 8, 2),
+        "pq_reject_below_threshold": (False, [2, 4], 4, 2),
+    }
+    for case in pq_v25_cases:
+        name = str(case["name"])
+        if name not in exp_pq:
+            raise ValueError(f"V25_PQTHRESHOLD_UNKNOWN_CASE[{name}]")
+        eok, ediff, enorm, ecdiff = exp_pq[name]
+        z1 = [int(x) for x in case["z1"]]
+        z2 = [int(x) for x in case["z2"]]
+        py_diff = [a - b for a, b in zip(z1, z2, strict=True)]
+        if (
+            case.get("verify_agg_ok") is not eok
+            or case.get("diff") != ediff
+            or py_diff != ediff
+            or int(case["diff_inf_norm"]) != enorm
+            or int(case["c_diff"]) != ecdiff
+        ):
+            raise ValueError(f"V25_PQTHRESHOLD_MISMATCH[{name}]")
+
     return {
         "ratq_cases": len(ratq_cases),
         "linalg_cases": len(linalg_cases),
@@ -1228,6 +1377,11 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         "canon_v24_cases": len(canon_v24_cases),
         "fenchel_dual_v24_cases": len(fenchel_v24_cases),
         "nist448_v24_cases": len(nist448_v24_cases),
+        "biome_v25_cases": len(biome_v25_cases),
+        "pedagogy_dsr_v25_cases": len(pedagogy_v25_cases),
+        "oskernel_v25_cases": len(oskernel_v25_cases),
+        "decentralized_v25_cases": len(decent_v25_cases),
+        "pqthreshold_v25_cases": len(pq_v25_cases),
     }
 
 

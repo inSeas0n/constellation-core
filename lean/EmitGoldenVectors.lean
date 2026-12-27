@@ -26,6 +26,11 @@ open ConstellationCore.CapFlow
 open ConstellationCore.PinnedRegistry
 open ConstellationCore.GaloisControl
 open ConstellationCore.FenchelDual
+open ConstellationCore.BiomeCalculus
+open ConstellationCore.PedagogyDSR
+open ConstellationCore.OSKernel
+open ConstellationCore.DecentralizedCRDT
+open ConstellationCore.PQThreshold
 
 private def jsonBool (b : Bool) : String :=
   if b then "true" else "false"
@@ -1045,6 +1050,198 @@ private def buildPayload : String :=
     "      \"empty_eq_abc_reject\": " ++ jsonBool (CryptoPrim.digestEq CryptoPrim.nistEmptyDigest CryptoPrim.nistAbcDigest) ++ "\n" ++
     "    }"
   let nist448V24Cases := String.intercalate ",\n" [nist448Case0, nist448Case1]
+  -- v2.5.0: Six-Pillar Canon (Pillars 19-23: 20 accept/reject golden vectors)
+  let mkBiomeV25Case := fun (name : String) (d : BiomeCalculus.DetritusRecord)
+      (eVal : RatQ) (freezeImmut prot : Bool) (bA bB : Nat) =>
+    let adm := BiomeCalculus.admitNutrient d
+    let eg := BiomeCalculus.egComplexity eVal
+    let egLe1 := RatQ.bleRat eg RatQ.one
+    let burnOk := BiomeCalculus.panarchyBurnAllowed freezeImmut prot
+    let eco := BiomeCalculus.ecotoneScore bA bB (RatQ.mkQ 7 10) (RatQ.mkQ 4 5)
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"dead\": " ++ toString d.deadBiomass ++ ",\n" ++
+    "      \"recycled\": " ++ toString d.recycled ++ ",\n" ++
+    "      \"leached\": " ++ toString d.leached ++ ",\n" ++
+    "      \"redacted\": " ++ jsonBool d.redacted ++ ",\n" ++
+    "      \"toxic\": " ++ jsonBool d.toxicFlag ++ ",\n" ++
+    "      \"admit\": " ++ jsonBool adm ++ ",\n" ++
+    "      \"e_val\": " ++ jsonRat eVal ++ ",\n" ++
+    "      \"eg_complexity\": " ++ jsonRat eg ++ ",\n" ++
+    "      \"eg_le_one\": " ++ jsonBool egLe1 ++ ",\n" ++
+    "      \"freeze_immutable\": " ++ jsonBool freezeImmut ++ ",\n" ++
+    "      \"protected\": " ++ jsonBool prot ++ ",\n" ++
+    "      \"burn_allowed\": " ++ jsonBool burnOk ++ ",\n" ++
+    "      \"biome_a\": " ++ toString bA ++ ",\n" ++
+    "      \"biome_b\": " ++ toString bB ++ ",\n" ++
+    "      \"ecotone_score\": " ++ jsonRat eco ++ "\n" ++
+    "    }"
+  let biomeV25Cases := String.intercalate ",\n" [
+    mkBiomeV25Case "biome_accept_clean_detritus_peak" ⟨310, 34, 276, true, false⟩ (RatQ.mkQ 1 2) false false 1 2,
+    mkBiomeV25Case "biome_reject_toxic_detritus" ⟨100, 30, 70, true, true⟩ (RatQ.mkQ 3 5) true false 1 1,
+    mkBiomeV25Case "biome_reject_unredacted_detritus" ⟨50, 10, 40, false, false⟩ (RatQ.mkQ 1 4) false true 2 3,
+    mkBiomeV25Case "biome_reject_unbalanced_mass" ⟨100, 40, 50, true, false⟩ (RatQ.mkQ 4 5) true true 3 3
+  ]
+  let mkPedagogyV25Case := fun (name : String) (t1 t2 s f gain sRaw : RatQ) (k : Nat)
+      (ci ce cg cap pL pSlip pGuess tau : RatQ) (prereqVals : List RatQ) =>
+    let r1 := PedagogyDSR.fsrsRetrievabilityExec t1 s f k
+    let r2 := PedagogyDSR.fsrsRetrievabilityExec t2 s f k
+    let rec1 := PedagogyDSR.fsrsRecallStability s gain r1
+    let rec2 := PedagogyDSR.fsrsRecallStability s gain r2
+    let clamped := PedagogyDSR.fsrsPostLapseStability s sRaw
+    let cltOk := PedagogyDSR.cltBudgetOk ci ce cg cap
+    let cNum := PedagogyDSR.bktCorrectNum pL pSlip
+    let cDen := PedagogyDSR.bktCorrectDen pL pSlip pGuess
+    let liftOk := RatQ.bltRat (RatQ.mul pL cDen) cNum
+    let idxList := List.range prereqVals.length
+    let masteryFn := fun i => prereqVals.getD i RatQ.zero
+    let unlockOk := PedagogyDSR.canUnlockConcept idxList masteryFn tau
+    let prereqJson := "[" ++ String.intercalate ", " (prereqVals.map jsonRat) ++ "]"
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"t1\": " ++ jsonRat t1 ++ ",\n" ++
+    "      \"t2\": " ++ jsonRat t2 ++ ",\n" ++
+    "      \"stability\": " ++ jsonRat s ++ ",\n" ++
+    "      \"factor\": " ++ jsonRat f ++ ",\n" ++
+    "      \"decay_exp\": " ++ toString k ++ ",\n" ++
+    "      \"r1\": " ++ jsonRat r1 ++ ",\n" ++
+    "      \"r2\": " ++ jsonRat r2 ++ ",\n" ++
+    "      \"gain_coeff\": " ++ jsonRat gain ++ ",\n" ++
+    "      \"recall_at_r1\": " ++ jsonRat rec1 ++ ",\n" ++
+    "      \"recall_at_r2\": " ++ jsonRat rec2 ++ ",\n" ++
+    "      \"s_raw_lapse\": " ++ jsonRat sRaw ++ ",\n" ++
+    "      \"post_lapse_clamped\": " ++ jsonRat clamped ++ ",\n" ++
+    "      \"clt_intrinsic\": " ++ jsonRat ci ++ ",\n" ++
+    "      \"clt_extraneous\": " ++ jsonRat ce ++ ",\n" ++
+    "      \"clt_germane\": " ++ jsonRat cg ++ ",\n" ++
+    "      \"clt_cap\": " ++ jsonRat cap ++ ",\n" ++
+    "      \"clt_ok\": " ++ jsonBool cltOk ++ ",\n" ++
+    "      \"bkt_pl\": " ++ jsonRat pL ++ ",\n" ++
+    "      \"bkt_slip\": " ++ jsonRat pSlip ++ ",\n" ++
+    "      \"bkt_guess\": " ++ jsonRat pGuess ++ ",\n" ++
+    "      \"bkt_corr_num\": " ++ jsonRat cNum ++ ",\n" ++
+    "      \"bkt_corr_den\": " ++ jsonRat cDen ++ ",\n" ++
+    "      \"bkt_lift_ok\": " ++ jsonBool liftOk ++ ",\n" ++
+    "      \"unlock_tau\": " ++ jsonRat tau ++ ",\n" ++
+    "      \"prereq_masteries\": " ++ prereqJson ++ ",\n" ++
+    "      \"unlock_ok\": " ++ jsonBool unlockOk ++ "\n" ++
+    "    }"
+  let pedagogyDsrV25Cases := String.intercalate ",\n" [
+    mkPedagogyV25Case "pedagogy_accept_fsrs_bkt_clt" (RatQ.ofInt 5) (RatQ.ofInt 15) (RatQ.ofInt 20)
+      (RatQ.mkQ 19 81) (RatQ.mkQ 3 2) (RatQ.mkQ 7 2) 1
+      (RatQ.ofInt 4) (RatQ.ofInt 2) (RatQ.ofInt 3) (RatQ.ofInt 9)
+      (RatQ.mkQ 1 2) (RatQ.mkQ 1 10) (RatQ.mkQ 1 5) (RatQ.mkQ 4 5) [RatQ.mkQ 9 10, RatQ.mkQ 4 5],
+    mkPedagogyV25Case "pedagogy_boundary_unclamped_lapse_clamped" (RatQ.ofInt 0) (RatQ.ofInt 4) (RatQ.ofInt 2)
+      (RatQ.mkQ 1 4) (RatQ.ofInt 1) (RatQ.mkQ 27 10) 2
+      (RatQ.ofInt 3) (RatQ.ofInt 1) (RatQ.ofInt 2) (RatQ.ofInt 7)
+      (RatQ.mkQ 2 5) (RatQ.mkQ 1 20) (RatQ.mkQ 1 4) (RatQ.mkQ 4 5) [RatQ.mkQ 4 5],
+    mkPedagogyV25Case "pedagogy_reject_clt_overbudget_and_unlock" (RatQ.ofInt 2) (RatQ.ofInt 8) (RatQ.ofInt 10)
+      (RatQ.mkQ 1 5) (RatQ.mkQ 1 2) (RatQ.ofInt 4) 1
+      (RatQ.ofInt 5) (RatQ.ofInt 3) (RatQ.ofInt 2) (RatQ.ofInt 9)
+      (RatQ.mkQ 1 2) (RatQ.mkQ 1 10) (RatQ.mkQ 1 5) (RatQ.mkQ 4 5) [RatQ.mkQ 9 10, RatQ.mkQ 3 5],
+    mkPedagogyV25Case "pedagogy_reject_bkt_degenerate" (RatQ.ofInt 1) (RatQ.ofInt 3) (RatQ.ofInt 5)
+      (RatQ.mkQ 1 2) (RatQ.ofInt 2) (RatQ.ofInt 6) 1
+      (RatQ.ofInt 2) (RatQ.ofInt 2) (RatQ.ofInt 2) (RatQ.ofInt 6)
+      (RatQ.mkQ 1 2) (RatQ.mkQ 1 2) (RatQ.mkQ 1 2) (RatQ.mkQ 4 5) [RatQ.mkQ 1 1]
+  ]
+  let mkOsKernelV25Case := fun (name : String) (ts : List OSKernel.EevdfTask)
+      (base : OSKernel.RightsMask) (layers : List OSKernel.RightsMask) (req : OSKernel.RightsMask)
+      (root path : List Nat) =>
+    let W := OSKernel.totalWeight ts
+    let M := OSKernel.weightedVruntime ts
+    let lagSum := OSKernel.sumWeightedLag W M ts
+    let winnerTid := match OSKernel.pickEevdf ts with | some t => t.tid | none => 0
+    let llAllow := OSKernel.landlockAllowAccess base layers req root path
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"total_weight\": " ++ toString W ++ ",\n" ++
+    "      \"weighted_vruntime\": " ++ toString M ++ ",\n" ++
+    "      \"sum_weighted_lag\": " ++ toString lagSum ++ ",\n" ++
+    "      \"winner_tid\": " ++ toString winnerTid ++ ",\n" ++
+    "      \"landlock_allow\": " ++ jsonBool llAllow ++ "\n" ++
+    "    }"
+  let oskernelV25Cases := String.intercalate ",\n" [
+    mkOsKernelV25Case "os_accept_hippo_eevdf_and_landlock"
+      [⟨1, 1024, 9, 12⟩, ⟨2, 1024, 10, 2⟩, ⟨3, 1024, 11, 1⟩]
+      [true, true, false] [[true, false, true]] [true, false, false]
+      [47, 97] [47, 97, 47, 98],
+    mkOsKernelV25Case "os_reject_landlock_stripped_right"
+      [⟨1, 1024, 9, 12⟩, ⟨2, 1024, 10, 2⟩, ⟨3, 1024, 11, 1⟩]
+      [true, true, false] [[true, false, true]] [true, true, false]
+      [47, 97] [47, 97, 47, 98],
+    mkOsKernelV25Case "os_reject_landlock_path_escape"
+      [⟨10, 2048, 5, 4⟩, ⟨20, 1024, 5, 1⟩]
+      [true, true, true] [[true, true, false]] [true, false, false]
+      [47, 97] [46, 46, 47, 101, 116, 99],
+    mkOsKernelV25Case "os_accept_weighted_eevdf_short_slice"
+      [⟨10, 1024, 10, 20⟩, ⟨20, 2048, 10, 4⟩]
+      [true, true] [[true, true]] [true, true]
+      [47, 118, 97, 114] [47, 118, 97, 114, 47, 108, 111, 103]
+  ]
+  let mkDecentralizedV25Case := fun (name : String) (gc1 gc2 : DecentralizedCRDT.GCounter)
+      (l1 l2 : DecentralizedCRDT.LWWReg) (blocks : List DecentralizedCRDT.BlockItem)
+      (r1 r2 : Nat) (honInterCnt : Nat) =>
+    let gcj := DecentralizedCRDT.gcJoin gc1 gc2
+    let lww := DecentralizedCRDT.lwwJoin l1 l2
+    let noInt := DecentralizedCRDT.noInterleave r1 r2 false blocks
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"gc1\": " ++ jsonNatList gc1 ++ ",\n" ++
+    "      \"gc2\": " ++ jsonNatList gc2 ++ ",\n" ++
+    "      \"gc_join\": " ++ jsonNatList gcj ++ ",\n" ++
+    "      \"lww_winner_val\": " ++ toString lww.val ++ ",\n" ++
+    "      \"no_interleave\": " ++ jsonBool noInt ++ ",\n" ++
+    "      \"honest_intersection_count\": " ++ toString honInterCnt ++ "\n" ++
+    "    }"
+  let honInter4 := DecentralizedCRDT.countFin (n := 4)
+    (fun i => decide (i.val < 3) && decide (0 < i.val) && decide (i.val ≠ 1))
+  let honInter3Split := DecentralizedCRDT.countFin (n := 3)
+    (fun i => decide (i.val < 2) && decide (0 < i.val) && decide (i.val ≠ 1))
+  let decentralizedV25Cases := String.intercalate ",\n" [
+    mkDecentralizedV25Case "decent_accept_sec_fugue_bullshark4"
+      [2, 5, 1] [3, 4, 1] ⟨⟨4, 1⟩, 10⟩ ⟨⟨4, 2⟩, 20⟩
+      (DecentralizedCRDT.linearizeConcurrentBlocks 1 2 [⟨1, 0⟩, ⟨1, 1⟩] [⟨2, 0⟩, ⟨2, 1⟩]) 1 2 honInter4,
+    mkDecentralizedV25Case "decent_reject_interleaved_blocks"
+      [1, 0] [0, 2] ⟨⟨5, 1⟩, 99⟩ ⟨⟨4, 9⟩, 11⟩
+      [⟨1, 0⟩, ⟨2, 0⟩, ⟨1, 1⟩, ⟨2, 1⟩] 1 2 honInter4,
+    mkDecentralizedV25Case "decent_reject_3f_splitbrain_zero_honest"
+      [7, 7] [7, 7] ⟨⟨2, 3⟩, 42⟩ ⟨⟨2, 3⟩, 42⟩
+      [⟨2, 0⟩, ⟨1, 0⟩] 2 1 honInter3Split,
+    mkDecentralizedV25Case "decent_accept_reverse_replica_order"
+      [0, 3, 9] [4, 1, 2] ⟨⟨1, 5⟩, 7⟩ ⟨⟨2, 1⟩, 8⟩
+      (DecentralizedCRDT.linearizeConcurrentBlocks 5 2 [⟨5, 0⟩] [⟨2, 0⟩, ⟨2, 1⟩]) 2 5 honInter4
+  ]
+  let mkPqThresholdV25Case := fun (name : String) (shares : List PQThreshold.PartialSig)
+      (commits : List CryptoPrim.Digest256) (thr sB aB : Nat)
+      (r s : List Int) (c1 c2 : Int) =>
+    let aggOk := PQThreshold.verifyThresholdAgg shares commits thr sB aB
+    let z1 := LinAlg.vecAddList r (PQThreshold.vecScaleList c1 s)
+    let z2 := LinAlg.vecAddList r (PQThreshold.vecScaleList c2 s)
+    let diff := PQThreshold.vecSubList z1 z2
+    let diffNorm := PQThreshold.vecInfNorm diff
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"verify_agg_ok\": " ++ jsonBool aggOk ++ ",\n" ++
+    "      \"z1\": " ++ emitIntList z1 ++ ",\n" ++
+    "      \"z2\": " ++ emitIntList z2 ++ ",\n" ++
+    "      \"diff\": " ++ emitIntList diff ++ ",\n" ++
+    "      \"diff_inf_norm\": " ++ toString diffNorm ++ ",\n" ++
+    "      \"c_diff\": " ++ toString (c1 - c2) ++ "\n" ++
+    "    }"
+  let pqthresholdV25Cases := String.intercalate ",\n" [
+    mkPqThresholdV25Case "pq_accept_2of2_and_fswa_rewind"
+      [⟨1, [3, -2, 4], CryptoPrim.sha256IV⟩, ⟨2, [-1, 5, -2], CryptoPrim.sha256IV⟩]
+      [CryptoPrim.sha256IV, CryptoPrim.sha256IV] 2 6 8 [10, -4, 7] [2, -1, 5] 3 (-1),
+    mkPqThresholdV25Case "pq_reject_tampered_commit"
+      [⟨1, [3, -2, 4], CryptoPrim.nistEmptyDigest⟩, ⟨2, [-1, 5, -2], CryptoPrim.sha256IV⟩]
+      [CryptoPrim.sha256IV, CryptoPrim.sha256IV] 2 6 8 [1, 2] [3, -1] 2 1,
+    mkPqThresholdV25Case "pq_reject_abort_bound_exceeded"
+      [⟨1, [5, -2, 4], CryptoPrim.sha256IV⟩, ⟨2, [5, 5, -2], CryptoPrim.sha256IV⟩]
+      [CryptoPrim.sha256IV, CryptoPrim.sha256IV] 2 6 8 [0, 0] [4, -4] 1 (-1),
+    mkPqThresholdV25Case "pq_reject_below_threshold"
+      [⟨1, [2, 1], CryptoPrim.sha256IV⟩]
+      [CryptoPrim.sha256IV] 2 6 8 [5, -5] [1, 2] 4 2
+  ]
   "{\n" ++
   "  \"schema\": \"constellation_core.golden_vectors.v1\",\n" ++
   "  \"lean_toolchain\": \"leanprover/lean4:v4.37.0\",\n" ++
@@ -1086,7 +1283,12 @@ private def buildPayload : String :=
   "  \"canon_v23_cases\": [\n" ++ canonV23Cases ++ "\n  ],\n" ++
   "  \"canon_v24_cases\": [\n" ++ canonV24Cases ++ "\n  ],\n" ++
   "  \"fenchel_dual_v24_cases\": [\n" ++ fenchelDualV24Cases ++ "\n  ],\n" ++
-  "  \"nist448_v24_cases\": [\n" ++ nist448V24Cases ++ "\n  ]\n" ++
+  "  \"nist448_v24_cases\": [\n" ++ nist448V24Cases ++ "\n  ],\n" ++
+  "  \"biome_v25_cases\": [\n" ++ biomeV25Cases ++ "\n  ],\n" ++
+  "  \"pedagogy_dsr_v25_cases\": [\n" ++ pedagogyDsrV25Cases ++ "\n  ],\n" ++
+  "  \"oskernel_v25_cases\": [\n" ++ oskernelV25Cases ++ "\n  ],\n" ++
+  "  \"decentralized_v25_cases\": [\n" ++ decentralizedV25Cases ++ "\n  ],\n" ++
+  "  \"pqthreshold_v25_cases\": [\n" ++ pqthresholdV25Cases ++ "\n  ]\n" ++
   "}\n"
 
 def main (args : List String) : IO Unit := do

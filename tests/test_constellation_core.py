@@ -186,7 +186,7 @@ def test_hn5_amalgamation_drift_rejection(tmp_path: Path) -> None:
     tmp_dist.mkdir(parents=True)
     shutil.copy2(REPO_ROOT / "dist" / "ConstellationCoreSingle.lean", tmp_dist / "ConstellationCoreSingle.lean")
 
-    assert len(build_amalgamation.TOPO_MODULES) == 18
+    assert len(build_amalgamation.TOPO_MODULES) == 23
     assert build_amalgamation.main(["--root", str(tmp_path), "--check"]) == 0
 
     for mod_name in build_amalgamation.TOPO_MODULES:
@@ -221,8 +221,13 @@ def test_hn6_golden_vector_corruption_rejection(tmp_path: Path) -> None:
     assert counts["canon_v24_cases"] == 6
     assert counts["fenchel_dual_v24_cases"] == 4
     assert counts["nist448_v24_cases"] == 2
+    assert counts["biome_v25_cases"] == 4
+    assert counts["pedagogy_dsr_v25_cases"] == 4
+    assert counts["oskernel_v25_cases"] == 4
+    assert counts["decentralized_v25_cases"] == 4
+    assert counts["pqthreshold_v25_cases"] == 4
     assert counts["certcomb_checks"] == 6
-    assert sum(counts.values()) == 127
+    assert sum(counts.values()) == 147
     assert verify_golden_vectors.main(["--input", str(golden_src)]) == 0
 
     # Case A: flip 1 hex digit in NIST SHA-256 "abc"
@@ -758,7 +763,7 @@ def test_tc12_layout_toolchain_amalgamation_and_axioms() -> None:
     assert (LEAN_DIR / "lean-toolchain").read_text("utf-8").strip() == "leanprover/lean4:v4.37.0"
 
     single_text = (REPO_ROOT / "dist" / "ConstellationCoreSingle.lean").read_text("utf-8")
-    assert "Version: 2.4.0" in single_text
+    assert "Version: 2.5.0" in single_text
     assert "BEGIN AMALGAMATED MODULE: ConstellationCore.FinSum" in single_text
     assert "BEGIN AMALGAMATED MODULE: ConstellationCore.ByteSec" in single_text
     assert "BEGIN AMALGAMATED MODULE: ConstellationCore.AbstractEqSat" in single_text
@@ -772,6 +777,11 @@ def test_tc12_layout_toolchain_amalgamation_and_axioms() -> None:
     assert "BEGIN AMALGAMATED MODULE: ConstellationCore.PinnedRegistry" in single_text
     assert "BEGIN AMALGAMATED MODULE: ConstellationCore.GaloisControl" in single_text
     assert "BEGIN AMALGAMATED MODULE: ConstellationCore.FenchelDual" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.BiomeCalculus" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.PedagogyDSR" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.OSKernel" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.DecentralizedCRDT" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.PQThreshold" in single_text
     assert build_amalgamation.main(["--root", str(REPO_ROOT), "--check", "--verify-compile"]) == 0
 
     verify_text = (LEAN_DIR / "VerifyAxioms.lean").read_text("utf-8")
@@ -792,7 +802,7 @@ def test_tc12_layout_toolchain_amalgamation_and_axioms() -> None:
                 or f"#print axioms {fqn_golden}" in verify_text
             ), f"Missing from VerifyAxioms.lean: {fqn}"
             core_theorems += 1
-    assert core_theorems == 654
+    assert core_theorems == 746
 
 
 def test_miner_stop_file_fail_closed_rc3(tmp_path: Path) -> None:
@@ -830,7 +840,7 @@ def test_lean_verify_axioms_zero_classical_choice() -> None:
     assert proc.returncode == 0, f"VerifyAxioms failed:\n{proc.stdout}\n{proc.stderr}"
     norm = re.sub(r"\r?\n\s+", " ", proc.stdout)
     lines = [ln for ln in norm.splitlines() if "ConstellationCore." in ln]
-    assert len(lines) == 654
+    assert len(lines) == 746
     ratq_lines = [ln for ln in lines if "ConstellationCore.RatQ." in ln]
     linalg_lines = [ln for ln in lines if "ConstellationCore.LinAlg." in ln]
     finsum_lines = [ln for ln in lines if "ConstellationCore.FinSum." in ln]
@@ -848,6 +858,11 @@ def test_lean_verify_axioms_zero_classical_choice() -> None:
     pinned_lines = [ln for ln in lines if "ConstellationCore.PinnedRegistry." in ln]
     galois_lines = [ln for ln in lines if "ConstellationCore.GaloisControl." in ln]
     fenchel_lines = [ln for ln in lines if "ConstellationCore.FenchelDual." in ln]
+    biome_lines = [ln for ln in lines if "ConstellationCore.BiomeCalculus." in ln]
+    pedagogy_lines = [ln for ln in lines if "ConstellationCore.PedagogyDSR." in ln]
+    oskernel_lines = [ln for ln in lines if "ConstellationCore.OSKernel." in ln]
+    decent_lines = [ln for ln in lines if "ConstellationCore.DecentralizedCRDT." in ln]
+    pq_lines = [ln for ln in lines if "ConstellationCore.PQThreshold." in ln]
     assert len(ratq_lines) == 110
     assert len(linalg_lines) == 20
     assert len(finsum_lines) == 23
@@ -865,7 +880,12 @@ def test_lean_verify_axioms_zero_classical_choice() -> None:
     assert len(pinned_lines) == 17
     assert len(galois_lines) == 24
     assert len(fenchel_lines) == 33
-    assert len(lines) == 654
+    assert len(biome_lines) == 19
+    assert len(pedagogy_lines) == 18
+    assert len(oskernel_lines) == 20
+    assert len(decent_lines) == 20
+    assert len(pq_lines) == 15
+    assert len(lines) == 746
     for ln in lines:
         assert "Classical.choice" not in ln, f"Forbidden Classical.choice leak: {ln}"
         assert "Quot.sound" not in ln, f"Forbidden Quot.sound leak: {ln}"
@@ -881,13 +901,13 @@ def test_lean_verify_axioms_zero_classical_choice() -> None:
     cf_zero = [ln for ln in capflow_lines if "does not depend on any axioms" in ln]
     assert len(cf_zero) == 30
     all_zero = [ln for ln in lines if "does not depend on any axioms" in ln]
-    assert len(all_zero) == 339
+    assert len(all_zero) == 357
 
 
 def test_lean_neg_controls_genuine_kernel_refutations(tmp_path: Path) -> None:
-    """All 59 lean/neg/neg_01..59_*.lean + dynamic tmp_path sorry probe must exit rc=1 on genuine kernel refutation."""
+    """All 69 lean/neg/neg_01..69_*.lean + dynamic tmp_path sorry probe must exit rc=1 on genuine kernel refutation."""
     neg_files = sorted((LEAN_DIR / "neg").glob("neg_*.lean"))
-    assert len(neg_files) == 59
+    assert len(neg_files) == 69
     for neg_path in neg_files:
         proc = subprocess.run(
             ["lake", "env", "lean", "-D", "warningAsError=true", "-D", "warn.sorry=true", str(neg_path)],
@@ -1310,7 +1330,7 @@ def test_tc19_bugcert_and_sha256hex_exports_parity_and_classification(tmp_path: 
     # Version parity across pyproject.toml, uv.lock, AGENTS.md, and hero SVGs ([H1]/[M3] regression lock)
     for rel in ("pyproject.toml", "uv.lock", "AGENTS.md", "assets/hero-light.svg", "assets/hero-dark.svg"):
         txt = (REPO_ROOT / rel).read_text("utf-8")
-        assert "2.4.0" in txt, f"Version 2.4.0 missing from {rel}"
+        assert "2.5.0" in txt, f"Version 2.5.0 missing from {rel}"
 
     repos_dir = tmp_path / "repos"
     for rname in ("codecert-alpha", "codecert-beta"):
@@ -1824,13 +1844,13 @@ def test_tc24_v21_capflow_pinnedregistry_galoiscontrol_and_ascii_lower() -> None
         r'- declaration: "([^"]+)"\n\s+file: "([^"]+)"\n\s+sorry_count: 0\n\s+axioms: \[([^\]]*)\]',
         fy_text,
     )
-    assert len(fy_entries) == 197, f"Expected 197 formalization.yaml main_results, got {len(fy_entries)}"
+    assert len(fy_entries) == 222, f"Expected 222 formalization.yaml main_results, got {len(fy_entries)}"
     ch_text = (LEAN_DIR / "Challenge.lean").read_text("utf-8")
     ch_guards = re.findall(
         r"/-- info: '([^']+)' (does not depend on any axioms|depends on axioms: \[[^\]]+\]) -/",
         ch_text,
     )
-    assert len(ch_guards) == 197, f"Expected 197 Challenge.lean #guard_msgs, got {len(ch_guards)}"
+    assert len(ch_guards) == 222, f"Expected 222 Challenge.lean #guard_msgs, got {len(ch_guards)}"
     zero_count = 0
     for (fy_decl, _fy_file, fy_ax_raw), (ch_decl, ch_ax_msg) in zip(fy_entries, ch_guards, strict=True):
         assert fy_decl == ch_decl, f"Order mismatch: {fy_decl} != {ch_decl}"
@@ -1842,7 +1862,7 @@ def test_tc24_v21_capflow_pinnedregistry_galoiscontrol_and_ascii_lower() -> None
             assert ch_ax_msg == f"depends on axioms: [{', '.join(fy_ax)}]", (
                 f"Axiom mismatch on {fy_decl}: yaml={fy_ax} vs challenge={ch_ax_msg}"
             )
-    assert zero_count == 83, f"Expected 83 zero-axiom flagship theorems, got {zero_count}"
+    assert zero_count == 88, f"Expected 88 zero-axiom flagship theorems, got {zero_count}"
 
     # 5-repo TempDir downstream drop-in compatibility receipt check
     compat = json.loads((ARTIFACTS_DIR / "downstream_compat_receipt.json").read_text("utf-8"))

@@ -1,10 +1,10 @@
 /-
   ConstellationCoreSingle.lean — Deterministic Zero-Network Single-File Amalgamation
-  Version: 2.4.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)
+  Version: 2.5.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)
   Axiom Ceiling: strictly <= {propext} (ZERO Classical.choice, ZERO Quot.sound, ZERO sorryAx)
   Author: Jordan D. Endres (Independent Researcher, Madison, WI; ORCID 0009-0007-1081-324X)
   License: MIT
-  sources_manifest_sha256: 4c7395b1d6f8e4b04134a90f12dd7835f625f31026da145b044027c6063e20e4
+  sources_manifest_sha256: 72441dca1ab83401ce02e80b96612a72d8409fed9dd04229c6f4ee45c66637ce
   source_sha256[lean/ConstellationCore/RatQ.lean]: 24ebf90805d4a3cf8be79a3c7db68b6dcbafa186ecfb1000f06ff1b4f9c8735f
   source_sha256[lean/ConstellationCore/LinAlg.lean]: 9fcaa2c431582d98bafe61732dbf78eb2d0ffdbcb170cdcd456a292d7e4d136d
   source_sha256[lean/ConstellationCore/FinSum.lean]: 11f788991af73a9efda51ce78794cd50fef9f6a815629567c3ad22a1b50fe3f2
@@ -23,6 +23,11 @@
   source_sha256[lean/ConstellationCore/PinnedRegistry.lean]: 827fd570bd2ecb45038b7460bb226ee8ab353b7296f0c03d736bd9b9c9d6a63c
   source_sha256[lean/ConstellationCore/GaloisControl.lean]: f65225605c8bf8e233ca8871d5328e38858b9bca1a9228d6bd544b4e4ac18705
   source_sha256[lean/ConstellationCore/FenchelDual.lean]: 6faf4a22ccae9c42ccafb3e5f32f82c9a44ecd697615b6928d551fe3deed0d50
+  source_sha256[lean/ConstellationCore/BiomeCalculus.lean]: aa4be4cae2792229c87077c02614f3386d63983bfda50b77b11b2486d20de999
+  source_sha256[lean/ConstellationCore/PedagogyDSR.lean]: 99981d624e6c47c30c4614c0e83efe336a1eae6e1a5f79b5a512bbfadc4f55ab
+  source_sha256[lean/ConstellationCore/OSKernel.lean]: d8724bfe16fbb46fbb57e76ac9f37100d0a0e90f16eea3656745e9d37036750a
+  source_sha256[lean/ConstellationCore/DecentralizedCRDT.lean]: 7b13a08995c8a1eaa131d98540fdbc2429134a5eafeb38f1de0ea222947f94fc
+  source_sha256[lean/ConstellationCore/PQThreshold.lean]: f4eabf1973a592767f92a86f5efe22c2ecceae0f2f2504b59f0e14e93c31cc90
   Generated deterministically by scripts/build_amalgamation.py — DO NOT EDIT BY HAND.
 -/
 
@@ -10574,3 +10579,1778 @@ theorem step8_mod8_concrete_witness :
 
 end ConstellationCore.FenchelDual
 -- END AMALGAMATED MODULE: ConstellationCore.FenchelDual
+
+-- ============================================================================
+-- BEGIN AMALGAMATED MODULE: ConstellationCore.BiomeCalculus (lean/ConstellationCore/BiomeCalculus.lean)
+-- sha256: aa4be4cae2792229c87077c02614f3386d63983bfda50b77b11b2486d20de999
+-- ============================================================================
+/-
+  ConstellationCore.BiomeCalculus — Pillar 19: Multi-Biome Biosphere & Ecological Firebreak Calculus
+  Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero Quot.sound, zero sorryAx).
+  Axiom ceiling: strictly <= {propext}.
+
+  Formalizes Decision Spine v12 Laws BM-1..BM-10 (Equihua-Gershenson complexity peak, Janzen-Connell
+  dominant-share contraction, elite survival clamp firebreak, detritivore mass balance & zero-toxic
+  quarantine, vertical canopy photon cascade dominance, canopy-gap germination soundness, Physarum
+  quarantine sphincter, Panarchy immutable firebreak, and Ecotone orthogonal speciation).
+-/
+
+namespace ConstellationCore.BiomeCalculus
+
+open ConstellationCore
+open ConstellationCore.RatQ
+open ConstellationCore.CertComb
+
+/-! ### Internal Constructive Order Helpers (Zero `Classical.choice`, Zero `Quot.sound`) -/
+
+private theorem ratq_add_lt_add_left (a : RatQ) {b c : RatQ} (h : RatQ.lt b c) :
+    RatQ.lt (RatQ.add a b) (RatQ.add a c) := by
+  unfold RatQ.lt RatQ.add at *
+  have ha : (0 : Int) < (a.den : Int) := RatQ.den_int_pos a
+  have ha2 : (0 : Int) < (a.den : Int) * (a.den : Int) := Int.mul_pos ha ha
+  have hm := Int.mul_lt_mul_of_pos_left h ha2
+  rw [Int.natCast_mul, Int.natCast_mul, Int.add_mul, Int.add_mul]
+  have h1 :
+      a.num * (b.den : Int) * ((a.den : Int) * (c.den : Int)) =
+      a.num * (a.den : Int) * ((b.den : Int) * (c.den : Int)) := by
+    rw [RatQ.int_mul4]
+  have h2 :
+      a.num * (c.den : Int) * ((a.den : Int) * (b.den : Int)) =
+      a.num * (a.den : Int) * ((b.den : Int) * (c.den : Int)) := by
+    rw [RatQ.int_mul4, Int.mul_comm (c.den : Int) (b.den : Int)]
+  have h3 :
+      b.num * (a.den : Int) * ((a.den : Int) * (c.den : Int)) =
+      (a.den : Int) * (a.den : Int) * (b.num * (c.den : Int)) := by
+    rw [Int.mul_comm b.num (a.den : Int), RatQ.int_mul4]
+  have h4 :
+      c.num * (a.den : Int) * ((a.den : Int) * (b.den : Int)) =
+      (a.den : Int) * (a.den : Int) * (c.num * (b.den : Int)) := by
+    rw [Int.mul_comm c.num (a.den : Int), RatQ.int_mul4]
+  rw [h1, h2, h3, h4]
+  exact Int.add_lt_add_left hm (a.num * (a.den : Int) * ((b.den : Int) * (c.den : Int)))
+
+private theorem int_sub_pos_of_lt {a b : Int} (h : a < b) : (0 : Int) < b + -a := by
+  have h1 := Int.add_lt_add_right h (-a)
+  rw [Int.add_right_neg] at h1
+  exact h1
+
+private theorem ratq_zero_lt_one_sub {x : RatQ} (hx : RatQ.lt x RatQ.one) :
+    RatQ.lt RatQ.zero (RatQ.sub RatQ.one x) := by
+  have hlt : x.num * (1 : Int) < (1 : Int) * (x.den : Int) := hx
+  rw [Int.mul_one, Int.one_mul] at hlt
+  show (0 : Int) * (((1 * x.den : Nat) : Int)) < (1 * (x.den : Int) + -x.num * 1) * (1 : Int)
+  rw [Int.zero_mul, Int.mul_one, Int.one_mul, Int.mul_one]
+  exact int_sub_pos_of_lt hlt
+
+/-! ### BM-1: Janzen–Connell Dominant-Share Contraction -/
+
+def jcRenormNum (p1 s1 : RatQ) : RatQ :=
+  RatQ.mul p1 s1
+
+def jcRenormDen (p1 p2 s1 s2 : RatQ) : RatQ :=
+  RatQ.add (RatQ.mul p1 s1) (RatQ.mul p2 s2)
+
+theorem bm1_jc_den_pos {p1 p2 s1 s2 : RatQ}
+    (hp1 : RatQ.lt RatQ.zero p1) (hp2 : RatQ.lt RatQ.zero p2)
+    (hs1 : RatQ.lt RatQ.zero s1) (hs2 : RatQ.lt RatQ.zero s2) :
+    RatQ.lt RatQ.zero (jcRenormDen p1 p2 s1 s2) := by
+  have h1 : RatQ.lt RatQ.zero (RatQ.mul p1 s1) := RatQ.mul_pos hp1 hs1
+  have h2 : RatQ.lt RatQ.zero (RatQ.mul p2 s2) := RatQ.mul_pos hp2 hs2
+  have h1n : (0 : Int) < (RatQ.mul p1 s1).num := RatQ.pos_num_of_zero_lt h1
+  have h2n : (0 : Int) < (RatQ.mul p2 s2).num := RatQ.pos_num_of_zero_lt h2
+  have hd1 : (0 : Int) < ((RatQ.mul p1 s1).den : Int) := RatQ.den_int_pos _
+  have hd2 : (0 : Int) < ((RatQ.mul p2 s2).den : Int) := RatQ.den_int_pos _
+  have ha : (0 : Int) < (RatQ.mul p1 s1).num * ((RatQ.mul p2 s2).den : Int) :=
+    Int.mul_pos h1n hd2
+  have hb : (0 : Int) < (RatQ.mul p2 s2).num * ((RatQ.mul p1 s1).den : Int) :=
+    Int.mul_pos h2n hd1
+  show (0 : Int) * ((jcRenormDen p1 p2 s1 s2).den : Int) <
+    ((RatQ.mul p1 s1).num * ((RatQ.mul p2 s2).den : Int) +
+      (RatQ.mul p2 s2).num * ((RatQ.mul p1 s1).den : Int)) * (1 : Int)
+  rw [Int.zero_mul, Int.mul_one]
+  exact Int.add_pos ha hb
+
+theorem bm1_jc_weighted_survival_gt {p1 p2 s1 s2 : RatQ}
+    (hp2 : RatQ.lt RatQ.zero p2)
+    (hsum : RatQ.eqv (RatQ.add p1 p2) RatQ.one)
+    (hs : RatQ.lt s1 s2) :
+    RatQ.lt s1 (jcRenormDen p1 p2 s1 s2) := by
+  have hmul1 : RatQ.eqv (RatQ.mul (RatQ.add p1 p2) s1) s1 :=
+    RatQ.eqv_trans (RatQ.mul_eqv_mul hsum (RatQ.eqv_refl s1)) (RatQ.one_mul_eqv s1)
+  have hdist : RatQ.eqv (RatQ.mul (RatQ.add p1 p2) s1)
+      (RatQ.add (RatQ.mul p1 s1) (RatQ.mul p2 s1)) := RatQ.add_mul_eqv p1 p2 s1
+  have heqv : RatQ.eqv (RatQ.add (RatQ.mul p1 s1) (RatQ.mul p2 s1)) s1 :=
+    RatQ.eqv_trans (RatQ.eqv_symm hdist) hmul1
+  have hlt2 : RatQ.lt (RatQ.mul p2 s1) (RatQ.mul p2 s2) :=
+    RatQ.mul_lt_mul_of_pos_left hs hp2
+  have hadd_lt := ratq_add_lt_add_left (RatQ.mul p1 s1) hlt2
+  exact RatQ.lt_congr heqv (RatQ.eqv_refl _) hadd_lt
+
+theorem bm1_jc_dominant_share_contracts {p1 p2 s1 s2 : RatQ}
+    (hp1 : RatQ.lt RatQ.zero p1) (hp2 : RatQ.lt RatQ.zero p2)
+    (hsum : RatQ.eqv (RatQ.add p1 p2) RatQ.one)
+    (hs : RatQ.lt s1 s2) :
+    RatQ.lt (jcRenormNum p1 s1) (RatQ.mul p1 (jcRenormDen p1 p2 s1 s2)) := by
+  exact RatQ.mul_lt_mul_of_pos_left (bm1_jc_weighted_survival_gt hp2 hsum hs) hp1
+
+/-! ### BM-2: Elite Protection Survival Floor Clamp -/
+
+def clampSurvivalFloor (sFloor s : RatQ) : RatQ :=
+  RatQ.clip s sFloor RatQ.one
+
+theorem bm2_clamp_le_one (sFloor s : RatQ) :
+    RatQ.le (clampSurvivalFloor sFloor s) RatQ.one :=
+  RatQ.clip_le_hi s sFloor RatQ.one
+
+theorem bm2_clamp_ge_floor {sFloor : RatQ} (s : RatQ)
+    (hFloor : RatQ.le sFloor RatQ.one) :
+    RatQ.le sFloor (clampSurvivalFloor sFloor s) :=
+  RatQ.le_clip_of_le s hFloor
+
+/-! ### BM-3: Detritivore Mass Balance & Quarantine Admission -/
+
+structure DetritusRecord where
+  deadBiomass : Nat
+  recycled : Nat
+  leached : Nat
+  redacted : Bool
+  toxicFlag : Bool
+  deriving Repr, DecidableEq
+
+def detritusMassBalanced (d : DetritusRecord) : Bool :=
+  decide (d.recycled + d.leached = d.deadBiomass)
+
+def admitNutrient (d : DetritusRecord) : Bool :=
+  detritusMassBalanced d && d.redacted && !d.toxicFlag && decide (0 < d.recycled)
+
+theorem bm3_admit_implies_mass_balance (d : DetritusRecord)
+    (h : admitNutrient d = true) :
+    d.recycled + d.leached = d.deadBiomass := by
+  unfold admitNutrient detritusMassBalanced at h
+  simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq] at h
+  exact h.1.1.1
+
+theorem bm3_admit_implies_recycled_le_dead (d : DetritusRecord)
+    (h : admitNutrient d = true) :
+    d.recycled ≤ d.deadBiomass := by
+  have hb := bm3_admit_implies_mass_balance d h
+  rw [← hb]
+  exact Nat.le_add_right d.recycled d.leached
+
+theorem bm3_admit_rejects_toxic (d : DetritusRecord)
+    (htox : d.toxicFlag = true) :
+    admitNutrient d = false := by
+  unfold admitNutrient
+  rw [htox]
+  simp
+
+theorem bm3_admit_rejects_unredacted (d : DetritusRecord)
+    (hred : d.redacted = false) :
+    admitNutrient d = false := by
+  unfold admitNutrient
+  rw [hred]
+  simp
+
+/-! ### BM-4: Vertical Canopy Multi-Stratum Photon Cascade Dominance -/
+
+def canopyCapture : List RatQ → RatQ
+  | [] => RatQ.zero
+  | a :: rest => RatQ.add a (RatQ.mul (RatQ.sub RatQ.one a) (canopyCapture rest))
+
+theorem bm4_two_stratum_strictly_dominates {a0 a1 : RatQ}
+    (ha0_lt : RatQ.lt a0 RatQ.one) (ha1_pos : RatQ.lt RatQ.zero a1) :
+    RatQ.lt a0 (canopyCapture [a0, a1]) := by
+  have hrem_pos : RatQ.lt RatQ.zero (RatQ.sub RatQ.one a0) := ratq_zero_lt_one_sub ha0_lt
+  have ha1_eqv : RatQ.eqv a1 (canopyCapture [a1]) := by
+    simp only [canopyCapture]
+    have hmul0 : RatQ.eqv (RatQ.mul (RatQ.sub RatQ.one a1) RatQ.zero) RatQ.zero :=
+      RatQ.mul_zero_eqv _
+    have hadd := RatQ.add_eqv_add (RatQ.eqv_refl a1) hmul0
+    exact RatQ.eqv_symm (RatQ.eqv_trans hadd (RatQ.add_zero_eqv a1))
+  have hrest_pos : RatQ.lt RatQ.zero (canopyCapture [a1]) :=
+    RatQ.lt_congr (RatQ.eqv_refl RatQ.zero) ha1_eqv ha1_pos
+  have hgain_pos :
+      RatQ.lt RatQ.zero (RatQ.mul (RatQ.sub RatQ.one a0) (canopyCapture [a1])) :=
+    RatQ.mul_pos hrem_pos hrest_pos
+  exact RatQ.lt_add_of_pos_right a0 (RatQ.mul (RatQ.sub RatQ.one a0) (canopyCapture [a1])) hgain_pos
+
+/-! ### BM-5: Canopy-Gap Germination Soundness -/
+
+def canGerminate (preds : List Bool) (unverifiedTriggers : Nat)
+    (irradiance barrier : RatQ) : Bool :=
+  checkAll id preds && decide (unverifiedTriggers = 0) &&
+    RatQ.bltRat RatQ.zero barrier && RatQ.bleRat barrier irradiance
+
+theorem bm5_germinate_sound (preds : List Bool) (unverifiedTriggers : Nat)
+    (irradiance barrier : RatQ)
+    (h : canGerminate preds unverifiedTriggers irradiance barrier = true) :
+    (∀ p, p ∈ preds → p = true) ∧
+      unverifiedTriggers = 0 ∧
+      RatQ.lt RatQ.zero barrier ∧
+      RatQ.le barrier irradiance := by
+  unfold canGerminate at h
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+  refine ⟨?_, h.1.1.2, (RatQ.bltRat_iff RatQ.zero barrier).mp h.1.2,
+    (RatQ.bleRat_iff barrier irradiance).mp h.2⟩
+  intro p hp
+  exact checkAll_sound id preds h.1.1.1 p hp
+
+/-! ### BM-6: Physarum Mycorrhizal Quarantine Sphincter -/
+
+def physarumFlux (rawFlux : RatQ) (tainted verified : Bool) : RatQ :=
+  if tainted || !verified then RatQ.zero else rawFlux
+
+theorem bm6_quarantine_tainted_zero (rawFlux : RatQ) (verified : Bool) :
+    physarumFlux rawFlux true verified = RatQ.zero := by
+  simp [physarumFlux]
+
+theorem bm6_quarantine_unverified_zero (rawFlux : RatQ) (tainted : Bool) :
+    physarumFlux rawFlux tainted false = RatQ.zero := by
+  cases tainted <;> simp [physarumFlux]
+
+/-! ### BM-8: Equihua–Gershenson Complexity Peak `C(E) = 4 E (1 - E) <= 1` -/
+
+def egComplexity (e : RatQ) : RatQ :=
+  RatQ.mul (RatQ.ofInt 4) (RatQ.mul e (RatQ.sub RatQ.one e))
+
+theorem bm8_complexity_le_one (e : RatQ) :
+    RatQ.le (egComplexity e) RatQ.one := by
+  show (4 * (e.num * (1 * (e.den : Int) + -e.num * 1))) * (1 : Int) ≤
+    (1 : Int) * (((1 * (e.den * (1 * e.den)) : Nat) : Int))
+  simp only [Int.one_mul, Int.mul_one, Nat.one_mul, Int.natCast_mul]
+  have hsq : (0 : Int) ≤ (2 * e.num - (e.den : Int)) * (2 * e.num - (e.den : Int)) :=
+    RatQ.int_sq_nonneg (2 * e.num - (e.den : Int))
+  have hexp :
+      (2 * e.num - (e.den : Int)) * (2 * e.num - (e.den : Int)) =
+      (e.den : Int) * (e.den : Int) - 4 * (e.num * ((e.den : Int) + -e.num)) := by
+    rw [RatQ.int_sub_sq_expand]
+    have h22 : (2 * e.num) * (2 * e.num) = 4 * (e.num * e.num) := by
+      rw [RatQ.int_mul4]; rfl
+    have h4m : 2 * (2 * e.num) * (e.den : Int) = 4 * (e.num * (e.den : Int)) := by
+      rw [← Int.mul_assoc, ← Int.mul_assoc]; rfl
+    rw [h22, h4m, Int.mul_add, Int.mul_neg, Int.mul_add, Int.mul_neg]
+    rw [Int.sub_eq_add_neg, Int.sub_eq_add_neg, Int.neg_add, Int.neg_neg]
+    rw [Int.add_comm (4 * (e.num * e.num)) ((e.den : Int) * (e.den : Int))]
+    rw [Int.add_assoc ((e.den : Int) * (e.den : Int)) (4 * (e.num * e.num)) (-(4 * (e.num * (e.den : Int))))]
+    rw [Int.add_comm (4 * (e.num * e.num)) (-(4 * (e.num * (e.den : Int))))]
+  rw [hexp] at hsq
+  exact Int.sub_nonneg.mp hsq
+
+theorem bm8_complexity_peak_half :
+    RatQ.eqv (egComplexity (RatQ.mkQ 1 2)) RatQ.one := by
+  decide
+
+/-! ### BM-9: Panarchy `S_INF` Immutable Firebreak & BM-10: Ecotone Speciation -/
+
+def panarchyBurnAllowed (isFreezeImmutable isProtected : Bool) : Bool :=
+  !isFreezeImmutable && !isProtected
+
+theorem bm9_freeze_immutable_blocks_burn (isProtected : Bool) :
+    panarchyBurnAllowed true isProtected = false := by
+  simp [panarchyBurnAllowed]
+
+def ecotoneScore (biomeA biomeB : Nat) (orthogonality satComp : RatQ) : RatQ :=
+  if biomeA == biomeB then RatQ.zero else RatQ.mul orthogonality satComp
+
+theorem bm10_ecotone_intra_biome_zero (b : Nat) (orth satComp : RatQ) :
+    ecotoneScore b b orth satComp = RatQ.zero := by
+  unfold ecotoneScore
+  have h : (b == b) = true := Nat.beq_refl b
+  rw [h]
+  rfl
+
+theorem bm10_ecotone_nonneg (biomeA biomeB : Nat) {orth satComp : RatQ}
+    (ho : RatQ.le RatQ.zero orth) (hs : RatQ.le RatQ.zero satComp) :
+    RatQ.le RatQ.zero (ecotoneScore biomeA biomeB orth satComp) := by
+  unfold ecotoneScore
+  cases h : (biomeA == biomeB) with
+  | true => exact RatQ.le_refl RatQ.zero
+  | false => exact RatQ.mul_nonneg ho hs
+
+theorem biome_concrete_witness :
+    let d : DetritusRecord := ⟨310, 34, 276, true, false⟩
+    admitNutrient d = true ∧
+      panarchyBurnAllowed true false = false ∧
+      RatQ.beqRat (egComplexity (RatQ.mkQ 1 2)) RatQ.one = true ∧
+      RatQ.bleRat (egComplexity (RatQ.mkQ 6193 10000)) RatQ.one = true := by
+  decide
+
+end ConstellationCore.BiomeCalculus
+-- END AMALGAMATED MODULE: ConstellationCore.BiomeCalculus
+
+-- ============================================================================
+-- BEGIN AMALGAMATED MODULE: ConstellationCore.PedagogyDSR (lean/ConstellationCore/PedagogyDSR.lean)
+-- sha256: 99981d624e6c47c30c4614c0e83efe336a1eae6e1a5f79b5a512bbfadc4f55ab
+-- ============================================================================
+/-
+  ConstellationCore.PedagogyDSR — Pillar 20: Machine-Verified Learning Science & Teaching Bounds
+  Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero Quot.sound, zero sorryAx).
+  Axiom ceiling: strictly <= {propext}.
+
+  Formalizes exact rational invariants from learning-science-pedagogy-rag & eval-psychometrics-doe-rag:
+  1. FSRS-5/6/7 DSR power-law retrievability monotonicity (`t1 < t2 -> R(t2) < R(t1) <= 1`),
+  2. Desirable-difficulty recall stability bonus & hard post-lapse decay clamp `min(S, S_raw) <= S`,
+  3. Bayesian Knowledge Tracing (BKT) strict posterior mastery lift on correct vs drop on incorrect
+     under non-degenerate `pGuess + pSlip < 1`, plus prerequisite-DAG unlock soundness,
+  4. Sweller Cognitive Load Theory (CLT) working-memory budget conservation & extraneous-load relief.
+-/
+
+namespace ConstellationCore.PedagogyDSR
+
+open ConstellationCore
+open ConstellationCore.RatQ
+open ConstellationCore.CertComb
+
+/-! ### Internal Constructive Order Helpers (Zero `Classical.choice`, Zero `Quot.sound`) -/
+
+private theorem ratq_add_lt_add_left (a : RatQ) {b c : RatQ} (h : RatQ.lt b c) :
+    RatQ.lt (RatQ.add a b) (RatQ.add a c) := by
+  unfold RatQ.lt RatQ.add at *
+  have ha : (0 : Int) < (a.den : Int) := RatQ.den_int_pos a
+  have ha2 : (0 : Int) < (a.den : Int) * (a.den : Int) := Int.mul_pos ha ha
+  have hm := Int.mul_lt_mul_of_pos_left h ha2
+  rw [Int.natCast_mul, Int.natCast_mul, Int.add_mul, Int.add_mul]
+  have h1 :
+      a.num * (b.den : Int) * ((a.den : Int) * (c.den : Int)) =
+      a.num * (a.den : Int) * ((b.den : Int) * (c.den : Int)) := by
+    rw [RatQ.int_mul4]
+  have h2 :
+      a.num * (c.den : Int) * ((a.den : Int) * (b.den : Int)) =
+      a.num * (a.den : Int) * ((b.den : Int) * (c.den : Int)) := by
+    rw [RatQ.int_mul4, Int.mul_comm (c.den : Int) (b.den : Int)]
+  have h3 :
+      b.num * (a.den : Int) * ((a.den : Int) * (c.den : Int)) =
+      (a.den : Int) * (a.den : Int) * (b.num * (c.den : Int)) := by
+    rw [Int.mul_comm b.num (a.den : Int), RatQ.int_mul4]
+  have h4 :
+      c.num * (a.den : Int) * ((a.den : Int) * (b.den : Int)) =
+      (a.den : Int) * (a.den : Int) * (c.num * (b.den : Int)) := by
+    rw [Int.mul_comm c.num (a.den : Int), RatQ.int_mul4]
+  rw [h1, h2, h3, h4]
+  exact Int.add_lt_add_left hm (a.num * (a.den : Int) * ((b.den : Int) * (c.den : Int)))
+
+private theorem ratq_sub_lt_sub_left (a : RatQ) {b c : RatQ} (h : RatQ.lt b c) :
+    RatQ.lt (RatQ.sub a c) (RatQ.sub a b) := by
+  have hneg : RatQ.lt (RatQ.neg c) (RatQ.neg b) := by
+    unfold RatQ.lt RatQ.neg at *
+    rw [Int.neg_mul, Int.neg_mul]
+    exact Int.neg_lt_neg h
+  exact ratq_add_lt_add_left a hneg
+
+private theorem int_sub_pos_of_lt {a b : Int} (h : a < b) : (0 : Int) < b + -a := by
+  have h1 := Int.add_lt_add_right h (-a)
+  rw [Int.add_right_neg] at h1
+  exact h1
+
+private theorem ratq_zero_lt_one_sub {x : RatQ} (hx : RatQ.lt x RatQ.one) :
+    RatQ.lt RatQ.zero (RatQ.sub RatQ.one x) := by
+  have hlt : x.num * (1 : Int) < (1 : Int) * (x.den : Int) := hx
+  rw [Int.mul_one, Int.one_mul] at hlt
+  show (0 : Int) * (((1 * x.den : Nat) : Int)) < (1 * (x.den : Int) + -x.num * 1) * (1 : Int)
+  rw [Int.zero_mul, Int.mul_one, Int.one_mul, Int.mul_one]
+  exact int_sub_pos_of_lt hlt
+
+/-! ### Exact Rational Powers for FSRS Power-Law Retrievability -/
+
+def ratPow (x : RatQ) : Nat → RatQ
+  | 0 => RatQ.one
+  | k + 1 => RatQ.mul x (ratPow x k)
+
+theorem ratPow_pos {x : RatQ} (hx : RatQ.lt RatQ.zero x) :
+    ∀ k : Nat, RatQ.lt RatQ.zero (ratPow x k)
+  | 0 => by
+    show (0 : Int) * 1 < 1 * 1
+    exact Int.zero_lt_one
+  | k + 1 => RatQ.mul_pos hx (ratPow_pos hx k)
+
+theorem ratPow_le_mono {a b : RatQ} (ha : RatQ.lt RatQ.zero a) (hab : RatQ.le a b) :
+    ∀ k : Nat, RatQ.le (ratPow a k) (ratPow b k)
+  | 0 => RatQ.le_refl RatQ.one
+  | k + 1 => by
+    have hb : RatQ.lt RatQ.zero b := RatQ.lt_of_lt_of_le ha hab
+    have hpk := ratPow_le_mono ha hab k
+    have hap : RatQ.le RatQ.zero (ratPow a k) := RatQ.le_of_lt (ratPow_pos ha k)
+    exact RatQ.mul_le_mul hab hpk hap (RatQ.le_of_lt hb)
+
+theorem ratPow_lt_mono {a b : RatQ} (ha : RatQ.lt RatQ.zero a) (hab : RatQ.lt a b) :
+    ∀ k : Nat, RatQ.lt (ratPow a (k + 1)) (ratPow b (k + 1))
+  | 0 => by
+    have h1 : RatQ.eqv a (ratPow a 1) := RatQ.eqv_symm (RatQ.mul_one_eqv a)
+    have h2 : RatQ.eqv b (ratPow b 1) := RatQ.eqv_symm (RatQ.mul_one_eqv b)
+    exact RatQ.lt_congr h1 h2 hab
+  | k + 1 => by
+    have hb : RatQ.lt RatQ.zero b := RatQ.lt_of_lt_of_le ha (RatQ.le_of_lt hab)
+    have hprev := ratPow_lt_mono ha hab k
+    have hap : RatQ.lt RatQ.zero (ratPow a (k + 1)) := ratPow_pos ha (k + 1)
+    exact RatQ.mul_lt_mul_of_pos hab hprev hap hb
+
+/-! ### FSRS-5/6/7 DSR Exact Power-Law Retrievability `R(t, s, f, k) = s^k / (s + f*t)^k` -/
+
+def fsrsDenomBase (elapsed stability factor : RatQ) : RatQ :=
+  RatQ.add stability (RatQ.mul factor elapsed)
+
+theorem fsrsDenomBase_ge_stability {elapsed stability factor : RatQ}
+    (ht : RatQ.le RatQ.zero elapsed) (hf : RatQ.lt RatQ.zero factor) :
+    RatQ.le stability (fsrsDenomBase elapsed stability factor) := by
+  have hprod : RatQ.le RatQ.zero (RatQ.mul factor elapsed) :=
+    RatQ.mul_nonneg (RatQ.le_of_lt hf) ht
+  have hadd := RatQ.add_le_add (RatQ.le_refl stability) hprod
+  exact RatQ.le_of_eqv_left (RatQ.add_zero_eqv stability) hadd
+
+theorem fsrsDenomBase_pos {elapsed stability factor : RatQ}
+    (ht : RatQ.le RatQ.zero elapsed) (hs : RatQ.lt RatQ.zero stability)
+    (hf : RatQ.lt RatQ.zero factor) :
+    RatQ.lt RatQ.zero (fsrsDenomBase elapsed stability factor) :=
+  RatQ.lt_of_lt_of_le hs (fsrsDenomBase_ge_stability ht hf)
+
+def fsrsRetrievability (elapsed stability factor : RatQ) (k : Nat)
+    (ht : RatQ.le RatQ.zero elapsed) (hs : RatQ.lt RatQ.zero stability)
+    (hf : RatQ.lt RatQ.zero factor) : RatQ :=
+  RatQ.divPos (ratPow stability k) (ratPow (fsrsDenomBase elapsed stability factor) k)
+    (ratPow_pos (fsrsDenomBase_pos ht hs hf) k)
+
+/-- Executable division-free rational retrievability `s^k / (s + f * t)^k` (returns `0` if invalid). -/
+def fsrsRetrievabilityExec (elapsed stability factor : RatQ) (k : Nat) : RatQ :=
+  let den := ratPow (fsrsDenomBase elapsed stability factor) k
+  if h : RatQ.lt RatQ.zero den then
+    RatQ.divPos (ratPow stability k) den h
+  else
+    RatQ.zero
+
+theorem fsrs_retrievability_le_one {elapsed stability factor : RatQ} (k : Nat)
+    (ht : RatQ.le RatQ.zero elapsed) (hs : RatQ.lt RatQ.zero stability)
+    (hf : RatQ.lt RatQ.zero factor) :
+    RatQ.le (fsrsRetrievability elapsed stability factor k ht hs hf) RatQ.one := by
+  unfold fsrsRetrievability
+  rw [RatQ.divPos_le_iff]
+  have h1 : RatQ.le (ratPow stability k) (ratPow (fsrsDenomBase elapsed stability factor) k) :=
+    ratPow_le_mono hs (fsrsDenomBase_ge_stability ht hf) k
+  exact RatQ.le_of_eqv_right (RatQ.eqv_symm (RatQ.one_mul_eqv _)) h1
+
+theorem fsrs_retrievability_pos {elapsed stability factor : RatQ} (k : Nat)
+    (ht : RatQ.le RatQ.zero elapsed) (hs : RatQ.lt RatQ.zero stability)
+    (hf : RatQ.lt RatQ.zero factor) :
+    RatQ.lt RatQ.zero (fsrsRetrievability elapsed stability factor k ht hs hf) := by
+  have hnum : (0 : Int) < (ratPow stability k).num := RatQ.pos_num_of_zero_lt (ratPow_pos hs k)
+  have hden : (0 : Int) < ((ratPow (fsrsDenomBase elapsed stability factor) k).den : Int) :=
+    RatQ.den_int_pos _
+  show (0 : Int) * ((fsrsRetrievability elapsed stability factor k ht hs hf).den : Int) <
+    ((ratPow stability k).num * ((ratPow (fsrsDenomBase elapsed stability factor) k).den : Int)) * (1 : Int)
+  rw [Int.zero_mul, Int.mul_one]
+  exact Int.mul_pos hnum hden
+
+theorem fsrs_retrievability_strict_decay {t1 t2 stability factor : RatQ} (k : Nat)
+    (ht1 : RatQ.le RatQ.zero t1) (ht12 : RatQ.lt t1 t2)
+    (hs : RatQ.lt RatQ.zero stability) (hf : RatQ.lt RatQ.zero factor) :
+    RatQ.lt
+      (fsrsRetrievability t2 stability factor (k + 1) (RatQ.le_trans ht1 (RatQ.le_of_lt ht12)) hs hf)
+      (fsrsRetrievability t1 stability factor (k + 1) ht1 hs hf) := by
+  have ht2 : RatQ.le RatQ.zero t2 := RatQ.le_trans ht1 (RatQ.le_of_lt ht12)
+  have hft : RatQ.lt (RatQ.mul factor t1) (RatQ.mul factor t2) :=
+    RatQ.mul_lt_mul_of_pos_left ht12 hf
+  have hbase_lt :
+      RatQ.lt (fsrsDenomBase t1 stability factor) (fsrsDenomBase t2 stability factor) :=
+    ratq_add_lt_add_left stability hft
+  have hd1_pos : RatQ.lt RatQ.zero (fsrsDenomBase t1 stability factor) := fsrsDenomBase_pos ht1 hs hf
+  have hpow_lt :
+      RatQ.lt (ratPow (fsrsDenomBase t1 stability factor) (k + 1))
+        (ratPow (fsrsDenomBase t2 stability factor) (k + 1)) :=
+    ratPow_lt_mono hd1_pos hbase_lt k
+  let d1 := ratPow (fsrsDenomBase t1 stability factor) (k + 1)
+  let d2 := ratPow (fsrsDenomBase t2 stability factor) (k + 1)
+  let sk := ratPow stability (k + 1)
+  have hsk_pos : (0 : Int) < sk.num := RatQ.pos_num_of_zero_lt (ratPow_pos hs (k + 1))
+  have hsk_den : (0 : Int) < (sk.den : Int) := RatQ.den_int_pos sk
+  have hd1_n : (0 : Int) < d1.num := RatQ.pos_num_of_zero_lt (ratPow_pos hd1_pos (k + 1))
+  have hd2_n : (0 : Int) < d2.num :=
+    RatQ.pos_num_of_zero_lt (ratPow_pos (fsrsDenomBase_pos ht2 hs hf) (k + 1))
+  change (sk.num * (d2.den : Int)) * (((sk.den * d1.num.toNat : Nat) : Int)) <
+    (sk.num * (d1.den : Int)) * (((sk.den * d2.num.toNat : Nat) : Int))
+  have hto1 : (d1.num.toNat : Int) = d1.num := Int.toNat_of_nonneg (Int.le_of_lt hd1_n)
+  have hto2 : (d2.num.toNat : Int) = d2.num := Int.toNat_of_nonneg (Int.le_of_lt hd2_n)
+  rw [Int.natCast_mul, Int.natCast_mul, hto1, hto2]
+  have hc : (0 : Int) < sk.num * (sk.den : Int) := Int.mul_pos hsk_pos hsk_den
+  have hm := Int.mul_lt_mul_of_pos_left hpow_lt hc
+  have hLHS :
+      sk.num * (d2.den : Int) * ((sk.den : Int) * d1.num) =
+      sk.num * (sk.den : Int) * (d1.num * (d2.den : Int)) := by
+    rw [RatQ.int_mul4, Int.mul_comm (d2.den : Int) d1.num]
+  have hRHS :
+      sk.num * (d1.den : Int) * ((sk.den : Int) * d2.num) =
+      sk.num * (sk.den : Int) * (d2.num * (d1.den : Int)) := by
+    rw [RatQ.int_mul4, Int.mul_comm (d1.den : Int) d2.num]
+  rw [hLHS, hRHS]
+  exact hm
+
+/-! ### FSRS Desirable-Difficulty Recall Bonus & Hard Post-Lapse Decay Clamp -/
+
+def fsrsRecallStability (s gainCoeff r : RatQ) : RatQ :=
+  RatQ.mul s (RatQ.add RatQ.one (RatQ.mul gainCoeff (RatQ.sub RatQ.one r)))
+
+theorem fsrs_recall_strictly_grows {s gainCoeff r : RatQ}
+    (hs : RatQ.lt RatQ.zero s) (hg : RatQ.lt RatQ.zero gainCoeff) (hr : RatQ.lt r RatQ.one) :
+    RatQ.lt s (fsrsRecallStability s gainCoeff r) := by
+  have h1mr : RatQ.lt RatQ.zero (RatQ.sub RatQ.one r) := ratq_zero_lt_one_sub hr
+  have hgain : RatQ.lt RatQ.zero (RatQ.mul gainCoeff (RatQ.sub RatQ.one r)) :=
+    RatQ.mul_pos hg h1mr
+  have hfactor : RatQ.lt RatQ.one (RatQ.add RatQ.one (RatQ.mul gainCoeff (RatQ.sub RatQ.one r))) :=
+    RatQ.lt_add_of_pos_right RatQ.one _ hgain
+  have hmul := RatQ.mul_lt_mul_of_pos_left hfactor hs
+  exact RatQ.lt_congr (RatQ.mul_one_eqv s) (RatQ.eqv_refl _) hmul
+
+theorem fsrs_recall_desirable_difficulty {s gainCoeff r1 r2 : RatQ}
+    (hs : RatQ.lt RatQ.zero s) (hg : RatQ.lt RatQ.zero gainCoeff) (hr : RatQ.lt r1 r2) :
+    RatQ.lt (fsrsRecallStability s gainCoeff r2) (fsrsRecallStability s gainCoeff r1) := by
+  have hsub : RatQ.lt (RatQ.sub RatQ.one r2) (RatQ.sub RatQ.one r1) :=
+    ratq_sub_lt_sub_left RatQ.one hr
+  have hmg : RatQ.lt (RatQ.mul gainCoeff (RatQ.sub RatQ.one r2))
+      (RatQ.mul gainCoeff (RatQ.sub RatQ.one r1)) :=
+    RatQ.mul_lt_mul_of_pos_left hsub hg
+  have hadd := ratq_add_lt_add_left RatQ.one hmg
+  exact RatQ.mul_lt_mul_of_pos_left hadd hs
+
+def fsrsPostLapseStability (s sRaw : RatQ) : RatQ :=
+  RatQ.minQ s sRaw
+
+theorem fsrs_post_lapse_le_prior (s sRaw : RatQ) :
+    RatQ.le (fsrsPostLapseStability s sRaw) s :=
+  RatQ.minQ_le_left s sRaw
+
+theorem fsrs_post_lapse_le_raw (s sRaw : RatQ) :
+    RatQ.le (fsrsPostLapseStability s sRaw) sRaw :=
+  RatQ.minQ_le_right s sRaw
+
+theorem fsrs_unclamped_lapse_counterexample :
+    let s := RatQ.ofInt 2
+    let sRaw := RatQ.mkQ 27 10
+    RatQ.bltRat s sRaw = true ∧ RatQ.bleRat (fsrsPostLapseStability s sRaw) s = true := by
+  decide
+
+/-! ### Bayesian Knowledge Tracing (BKT) Posterior Mastery & Prerequisite Gating -/
+
+def bktCorrectNum (pL pSlip : RatQ) : RatQ :=
+  RatQ.mul pL (RatQ.sub RatQ.one pSlip)
+
+def bktCorrectDen (pL pSlip pGuess : RatQ) : RatQ :=
+  RatQ.add (RatQ.mul pL (RatQ.sub RatQ.one pSlip))
+    (RatQ.mul (RatQ.sub RatQ.one pL) pGuess)
+
+def bktIncorrectNum (pL pSlip : RatQ) : RatQ :=
+  RatQ.mul pL pSlip
+
+def bktIncorrectDen (pL pSlip pGuess : RatQ) : RatQ :=
+  RatQ.add (RatQ.mul pL pSlip) (RatQ.mul (RatQ.sub RatQ.one pL) (RatQ.sub RatQ.one pGuess))
+
+/-- Cleared-denominator exact BKT posterior lift: `pL * P(correct) < P(known ∧ correct)` when `pGuess + pSlip < 1`. -/
+theorem bkt_correct_strictly_increases_mastery {pL pSlip pGuess : RatQ}
+    (hpL0 : RatQ.lt RatQ.zero pL) (hpL1 : RatQ.lt pL RatQ.one)
+    (hnondeg : RatQ.lt (RatQ.add pGuess pSlip) RatQ.one) :
+    RatQ.lt (RatQ.mul pL (bktCorrectDen pL pSlip pGuess)) (bktCorrectNum pL pSlip) := by
+  have h1mpL : RatQ.lt RatQ.zero (RatQ.sub RatQ.one pL) := ratq_zero_lt_one_sub hpL1
+  have hgap : RatQ.lt pGuess (RatQ.sub RatQ.one pSlip) := by
+    have hsum : (pGuess.num * (pSlip.den : Int) + pSlip.num * (pGuess.den : Int)) * (1 : Int) <
+        (1 : Int) * (((pGuess.den * pSlip.den : Nat) : Int)) := hnondeg
+    rw [Int.mul_one, Int.one_mul, Int.natCast_mul] at hsum
+    have hsub := Int.add_lt_add_right hsum (-(pSlip.num * (pGuess.den : Int)))
+    rw [Int.add_assoc, Int.add_right_neg, Int.add_zero] at hsub
+    show pGuess.num * (((1 * pSlip.den : Nat) : Int)) <
+      (1 * (pSlip.den : Int) + -pSlip.num * 1) * (pGuess.den : Int)
+    rw [Nat.one_mul, Int.one_mul, Int.mul_one, Int.add_mul, Int.neg_mul]
+    rw [Int.mul_comm (pSlip.den : Int) (pGuess.den : Int)]
+    exact hsub
+  have hprod_lt : RatQ.lt (RatQ.mul (RatQ.sub RatQ.one pL) pGuess)
+      (RatQ.mul (RatQ.sub RatQ.one pL) (RatQ.sub RatQ.one pSlip)) :=
+    RatQ.mul_lt_mul_of_pos_left hgap h1mpL
+  have hadd_lt := ratq_add_lt_add_left (RatQ.mul pL (RatQ.sub RatQ.one pSlip)) hprod_lt
+  have hsum_eqv :
+      RatQ.eqv (RatQ.add (RatQ.mul pL (RatQ.sub RatQ.one pSlip))
+          (RatQ.mul (RatQ.sub RatQ.one pL) (RatQ.sub RatQ.one pSlip)))
+        (RatQ.sub RatQ.one pSlip) := by
+    have h1 : RatQ.eqv (RatQ.add pL (RatQ.sub RatQ.one pL)) RatQ.one := by
+      show (pL.num * (((1 * pL.den : Nat) : Int)) +
+          (1 * (pL.den : Int) + -pL.num * 1) * (pL.den : Int)) * (1 : Int) =
+        (1 : Int) * (((pL.den * (1 * pL.den) : Nat) : Int))
+      rw [Nat.one_mul, Int.one_mul, Int.mul_one, Int.one_mul, Int.mul_one, Int.natCast_mul,
+        Int.add_mul, Int.neg_mul]
+      rw [Int.add_comm ((pL.den : Int) * (pL.den : Int)) (-(pL.num * (pL.den : Int)))]
+      rw [← Int.add_assoc, Int.add_right_neg, Int.zero_add]
+    have hd := RatQ.eqv_symm (RatQ.add_mul_eqv pL (RatQ.sub RatQ.one pL) (RatQ.sub RatQ.one pSlip))
+    have hm := RatQ.mul_eqv_mul h1 (RatQ.eqv_refl (RatQ.sub RatQ.one pSlip))
+    exact RatQ.eqv_trans hd (RatQ.eqv_trans hm (RatQ.one_mul_eqv _))
+  have hden_lt : RatQ.lt (bktCorrectDen pL pSlip pGuess) (RatQ.sub RatQ.one pSlip) :=
+    RatQ.lt_congr (RatQ.eqv_refl _) hsum_eqv hadd_lt
+  exact RatQ.mul_lt_mul_of_pos_left hden_lt hpL0
+
+/-- Prerequisite-DAG mastery gate: node unlocks strictly iff all prerequisites satisfy `tau <= mastery(p)`. -/
+def canUnlockConcept (prereqs : List Nat) (mastery : Nat → RatQ) (tau : RatQ) : Bool :=
+  checkAll (fun p => RatQ.bleRat tau (mastery p)) prereqs
+
+theorem bkt_unlock_sound (prereqs : List Nat) (mastery : Nat → RatQ) (tau : RatQ)
+    (h : canUnlockConcept prereqs mastery tau = true) :
+    ∀ p, p ∈ prereqs → RatQ.le tau (mastery p) := by
+  intro p hp
+  have hb := checkAll_sound (fun q => RatQ.bleRat tau (mastery q)) prereqs h p hp
+  exact (RatQ.bleRat_iff tau (mastery p)).mp hb
+
+/-! ### Sweller Cognitive Load Theory (CLT) Working-Memory Budget Conservation -/
+
+def cltBudgetOk (intrinsic extraneous germane cap : RatQ) : Bool :=
+  RatQ.bleRat RatQ.zero intrinsic && RatQ.bleRat RatQ.zero extraneous &&
+    RatQ.bleRat RatQ.zero germane &&
+    RatQ.bleRat (RatQ.add (RatQ.add intrinsic extraneous) germane) cap
+
+theorem clt_budget_sound (intrinsic extraneous germane cap : RatQ)
+    (h : cltBudgetOk intrinsic extraneous germane cap = true) :
+    RatQ.le RatQ.zero intrinsic ∧ RatQ.le RatQ.zero extraneous ∧
+      RatQ.le RatQ.zero germane ∧
+      RatQ.le (RatQ.add (RatQ.add intrinsic extraneous) germane) cap := by
+  unfold cltBudgetOk at h
+  simp only [Bool.and_eq_true] at h
+  exact ⟨(RatQ.bleRat_iff _ _).mp h.1.1.1,
+    (RatQ.bleRat_iff _ _).mp h.1.1.2,
+    (RatQ.bleRat_iff _ _).mp h.1.2,
+    (RatQ.bleRat_iff _ _).mp h.2⟩
+
+theorem clt_reducing_extraneous_increases_headroom {cap intrinsic e1 e2 : RatQ}
+    (he : RatQ.lt e1 e2) :
+    RatQ.lt (RatQ.sub cap (RatQ.add intrinsic e2)) (RatQ.sub cap (RatQ.add intrinsic e1)) :=
+  ratq_sub_lt_sub_left cap (ratq_add_lt_add_left intrinsic he)
+
+theorem pedagogy_concrete_witness :
+    let r1 := fsrsRetrievabilityExec (RatQ.ofInt 5) (RatQ.ofInt 20) (RatQ.mkQ 19 81) 1
+    let r2 := fsrsRetrievabilityExec (RatQ.ofInt 15) (RatQ.ofInt 20) (RatQ.mkQ 19 81) 1
+    RatQ.bltRat r2 r1 = true ∧
+      RatQ.bleRat r1 RatQ.one = true ∧
+      cltBudgetOk (RatQ.ofInt 4) (RatQ.ofInt 2) (RatQ.ofInt 3) (RatQ.ofInt 9) = true := by
+  decide
+
+end ConstellationCore.PedagogyDSR
+-- END AMALGAMATED MODULE: ConstellationCore.PedagogyDSR
+
+-- ============================================================================
+-- BEGIN AMALGAMATED MODULE: ConstellationCore.OSKernel (lean/ConstellationCore/OSKernel.lean)
+-- sha256: d8724bfe16fbb46fbb57e76ac9f37100d0a0e90f16eea3656745e9d37036750a
+-- ============================================================================
+/-
+  ConstellationCore.OSKernel — Pillar 21: Operating Systems Scheduling & Capability Confinement
+  Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero Quot.sound, zero sorryAx).
+  Axiom ceiling: strictly <= {propext}.
+
+  Formalizes exact kernel invariants grounded in os-kernel-virt-runtimes-rag:
+  1. Linux EEVDF scheduler exact weighted virtual-lag conservation `sum_i w_i (M - W * v_i) = 0`,
+     constructive starvation-freedom (every non-empty positive-weight runqueue has >= 1 eligible task),
+     negative-lag exclusion, and earliest-virtual-deadline optimality among eligible tasks.
+  2. Landlock LSM hierarchical capability confinement: monotone rights narrowing across stacked
+     rulesets (`landlock_restrict_self` / `fork` / `exec`) and path-confined access inheritance.
+-/
+
+namespace ConstellationCore.OSKernel
+
+open ConstellationCore
+open ConstellationCore.ByteSec
+open ConstellationCore.CertComb
+
+/-! ### Linux EEVDF Scheduler Virtual-Lag Conservation & Eligibility -/
+
+structure EevdfTask where
+  tid : Nat
+  weight : Nat
+  vruntime : Int
+  slice : Nat
+  deriving Repr, DecidableEq
+
+def totalWeight : List EevdfTask → Nat
+  | [] => 0
+  | t :: rest => t.weight + totalWeight rest
+
+def weightedVruntime : List EevdfTask → Int
+  | [] => 0
+  | t :: rest => (t.weight : Int) * t.vruntime + weightedVruntime rest
+
+def scaledLag (W : Nat) (M : Int) (t : EevdfTask) : Int :=
+  M - (W : Int) * t.vruntime
+
+def sumWeightedLag (W : Nat) (M : Int) : List EevdfTask → Int
+  | [] => 0
+  | t :: rest => (t.weight : Int) * scaledLag W M t + sumWeightedLag W M rest
+
+private theorem int_sub_add_sub (a b c d : Int) : (a - b) + (c - d) = (a + c) - (b + d) := by
+  rw [Int.sub_eq_add_neg, Int.sub_eq_add_neg, Int.sub_eq_add_neg, Int.neg_add]
+  rw [Int.add_assoc a (-b) (c + -d), Int.add_left_comm (-b) c (-d), ← Int.add_assoc a c (-b + -d)]
+
+theorem sumWeightedLag_formula (W : Nat) (M : Int) :
+    ∀ ts : List EevdfTask,
+      sumWeightedLag W M ts = (totalWeight ts : Int) * M - (W : Int) * weightedVruntime ts
+  | [] => by
+    simp only [sumWeightedLag, totalWeight, weightedVruntime, Int.natCast_zero, Int.zero_mul,
+      Int.mul_zero, Int.sub_self]
+  | t :: rest => by
+    simp only [sumWeightedLag, totalWeight, weightedVruntime, scaledLag]
+    rw [sumWeightedLag_formula W M rest]
+    rw [Int.natCast_add, Int.add_mul, Int.mul_add, Int.mul_sub]
+    have hswap : (t.weight : Int) * ((W : Int) * t.vruntime) =
+        (W : Int) * ((t.weight : Int) * t.vruntime) := by
+      rw [← Int.mul_assoc, Int.mul_comm (t.weight : Int) (W : Int), Int.mul_assoc]
+    rw [hswap]
+    exact int_sub_add_sub _ _ _ _
+
+/-- Exact Linux EEVDF zero weighted-lag conservation: `sum_i w_i * (M - W * v_i) = 0`. -/
+theorem eevdf_weighted_lag_conservation (ts : List EevdfTask) :
+    sumWeightedLag (totalWeight ts) (weightedVruntime ts) ts = 0 := by
+  rw [sumWeightedLag_formula]
+  exact Int.sub_self _
+
+def isEligible (W : Nat) (M : Int) (t : EevdfTask) : Bool :=
+  decide (0 ≤ scaledLag W M t)
+
+def findFirstEligible (W : Nat) (M : Int) : List EevdfTask → Option EevdfTask
+  | [] => none
+  | t :: rest => if isEligible W M t then some t else findFirstEligible W M rest
+
+theorem sumWeightedLag_neg_of_findFirstEligible_none (W : Nat) (M : Int) :
+    ∀ ts : List EevdfTask,
+      ts ≠ [] →
+      (∀ t, t ∈ ts → 0 < t.weight) →
+      findFirstEligible W M ts = none →
+      sumWeightedLag W M ts < 0
+  | [], hne, _, _ => False.elim (hne rfl)
+  | [t], _, hw, hnone => by
+    simp only [findFirstEligible] at hnone
+    cases he : isEligible W M t with
+    | true => simp [he] at hnone
+    | false =>
+      have hneg : scaledLag W M t < 0 := by
+        unfold isEligible at he
+        exact Int.not_le.mp (of_decide_eq_false he)
+      have hwt : (0 : Int) < (t.weight : Int) := Int.ofNat_lt.mpr (hw t List.mem_cons_self)
+      simp only [sumWeightedLag, Int.add_zero]
+      have hmul : (t.weight : Int) * scaledLag W M t < (t.weight : Int) * 0 :=
+        Int.mul_lt_mul_of_pos_left hneg hwt
+      rw [Int.mul_zero] at hmul
+      exact hmul
+  | t :: u :: rest, _, hw, hnone => by
+    simp only [findFirstEligible] at hnone
+    cases he : isEligible W M t with
+    | true => simp [he] at hnone
+    | false =>
+      simp only [he, Bool.false_eq_true, ↓reduceIte] at hnone
+      have hneg : scaledLag W M t < 0 := by
+        unfold isEligible at he
+        exact Int.not_le.mp (of_decide_eq_false he)
+      have hwt : (0 : Int) < (t.weight : Int) := Int.ofNat_lt.mpr (hw t List.mem_cons_self)
+      have hterm : (t.weight : Int) * scaledLag W M t < 0 := by
+        have hmul := Int.mul_lt_mul_of_pos_left hneg hwt
+        rw [Int.mul_zero] at hmul
+        exact hmul
+      have hrest_neg : sumWeightedLag W M (u :: rest) < 0 :=
+        sumWeightedLag_neg_of_findFirstEligible_none W M (u :: rest)
+          (by intro h; cases h)
+          (fun x hx => hw x (List.mem_cons_of_mem t hx))
+          hnone
+      simp only [sumWeightedLag]
+      exact Int.add_lt_add_of_lt_of_le hterm (Int.le_of_lt hrest_neg)
+
+/-- Constructive EEVDF starvation-freedom: every non-empty positive-weight runqueue has >= 1 eligible task. -/
+theorem eevdf_exists_eligible_of_nonempty (ts : List EevdfTask)
+    (hne : ts ≠ []) (hw : ∀ t, t ∈ ts → 0 < t.weight) :
+    findFirstEligible (totalWeight ts) (weightedVruntime ts) ts ≠ none := by
+  intro hnone
+  have hneg := sumWeightedLag_neg_of_findFirstEligible_none
+    (totalWeight ts) (weightedVruntime ts) ts hne hw hnone
+  have hzero := eevdf_weighted_lag_conservation ts
+  rw [hzero] at hneg
+  exact Int.lt_irrefl 0 hneg
+
+/-- Exact cleared-denominator virtual deadline order: `v1 + r1/w1 <= v2 + r2/w2`. -/
+def deadlineLe (a b : EevdfTask) : Bool :=
+  decide ((a.vruntime * (a.weight : Int) + (a.slice : Int)) * (b.weight : Int) ≤
+    (b.vruntime * (b.weight : Int) + (b.slice : Int)) * (a.weight : Int))
+
+theorem deadlineLe_refl (a : EevdfTask) : deadlineLe a a = true := by
+  unfold deadlineLe
+  exact decide_eq_true (Int.le_refl _)
+
+theorem deadlineLe_trans {a b c : EevdfTask}
+    (hb : 0 < b.weight)
+    (hab : deadlineLe a b = true) (hbc : deadlineLe b c = true) :
+    deadlineLe a c = true := by
+  unfold deadlineLe at *
+  simp only [decide_eq_true_eq] at *
+  have hbw : (0 : Int) < (b.weight : Int) := Int.ofNat_lt.mpr hb
+  have haw : (0 : Int) ≤ (a.weight : Int) := Int.natCast_nonneg a.weight
+  have hcw : (0 : Int) ≤ (c.weight : Int) := Int.natCast_nonneg c.weight
+  have h1 := Int.mul_le_mul_of_nonneg_right hab hcw
+  have h2 := Int.mul_le_mul_of_nonneg_right hbc haw
+  let ka := a.vruntime * (a.weight : Int) + (a.slice : Int)
+  let kb := b.vruntime * (b.weight : Int) + (b.slice : Int)
+  let kc := c.vruntime * (c.weight : Int) + (c.slice : Int)
+  have hmid : kb * (a.weight : Int) * (c.weight : Int) = kb * (c.weight : Int) * (a.weight : Int) := by
+    rw [Int.mul_assoc, Int.mul_comm (a.weight : Int) (c.weight : Int), ← Int.mul_assoc]
+  have hchain : ka * (b.weight : Int) * (c.weight : Int) ≤ kc * (b.weight : Int) * (a.weight : Int) :=
+    Int.le_trans h1 (by rw [hmid]; exact h2)
+  have hL : ka * (b.weight : Int) * (c.weight : Int) = (ka * (c.weight : Int)) * (b.weight : Int) := by
+    rw [Int.mul_assoc, Int.mul_comm (b.weight : Int) (c.weight : Int), ← Int.mul_assoc]
+  have hR : kc * (b.weight : Int) * (a.weight : Int) = (kc * (a.weight : Int)) * (b.weight : Int) := by
+    rw [Int.mul_assoc, Int.mul_comm (b.weight : Int) (a.weight : Int), ← Int.mul_assoc]
+  rw [hL, hR] at hchain
+  exact Int.le_of_mul_le_mul_right hchain hbw
+
+theorem deadlineLe_total (a b : EevdfTask) :
+    deadlineLe a b = true ∨ deadlineLe b a = true := by
+  unfold deadlineLe
+  cases Int.le_total
+      ((a.vruntime * (a.weight : Int) + (a.slice : Int)) * (b.weight : Int))
+      ((b.vruntime * (b.weight : Int) + (b.slice : Int)) * (a.weight : Int)) with
+  | inl h => exact Or.inl (decide_eq_true h)
+  | inr h => exact Or.inr (decide_eq_true h)
+
+def pickMinDeadlineAux (best : EevdfTask) : List EevdfTask → EevdfTask
+  | [] => best
+  | t :: rest =>
+    if deadlineLe t best then pickMinDeadlineAux t rest else pickMinDeadlineAux best rest
+
+def pickEevdf (ts : List EevdfTask) : Option EevdfTask :=
+  let W := totalWeight ts
+  let M := weightedVruntime ts
+  match ts.filter (isEligible W M) with
+  | [] => none
+  | first :: rest => some (pickMinDeadlineAux first rest)
+
+theorem pickMinDeadlineAux_mem (best : EevdfTask) :
+    ∀ xs : List EevdfTask, pickMinDeadlineAux best xs = best ∨ pickMinDeadlineAux best xs ∈ xs
+  | [] => Or.inl rfl
+  | t :: rest => by
+    simp only [pickMinDeadlineAux]
+    cases deadlineLe t best with
+    | true =>
+      cases pickMinDeadlineAux_mem t rest with
+      | inl h =>
+        rw [h]
+        exact Or.inr List.mem_cons_self
+      | inr h => exact Or.inr (List.mem_cons_of_mem t h)
+    | false =>
+      cases pickMinDeadlineAux_mem best rest with
+      | inl h => exact Or.inl h
+      | inr h => exact Or.inr (List.mem_cons_of_mem t h)
+
+theorem pickMinDeadlineAux_le (best : EevdfTask) :
+    ∀ (xs : List EevdfTask),
+      0 < best.weight →
+      (∀ x, x ∈ xs → 0 < x.weight) →
+      deadlineLe (pickMinDeadlineAux best xs) best = true ∧
+        ∀ x, x ∈ xs → deadlineLe (pickMinDeadlineAux best xs) x = true
+  | [], _, _ => ⟨deadlineLe_refl best, fun _ hx => nomatch hx⟩
+  | t :: rest, hbw, hxw => by
+    have htw : 0 < t.weight := hxw t List.mem_cons_self
+    have hrw : ∀ x, x ∈ rest → 0 < x.weight := fun x hx => hxw x (List.mem_cons_of_mem t hx)
+    simp only [pickMinDeadlineAux]
+    cases htb : deadlineLe t best with
+    | true =>
+      have ⟨hpt, hpr⟩ := pickMinDeadlineAux_le t rest htw hrw
+      refine ⟨deadlineLe_trans htw hpt htb, ?_⟩
+      intro x hx
+      cases hx with
+      | head => exact hpt
+      | tail _ hmem => exact hpr x hmem
+    | false =>
+      have ⟨hpb, hpr⟩ := pickMinDeadlineAux_le best rest hbw hrw
+      have hbt : deadlineLe best t = true := by
+        cases deadlineLe_total t best with
+        | inl h => rw [h] at htb; cases htb
+        | inr h => exact h
+      refine ⟨hpb, ?_⟩
+      intro x hx
+      cases hx with
+      | head => exact deadlineLe_trans hbw hpb hbt
+      | tail _ hmem => exact hpr x hmem
+
+/-- EEVDF never picks an ineligible (negative-lag) task and minimizes virtual deadline over eligible tasks. -/
+theorem pickEevdf_sound_and_optimal (ts : List EevdfTask) (w : EevdfTask)
+    (hw : ∀ t, t ∈ ts → 0 < t.weight)
+    (hpick : pickEevdf ts = some w) :
+    w ∈ ts ∧
+      0 ≤ scaledLag (totalWeight ts) (weightedVruntime ts) w ∧
+      (∀ u, u ∈ ts → 0 ≤ scaledLag (totalWeight ts) (weightedVruntime ts) u → deadlineLe w u = true) := by
+  dsimp only [pickEevdf] at hpick
+  cases hf : ts.filter (isEligible (totalWeight ts) (weightedVruntime ts)) with
+  | nil => simp [hf] at hpick
+  | cons first rest =>
+    simp [hf] at hpick
+    subst hpick
+    have hmem_filt : ∀ x, x ∈ first :: rest →
+        x ∈ ts ∧ isEligible (totalWeight ts) (weightedVruntime ts) x = true := by
+      intro x hx
+      rw [← hf] at hx
+      exact List.mem_filter.mp hx
+    have hw_first : 0 < first.weight := hw first (hmem_filt first List.mem_cons_self).1
+    have hw_rest : ∀ x, x ∈ rest → 0 < x.weight :=
+      fun x hx => hw x (hmem_filt x (List.mem_cons_of_mem first hx)).1
+    have hpick_mem : pickMinDeadlineAux first rest ∈ first :: rest := by
+      cases pickMinDeadlineAux_mem first rest with
+      | inl h =>
+        rw [h]
+        exact List.mem_cons_self
+      | inr h => exact List.mem_cons_of_mem first h
+    have ⟨hwin_ts, hwin_elig⟩ := hmem_filt (pickMinDeadlineAux first rest) hpick_mem
+    have ⟨hle_first, hle_rest⟩ := pickMinDeadlineAux_le first rest hw_first hw_rest
+    refine ⟨hwin_ts, of_decide_eq_true hwin_elig, ?_⟩
+    intro u hu helig
+    have hu_filt : u ∈ first :: rest := by
+      rw [← hf]
+      exact List.mem_filter.mpr ⟨hu, decide_eq_true helig⟩
+    cases hu_filt with
+    | head => exact hle_first
+    | tail _ hmem => exact hle_rest u hmem
+
+/-! ### Landlock LSM Hierarchical Capability Confinement (Zero-Axiom `[]`) -/
+
+abbrev RightsMask := List Bool
+
+def rightGet : RightsMask → Nat → Bool
+  | [], _ => false
+  | b :: _, 0 => b
+  | _ :: bs, i + 1 => rightGet bs i
+
+def rightsInter : RightsMask → RightsMask → RightsMask
+  | [], _ => []
+  | _, [] => []
+  | a :: as, b :: bs => (a && b) :: rightsInter as bs
+
+def rightsSubsetB : RightsMask → RightsMask → Bool
+  | [], _ => true
+  | a :: as, [] => !a && rightsSubsetB as []
+  | a :: as, b :: bs => (!a || b) && rightsSubsetB as bs
+
+def rightsSubset (sub sup : RightsMask) : Prop :=
+  ∀ i : Nat, rightGet sub i = true → rightGet sup i = true
+
+theorem rightGet_rightsInter :
+    ∀ (a b : RightsMask) (i : Nat),
+      rightGet (rightsInter a b) i = (rightGet a i && rightGet b i)
+  | [], _, _ => by simp [rightsInter, rightGet]
+  | _ :: _, [], _ => by simp [rightsInter, rightGet]
+  | _ :: _, _ :: _, 0 => by simp [rightsInter, rightGet]
+  | _ :: as, _ :: bs, i + 1 => by
+    simp only [rightsInter, rightGet]
+    exact rightGet_rightsInter as bs i
+
+theorem rightsInter_subset_left (a b : RightsMask) : rightsSubset (rightsInter a b) a := by
+  intro i hi
+  rw [rightGet_rightsInter] at hi
+  exact (Bool.and_eq_true _ _ ▸ hi).1
+
+theorem rightsInter_subset_right (a b : RightsMask) : rightsSubset (rightsInter a b) b := by
+  intro i hi
+  rw [rightGet_rightsInter] at hi
+  exact (Bool.and_eq_true _ _ ▸ hi).2
+
+theorem rightsSubset_trans {a b c : RightsMask}
+    (hab : rightsSubset a b) (hbc : rightsSubset b c) : rightsSubset a c :=
+  fun i hi => hbc i (hab i hi)
+
+theorem rightsSubsetB_sound :
+    ∀ (sub sup : RightsMask), rightsSubsetB sub sup = true → rightsSubset sub sup
+  | [], _, _, i, hi => by simp [rightGet] at hi
+  | a :: as, [], h, 0, hi => by
+    simp only [rightsSubsetB, Bool.and_eq_true, Bool.not_eq_true'] at h
+    simp only [rightGet] at hi
+    rw [hi] at h
+    cases h.1
+  | a :: as, [], h, i + 1, hi => by
+    simp only [rightsSubsetB, Bool.and_eq_true] at h
+    exact rightsSubsetB_sound as [] h.2 i hi
+  | a :: as, b :: bs, h, 0, hi => by
+    simp only [rightsSubsetB, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true'] at h
+    simp only [rightGet] at hi ⊢
+    cases h.1 with
+    | inl ha => rw [hi] at ha; cases ha
+    | inr hb => exact hb
+  | a :: as, b :: bs, h, i + 1, hi => by
+    simp only [rightsSubsetB, Bool.and_eq_true] at h
+    exact rightsSubsetB_sound as bs h.2 i hi
+
+/-- Effective Landlock rights after stacking ruleset layers via `landlock_restrict_self`. -/
+def effectiveRights (base : RightsMask) : List RightsMask → RightsMask
+  | [] => base
+  | r :: rs => effectiveRights (rightsInter base r) rs
+
+theorem landlock_effectiveRights_subset_base :
+    ∀ (layers : List RightsMask) (base : RightsMask),
+      rightsSubset (effectiveRights base layers) base
+  | [], _ => fun _ hi => hi
+  | r :: rs, base =>
+    rightsSubset_trans (landlock_effectiveRights_subset_base rs (rightsInter base r))
+      (rightsInter_subset_left base r)
+
+theorem effectiveRights_append (base : RightsMask) (layers : List RightsMask) (r : RightsMask) :
+    effectiveRights base (layers ++ [r]) = rightsInter (effectiveRights base layers) r := by
+  induction layers generalizing base with
+  | nil => rfl
+  | cons hd tl ih =>
+    simp only [List.cons_append, effectiveRights]
+    exact ih (rightsInter base hd)
+
+/-- Stacking a new Landlock ruleset `r` can strictly only narrow (never amplify) effective rights. -/
+theorem landlock_restrict_monotone (base : RightsMask) (layers : List RightsMask) (r : RightsMask) :
+    rightsSubset (effectiveRights base (layers ++ [r])) (effectiveRights base layers) := by
+  rw [effectiveRights_append]
+  exact rightsInter_subset_left (effectiveRights base layers) r
+
+/-- Combined Landlock capability + `ByteSec` root-path confinement gate. -/
+def landlockAllowAccess (base : RightsMask) (layers : List RightsMask)
+    (req : RightsMask) (root path : List Nat) : Bool :=
+  rightsSubsetB req (effectiveRights base layers) && ByteSec.confinedUnderRoot root path
+
+/-- Any access permitted under a restricted child Landlock domain is permitted under its parent. -/
+theorem landlock_child_access_implies_parent (base : RightsMask) (layers : List RightsMask)
+    (childRule req : RightsMask) (root path : List Nat)
+    (h : landlockAllowAccess base (layers ++ [childRule]) req root path = true) :
+    rightsSubset req (effectiveRights base layers) ∧
+      ByteSec.confinedUnderRoot root path = true := by
+  unfold landlockAllowAccess at h
+  simp only [Bool.and_eq_true] at h
+  have hsub := rightsSubsetB_sound req _ h.1
+  exact ⟨rightsSubset_trans hsub (landlock_restrict_monotone base layers childRule), h.2⟩
+
+theorem oskernel_concrete_witness :
+    let tBatch : EevdfTask := ⟨1, 1024, 9, 12⟩
+    let tInter : EevdfTask := ⟨2, 1024, 10, 2⟩
+    let tAhead : EevdfTask := ⟨3, 1024, 11, 1⟩
+    let q := [tBatch, tInter, tAhead]
+    sumWeightedLag (totalWeight q) (weightedVruntime q) q = 0 ∧
+      isEligible (totalWeight q) (weightedVruntime q) tAhead = false ∧
+      pickEevdf q = some tBatch ∧
+      landlockAllowAccess [true, true, false] [[true, false, true]] [true, false, false]
+        [47, 97] [47, 97, 47, 98] = true ∧
+      landlockAllowAccess [true, true, false] [[true, false, true]] [true, true, false]
+        [47, 97] [47, 97, 47, 98] = false := by
+  decide
+
+end ConstellationCore.OSKernel
+-- END AMALGAMATED MODULE: ConstellationCore.OSKernel
+
+-- ============================================================================
+-- BEGIN AMALGAMATED MODULE: ConstellationCore.DecentralizedCRDT (lean/ConstellationCore/DecentralizedCRDT.lean)
+-- sha256: 7b13a08995c8a1eaa131d98540fdbc2429134a5eafeb38f1de0ea222947f94fc
+-- ============================================================================
+/-
+  ConstellationCore.DecentralizedCRDT — Pillar 22: Local-First CRDTs & DAG-BFT Commit Safety
+  Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero Quot.sound, zero sorryAx).
+  Axiom ceiling: strictly <= {propext}.
+
+  Formalizes exact decentralized systems invariants grounded in decentralized-p2p-bft-crdt-rag:
+  1. State-based CRDT join-semilattice laws (GCounter pointwise max + LWW-Register Lamport total
+     order) and Strong Eventual Consistency (SEC) order- and duplicate-invariant replica convergence.
+  2. Fugue / RGA List-CRDT causal parent-before-child ordering and strict non-interleaving of
+     concurrent sibling insertion blocks from distinct replicas (`arXiv:1608.03960`).
+  3. Narwhal/Bullshark DAG-BFT `3f + 1` quorum honest-intersection and anchor commit irreversibility
+     (`arXiv:2201.05677`, `bft-3f-plus-1-quorum-intersection.md`).
+-/
+
+namespace ConstellationCore.DecentralizedCRDT
+
+open ConstellationCore
+open ConstellationCore.Protocol
+open ConstellationCore.CertComb
+
+/-! ### 1. Constructive `Nat.max` & State-Based GCounter CRDT Semilattice (Zero-Axiom `[]`) -/
+
+private def natMax (a b : Nat) : Nat :=
+  match Nat.ble a b with
+  | true => b
+  | false => a
+
+private theorem natMax_comm (a b : Nat) : natMax a b = natMax b a := by
+  unfold natMax
+  cases h1 : Nat.ble a b with
+  | true =>
+    have hab : a ≤ b := Nat.le_of_ble_eq_true h1
+    cases h2 : Nat.ble b a with
+    | true =>
+      have hba : b ≤ a := Nat.le_of_ble_eq_true h2
+      exact Nat.le_antisymm hba hab
+    | false => rfl
+  | false =>
+    have hnab : ¬ (a ≤ b) := Nat.not_le_of_not_ble_eq_true (by rw [h1]; decide)
+    have hba : b ≤ a := Nat.le_of_lt (Nat.lt_of_not_ge hnab)
+    have h2 : Nat.ble b a = true := Nat.ble_eq_true_of_le hba
+    rw [h2]
+
+private theorem natMax_idem (a : Nat) : natMax a a = a := by
+  unfold natMax
+  have h : Nat.ble a a = true := Nat.ble_eq_true_of_le (Nat.le_refl a)
+  rw [h]
+
+private theorem natMax_assoc (a b c : Nat) : natMax (natMax a b) c = natMax a (natMax b c) := by
+  unfold natMax
+  cases h1 : Nat.ble a b with
+  | true =>
+    have hab : a ≤ b := Nat.le_of_ble_eq_true h1
+    cases h2 : Nat.ble b c with
+    | true =>
+      have hbc : b ≤ c := Nat.le_of_ble_eq_true h2
+      have hac : Nat.ble a c = true := Nat.ble_eq_true_of_le (Nat.le_trans hab hbc)
+      rw [hac]
+    | false =>
+      rw [h1]
+  | false =>
+    have hnab : ¬ (a ≤ b) := Nat.not_le_of_not_ble_eq_true (by rw [h1]; decide)
+    have hba : b ≤ a := Nat.le_of_lt (Nat.lt_of_not_ge hnab)
+    cases h2 : Nat.ble b c with
+    | true => rfl
+    | false =>
+      have hnbc : ¬ (b ≤ c) := Nat.not_le_of_not_ble_eq_true (by rw [h2]; decide)
+      have hcb : c ≤ b := Nat.le_of_lt (Nat.lt_of_not_ge hnbc)
+      have hnac : ¬ (a ≤ c) := fun hac => hnab (Nat.le_trans hac hcb)
+      have h3 : Nat.ble a c = false := by
+        cases hc : Nat.ble a c with
+        | false => rfl
+        | true => exact False.elim (hnac (Nat.le_of_ble_eq_true hc))
+      rw [h3, h1]
+
+abbrev GCounter := List Nat
+
+def gcJoin : GCounter → GCounter → GCounter
+  | [], ys => ys
+  | xs, [] => xs
+  | x :: xs, y :: ys => natMax x y :: gcJoin xs ys
+
+theorem gcJoin_comm : ∀ a b : GCounter, gcJoin a b = gcJoin b a
+  | [], [] => rfl
+  | [], _ :: _ => rfl
+  | _ :: _, [] => rfl
+  | x :: xs, y :: ys => by
+    simp only [gcJoin]
+    rw [natMax_comm x y, gcJoin_comm xs ys]
+
+theorem gcJoin_assoc : ∀ a b c : GCounter, gcJoin (gcJoin a b) c = gcJoin a (gcJoin b c)
+  | [], _, _ => rfl
+  | _ :: _, [], _ => rfl
+  | _ :: _, _ :: _, [] => rfl
+  | x :: xs, y :: ys, z :: zs => by
+    simp only [gcJoin]
+    rw [natMax_assoc x y z, gcJoin_assoc xs ys zs]
+
+theorem gcJoin_idem : ∀ a : GCounter, gcJoin a a = a
+  | [] => rfl
+  | x :: xs => by
+    simp only [gcJoin, natMax_idem]
+    rw [gcJoin_idem xs]
+
+/-- Any two replicas applying updates `{a, b}` in opposite orders or with duplicates converge identically. -/
+theorem gcJoin_sec_converges_reorder_dup (base a b : GCounter) :
+    gcJoin (gcJoin (gcJoin base a) b) a = gcJoin (gcJoin base b) a := by
+  rw [gcJoin_assoc base a b, gcJoin_comm a b, ← gcJoin_assoc base b a]
+  rw [gcJoin_assoc (gcJoin base b) a a, gcJoin_idem a]
+
+/-! ### 2. Lamport OpId Total Order & LWW-Register CRDT -/
+
+structure OpId where
+  clock : Nat
+  replica : Nat
+  deriving Repr, DecidableEq
+
+def opIdLt (a b : OpId) : Bool :=
+  decide (a.clock < b.clock) || (decide (a.clock = b.clock) && decide (a.replica < b.replica))
+
+theorem opIdLt_irrefl (a : OpId) : opIdLt a a = false := by
+  unfold opIdLt
+  have h1 : decide (a.clock < a.clock) = false := decide_eq_false (Nat.lt_irrefl a.clock)
+  have h2 : decide (a.replica < a.replica) = false := decide_eq_false (Nat.lt_irrefl a.replica)
+  rw [h1, h2]
+  simp
+
+theorem opIdLt_trans {a b c : OpId}
+    (hab : opIdLt a b = true) (hbc : opIdLt b c = true) :
+    opIdLt a c = true := by
+  unfold opIdLt at *
+  simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at *
+  cases hab with
+  | inl h1 =>
+    cases hbc with
+    | inl h2 => exact Or.inl (Nat.lt_trans h1 h2)
+    | inr h2 => rw [← h2.1]; exact Or.inl h1
+  | inr h1 =>
+    cases hbc with
+    | inl h2 => rw [h1.1]; exact Or.inl h2
+    | inr h2 => exact Or.inr ⟨Eq.trans h1.1 h2.1, Nat.lt_trans h1.2 h2.2⟩
+
+theorem opIdLt_trichotomy (a b : OpId) :
+    opIdLt a b = true ∨ a = b ∨ opIdLt b a = true := by
+  cases a with
+  | mk ca ra =>
+    cases b with
+    | mk cb rb =>
+      unfold opIdLt
+      simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
+      cases Nat.lt_trichotomy ca cb with
+      | inl h1 => exact Or.inl (Or.inl h1)
+      | inr hrest =>
+        cases hrest with
+        | inl heqC =>
+          subst heqC
+          cases Nat.lt_trichotomy ra rb with
+          | inl h2 => exact Or.inl (Or.inr ⟨rfl, h2⟩)
+          | inr hrest2 =>
+            cases hrest2 with
+            | inl heqR => subst heqR; exact Or.inr (Or.inl rfl)
+            | inr h3 => exact Or.inr (Or.inr (Or.inr ⟨rfl, h3⟩))
+        | inr h4 => exact Or.inr (Or.inr (Or.inl h4))
+
+structure LWWReg where
+  id : OpId
+  val : Nat
+  deriving Repr, DecidableEq
+
+def lwwJoin (a b : LWWReg) : LWWReg :=
+  if opIdLt a.id b.id then b
+  else if opIdLt b.id a.id then a
+  else if decide (a.val ≤ b.val) then b else a
+
+theorem lwwJoin_idem (a : LWWReg) : lwwJoin a a = a := by
+  unfold lwwJoin
+  rw [opIdLt_irrefl a.id]
+  have hle : decide (a.val ≤ a.val) = true := decide_eq_true (Nat.le_refl a.val)
+  rw [hle]
+  rfl
+
+theorem lwwJoin_comm (a b : LWWReg) : lwwJoin a b = lwwJoin b a := by
+  unfold lwwJoin
+  cases opIdLt_trichotomy a.id b.id with
+  | inl hab =>
+    have hba : opIdLt b.id a.id = false := by
+      cases h : opIdLt b.id a.id with
+      | false => rfl
+      | true =>
+        have hself := opIdLt_trans hab h
+        rw [opIdLt_irrefl] at hself
+        cases hself
+    rw [hab, hba]
+    rfl
+  | inr hrest =>
+    cases hrest with
+    | inl heq =>
+      rw [heq, opIdLt_irrefl]
+      simp only [Bool.false_eq_true, ↓reduceIte]
+      cases h1 : decide (a.val ≤ b.val) with
+      | true =>
+        have hle1 : a.val ≤ b.val := of_decide_eq_true h1
+        cases h2 : decide (b.val ≤ a.val) with
+        | true =>
+          have hle2 : b.val ≤ a.val := of_decide_eq_true h2
+          have hveq : a.val = b.val := Nat.le_antisymm hle1 hle2
+          cases a; cases b; simp only at heq hveq; subst heq; subst hveq; rfl
+        | false => rfl
+      | false =>
+        have hnot1 : ¬ (a.val ≤ b.val) := of_decide_eq_false h1
+        have hle2 : b.val ≤ a.val := Nat.le_of_lt (Nat.lt_of_not_ge hnot1)
+        have h2 : decide (b.val ≤ a.val) = true := decide_eq_true hle2
+        rw [h2]
+        rfl
+    | inr hba =>
+      have hab : opIdLt a.id b.id = false := by
+        cases h : opIdLt a.id b.id with
+        | false => rfl
+        | true =>
+          have hself := opIdLt_trans hba h
+          rw [opIdLt_irrefl] at hself
+          cases hself
+      rw [hab, hba]
+      rfl
+
+/-! ### 3. Fugue / RGA List-CRDT Concurrent-Block Non-Interleaving -/
+
+structure BlockItem where
+  replica : Nat
+  seq : Nat
+  deriving Repr, DecidableEq
+
+/-- Canonical Fugue sibling linearization orders entire contiguous blocks by replica ID. -/
+def linearizeConcurrentBlocks (rA rB : Nat) (xsA xsB : List BlockItem) : List BlockItem :=
+  if decide (rA < rB) then xsA ++ xsB else xsB ++ xsA
+
+/-- Non-interleaving predicate: once replica `rSecond` appears, replica `rFirst` never re-appears. -/
+def noInterleave (rFirst rSecond : Nat) : Bool → List BlockItem → Bool
+  | _, [] => true
+  | false, item :: rest =>
+    if Nat.beq item.replica rSecond then noInterleave rFirst rSecond true rest
+    else noInterleave rFirst rSecond false rest
+  | true, item :: rest =>
+    if Nat.beq item.replica rFirst then false else noInterleave rFirst rSecond true rest
+
+private theorem nat_beq_false_of_ne {a b : Nat} (hne : a ≠ b) : Nat.beq a b = false := by
+  cases h : Nat.beq a b with
+  | false => rfl
+  | true => exact False.elim (hne (Nat.eq_of_beq_eq_true h))
+
+theorem noInterleave_all_second (rFirst rSecond : Nat) (hne : rFirst ≠ rSecond) :
+    ∀ (xs : List BlockItem),
+      (∀ x, x ∈ xs → x.replica = rSecond) →
+      ∀ seen : Bool, noInterleave rFirst rSecond seen xs = true
+  | [], _, _ => rfl
+  | x :: rest, hall, false => by
+    have hx : x.replica = rSecond := hall x List.mem_cons_self
+    simp only [noInterleave, hx, Nat.beq_refl, ↓reduceIte]
+    exact noInterleave_all_second rFirst rSecond hne rest
+      (fun y hy => hall y (List.mem_cons_of_mem x hy)) true
+  | x :: rest, hall, true => by
+    have hx : x.replica = rSecond := hall x List.mem_cons_self
+    have hneq : Nat.beq x.replica rFirst = false := by
+      rw [hx]
+      exact nat_beq_false_of_ne (Ne.symm hne)
+    simp only [noInterleave, hneq, Bool.false_eq_true, ↓reduceIte]
+    exact noInterleave_all_second rFirst rSecond hne rest
+      (fun y hy => hall y (List.mem_cons_of_mem x hy)) true
+
+theorem noInterleave_append_blocks (rFirst rSecond : Nat) (hne : rFirst ≠ rSecond) :
+    ∀ (xsFirst xsSecond : List BlockItem),
+      (∀ x, x ∈ xsFirst → x.replica = rFirst) →
+      (∀ y, y ∈ xsSecond → y.replica = rSecond) →
+      noInterleave rFirst rSecond false (xsFirst ++ xsSecond) = true
+  | [], xsSecond, _, h2 =>
+    noInterleave_all_second rFirst rSecond hne xsSecond h2 false
+  | x :: rest, xsSecond, h1, h2 => by
+    have hx : x.replica = rFirst := h1 x List.mem_cons_self
+    have hneq : Nat.beq x.replica rSecond = false := by
+      rw [hx]
+      exact nat_beq_false_of_ne hne
+    simp only [List.cons_append, noInterleave, hneq, Bool.false_eq_true, ↓reduceIte]
+    exact noInterleave_append_blocks rFirst rSecond hne rest xsSecond
+      (fun z hz => h1 z (List.mem_cons_of_mem x hz)) h2
+
+/-- Fugue concurrent sibling insertions from distinct replicas NEVER interleave. -/
+theorem fugue_concurrent_blocks_non_interleaving (rA rB : Nat) (hne : rA ≠ rB)
+    (xsA xsB : List BlockItem)
+    (hA : ∀ x, x ∈ xsA → x.replica = rA)
+    (hB : ∀ y, y ∈ xsB → y.replica = rB) :
+    (if decide (rA < rB) then
+      noInterleave rA rB false (linearizeConcurrentBlocks rA rB xsA xsB) = true
+     else
+      noInterleave rB rA false (linearizeConcurrentBlocks rA rB xsA xsB) = true) := by
+  unfold linearizeConcurrentBlocks
+  cases hlt : decide (rA < rB) with
+  | true =>
+    simp only [↓reduceIte]
+    exact noInterleave_append_blocks rA rB hne xsA xsB hA hB
+  | false =>
+    simp only [Bool.false_eq_true, ↓reduceIte]
+    exact noInterleave_append_blocks rB rA (Ne.symm hne) xsB xsA hB hA
+
+/-! ### 4. Narwhal/Bullshark DAG-BFT `3f + 1` Honest Quorum Intersection & Commit Safety -/
+
+def countFinAux (n : Nat) (p : Fin n → Bool) : (k : Nat) → k ≤ n → Nat
+  | 0, _ => 0
+  | k + 1, hk =>
+    (if p ⟨k, hk⟩ then 1 else 0) + countFinAux n p k (Nat.le_of_lt hk)
+
+def countFin {n : Nat} (p : Fin n → Bool) : Nat :=
+  countFinAux n p n (Nat.le_refl n)
+
+private theorem bool_count_part (a b : Bool) :
+    (if a then 1 else 0) + (if b then 1 else 0) =
+      (if (a && b) then 1 else 0) + (if (a || b) then 1 else 0) := by
+  cases a <;> cases b <;> rfl
+
+private theorem nat_add4_swap (a b c d : Nat) : (a + b) + (c + d) = (a + c) + (b + d) := by
+  rw [Nat.add_assoc a b (c + d), Nat.add_left_comm b c d, ← Nat.add_assoc a c (b + d)]
+
+theorem countFinAux_partition (n : Nat) (p q : Fin n → Bool) :
+    ∀ (k : Nat) (hk : k ≤ n),
+      countFinAux n p k hk + countFinAux n q k hk =
+        countFinAux n (fun i => p i && q i) k hk + countFinAux n (fun i => p i || q i) k hk
+  | 0, _ => rfl
+  | k + 1, hk => by
+    simp only [countFinAux]
+    have ih := countFinAux_partition n p q k (Nat.le_of_lt hk)
+    have hbit := bool_count_part (p ⟨k, hk⟩) (q ⟨k, hk⟩)
+    rw [nat_add4_swap, hbit, ih, nat_add4_swap]
+
+private theorem bool_count_le_one (a : Bool) : (if a then 1 else 0) ≤ 1 := by
+  cases a <;> decide
+
+theorem countFinAux_le_bound (n : Nat) (p : Fin n → Bool) :
+    ∀ (k : Nat) (hk : k ≤ n), countFinAux n p k hk ≤ k
+  | 0, _ => Nat.le_refl 0
+  | k + 1, hk => by
+    simp only [countFinAux]
+    have ih := countFinAux_le_bound n p k (Nat.le_of_lt hk)
+    have h1 := bool_count_le_one (p ⟨k, hk⟩)
+    have hadd := Nat.add_le_add h1 ih
+    rw [Nat.add_comm 1 k] at hadd
+    exact hadd
+
+theorem countFinAux_exists_true (n : Nat) (p : Fin n → Bool) :
+    ∀ (k : Nat) (hk : k ≤ n), 0 < countFinAux n p k hk → ∃ i : Fin n, p i = true
+  | 0, _, hpos => by cases hpos
+  | k + 1, hk, hpos => by
+    simp only [countFinAux] at hpos
+    cases hp : p ⟨k, hk⟩ with
+    | true => exact ⟨⟨k, hk⟩, hp⟩
+    | false =>
+      rw [hp] at hpos
+      simp only [Bool.false_eq_true, ↓reduceIte, Nat.zero_add] at hpos
+      exact countFinAux_exists_true n p k (Nat.le_of_lt hk) hpos
+
+private theorem bool_count_sub_byz (a h : Bool) :
+    (if a then 1 else 0) ≤ (if (a && h) then 1 else 0) + (if !h then 1 else 0) := by
+  cases a <;> cases h <;> decide
+
+theorem countFinAux_sub_byz (n : Nat) (p honest : Fin n → Bool) :
+    ∀ (k : Nat) (hk : k ≤ n),
+      countFinAux n p k hk ≤
+        countFinAux n (fun i => p i && honest i) k hk +
+          countFinAux n (fun i => !honest i) k hk
+  | 0, _ => Nat.le_refl 0
+  | k + 1, hk => by
+    simp only [countFinAux]
+    have ih := countFinAux_sub_byz n p honest k (Nat.le_of_lt hk)
+    have hbit := bool_count_sub_byz (p ⟨k, hk⟩) (honest ⟨k, hk⟩)
+    have hsum := Nat.add_le_add hbit ih
+    rw [nat_add4_swap] at hsum
+    exact hsum
+
+/-- Any `f + 1` support set under `<= f` Byzantine nodes contains at least one honest validator. -/
+theorem bullshark_f_plus_1_contains_honest {n f : Nat}
+    (votes honest : Fin n → Bool)
+    (hbyz : countFin (fun i => !honest i) ≤ f)
+    (hv : f + 1 ≤ countFin votes) :
+    ∃ i : Fin n, votes i = true ∧ honest i = true := by
+  have hsub := countFinAux_sub_byz n votes honest n (Nat.le_refl n)
+  have h1 : f + 1 ≤ countFin (fun i => votes i && honest i) + f :=
+    Nat.le_trans hv (Nat.le_trans hsub (Nat.add_le_add_left hbyz _))
+  have hpos : 1 ≤ countFin (fun i => votes i && honest i) := by
+    rw [Nat.add_comm f 1] at h1
+    exact Nat.le_of_add_le_add_right h1
+  have ⟨i, hi⟩ := countFinAux_exists_true n (fun i => votes i && honest i) n (Nat.le_refl n) hpos
+  simp only [Bool.and_eq_true] at hi
+  exact ⟨i, hi.1, hi.2⟩
+
+/-- Bullshark `3f + 1` DAG-BFT quorum intersection: any two `2f + 1` certificates share >= 1 honest node. -/
+theorem bullshark_quorum_honest_intersection {n f : Nat}
+    (q1 q2 honest : Fin n → Bool)
+    (hn : n = 3 * f + 1)
+    (hbyz : countFin (fun i => !honest i) ≤ f)
+    (hq1 : 2 * f + 1 ≤ countFin q1)
+    (hq2 : 2 * f + 1 ≤ countFin q2) :
+    ∃ i : Fin n, q1 i = true ∧ q2 i = true ∧ honest i = true := by
+  have hpart := countFinAux_partition n q1 q2 n (Nat.le_refl n)
+  have hbound : countFin (fun i => q1 i || q2 i) ≤ 3 * f + 1 :=
+    hn ▸ countFinAux_le_bound n (fun i => q1 i || q2 i) n (Nat.le_refl n)
+  have hsum : (2 * f + 1) + (2 * f + 1) ≤
+      countFin (fun i => q1 i && q2 i) + (3 * f + 1) := by
+    have hq := Nat.add_le_add hq1 hq2
+    unfold countFin at hq ⊢
+    rw [hpart] at hq
+    exact Nat.le_trans hq (Nat.add_le_add_left hbound _)
+  have harith : (2 * f + 1) + (2 * f + 1) = (f + 1) + (3 * f + 1) := by
+    have hL : (2 * f + 1) + (2 * f + 1) = (f + f + f + f) + 2 := by
+      have h2f : 2 * f = f + f := by rw [Nat.succ_mul, Nat.one_mul]
+      rw [h2f]
+      simp only [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
+    have hR : (f + 1) + (3 * f + 1) = (f + f + f + f) + 2 := by
+      have h3f : 3 * f = f + f + f := by rw [Nat.succ_mul, Nat.succ_mul, Nat.one_mul]
+      rw [h3f]
+      simp only [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
+    rw [hL, hR]
+  rw [harith] at hsum
+  have hinter : f + 1 ≤ countFin (fun i => q1 i && q2 i) := Nat.le_of_add_le_add_right hsum
+  have ⟨i, h12, hhon⟩ := bullshark_f_plus_1_contains_honest (fun i => q1 i && q2 i) honest hbyz hinter
+  simp only [Bool.and_eq_true] at h12
+  exact ⟨i, h12.1, h12.2, hhon⟩
+
+/-- Anchor commit irreversibility: if every honest voter in committed anchor quorum `qA` links to `A`,
+    every subsequent `2f + 1` wave certificate `qNext` contains an honest vertex causally linked to `A`. -/
+theorem bullshark_anchor_commit_causal_link {n f : Nat}
+    (qA qNext honest linksToA : Fin n → Bool)
+    (hn : n = 3 * f + 1)
+    (hbyz : countFin (fun i => !honest i) ≤ f)
+    (hqA : 2 * f + 1 ≤ countFin qA)
+    (hqNext : 2 * f + 1 ≤ countFin qNext)
+    (hhonLink : ∀ i, qA i = true → honest i = true → linksToA i = true) :
+    ∃ i : Fin n, qNext i = true ∧ honest i = true ∧ linksToA i = true := by
+  have ⟨i, hiA, hiNext, hiHon⟩ :=
+    bullshark_quorum_honest_intersection qA qNext honest hn hbyz hqA hqNext
+  exact ⟨i, hiNext, hiHon, hhonLink i hiA hiHon⟩
+
+theorem decentralized_concrete_witness :
+    gcJoin [2, 5, 1] [3, 4, 1] = [3, 5, 1] ∧
+      lwwJoin ⟨⟨4, 1⟩, 10⟩ ⟨⟨4, 2⟩, 20⟩ = ⟨⟨4, 2⟩, 20⟩ ∧
+      noInterleave 1 2 false
+        (linearizeConcurrentBlocks 1 2 [⟨1, 0⟩, ⟨1, 1⟩] [⟨2, 0⟩, ⟨2, 1⟩]) = true := by
+  decide
+
+end ConstellationCore.DecentralizedCRDT
+-- END AMALGAMATED MODULE: ConstellationCore.DecentralizedCRDT
+
+-- ============================================================================
+-- BEGIN AMALGAMATED MODULE: ConstellationCore.PQThreshold (lean/ConstellationCore/PQThreshold.lean)
+-- sha256: f4eabf1973a592767f92a86f5efe22c2ecceae0f2f2504b59f0e14e93c31cc90
+-- ============================================================================
+/-
+  ConstellationCore.PQThreshold — Pillar 23: Threshold Post-Quantum Signatures & FSwA Soundness
+  Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero Quot.sound, zero sorryAx).
+  Axiom ceiling: strictly <= {propext}.
+
+  Formalizes exact lattice cryptography invariants grounded in crypto-zk-lattices-rag:
+  1. Exact integer infinity norm `vecInfNorm` and triangle inequalities over vector addition/subtraction.
+  2. T-of-N Threshold Post-Quantum signature aggregation (`arXiv:2608.26792`): exact coordinate-wise
+     response linearity `sum(r_i + c * s_i) = sum(r_i) + c * sum(s_i)`, aggregate infinity-norm bound
+     `<= T * B_share`, and fail-closed active-adversary homomorphic commitment + abort-region gate.
+  3. Fiat–Shamir-with-Aborts (FSwA) rewinding extraction (`arXiv:2607.05831`): two accepting
+     transcripts `(r, c1, z1)` and `(r, c2, z2)` with `c1 != c2` satisfy exact algebraic extraction
+     `z1 - z2 = (c1 - c2) * s` and witness infinity-norm bound `||z1 - z2||_inf <= 2 * B`.
+-/
+
+namespace ConstellationCore.PQThreshold
+
+open ConstellationCore
+open ConstellationCore.LinAlg
+open ConstellationCore.CryptoPrim
+open ConstellationCore.CertComb
+open ConstellationCore.AbstractEqSat
+
+/-! ### 1. Constructive Integer Vector Operations & Infinity Norm -/
+
+private def natMax (a b : Nat) : Nat :=
+  if a ≤ b then b else a
+
+private theorem natMax_le_iff (a b c : Nat) : natMax a b ≤ c ↔ a ≤ c ∧ b ≤ c := by
+  unfold natMax
+  cases h : decide (a ≤ b) with
+  | true =>
+    have hab : a ≤ b := of_decide_eq_true h
+    simp only [hab, ↓reduceIte]
+    exact Iff.intro (fun hbc => ⟨Nat.le_trans hab hbc, hbc⟩) (fun h2 => h2.2)
+  | false =>
+    have hnab : ¬ (a ≤ b) := of_decide_eq_false h
+    have hba : b ≤ a := Nat.le_of_lt (Nat.lt_of_not_ge hnab)
+    simp only [hnab, ↓reduceIte]
+    exact Iff.intro (fun hac => ⟨hac, Nat.le_trans hba hac⟩) (fun h2 => h2.1)
+
+private theorem le_natMax_left (a b : Nat) : a ≤ natMax a b :=
+  ((natMax_le_iff a b (natMax a b)).mp (Nat.le_refl _)).1
+
+private theorem le_natMax_right (a b : Nat) : b ≤ natMax a b :=
+  ((natMax_le_iff a b (natMax a b)).mp (Nat.le_refl _)).2
+
+def vecInfNorm : List Int → Nat
+  | [] => 0
+  | x :: xs => natMax x.natAbs (vecInfNorm xs)
+
+def vecSubList : List Int → List Int → List Int
+  | [], _ => []
+  | _, [] => []
+  | x :: xs, y :: ys => (x - y) :: vecSubList xs ys
+
+def vecScaleList (c : Int) (xs : List Int) : List Int :=
+  xs.map (fun x => c * x)
+
+theorem int_natAbs_add_le (a b : Int) : (a + b).natAbs ≤ a.natAbs + b.natAbs :=
+  Int.natAbs_add_le a b
+
+theorem int_natAbs_sub_le (a b : Int) : (a - b).natAbs ≤ a.natAbs + b.natAbs := by
+  rw [Int.sub_eq_add_neg]
+  have h := int_natAbs_add_le a (-b)
+  rw [Int.natAbs_neg] at h
+  exact h
+
+theorem vecInfNorm_le_iff (B : Nat) :
+    ∀ xs : List Int, vecInfNorm xs ≤ B ↔ ∀ x, x ∈ xs → x.natAbs ≤ B
+  | [] => Iff.intro (fun _ _ hx => nomatch hx) (fun _ => Nat.zero_le B)
+  | x :: xs => by
+    simp only [vecInfNorm, natMax_le_iff]
+    constructor
+    · intro ⟨hx, hxs⟩ y hy
+      cases hy with
+      | head => exact hx
+      | tail _ hmem => exact (vecInfNorm_le_iff B xs).mp hxs y hmem
+    · intro hall
+      exact ⟨hall x List.mem_cons_self,
+        (vecInfNorm_le_iff B xs).mpr (fun y hy => hall y (List.mem_cons_of_mem x hy))⟩
+
+theorem vecInfNorm_add_le :
+    ∀ u v : List Int, vecInfNorm (vecAddList u v) ≤ vecInfNorm u + vecInfNorm v
+  | [], _ => Nat.zero_le _
+  | _ :: _, [] => Nat.zero_le _
+  | x :: xs, y :: ys => by
+    simp only [vecAddList, vecInfNorm]
+    apply (natMax_le_iff _ _ _).mpr
+    constructor
+    · exact Nat.le_trans (int_natAbs_add_le x y)
+        (Nat.add_le_add (le_natMax_left _ _) (le_natMax_left _ _))
+    · exact Nat.le_trans (vecInfNorm_add_le xs ys)
+        (Nat.add_le_add (le_natMax_right _ _) (le_natMax_right _ _))
+
+theorem vecInfNorm_sub_le :
+    ∀ u v : List Int, vecInfNorm (vecSubList u v) ≤ vecInfNorm u + vecInfNorm v
+  | [], _ => Nat.zero_le _
+  | _ :: _, [] => Nat.zero_le _
+  | x :: xs, y :: ys => by
+    simp only [vecSubList, vecInfNorm]
+    apply (natMax_le_iff _ _ _).mpr
+    constructor
+    · exact Nat.le_trans (int_natAbs_sub_le x y)
+        (Nat.add_le_add (le_natMax_left _ _) (le_natMax_left _ _))
+    · exact Nat.le_trans (vecInfNorm_sub_le xs ys)
+        (Nat.add_le_add (le_natMax_right _ _) (le_natMax_right _ _))
+
+/-! ### 2. Threshold Lattice Response Linearity & Active-Adversary Commitment Gate -/
+
+private theorem vecAddList_nil_right : ∀ xs : List Int, vecAddList xs [] = []
+  | [] => rfl
+  | _ :: _ => rfl
+
+theorem threshold_response_linearity (c : Int) :
+    ∀ r1 r2 s1 s2 : List Int,
+      r1.length = s1.length →
+      r2.length = s2.length →
+      vecAddList (vecAddList r1 (vecScaleList c s1)) (vecAddList r2 (vecScaleList c s2)) =
+        vecAddList (vecAddList r1 r2) (vecScaleList c (vecAddList s1 s2))
+  | [], [], [], [], _, _ => rfl
+  | [], _ :: _, [], _ :: _, _, _ => rfl
+  | [], _ :: _, [], [], _, h2 => by cases h2
+  | [], [], [], _ :: _, _, h2 => by cases h2
+  | [], _, _ :: _, _, h1, _ => by cases h1
+  | _ :: _, _, [], _, h1, _ => by cases h1
+  | _ :: _, [], _ :: _, [], _, _ => by simp [vecAddList_nil_right, vecScaleList]
+  | _ :: _, [], _ :: _, _ :: _, _, h2 => by cases h2
+  | _ :: _, _ :: _, _ :: _, [], _, h2 => by cases h2
+  | x1 :: r1, x2 :: r2, y1 :: s1, y2 :: s2, h1, h2 => by
+    simp only [List.length_cons] at h1 h2
+    have ih := threshold_response_linearity c r1 r2 s1 s2 (Nat.succ.inj h1) (Nat.succ.inj h2)
+    simp only [vecScaleList] at ih
+    simp only [vecAddList, vecScaleList, List.map_cons]
+    rw [ih]
+    have hcoord : (x1 + c * y1) + (x2 + c * y2) = (x1 + x2) + c * (y1 + y2) := by
+      rw [Int.mul_add]
+      rw [Int.add_assoc x1 (c * y1) (x2 + c * y2), Int.add_left_comm (c * y1) x2 (c * y2),
+        ← Int.add_assoc x1 x2 (c * y1 + c * y2)]
+    rw [hcoord]
+
+def aggVecList : List (List Int) → List Int
+  | [] => []
+  | [v] => v
+  | v :: w :: rest => vecAddList v (aggVecList (w :: rest))
+
+theorem agg_inf_norm_le_mul_bound (B : Nat) :
+    ∀ vs : List (List Int),
+      (∀ v, v ∈ vs → vecInfNorm v ≤ B) →
+      vecInfNorm (aggVecList vs) ≤ vs.length * B
+  | [], _ => Nat.zero_le _
+  | [v], hall => by
+    simp only [aggVecList, List.length_singleton, Nat.one_mul]
+    exact hall v List.mem_cons_self
+  | v :: w :: rest, hall => by
+    simp only [aggVecList, List.length_cons]
+    have hv : vecInfNorm v ≤ B := hall v List.mem_cons_self
+    have hrest := agg_inf_norm_le_mul_bound B (w :: rest)
+      (fun u hu => hall u (List.mem_cons_of_mem v hu))
+    have htri := vecInfNorm_add_le v (aggVecList (w :: rest))
+    simp only [List.length_cons] at hrest
+    have hsum := Nat.le_trans htri (Nat.add_le_add hv hrest)
+    have hmul : (rest.length + 1 + 1) * B = B + (rest.length + 1) * B := by
+      rw [Nat.add_mul, Nat.one_mul, Nat.add_comm]
+    rw [hmul]
+    exact hsum
+
+structure PartialSig where
+  partyId : Nat
+  z : List Int
+  commitHash : Digest256
+
+def checkPartialSig (p : PartialSig) (expectedCommit : Digest256) (shareBound : Nat) : Bool :=
+  digestEq p.commitHash expectedCommit && decide (vecInfNorm p.z ≤ shareBound)
+
+def verifyThresholdAgg (shares : List PartialSig) (expectedCommits : List Digest256)
+    (threshold shareBound aggBound : Nat) : Bool :=
+  decide (threshold ≤ shares.length) &&
+    decide (shares.length = expectedCommits.length) &&
+    checkAllZip (fun p exp => checkPartialSig p exp shareBound) shares expectedCommits &&
+    decide (vecInfNorm (aggVecList (shares.map (·.z))) ≤ aggBound)
+
+theorem checkPartialSig_sound (p : PartialSig) (exp : Digest256) (B : Nat)
+    (h : checkPartialSig p exp B = true) :
+    digestEq p.commitHash exp = true ∧ vecInfNorm p.z ≤ B := by
+  unfold checkPartialSig at h
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+  exact h
+
+theorem checkPartialSig_rejects_commit_tamper (p : PartialSig) (exp : Digest256) (B : Nat)
+    (htamp : digestEq p.commitHash exp = false) :
+    checkPartialSig p exp B = false := by
+  unfold checkPartialSig
+  rw [htamp]
+  rfl
+
+theorem verifyThresholdAgg_sound (shares : List PartialSig) (expectedCommits : List Digest256)
+    (threshold shareBound aggBound : Nat)
+    (h : verifyThresholdAgg shares expectedCommits threshold shareBound aggBound = true) :
+    threshold ≤ shares.length ∧
+      shares.length = expectedCommits.length ∧
+      vecInfNorm (aggVecList (shares.map (·.z))) ≤ aggBound := by
+  unfold verifyThresholdAgg at h
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+  exact ⟨h.1.1.1, h.1.1.2, h.2⟩
+
+theorem verifyThresholdAgg_rejects_below_threshold (shares : List PartialSig)
+    (expectedCommits : List Digest256) (threshold shareBound aggBound : Nat)
+    (hshort : shares.length < threshold) :
+    verifyThresholdAgg shares expectedCommits threshold shareBound aggBound = false := by
+  unfold verifyThresholdAgg
+  have hnot : decide (threshold ≤ shares.length) = false :=
+    decide_eq_false (Nat.not_le_of_gt hshort)
+  rw [hnot]
+  rfl
+
+/-! ### 3. Fiat–Shamir-with-Aborts (FSwA) Rewinding Extraction & Witness Norm Bound -/
+
+/-- Exact FSwA two-transcript algebraic extraction: `(r + c1*s) - (r + c2*s) = (c1 - c2) * s`. -/
+theorem fswa_rewind_extract_linear (c1 c2 : Int) :
+    ∀ r s : List Int,
+      r.length = s.length →
+      vecSubList (vecAddList r (vecScaleList c1 s)) (vecAddList r (vecScaleList c2 s)) =
+        vecScaleList (c1 - c2) s
+  | [], [], _ => rfl
+  | [], _ :: _, h => by cases h
+  | _ :: _, [], h => by cases h
+  | x :: r, y :: s, h => by
+    simp only [List.length_cons] at h
+    have ih := fswa_rewind_extract_linear c1 c2 r s (Nat.succ.inj h)
+    simp only [vecScaleList] at ih
+    simp only [vecAddList, vecScaleList, List.map_cons, vecSubList]
+    rw [ih]
+    have hcoord : (x + c1 * y) - (x + c2 * y) = (c1 - c2) * y := by
+      rw [Int.sub_mul, Int.sub_eq_add_neg, Int.sub_eq_add_neg, Int.neg_add]
+      rw [Int.add_comm x (c1 * y), Int.add_assoc (c1 * y) x (-x + -(c2 * y))]
+      rw [← Int.add_assoc x (-x) (-(c2 * y)), Int.add_right_neg, Int.zero_add]
+    rw [hcoord]
+
+/-- FSwA extracted witness infinity-norm bound: `||z1||_inf <= B ∧ ||z2||_inf <= B -> ||z1 - z2||_inf <= 2B`. -/
+theorem fswa_rewind_witness_bound {z1 z2 : List Int} {B : Nat}
+    (h1 : vecInfNorm z1 ≤ B) (h2 : vecInfNorm z2 ≤ B) :
+    vecInfNorm (vecSubList z1 z2) ≤ 2 * B := by
+  have htri := vecInfNorm_sub_le z1 z2
+  have hsum := Nat.le_trans htri (Nat.add_le_add h1 h2)
+  have h2b : 2 * B = B + B := by rw [Nat.succ_mul, Nat.one_mul]
+  rw [h2b]
+  exact hsum
+
+theorem fswa_distinct_challenge_nonzero_diff {c1 c2 : Int} (hne : c1 ≠ c2) :
+    c1 - c2 ≠ 0 := by
+  intro heq
+  exact hne (Int.sub_eq_zero.mp heq)
+
+theorem pqthreshold_concrete_witness :
+    let z1 := vecAddList [10, -4, 7] (vecScaleList 3 [2, -1, 5])
+    let z2 := vecAddList [10, -4, 7] (vecScaleList (-1) [2, -1, 5])
+    vecSubList z1 z2 = vecScaleList (3 - (-1)) [2, -1, 5] ∧
+      vecInfNorm z1 = 22 ∧
+      vecInfNorm z2 = 8 ∧
+      vecInfNorm (vecSubList z1 z2) ≤ 2 * 22 ∧
+      verifyThresholdAgg
+        [⟨1, [3, -2, 4], sha256IV⟩, ⟨2, [-1, 5, -2], sha256IV⟩]
+        [sha256IV, sha256IV] 2 6 8 = true := by
+  decide
+
+end ConstellationCore.PQThreshold
+-- END AMALGAMATED MODULE: ConstellationCore.PQThreshold

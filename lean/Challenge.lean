@@ -1980,4 +1980,284 @@ example :
 #guard_msgs (whitespace := lax) in
 #print axioms ConstellationCore.CryptoPrim.nist448_golden_state_witness
 
+/-! ## Pillar 19: `ConstellationCore.BiomeCalculus` (5 Flagship Theorems) -/
+
+example {p1 p2 s1 s2 : RatQ}
+    (hp1 : RatQ.lt RatQ.zero p1) (hp2 : RatQ.lt RatQ.zero p2)
+    (hsum : RatQ.eqv (RatQ.add p1 p2) RatQ.one)
+    (hs : RatQ.lt s1 s2) :
+    RatQ.lt (BiomeCalculus.jcRenormNum p1 s1)
+      (RatQ.mul p1 (BiomeCalculus.jcRenormDen p1 p2 s1 s2)) :=
+  BiomeCalculus.bm1_jc_dominant_share_contracts hp1 hp2 hsum hs
+
+example {sFloor : RatQ} (s : RatQ) (hFloor : RatQ.le sFloor RatQ.one) :
+    RatQ.le sFloor (BiomeCalculus.clampSurvivalFloor sFloor s) :=
+  BiomeCalculus.bm2_clamp_ge_floor s hFloor
+
+example (d : BiomeCalculus.DetritusRecord) (h : BiomeCalculus.admitNutrient d = true) :
+    d.recycled ≤ d.deadBiomass :=
+  BiomeCalculus.bm3_admit_implies_recycled_le_dead d h
+
+example (e : RatQ) : RatQ.le (BiomeCalculus.egComplexity e) RatQ.one :=
+  BiomeCalculus.bm8_complexity_le_one e
+
+example :
+    let d : BiomeCalculus.DetritusRecord := ⟨310, 34, 276, true, false⟩
+    BiomeCalculus.admitNutrient d = true ∧
+      BiomeCalculus.panarchyBurnAllowed true false = false ∧
+      RatQ.beqRat (BiomeCalculus.egComplexity (RatQ.mkQ 1 2)) RatQ.one = true ∧
+      RatQ.bleRat (BiomeCalculus.egComplexity (RatQ.mkQ 6193 10000)) RatQ.one = true :=
+  BiomeCalculus.biome_concrete_witness
+
+/-- info: 'ConstellationCore.BiomeCalculus.bm1_jc_dominant_share_contracts' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.BiomeCalculus.bm1_jc_dominant_share_contracts
+
+/-- info: 'ConstellationCore.BiomeCalculus.bm2_clamp_ge_floor' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.BiomeCalculus.bm2_clamp_ge_floor
+
+/-- info: 'ConstellationCore.BiomeCalculus.bm3_admit_implies_recycled_le_dead' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.BiomeCalculus.bm3_admit_implies_recycled_le_dead
+
+/-- info: 'ConstellationCore.BiomeCalculus.bm8_complexity_le_one' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.BiomeCalculus.bm8_complexity_le_one
+
+/-- info: 'ConstellationCore.BiomeCalculus.biome_concrete_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.BiomeCalculus.biome_concrete_witness
+
+/-! ## Pillar 20: `ConstellationCore.PedagogyDSR` (5 Flagship Theorems) -/
+
+example {t1 t2 stability factor : RatQ} (k : Nat)
+    (ht1 : RatQ.le RatQ.zero t1) (ht12 : RatQ.lt t1 t2)
+    (hs : RatQ.lt RatQ.zero stability) (hf : RatQ.lt RatQ.zero factor) :
+    RatQ.lt
+      (PedagogyDSR.fsrsRetrievability t2 stability factor (k + 1) (RatQ.le_trans ht1 (RatQ.le_of_lt ht12)) hs hf)
+      (PedagogyDSR.fsrsRetrievability t1 stability factor (k + 1) ht1 hs hf) :=
+  PedagogyDSR.fsrs_retrievability_strict_decay k ht1 ht12 hs hf
+
+example {s gainCoeff r1 r2 : RatQ}
+    (hs : RatQ.lt RatQ.zero s) (hg : RatQ.lt RatQ.zero gainCoeff) (hr : RatQ.lt r1 r2) :
+    RatQ.lt (PedagogyDSR.fsrsRecallStability s gainCoeff r2)
+      (PedagogyDSR.fsrsRecallStability s gainCoeff r1) :=
+  PedagogyDSR.fsrs_recall_desirable_difficulty hs hg hr
+
+example (s sRaw : RatQ) : RatQ.le (PedagogyDSR.fsrsPostLapseStability s sRaw) s :=
+  PedagogyDSR.fsrs_post_lapse_le_prior s sRaw
+
+example {pL pSlip pGuess : RatQ}
+    (hpL0 : RatQ.lt RatQ.zero pL) (hpL1 : RatQ.lt pL RatQ.one)
+    (hnondeg : RatQ.lt (RatQ.add pGuess pSlip) RatQ.one) :
+    RatQ.lt (RatQ.mul pL (PedagogyDSR.bktCorrectDen pL pSlip pGuess))
+      (PedagogyDSR.bktCorrectNum pL pSlip) :=
+  PedagogyDSR.bkt_correct_strictly_increases_mastery hpL0 hpL1 hnondeg
+
+example :
+    let r1 := PedagogyDSR.fsrsRetrievabilityExec (RatQ.ofInt 5) (RatQ.ofInt 20) (RatQ.mkQ 19 81) 1
+    let r2 := PedagogyDSR.fsrsRetrievabilityExec (RatQ.ofInt 15) (RatQ.ofInt 20) (RatQ.mkQ 19 81) 1
+    RatQ.bltRat r2 r1 = true ∧
+      RatQ.bleRat r1 RatQ.one = true ∧
+      PedagogyDSR.cltBudgetOk (RatQ.ofInt 4) (RatQ.ofInt 2) (RatQ.ofInt 3) (RatQ.ofInt 9) = true :=
+  PedagogyDSR.pedagogy_concrete_witness
+
+/-- info: 'ConstellationCore.PedagogyDSR.fsrs_retrievability_strict_decay' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PedagogyDSR.fsrs_retrievability_strict_decay
+
+/-- info: 'ConstellationCore.PedagogyDSR.fsrs_recall_desirable_difficulty' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PedagogyDSR.fsrs_recall_desirable_difficulty
+
+/-- info: 'ConstellationCore.PedagogyDSR.fsrs_post_lapse_le_prior' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PedagogyDSR.fsrs_post_lapse_le_prior
+
+/-- info: 'ConstellationCore.PedagogyDSR.bkt_correct_strictly_increases_mastery' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PedagogyDSR.bkt_correct_strictly_increases_mastery
+
+/-- info: 'ConstellationCore.PedagogyDSR.pedagogy_concrete_witness' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PedagogyDSR.pedagogy_concrete_witness
+
+/-! ## Pillar 21: `ConstellationCore.OSKernel` (5 Flagship Theorems) -/
+
+example (ts : List OSKernel.EevdfTask) :
+    OSKernel.sumWeightedLag (OSKernel.totalWeight ts) (OSKernel.weightedVruntime ts) ts = 0 :=
+  OSKernel.eevdf_weighted_lag_conservation ts
+
+example (ts : List OSKernel.EevdfTask) (hne : ts ≠ []) (hw : ∀ t, t ∈ ts → 0 < t.weight) :
+    OSKernel.findFirstEligible (OSKernel.totalWeight ts) (OSKernel.weightedVruntime ts) ts ≠ none :=
+  OSKernel.eevdf_exists_eligible_of_nonempty ts hne hw
+
+example (ts : List OSKernel.EevdfTask) (w : OSKernel.EevdfTask)
+    (hw : ∀ t, t ∈ ts → 0 < t.weight) (hpick : OSKernel.pickEevdf ts = some w) :
+    w ∈ ts ∧
+      0 ≤ OSKernel.scaledLag (OSKernel.totalWeight ts) (OSKernel.weightedVruntime ts) w ∧
+      (∀ u, u ∈ ts →
+        0 ≤ OSKernel.scaledLag (OSKernel.totalWeight ts) (OSKernel.weightedVruntime ts) u →
+        OSKernel.deadlineLe w u = true) :=
+  OSKernel.pickEevdf_sound_and_optimal ts w hw hpick
+
+example (base : OSKernel.RightsMask) (layers : List OSKernel.RightsMask) (r : OSKernel.RightsMask) :
+    OSKernel.rightsSubset (OSKernel.effectiveRights base (layers ++ [r]))
+      (OSKernel.effectiveRights base layers) :=
+  OSKernel.landlock_restrict_monotone base layers r
+
+example :
+    let tBatch : OSKernel.EevdfTask := ⟨1, 1024, 9, 12⟩
+    let tInter : OSKernel.EevdfTask := ⟨2, 1024, 10, 2⟩
+    let tAhead : OSKernel.EevdfTask := ⟨3, 1024, 11, 1⟩
+    let q := [tBatch, tInter, tAhead]
+    OSKernel.sumWeightedLag (OSKernel.totalWeight q) (OSKernel.weightedVruntime q) q = 0 ∧
+      OSKernel.isEligible (OSKernel.totalWeight q) (OSKernel.weightedVruntime q) tAhead = false ∧
+      OSKernel.pickEevdf q = some tBatch ∧
+      OSKernel.landlockAllowAccess [true, true, false] [[true, false, true]] [true, false, false]
+        [47, 97] [47, 97, 47, 98] = true ∧
+      OSKernel.landlockAllowAccess [true, true, false] [[true, false, true]] [true, true, false]
+        [47, 97] [47, 97, 47, 98] = false :=
+  OSKernel.oskernel_concrete_witness
+
+/-- info: 'ConstellationCore.OSKernel.eevdf_weighted_lag_conservation' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.OSKernel.eevdf_weighted_lag_conservation
+
+/-- info: 'ConstellationCore.OSKernel.eevdf_exists_eligible_of_nonempty' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.OSKernel.eevdf_exists_eligible_of_nonempty
+
+/-- info: 'ConstellationCore.OSKernel.pickEevdf_sound_and_optimal' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.OSKernel.pickEevdf_sound_and_optimal
+
+/-- info: 'ConstellationCore.OSKernel.landlock_restrict_monotone' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.OSKernel.landlock_restrict_monotone
+
+/-- info: 'ConstellationCore.OSKernel.oskernel_concrete_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.OSKernel.oskernel_concrete_witness
+
+/-! ## Pillar 22: `ConstellationCore.DecentralizedCRDT` (5 Flagship Theorems) -/
+
+example (base a b : DecentralizedCRDT.GCounter) :
+    DecentralizedCRDT.gcJoin
+        (DecentralizedCRDT.gcJoin (DecentralizedCRDT.gcJoin base a) b) a =
+      DecentralizedCRDT.gcJoin (DecentralizedCRDT.gcJoin base b) a :=
+  DecentralizedCRDT.gcJoin_sec_converges_reorder_dup base a b
+
+example (a b : DecentralizedCRDT.LWWReg) :
+    DecentralizedCRDT.lwwJoin a b = DecentralizedCRDT.lwwJoin b a :=
+  DecentralizedCRDT.lwwJoin_comm a b
+
+example (rA rB : Nat) (hne : rA ≠ rB)
+    (xsA xsB : List DecentralizedCRDT.BlockItem)
+    (hA : ∀ x, x ∈ xsA → x.replica = rA)
+    (hB : ∀ y, y ∈ xsB → y.replica = rB) :
+    (if decide (rA < rB) then
+      DecentralizedCRDT.noInterleave rA rB false
+        (DecentralizedCRDT.linearizeConcurrentBlocks rA rB xsA xsB) = true
+     else
+      DecentralizedCRDT.noInterleave rB rA false
+        (DecentralizedCRDT.linearizeConcurrentBlocks rA rB xsA xsB) = true) :=
+  DecentralizedCRDT.fugue_concurrent_blocks_non_interleaving rA rB hne xsA xsB hA hB
+
+example {n f : Nat} (q1 q2 honest : Fin n → Bool)
+    (hn : n = 3 * f + 1)
+    (hbyz : DecentralizedCRDT.countFin (fun i => !honest i) ≤ f)
+    (hq1 : 2 * f + 1 ≤ DecentralizedCRDT.countFin q1)
+    (hq2 : 2 * f + 1 ≤ DecentralizedCRDT.countFin q2) :
+    ∃ i : Fin n, q1 i = true ∧ q2 i = true ∧ honest i = true :=
+  DecentralizedCRDT.bullshark_quorum_honest_intersection q1 q2 honest hn hbyz hq1 hq2
+
+example :
+    DecentralizedCRDT.gcJoin [2, 5, 1] [3, 4, 1] = [3, 5, 1] ∧
+      DecentralizedCRDT.lwwJoin ⟨⟨4, 1⟩, 10⟩ ⟨⟨4, 2⟩, 20⟩ = ⟨⟨4, 2⟩, 20⟩ ∧
+      DecentralizedCRDT.noInterleave 1 2 false
+        (DecentralizedCRDT.linearizeConcurrentBlocks 1 2 [⟨1, 0⟩, ⟨1, 1⟩] [⟨2, 0⟩, ⟨2, 1⟩]) = true :=
+  DecentralizedCRDT.decentralized_concrete_witness
+
+/-- info: 'ConstellationCore.DecentralizedCRDT.gcJoin_sec_converges_reorder_dup' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.DecentralizedCRDT.gcJoin_sec_converges_reorder_dup
+
+/-- info: 'ConstellationCore.DecentralizedCRDT.lwwJoin_comm' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.DecentralizedCRDT.lwwJoin_comm
+
+/-- info: 'ConstellationCore.DecentralizedCRDT.fugue_concurrent_blocks_non_interleaving' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.DecentralizedCRDT.fugue_concurrent_blocks_non_interleaving
+
+/-- info: 'ConstellationCore.DecentralizedCRDT.bullshark_quorum_honest_intersection' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.DecentralizedCRDT.bullshark_quorum_honest_intersection
+
+/-- info: 'ConstellationCore.DecentralizedCRDT.decentralized_concrete_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.DecentralizedCRDT.decentralized_concrete_witness
+
+/-! ## Pillar 23: `ConstellationCore.PQThreshold` (5 Flagship Theorems) -/
+
+example (c : Int) (r1 r2 s1 s2 : List Int)
+    (h1 : r1.length = s1.length) (h2 : r2.length = s2.length) :
+    LinAlg.vecAddList (LinAlg.vecAddList r1 (PQThreshold.vecScaleList c s1))
+        (LinAlg.vecAddList r2 (PQThreshold.vecScaleList c s2)) =
+      LinAlg.vecAddList (LinAlg.vecAddList r1 r2)
+        (PQThreshold.vecScaleList c (LinAlg.vecAddList s1 s2)) :=
+  PQThreshold.threshold_response_linearity c r1 r2 s1 s2 h1 h2
+
+example (B : Nat) (vs : List (List Int)) (hall : ∀ v, v ∈ vs → PQThreshold.vecInfNorm v ≤ B) :
+    PQThreshold.vecInfNorm (PQThreshold.aggVecList vs) ≤ vs.length * B :=
+  PQThreshold.agg_inf_norm_le_mul_bound B vs hall
+
+example (shares : List PQThreshold.PartialSig) (expectedCommits : List CryptoPrim.Digest256)
+    (threshold shareBound aggBound : Nat)
+    (h : PQThreshold.verifyThresholdAgg shares expectedCommits threshold shareBound aggBound = true) :
+    threshold ≤ shares.length ∧
+      shares.length = expectedCommits.length ∧
+      PQThreshold.vecInfNorm (PQThreshold.aggVecList (shares.map (·.z))) ≤ aggBound :=
+  PQThreshold.verifyThresholdAgg_sound shares expectedCommits threshold shareBound aggBound h
+
+example (c1 c2 : Int) (r s : List Int) (h : r.length = s.length) :
+    PQThreshold.vecSubList (LinAlg.vecAddList r (PQThreshold.vecScaleList c1 s))
+        (LinAlg.vecAddList r (PQThreshold.vecScaleList c2 s)) =
+      PQThreshold.vecScaleList (c1 - c2) s :=
+  PQThreshold.fswa_rewind_extract_linear c1 c2 r s h
+
+example :
+    let z1 := LinAlg.vecAddList [10, -4, 7] (PQThreshold.vecScaleList 3 [2, -1, 5])
+    let z2 := LinAlg.vecAddList [10, -4, 7] (PQThreshold.vecScaleList (-1) [2, -1, 5])
+    PQThreshold.vecSubList z1 z2 = PQThreshold.vecScaleList (3 - (-1)) [2, -1, 5] ∧
+      PQThreshold.vecInfNorm z1 = 22 ∧
+      PQThreshold.vecInfNorm z2 = 8 ∧
+      PQThreshold.vecInfNorm (PQThreshold.vecSubList z1 z2) ≤ 2 * 22 ∧
+      PQThreshold.verifyThresholdAgg
+        [⟨1, [3, -2, 4], CryptoPrim.sha256IV⟩, ⟨2, [-1, 5, -2], CryptoPrim.sha256IV⟩]
+        [CryptoPrim.sha256IV, CryptoPrim.sha256IV] 2 6 8 = true :=
+  PQThreshold.pqthreshold_concrete_witness
+
+/-- info: 'ConstellationCore.PQThreshold.threshold_response_linearity' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PQThreshold.threshold_response_linearity
+
+/-- info: 'ConstellationCore.PQThreshold.agg_inf_norm_le_mul_bound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PQThreshold.agg_inf_norm_le_mul_bound
+
+/-- info: 'ConstellationCore.PQThreshold.verifyThresholdAgg_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PQThreshold.verifyThresholdAgg_sound
+
+/-- info: 'ConstellationCore.PQThreshold.fswa_rewind_extract_linear' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PQThreshold.fswa_rewind_extract_linear
+
+/-- info: 'ConstellationCore.PQThreshold.pqthreshold_concrete_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PQThreshold.pqthreshold_concrete_witness
+
 end ConstellationCore.Challenge

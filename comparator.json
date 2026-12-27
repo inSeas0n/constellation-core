@@ -199,7 +199,32 @@
     "ConstellationCore.CryptoPrim.nist448States0_len_exact",
     "ConstellationCore.CryptoPrim.nist256_empty_block_compress_exact",
     "ConstellationCore.CryptoPrim.nist256_abc_block_compress_exact",
-    "ConstellationCore.CryptoPrim.nist448_golden_state_witness"
+    "ConstellationCore.CryptoPrim.nist448_golden_state_witness",
+    "ConstellationCore.BiomeCalculus.bm1_jc_dominant_share_contracts",
+    "ConstellationCore.BiomeCalculus.bm2_clamp_ge_floor",
+    "ConstellationCore.BiomeCalculus.bm3_admit_implies_recycled_le_dead",
+    "ConstellationCore.BiomeCalculus.bm8_complexity_le_one",
+    "ConstellationCore.BiomeCalculus.biome_concrete_witness",
+    "ConstellationCore.PedagogyDSR.fsrs_retrievability_strict_decay",
+    "ConstellationCore.PedagogyDSR.fsrs_recall_desirable_difficulty",
+    "ConstellationCore.PedagogyDSR.fsrs_post_lapse_le_prior",
+    "ConstellationCore.PedagogyDSR.bkt_correct_strictly_increases_mastery",
+    "ConstellationCore.PedagogyDSR.pedagogy_concrete_witness",
+    "ConstellationCore.OSKernel.eevdf_weighted_lag_conservation",
+    "ConstellationCore.OSKernel.eevdf_exists_eligible_of_nonempty",
+    "ConstellationCore.OSKernel.pickEevdf_sound_and_optimal",
+    "ConstellationCore.OSKernel.landlock_restrict_monotone",
+    "ConstellationCore.OSKernel.oskernel_concrete_witness",
+    "ConstellationCore.DecentralizedCRDT.gcJoin_sec_converges_reorder_dup",
+    "ConstellationCore.DecentralizedCRDT.lwwJoin_comm",
+    "ConstellationCore.DecentralizedCRDT.fugue_concurrent_blocks_non_interleaving",
+    "ConstellationCore.DecentralizedCRDT.bullshark_quorum_honest_intersection",
+    "ConstellationCore.DecentralizedCRDT.decentralized_concrete_witness",
+    "ConstellationCore.PQThreshold.threshold_response_linearity",
+    "ConstellationCore.PQThreshold.agg_inf_norm_le_mul_bound",
+    "ConstellationCore.PQThreshold.verifyThresholdAgg_sound",
+    "ConstellationCore.PQThreshold.fswa_rewind_extract_linear",
+    "ConstellationCore.PQThreshold.pqthreshold_concrete_witness"
   ],
   "permitted_axioms": [
     "propext",
@@ -211,8 +236,8 @@
   "challenge_file": "lean/Challenge.lean",
   "comparator_hash": "d4112f9183ed658fa134d5d88a5f99b2633d616e87e942491618bcf9894b2b95",
   "file_sha256": {
-    "lean/Challenge.lean": "b664e574e9aebd6fe13983ee6612fe6d1521e28af07833ee4e2d2c364d58fc94",
-    "lean/ConstellationCore.lean": "08b43e20454f0921c0dbc67138101b47fd2f1383716d09ee06cc86144d258c4e",
+    "lean/Challenge.lean": "05d4cae6468d70896526bd27fadb7db3c6cdd0cc51eea01b3af4a23f4c9e6631",
+    "lean/ConstellationCore.lean": "fd1e6024ffa718c167ed702691157c85b62a0a49b8399b44a085b825199db690",
     "lean/ConstellationCore/RatQ.lean": "24ebf90805d4a3cf8be79a3c7db68b6dcbafa186ecfb1000f06ff1b4f9c8735f",
     "lean/ConstellationCore/LinAlg.lean": "9fcaa2c431582d98bafe61732dbf78eb2d0ffdbcb170cdcd456a292d7e4d136d",
     "lean/ConstellationCore/FinSum.lean": "11f788991af73a9efda51ce78794cd50fef9f6a815629567c3ad22a1b50fe3f2",
@@ -231,6 +256,11 @@
     "lean/ConstellationCore/PinnedRegistry.lean": "827fd570bd2ecb45038b7460bb226ee8ab353b7296f0c03d736bd9b9c9d6a63c",
     "lean/ConstellationCore/GaloisControl.lean": "f65225605c8bf8e233ca8871d5328e38858b9bca1a9228d6bd544b4e4ac18705",
     "lean/ConstellationCore/FenchelDual.lean": "6faf4a22ccae9c42ccafb3e5f32f82c9a44ecd697615b6928d551fe3deed0d50",
+    "lean/ConstellationCore/BiomeCalculus.lean": "aa4be4cae2792229c87077c02614f3386d63983bfda50b77b11b2486d20de999",
+    "lean/ConstellationCore/PedagogyDSR.lean": "99981d624e6c47c30c4614c0e83efe336a1eae6e1a5f79b5a512bbfadc4f55ab",
+    "lean/ConstellationCore/OSKernel.lean": "d8724bfe16fbb46fbb57e76ac9f37100d0a0e90f16eea3656745e9d37036750a",
+    "lean/ConstellationCore/DecentralizedCRDT.lean": "7b13a08995c8a1eaa131d98540fdbc2429134a5eafeb38f1de0ea222947f94fc",
+    "lean/ConstellationCore/PQThreshold.lean": "f4eabf1973a592767f92a86f5efe22c2ecceae0f2f2504b59f0e14e93c31cc90",
     "lean/lean-toolchain": "32041a819f6cae66777e74d0192fe085aca70cf6933c88130ce8a5a15166341e",
     "lean/lakefile.toml": "d16b4c72ea12854221654a91cade0b55f7f2c940ae0d61fc0d4ea1d811a3f5ed",
     "lean/lake-manifest.json": "17ac5b36d208dc3fbe4cbd7f605af67439c9669c61a7740b679c622460d5fce8"
@@ -248,8 +278,8 @@
       "lean4lean:incompatible_olean_header_v4.37.0",
       "lean4lean:incompatible_olean_header_v4.37.1"
     ],
-    "paranoid_theorems_checked": 197,
-    "note": "100% Pure-Init Lean 4.37.0 across all 18 pillars (ConstellationCore v2.4.0: adds WireJson.Golden v2.4.0 motifs [jsonStr/jRatList/renderGoldenJson/Array/buildJson/allGoldenVectorsCount], Pillar 18 FenchelDual [33 thms, exact integer Fenchel dual bounds, list/Nat Cauchy-Schwarz, zero-Choice UInt16 XOR/bitplane bijections, mod-8 step lifting & MDL compression-debt auditor], and 7 zero-axiom CryptoPrim NIST-448 58-repo debt-cure theorems [nist448States0/1, -32.43% unfactored MDL] on top of all 17 v2.3.0 pillars; 0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx, 0 native_decide; 83 zero-axiom + 114 [propext] across 197 Challenge.lean flagship theorems, 339 zero-axiom + 315 [propext] across 654 public theorems, all strictly <= {propext}; Diffo C3/A parity r=1.0 across 127 golden vectors and 59/59 failing kernel negative controls); full NDJSON export of all 197 Challenge.lean flagship theorems and 654 standalone theorems (849 kernel replay checks) replays cleanly across leanchecker-paranoid, nanoda_bin, con-leche, and con-ron.",
+    "paranoid_theorems_checked": 222,
+    "note": "100% Pure-Init Lean 4.37.0 across all 23 pillars (ConstellationCore v2.5.0 Six-Pillar Canon: adds BiomeCalculus [19 thms], PedagogyDSR [18 thms], OSKernel [20 thms], DecentralizedCRDT [20 thms], and PQThreshold [15 thms] on top of all 18 v2.4.0 pillars; 0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx, 0 native_decide; 88 zero-axiom + 134 [propext] across 222 Challenge.lean flagship theorems, 357 zero-axiom + 389 [propext] across 746 public theorems, all strictly <= {propext}; Diffo C3/A parity r=1.0 across 147 golden vectors and 69/69 failing kernel negative controls).",
     "verify_command": "agy-verify publish-audit --repo constellation-core --site-root \"\" --paranoid --palomar-ready --pretty"
   }
 }
