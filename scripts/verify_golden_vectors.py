@@ -1435,6 +1435,44 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
     if missing_vt:
         raise ValueError(f"V28_VERITAP_MISSING_CASES: {sorted(missing_vt)}")
 
+    # 34. Pillar 27 VeriStepFabric (v2.9.0 Six-Pillar Synthesis) differential verification
+    vs_v29_cases = data.get("veristep_v29_cases", [])
+    if len(vs_v29_cases) < 8:
+        raise ValueError(f"Expected >= 8 veristep_v29_cases, got {len(vs_v29_cases)}")
+    exp_vs = {
+        "vs_accept_fig2a_bundle": (137, True, True, True, True, True, True, True, 20, True),
+        "vs_accept_fig2b_carry_bridge": (208, True, True, True, True, True, True, True, 20, True),
+        "vs_reject_ebpf_above_tmax": (139, False, True, True, True, True, True, True, 20, False),
+        "vs_reject_latsec_norm_exceeded": (137, True, False, True, True, True, True, True, 20, False),
+        "vs_reject_frost_nonce_reuse": (137, True, True, False, True, True, True, True, 20, False),
+        "vs_reject_treekem_unzeroized": (137, True, True, True, False, True, True, True, 20, False),
+        "vs_reject_merkle_prefix_collapse": (137, True, True, True, True, False, True, True, 20, False),
+        "vs_reject_merlean_sorry_admit": (137, True, True, True, True, True, False, True, 20, False),
+    }
+    seen_vs: set[str] = set()
+    for case in vs_v29_cases:
+        name = str(case["name"])
+        seen_vs.add(name)
+        if name not in exp_vs:
+            raise ValueError(f"V29_VERISTEP_UNKNOWN_CASE[{name}]")
+        estep, eeb, ela, efr, etk, emk, eml, eso, egain, ebok = exp_vs[name]
+        if (
+            int(case["tnum_step"]) != estep
+            or case.get("ebpf_ok") is not eeb
+            or case.get("latsec_ok") is not ela
+            or case.get("frost_ok") is not efr
+            or case.get("treekem_ok") is not etk
+            or case.get("merkle_ok") is not emk
+            or case.get("merlean_ok") is not eml
+            or case.get("socratic_ok") is not eso
+            or int(case["mastery_gain"]) != egain
+            or case.get("bundle_ok") is not ebok
+        ):
+            raise ValueError(f"V29_VERISTEP_MISMATCH[{name}]")
+    missing_vs = set(exp_vs) - seen_vs
+    if missing_vs:
+        raise ValueError(f"V29_VERISTEP_MISSING_CASES: {sorted(missing_vs)}")
+
     return {
         "ratq_cases": len(ratq_cases),
         "linalg_cases": len(linalg_cases),
@@ -1469,6 +1507,7 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         "trusted_closure_v26_cases": len(tc_v26_cases),
         "proofmesh_v27_cases": len(pm_v27_cases),
         "veritap_v28_cases": len(vt_v28_cases),
+        "veristep_v29_cases": len(vs_v29_cases),
     }
 
 

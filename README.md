@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
-    <img alt="ConstellationCore v2.8.0: 26-Pillar Pure-Init Lean 4.37.0 Six-Mission Shared Proof Canon, Offline Amalgamation & Proof Hypergraph" src="assets/hero-light.svg" width="100%">
+    <img alt="ConstellationCore v2.9.0: 27-Pillar Pure-Init Lean 4.37.0 Six-Mission Shared Proof Canon, Offline Amalgamation & Proof Hypergraph" src="assets/hero-light.svg" width="100%">
   </picture>
 </p>
 
@@ -10,11 +10,11 @@
 > **[@inSeas0n Research Constellation](https://github.com/inSeas0n)** · [Pillar III · Formal Verification & Silicon](https://jordanendres.com/systems) · Related: [`camelcert-frontier`](https://doi.org/10.5281/zenodo.25647833) · [`purplecontrolcert-frontier`](https://doi.org/10.5281/zenodo.25647839) · [`libcrux-codecert`](https://github.com/inSeas0n/libcrux-codecert) · [`systems`](https://jordanendres.com/systems) · [Agent Index](llms.txt)
 <!-- fleet:constellation:end -->
 
-# ConstellationCore (`v2.8.0`)
+# ConstellationCore (`v2.9.0`)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25448872.svg)](https://doi.org/10.5281/zenodo.25448872) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**26-Pillar Pure-`Init` Lean 4.37.0 Six-Mission Shared Proof Canon (`RatQ`..`ProofMesh`, `VeriTapFabric`), Offline Amalgamation, C3/A Diffo Parity, SQLite FTS5 Graph & Proof Hypergraph.** Concept DOI [`10.5281/zenodo.25448872`](https://doi.org/10.5281/zenodo.25448872) (`v2.8.0` VeriTapFabric branch; `v2.7.0` `045d251`; `v2.6.0` `04d6733`; `v2.5.0` `245db0d`; `v2.4.0` `be46633`; `main@d5a0b71`; minted `v2.0.0`: [`25647524`](https://doi.org/10.5281/zenodo.25647524)).
+**27-Pillar Pure-`Init` Lean 4.37.0 Six-Mission Shared Proof Canon (`RatQ`..`VeriTapFabric`, `VeriStepFabric`), Offline Amalgamation, C3/A Diffo Parity, SQLite FTS5 Graph & Proof Hypergraph.** Concept DOI [`10.5281/zenodo.25448872`](https://doi.org/10.5281/zenodo.25448872) (`v2.9.0` VeriStepFabric branch; `v2.8.0` `dadb4f7`; `v2.7.0` `045d251`; `v2.6.0` `04d6733`; `v2.5.0` `245db0d`; `main@d5a0b71`; minted `v2.0.0`: [`25647524`](https://doi.org/10.5281/zenodo.25647524)).
 
 ## Architecture & Trust Boundary
 
@@ -47,16 +47,17 @@
 | **23. PQ Threshold** | `PQThreshold` | Integer `vecInfNorm`, `T`-of-`N` lattice linearity, active-adversary commit/abort gate (`arXiv:2608.26792`), FSwA `2B` rewinding extraction (`arXiv:2607.05831`) (`15` thms) | `<= {propext}` (`3` `[]`) |
 | **24. Trusted Closure** | `TrustedClosure` | Palomar Kernel #6: `stmtClosure_ignores_proof_body`, `countSmuggled_zero_iff_all_trusted`, `hoistDeclToTier1_le_countSmuggled`, dual `betaKernel`/`betaLoc`, `evalQedLeafGate_sound` (`22` thms) | `<= {propext}` (`12` `[]`) |
 | **25. ProofMesh** | `ProofMesh` | Six-pillar synthesis: `sandboxAdmit_sound`, `verifyPqCredential_sound`, `mergeIds_comm_mem`, `admitCrdtBlock_sound`, `proofMesh_end_to_end_verified_learning_sound` (`23` thms) | `<= {propext}` (`16` `[]`) |
-| **26. VeriTapFabric** | `VeriTapFabric` | 2026 Six-Pillar Synthesis: seL4 caps (`2611.38113`), TAP/KiroLean SOP (`2612.19882`/`33911`), RFC 10024/10042 Hybrid KEM, Mysticeti-C DAG-BFT (`2310.14821`), Repro Builds, SocraticRepair (`2610.15204`) (`30` thms) | `<= {propext}` (`25` `[]`) |
+| **26. VeriTapFabric** | `VeriTapFabric` | Six-Pillar Synthesis: seL4 caps (`2611.38113`), TAP/KiroLean SOP (`2612.19882`), RFC 10024/10042 Hybrid KEM, Mysticeti-C (`2310.14821`), Repro Builds, SocraticRepair (`30` thms) | `<= {propext}` (`25` `[]`) |
+| **27. VeriStepFabric** | `VeriStepFabric` | Six-Pillar Synthesis: eBPF `tnum_step` & 5-domain (`2611.23584`), LaTSEC (`2611.30063`), FROST (`RFC 9591`), TreeKEM (`RFC 9420`), RFC 6962 Merkle, MerLean (`2602.16554`), Socratic (`36` thms) | `<= {propext}` (`26` `[]`) |
 
 ## Verification Receipts
 
-- **Axiom Ceiling (`lean/VerifyAxioms.lean`):** All **821 / 821** public theorems <= `{propext}` (`410 []`, `411 [propext]`, **0 `Classical.choice`**, **0 `Quot.sound`**, **0 `sorryAx`**, **0 `native_decide`**, **0 `grind`**; `Consensus` `30/30 []`, `BugCert` `43/43 []`, `CapFlow` `30/30 []`).
-- **Palomar 5/5 + Kernel #6 Replay (`lean/Challenge.lean`):** **240** flagship `Challenge.lean` pins (`99 []` + `141 [propext]`) pass `5/5` Palomar kernels and `#trusted_closure` (`0` smuggled).
-- **26-Module Amalgamation (`dist/ConstellationCoreSingle.lean`):** Standalone verified via `build_amalgamation.py --check --verify-compile`.
-- **Diffo C3/A Parity & ReplayBench:** `163` golden vectors (`r = 1.0`, `0` mismatches across `26` pillars, `tests/test_diffo_golden_parity.py`); `18` ReplayBench tasks achieve **`87.99%`** LOC cut (`359` vs. `2,989` LOC).
-- **Negative Controls & Suite:** `75/75` kernel refutations (`lean/neg/neg_01..75_*.lean`, `rc = 1`), `C3/A` (`0/0` `ESC-01..13`), `beta_audit = 0.0000%`, and offline `pytest`.
-- **111-Repo Hypergraph (`scripts/mine_constellation_canon.py`):** Law C4 (`>= 62` `SHIPPED_ZENODO`; live `111` admitted / `109` Lean-bearing, `2,328` files, `211,511` decls, `144,821` edges, `1,325` eq classes, `938` canon maps across `17` pillars, `0` taint leaks) with out-of-repo SQLite FTS5.
+- **Axiom Ceiling (`lean/VerifyAxioms.lean`):** All **857/857** public theorems <= `{propext}` (`436 []`, `421 [propext]`, **0 `Classical.choice`**, **0 `Quot.sound`**, **0 `sorryAx`**, **0 `native_decide`**, **0 `grind`**; `Consensus` `30/30`, `BugCert` `43/43`, `CapFlow` `30/30` `[]`).
+- **Palomar 5/5 + Kernel #6 (`lean/Challenge.lean`):** **246** flagship pins (`102 []`, `144 [propext]`) pass `5/5` Palomar kernels + `#trusted_closure` (`0` smuggled).
+- **27-Module Amalgamation (`dist/ConstellationCoreSingle.lean`):** Standalone verified via `build_amalgamation.py --check --verify-compile`.
+- **Diffo C3/A Parity & ReplayBench:** `171` golden vectors (`r = 1.0`, `0` mismatches, `27` pillars); `18` ReplayBench tasks achieve **`87.99%`** LOC cut (`359` vs. `2,989` LOC).
+- **Negative Controls & Suite:** `77/77` kernel refutations (`lean/neg/neg_01..77_*.lean`, `rc = 1`), `C3/A` (`0/0` `ESC-01..13`), `beta_audit = 0.0000%`, offline `pytest`.
+- **111-Repo Hypergraph (`scripts/mine_constellation_canon.py`):** Law C4 (`>= 62` `SHIPPED_ZENODO`; `111` admitted / `109` Lean, `2,328` files, `211,511` decls, `144,821` edges, `1,325` eq classes, `938` canon maps, `0` taint), out-of-repo SQLite FTS5.
 
 ## Quickstart
 

@@ -2650,4 +2650,132 @@ example :
 #guard_msgs (whitespace := lax) in
 #print axioms ConstellationCore.VeriTapFabric.veritapFabric_concrete_witness
 
+/-! ## Pillar 27: `ConstellationCore.VeriStepFabric` (`v2.9.0`, 6 Flagship Theorems) -/
+
+example
+    (mem : Nat → Prop) (step : Nat → Option Nat)
+    (hStepSome : ∀ z s, step z = some s → mem s ∧ z < s ∧ ∀ y, mem y → z < y → s ≤ y)
+    (hStepNone : ∀ z, step z = none → ∀ y, mem y → y ≤ z)
+    (lo hi : Nat) (hle : lo ≤ hi) :
+    (∃ x, lo ≤ x ∧ x ≤ hi ∧ mem x) ↔
+      (mem lo ∨ ∃ s, step lo = some s ∧ s ≤ hi) :=
+  VeriStepFabric.abstract_step_interval_iff mem step hStepSome hStepNone lo hi hle
+
+example {α : Type}
+    (pre post cond : α → Prop)
+    (hSound : ∀ x, pre x → cond x → post x)
+    (hEmpty : ∀ x, ¬ post x) :
+    ∀ x, pre x → ¬ cond x :=
+  VeriStepFabric.dead_branch_principle pre post cond hSound hEmpty
+
+example (s : VeriStepFabric.LaTsecState) (h : VeriStepFabric.latsecAdmit s = true) :
+    s.aMat * (s.lam1 * s.z1 + s.lam2 * s.z2) - s.chal * (s.aMat * (s.lam1 * s.s1 + s.lam2 * s.s2)) =
+      s.lam1 * (s.aMat * s.r1) + s.lam2 * (s.aMat * s.r2) ∧
+    (s.lam1 * s.z1 + s.lam2 * s.z2).natAbs ≤ s.lamL1 * s.b1 ∧
+    s.tCorrupt < s.actSize :=
+  VeriStepFabric.latsecAdmit_sound s h
+
+example
+    (d1 d2 e1 e2 alpha beta rho1 rho2 rhoStar : Int)
+    (hAlpha : 0 < alpha) (hBeta : 0 < beta)
+    (hE1 : 0 < e1) (hE2 : 0 < e2)
+    (hR1 : rho1 < rhoStar) (hR2 : rho2 < rhoStar) :
+    alpha * (d1 + rho1 * e1) + beta * (d2 + rho2 * e2) ≠
+      (alpha * d1 + beta * d2) + rhoStar * (alpha * e1 + beta * e2) :=
+  VeriStepFabric.frost_binding_anti_ros_nonlinear d1 d2 e1 e2 alpha beta rho1 rho2 rhoStar
+    hAlpha hBeta hE1 hE2 hR1 hR2
+
+example (b : VeriStepFabric.VeriStepBundle) (h : VeriStepFabric.veristepAdmit b = true) :
+    VeriStepFabric.andBits b.ebpf.width b.ebpf.tnumV b.ebpf.tnumM = 0 ∧
+    VeriStepFabric.fiveDomainBoxCount b.ebpf.i64Cnt b.ebpf.subPerI64 b.ebpf.i32Cnt ≤ 12 ∧
+    (b.latsec.lam1 * b.latsec.z1 + b.latsec.lam2 * b.latsec.z2).natAbs ≤
+      b.latsec.lamL1 * b.latsec.b1 ∧
+    b.latsec.tCorrupt < b.latsec.actSize ∧
+    b.frost.alpha * (b.frost.d1 + b.frost.rho1 * b.frost.e1) +
+      b.frost.beta * (b.frost.d2 + b.frost.rho2 * b.frost.e2) ≠
+      (b.frost.alpha * b.frost.d1 + b.frost.beta * b.frost.d2) +
+        b.frost.rhoStar * (b.frost.alpha * b.frost.e1 + b.frost.beta * b.frost.e2) ∧
+    b.frost.nonceReused = false ∧
+    VeriStepFabric.treeKemEpochKey b.treekem.leafNew b.treekem.epochNext ≠
+      VeriStepFabric.treeKemEpochKey b.treekem.leafOld b.treekem.epochNext ∧
+    b.treekem.oldZeroized = true ∧
+    b.merkle.leafPrefix ≠ b.merkle.nodePrefix ∧
+    b.merkle.leafIdx < b.merkle.newSize ∧
+    b.merkle.unsafeBlocks = 0 ∧
+    b.merkle.extCrates = 0 ∧
+    b.merlean.tokensSpent ≤ b.merlean.budgetCap ∧
+    b.merlean.sorryCount = 0 ∧
+    b.merlean.verifiedBefore ≤ b.merlean.verifiedAfter ∧
+    b.socratic.commitRound < b.socratic.revealRound ∧
+    0 < VeriStepFabric.socraticStepGain b.socratic ∧
+    VeriStepFabric.socraticStepGain b.socratic ≤ b.socratic.maxGain ∧
+    b.kernel6.smuggledCount = 0 ∧
+    b.kernel6.forbiddenAxioms = 0 :=
+  VeriStepFabric.veristep_end_to_end_sound b h
+
+example :
+    let validEbpf : VeriStepFabric.EbpfRegCheck :=
+      { width := 8, tnumV := 9, tnumM := 130, lo := 130, hi := 138,
+        i64Cnt := 2, subPerI64 := 3, i32Cnt := 2 }
+    let validLatsec : VeriStepFabric.LaTsecState :=
+      { aMat := 7, chal := 3, s1 := 2, s2 := -1, r1 := 5, r2 := 4,
+        lam1 := 2, lam2 := -1, z1 := 11, z2 := 1, b1 := 12, lamL1 := 3,
+        tCorrupt := 1, tUf := 2, tSig := 3, actSize := 4 }
+    let validFrost : VeriStepFabric.FrostState :=
+      { d1 := 5, d2 := 9, e1 := 3, e2 := 4, alpha := 2, beta := 1,
+        rho1 := 7, rho2 := 11, rhoStar := 13, nonceReused := false }
+    let validTreeKem : VeriStepFabric.TreeKemEpoch :=
+      { epochPrev := 4, epochNext := 5, leafOld := 101, leafNew := 209,
+        copathEnc := 3, treeDepth := 3, oldZeroized := true }
+    let validMerkle : VeriStepFabric.MerkleLogState :=
+      { leafPrefix := 0, nodePrefix := 1, leafIdx := 3, oldSize := 8, newSize := 12,
+        sthVerified := true, unsafeBlocks := 0, extCrates := 0 }
+    let validMerLean : VeriStepFabric.MerLeanRepairState :=
+      { tokensSpent := 4200, budgetCap := 8000, kernelRc := 0, sorryCount := 0,
+        forbiddenAxioms := 0, smuggledDecls := 0, verifiedBefore := 30, verifiedAfter := 36 }
+    let validSocratic : VeriStepFabric.SocraticStepState :=
+      { commitRound := 1, revealRound := 2, preCommitPeek := 0,
+        mutantKilled := true, rawGain := 20, maxGain := 25 }
+    let validK6 : TrustedClosure.QedLeafInputs :=
+      ⟨36, 36, 0, 0, 0, 0, 0, 12, 100, 1, 1⟩
+    let bundle : VeriStepFabric.VeriStepBundle :=
+      { ebpf := validEbpf, latsec := validLatsec, frost := validFrost,
+        treekem := validTreeKem, merkle := validMerkle, merlean := validMerLean,
+        socratic := validSocratic, kernel6 := validK6 }
+    VeriStepFabric.veristepAdmit bundle = true ∧
+    VeriStepFabric.tnumStep 8 9 130 130 = 137 ∧
+    VeriStepFabric.tnumStep 8 16 202 158 = 208 ∧
+    VeriStepFabric.veristepAdmit { bundle with ebpf := { validEbpf with lo := 140, hi := 200 } } = false ∧
+    VeriStepFabric.veristepAdmit { bundle with latsec := { validLatsec with b1 := 10 } } = false ∧
+    VeriStepFabric.veristepAdmit { bundle with frost := { validFrost with nonceReused := true } } = false ∧
+    VeriStepFabric.veristepAdmit { bundle with treekem := { validTreeKem with oldZeroized := false } } = false ∧
+    VeriStepFabric.veristepAdmit { bundle with merkle := { validMerkle with nodePrefix := 0 } } = false ∧
+    VeriStepFabric.veristepAdmit { bundle with merlean := { validMerLean with sorryCount := 1 } } = false ∧
+    VeriStepFabric.veristepAdmit { bundle with socratic := { validSocratic with revealRound := 1 } } = false :=
+  VeriStepFabric.veristep_concrete_witness
+
+/-- info: 'ConstellationCore.VeriStepFabric.abstract_step_interval_iff' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriStepFabric.abstract_step_interval_iff
+
+/-- info: 'ConstellationCore.VeriStepFabric.dead_branch_principle' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriStepFabric.dead_branch_principle
+
+/-- info: 'ConstellationCore.VeriStepFabric.latsecAdmit_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriStepFabric.latsecAdmit_sound
+
+/-- info: 'ConstellationCore.VeriStepFabric.frost_binding_anti_ros_nonlinear' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriStepFabric.frost_binding_anti_ros_nonlinear
+
+/-- info: 'ConstellationCore.VeriStepFabric.veristep_end_to_end_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriStepFabric.veristep_end_to_end_sound
+
+/-- info: 'ConstellationCore.VeriStepFabric.veristep_concrete_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriStepFabric.veristep_concrete_witness
+
 end ConstellationCore.Challenge

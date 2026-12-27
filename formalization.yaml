@@ -1372,3 +1372,33 @@ status:
       sorry_count: 0
       axioms: []
       comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriStepFabric.abstract_step_interval_iff"
+      file: "lean/ConstellationCore/VeriStepFabric.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriStepFabric.dead_branch_principle"
+      file: "lean/ConstellationCore/VeriStepFabric.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriStepFabric.latsecAdmit_sound"
+      file: "lean/ConstellationCore/VeriStepFabric.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriStepFabric.frost_binding_anti_ros_nonlinear"
+      file: "lean/ConstellationCore/VeriStepFabric.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriStepFabric.veristep_end_to_end_sound"
+      file: "lean/ConstellationCore/VeriStepFabric.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriStepFabric.veristep_concrete_witness"
+      file: "lean/ConstellationCore/VeriStepFabric.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"

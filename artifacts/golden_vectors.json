@@ -2668,5 +2668,111 @@
       "mastery_gain": 18,
       "bundle_ok": false
     }
+  ],
+  "veristep_v29_cases": [
+    {
+      "name": "vs_accept_fig2a_bundle",
+      "tnum_step": 137,
+      "ebpf_ok": true,
+      "latsec_ok": true,
+      "frost_ok": true,
+      "treekem_ok": true,
+      "merkle_ok": true,
+      "merlean_ok": true,
+      "socratic_ok": true,
+      "mastery_gain": 20,
+      "bundle_ok": true
+    },
+    {
+      "name": "vs_accept_fig2b_carry_bridge",
+      "tnum_step": 208,
+      "ebpf_ok": true,
+      "latsec_ok": true,
+      "frost_ok": true,
+      "treekem_ok": true,
+      "merkle_ok": true,
+      "merlean_ok": true,
+      "socratic_ok": true,
+      "mastery_gain": 20,
+      "bundle_ok": true
+    },
+    {
+      "name": "vs_reject_ebpf_above_tmax",
+      "tnum_step": 139,
+      "ebpf_ok": false,
+      "latsec_ok": true,
+      "frost_ok": true,
+      "treekem_ok": true,
+      "merkle_ok": true,
+      "merlean_ok": true,
+      "socratic_ok": true,
+      "mastery_gain": 20,
+      "bundle_ok": false
+    },
+    {
+      "name": "vs_reject_latsec_norm_exceeded",
+      "tnum_step": 137,
+      "ebpf_ok": true,
+      "latsec_ok": false,
+      "frost_ok": true,
+      "treekem_ok": true,
+      "merkle_ok": true,
+      "merlean_ok": true,
+      "socratic_ok": true,
+      "mastery_gain": 20,
+      "bundle_ok": false
+    },
+    {
+      "name": "vs_reject_frost_nonce_reuse",
+      "tnum_step": 137,
+      "ebpf_ok": true,
+      "latsec_ok": true,
+      "frost_ok": false,
+      "treekem_ok": true,
+      "merkle_ok": true,
+      "merlean_ok": true,
+      "socratic_ok": true,
+      "mastery_gain": 20,
+      "bundle_ok": false
+    },
+    {
+      "name": "vs_reject_treekem_unzeroized",
+      "tnum_step": 137,
+      "ebpf_ok": true,
+      "latsec_ok": true,
+      "frost_ok": true,
+      "treekem_ok": false,
+      "merkle_ok": true,
+      "merlean_ok": true,
+      "socratic_ok": true,
+      "mastery_gain": 20,
+      "bundle_ok": false
+    },
+    {
+      "name": "vs_reject_merkle_prefix_collapse",
+      "tnum_step": 137,
+      "ebpf_ok": true,
+      "latsec_ok": true,
+      "frost_ok": true,
+      "treekem_ok": true,
+      "merkle_ok": false,
+      "merlean_ok": true,
+      "socratic_ok": true,
+      "mastery_gain": 20,
+      "bundle_ok": false
+    },
+    {
+      "name": "vs_reject_merlean_sorry_admit",
+      "tnum_step": 137,
+      "ebpf_ok": true,
+      "latsec_ok": true,
+      "frost_ok": true,
+      "treekem_ok": true,
+      "merkle_ok": true,
+      "merlean_ok": false,
+      "socratic_ok": true,
+      "mastery_gain": 20,
+      "bundle_ok": false
+    }
   ]
 }

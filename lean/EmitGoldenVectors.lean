@@ -1414,6 +1414,77 @@ private def buildPayload : String :=
     mkVeriTapV28Case "vt_reject_mysticeti_underquorum"
       { vtBase with dag := { vtDagDirect with certBlocks := 2 } }
   ]
+  let vsValidEbpf : VeriStepFabric.EbpfRegCheck :=
+    { width := 8, tnumV := 9, tnumM := 130, lo := 130, hi := 138,
+      i64Cnt := 2, subPerI64 := 3, i32Cnt := 2 }
+  let vsValidEbpfFig2b : VeriStepFabric.EbpfRegCheck :=
+    { width := 8, tnumV := 16, tnumM := 202, lo := 158, hi := 208,
+      i64Cnt := 1, subPerI64 := 3, i32Cnt := 2 }
+  let vsValidLatsec : VeriStepFabric.LaTsecState :=
+    { aMat := 7, chal := 3, s1 := 2, s2 := -1, r1 := 5, r2 := 4,
+      lam1 := 2, lam2 := -1, z1 := 11, z2 := 1, b1 := 12, lamL1 := 3,
+      tCorrupt := 1, tUf := 2, tSig := 3, actSize := 4 }
+  let vsValidFrost : VeriStepFabric.FrostState :=
+    { d1 := 5, d2 := 9, e1 := 3, e2 := 4, alpha := 2, beta := 1,
+      rho1 := 7, rho2 := 11, rhoStar := 13, nonceReused := false }
+  let vsValidTreeKem : VeriStepFabric.TreeKemEpoch :=
+    { epochPrev := 4, epochNext := 5, leafOld := 101, leafNew := 209,
+      copathEnc := 3, treeDepth := 3, oldZeroized := true }
+  let vsValidMerkle : VeriStepFabric.MerkleLogState :=
+    { leafPrefix := 0, nodePrefix := 1, leafIdx := 3, oldSize := 8, newSize := 12,
+      sthVerified := true, unsafeBlocks := 0, extCrates := 0 }
+  let vsValidMerLean : VeriStepFabric.MerLeanRepairState :=
+    { tokensSpent := 4200, budgetCap := 8000, kernelRc := 0, sorryCount := 0,
+      forbiddenAxioms := 0, smuggledDecls := 0, verifiedBefore := 30, verifiedAfter := 36 }
+  let vsValidSocratic : VeriStepFabric.SocraticStepState :=
+    { commitRound := 1, revealRound := 2, preCommitPeek := 0,
+      mutantKilled := true, rawGain := 20, maxGain := 25 }
+  let vsValidK6 : TrustedClosure.QedLeafInputs :=
+    ⟨36, 36, 0, 0, 0, 0, 0, 12, 100, 1, 1⟩
+  let vsBase : VeriStepFabric.VeriStepBundle :=
+    { ebpf := vsValidEbpf, latsec := vsValidLatsec, frost := vsValidFrost,
+      treekem := vsValidTreeKem, merkle := vsValidMerkle, merlean := vsValidMerLean,
+      socratic := vsValidSocratic, kernel6 := vsValidK6 }
+  let mkVeriStepV29Case := fun (name : String) (b : VeriStepFabric.VeriStepBundle) =>
+    let stepVal := VeriStepFabric.tnumStep b.ebpf.width b.ebpf.tnumV b.ebpf.tnumM b.ebpf.lo
+    let ebpfOk := VeriStepFabric.ebpfRegAdmit b.ebpf
+    let latsecOk := VeriStepFabric.latsecAdmit b.latsec
+    let frostOk := VeriStepFabric.frostAdmit b.frost
+    let treekemOk := VeriStepFabric.treeKemAdmit b.treekem
+    let merkleOk := VeriStepFabric.merkleLogAdmit b.merkle
+    let merleanOk := VeriStepFabric.merLeanAdmit b.merlean
+    let socOk := VeriStepFabric.socraticStepAdmit b.socratic
+    let gain := VeriStepFabric.socraticStepGain b.socratic
+    let bundleOk := VeriStepFabric.veristepAdmit b
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"tnum_step\": " ++ toString stepVal ++ ",\n" ++
+    "      \"ebpf_ok\": " ++ jsonBool ebpfOk ++ ",\n" ++
+    "      \"latsec_ok\": " ++ jsonBool latsecOk ++ ",\n" ++
+    "      \"frost_ok\": " ++ jsonBool frostOk ++ ",\n" ++
+    "      \"treekem_ok\": " ++ jsonBool treekemOk ++ ",\n" ++
+    "      \"merkle_ok\": " ++ jsonBool merkleOk ++ ",\n" ++
+    "      \"merlean_ok\": " ++ jsonBool merleanOk ++ ",\n" ++
+    "      \"socratic_ok\": " ++ jsonBool socOk ++ ",\n" ++
+    "      \"mastery_gain\": " ++ toString gain ++ ",\n" ++
+    "      \"bundle_ok\": " ++ jsonBool bundleOk ++ "\n" ++
+    "    }"
+  let veristepV29Cases := String.intercalate ",\n" [
+    mkVeriStepV29Case "vs_accept_fig2a_bundle" vsBase,
+    mkVeriStepV29Case "vs_accept_fig2b_carry_bridge" { vsBase with ebpf := vsValidEbpfFig2b },
+    mkVeriStepV29Case "vs_reject_ebpf_above_tmax"
+      { vsBase with ebpf := { vsValidEbpf with lo := 140, hi := 200 } },
+    mkVeriStepV29Case "vs_reject_latsec_norm_exceeded"
+      { vsBase with latsec := { vsValidLatsec with b1 := 10 } },
+    mkVeriStepV29Case "vs_reject_frost_nonce_reuse"
+      { vsBase with frost := { vsValidFrost with nonceReused := true } },
+    mkVeriStepV29Case "vs_reject_treekem_unzeroized"
+      { vsBase with treekem := { vsValidTreeKem with oldZeroized := false } },
+    mkVeriStepV29Case "vs_reject_merkle_prefix_collapse"
+      { vsBase with merkle := { vsValidMerkle with nodePrefix := 0 } },
+    mkVeriStepV29Case "vs_reject_merlean_sorry_admit"
+      { vsBase with merlean := { vsValidMerLean with sorryCount := 1 } }
+  ]
   "{\n" ++
   "  \"schema\": \"constellation_core.golden_vectors.v1\",\n" ++
   "  \"lean_toolchain\": \"leanprover/lean4:v4.37.0\",\n" ++
@@ -1463,7 +1534,8 @@ private def buildPayload : String :=
   "  \"pqthreshold_v25_cases\": [\n" ++ pqthresholdV25Cases ++ "\n  ],\n" ++
   "  \"trusted_closure_v26_cases\": [\n" ++ trustedClosureV26Cases ++ "\n  ],\n" ++
   "  \"proofmesh_v27_cases\": [\n" ++ proofMeshV27Cases ++ "\n  ],\n" ++
-  "  \"veritap_v28_cases\": [\n" ++ veritapV28Cases ++ "\n  ]\n" ++
+  "  \"veritap_v28_cases\": [\n" ++ veritapV28Cases ++ "\n  ],\n" ++
+  "  \"veristep_v29_cases\": [\n" ++ veristepV29Cases ++ "\n  ]\n" ++
   "}\n"
 
 def main (args : List String) : IO Unit := do

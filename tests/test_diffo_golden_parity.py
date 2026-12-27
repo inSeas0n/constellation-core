@@ -29,9 +29,9 @@ LEAN_DIR = REPO_ROOT / "lean"
 ARTIFACTS_DIR = REPO_ROOT / "artifacts"
 _LEAN_BLOCK_COMMENT_RE = re.compile(r"/-.*?-/", re.DOTALL)
 _LEAN_LINE_COMMENT_RE = re.compile(r"--[^\n]*")
-_EXPECTED_TOTAL_VECTORS = 163
-_EXPECTED_PUBLIC_THEOREMS = 821
-_EXPECTED_ZERO_AXIOM_THEOREMS = 410
+_EXPECTED_TOTAL_VECTORS = 171
+_EXPECTED_PUBLIC_THEOREMS = 857
+_EXPECTED_ZERO_AXIOM_THEOREMS = 436
 
 
 def _lf_sha256(path: Path) -> str:
@@ -254,6 +254,23 @@ def _extract_polarity_pairs(lean_doc: dict[str, Any]) -> list[tuple[str, bool, b
         pairs.append((f"veritap:{c['name']}:kem", bool(c["kem_ok"]), exp_kem))
         pairs.append((f"veritap:{c['name']}:dag", bool(c["dag_ok"]), exp_dag))
         pairs.append((f"veritap:{c['name']}:bundle", bool(c["bundle_ok"]), exp_bundle))
+
+    # Pillar 27 (v2.9.0 VeriStepFabric 2026 Six-Pillar Synthesis): accept & reject polarity coverage
+    for c in lean_doc.get("veristep_v29_cases", []):
+        exp_bundle = c["name"].startswith("vs_accept_")
+        exp_ebpf = c["name"] != "vs_reject_ebpf_above_tmax"
+        exp_latsec = c["name"] != "vs_reject_latsec_norm_exceeded"
+        exp_frost = c["name"] != "vs_reject_frost_nonce_reuse"
+        exp_treekem = c["name"] != "vs_reject_treekem_unzeroized"
+        exp_merkle = c["name"] != "vs_reject_merkle_prefix_collapse"
+        exp_merlean = c["name"] != "vs_reject_merlean_sorry_admit"
+        pairs.append((f"veristep:{c['name']}:ebpf", bool(c["ebpf_ok"]), exp_ebpf))
+        pairs.append((f"veristep:{c['name']}:latsec", bool(c["latsec_ok"]), exp_latsec))
+        pairs.append((f"veristep:{c['name']}:frost", bool(c["frost_ok"]), exp_frost))
+        pairs.append((f"veristep:{c['name']}:treekem", bool(c["treekem_ok"]), exp_treekem))
+        pairs.append((f"veristep:{c['name']}:merkle", bool(c["merkle_ok"]), exp_merkle))
+        pairs.append((f"veristep:{c['name']}:merlean", bool(c["merlean_ok"]), exp_merlean))
+        pairs.append((f"veristep:{c['name']}:bundle", bool(c["bundle_ok"]), exp_bundle))
 
     return pairs
 

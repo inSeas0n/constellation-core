@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Deterministic zero-network single-file amalgamator for ConstellationCore v2.8.0.
+"""Deterministic zero-network single-file amalgamator for ConstellationCore v2.9.0.
 
-Topologically merges the 26 Pure-Init Lean 4.37.0 modules:
+Topologically merges the 27 Pure-Init Lean 4.37.0 modules:
   RatQ.lean -> LinAlg.lean -> FinSum.lean -> CertComb.lean -> Protocol.lean -> CryptoPrim.lean ->
   ByteSec.lean -> AbstractEqSat.lean -> MemLayout.lean -> Consensus.lean -> WireJson.lean ->
   PairwiseWitness.lean -> BugCert.lean -> RatInterval.lean -> CapFlow.lean ->
   PinnedRegistry.lean -> GaloisControl.lean -> FenchelDual.lean -> BiomeCalculus.lean ->
   PedagogyDSR.lean -> OSKernel.lean -> DecentralizedCRDT.lean -> PQThreshold.lean ->
-  TrustedClosure.lean -> ProofMesh.lean -> VeriTapFabric.lean
+  TrustedClosure.lean -> ProofMesh.lean -> VeriTapFabric.lean -> VeriStepFabric.lean
 into `dist/ConstellationCoreSingle.lean` with a SHA-256 manifest header, drift
 checking (`--check`), standalone compilation check (`--verify-compile`), and
 ReplayBench LOC compression receipt emission (`--write-replay-receipt`).
@@ -51,6 +51,7 @@ TOPO_MODULES: tuple[str, ...] = (
     "TrustedClosure.lean",
     "ProofMesh.lean",
     "VeriTapFabric.lean",
+    "VeriStepFabric.lean",
 )
 
 REPLAY_PAIRS: tuple[tuple[str, str, str], ...] = (
@@ -108,7 +109,7 @@ def render_amalgamation(repo_root: Path) -> tuple[str, str, dict[str, str]]:
     header_lines = [
         "/-",
         "  ConstellationCoreSingle.lean — Deterministic Zero-Network Single-File Amalgamation",
-        "  Version: 2.8.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)",
+        "  Version: 2.9.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)",
         "  Axiom Ceiling: strictly <= {propext} (ZERO Classical.choice, ZERO Quot.sound, ZERO sorryAx)",
         "  Author: Jordan D. Endres (Independent Researcher, Madison, WI; ORCID 0009-0007-1081-324X)",
         "  License: MIT",
