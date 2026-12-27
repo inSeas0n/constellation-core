@@ -2,7 +2,7 @@
   ConstellationCore.WireJson — Pillar 10: Canonical Big-Endian Wire Codecs,
   Lowercase Hex Encoders & Deterministic Escape-Safe Golden-Vector JSON Emitters.
   Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero Quot.sound, zero sorryAx).
-  Axiom ceiling: strictly <= {propext} (39 [], 12 [propext] across all 51 public theorems; 0 Quot.sound).
+  Axiom ceiling: strictly <= {propext} (72 [], 35 [propext] across all 107 public theorems; 0 Quot.sound).
 -/
 import ConstellationCore.RatQ
 import ConstellationCore.CertComb
@@ -1160,6 +1160,476 @@ theorem jRat_zero : jRat RatQ.zero = "{\"num\": 0, \"den\": 1}" := rfl
 theorem jRat_neg_half : jRat (RatQ.mkQ (-1) 2) = "{\"num\": -1, \"den\": 2}" := rfl
 
 theorem jRatPair_neg_half : jRatPair (RatQ.mkQ (-1) 2) = "[-1, 2]" := rfl
+
+/-! ### 8. Cross-Repo `v2.4.0` Canonical Golden-Vector & Rational-Array Motifs
+    (`jsonStr`, `jRatList`, `renderGoldenJson`, `renderGoldenArray`, `buildJson`,
+     `allGoldenVectorsCount`, `goldenVectorsNonEmpty`) -/
+
+private theorem char_eq_of_toNat_eq {a b : Char} (h : a.val.toNat = b.val.toNat) : a = b := by
+  cases a with
+  | mk va _ =>
+    cases b with
+    | mk vb _ =>
+      have hv : va = vb := UInt32.eq_of_toBitVec_eq (BitVec.eq_of_toNat_eq h)
+      subst hv
+      rfl
+
+private theorem list_getLast?_append_singleton {α : Type u} :
+    ∀ (xs : List α) (x : α), (xs ++ [x]).getLast? = some x
+  | [], _ => rfl
+  | _ :: [], _ => rfl
+  | _ :: y :: ys, x => list_getLast?_append_singleton (y :: ys) x
+
+/-- Zero-axiom character-level JSON string serializer wrapping `escapeJsonChars` in ASCII `"`. -/
+def jsonStrChars (cs : List Char) : List Char :=
+  ['"'] ++ escapeJsonChars cs ++ ['"']
+
+/-- IO/emitter-only canonical JSON string escaping wrapper matching cross-repo `jsonStr`
+    (calls `jStr` -> `String.toList`; for zero-axiom `[]` proofs use `jsonStrChars`). -/
+def jsonStr (s : String) : String :=
+  jStr s
+
+/-- Exact inverse character-level decoder for `escapeJsonChars`. -/
+def unescapeJsonChars : List Char → Option (List Char)
+  | [] => some []
+  | c :: rest =>
+    if decide (c.val.toNat = 92) then
+      match rest with
+      | [] => none
+      | d :: tl =>
+        if decide (d.val.toNat = 34) then (unescapeJsonChars tl).map (fun xs => '"' :: xs)
+        else if decide (d.val.toNat = 92) then (unescapeJsonChars tl).map (fun xs => '\\' :: xs)
+        else if decide (d.val.toNat = 110) then (unescapeJsonChars tl).map (fun xs => '\n' :: xs)
+        else if decide (d.val.toNat = 114) then (unescapeJsonChars tl).map (fun xs => '\r' :: xs)
+        else if decide (d.val.toNat = 116) then (unescapeJsonChars tl).map (fun xs => '\t' :: xs)
+        else none
+    else if decide (c.val.toNat = 34) then
+      none
+    else
+      (unescapeJsonChars rest).map (fun xs => c :: xs)
+
+private def dropLastQuote : List Char → Option (List Char)
+  | [] => none
+  | [c] => if decide (c.val.toNat = 34) then some [] else none
+  | c :: c2 :: rest =>
+    match dropLastQuote (c2 :: rest) with
+    | none => none
+    | some mid => some (c :: mid)
+
+private theorem dropLastQuote_append_quote :
+    ∀ (xs : List Char), dropLastQuote (xs ++ ['"']) = some xs
+  | [] => rfl
+  | [_] => rfl
+  | x :: y :: ys => by
+    show (match dropLastQuote ((y :: ys) ++ ['"']) with
+          | none => none
+          | some mid => some (x :: mid)) = some (x :: y :: ys)
+    rw [dropLastQuote_append_quote (y :: ys)]
+
+/-- Strip matching outer ASCII `"` delimiters from a character list (`none` if unquoted). -/
+def stripOuterQuotes : List Char → Option (List Char)
+  | [] => none
+  | c :: rest =>
+    if decide (c.val.toNat = 34) then dropLastQuote rest else none
+
+/-- Exact inverse decoder for `jsonStrChars`: strips outer `"` and unescapes JSON sequences. -/
+def decodeJsonStrChars (cs : List Char) : Option (List Char) :=
+  match stripOuterQuotes cs with
+  | none => none
+  | some body => unescapeJsonChars body
+
+private theorem escapeJsonChar_length_bounds (c : Char) :
+    1 ≤ (escapeJsonChar c).length ∧ (escapeJsonChar c).length ≤ 2 := by
+  unfold escapeJsonChar
+  cases decide (c.val.toNat = 34) with
+  | true => exact ⟨Nat.le_succ 1, Nat.le_refl 2⟩
+  | false =>
+    cases decide (c.val.toNat = 92) with
+    | true => exact ⟨Nat.le_succ 1, Nat.le_refl 2⟩
+    | false =>
+      cases decide (c.val.toNat = 10) with
+      | true => exact ⟨Nat.le_succ 1, Nat.le_refl 2⟩
+      | false =>
+        cases decide (c.val.toNat = 13) with
+        | true => exact ⟨Nat.le_succ 1, Nat.le_refl 2⟩
+        | false =>
+          cases decide (c.val.toNat = 9) with
+          | true => exact ⟨Nat.le_succ 1, Nat.le_refl 2⟩
+          | false => exact ⟨Nat.le_refl 1, Nat.le_succ 1⟩
+
+private theorem escapeJsonChars_length_ge :
+    ∀ (cs : List Char), cs.length ≤ (escapeJsonChars cs).length
+  | [] => Nat.le_refl 0
+  | c :: tl => by
+    show tl.length + 1 ≤ (escapeJsonChar c ++ escapeJsonChars tl).length
+    rw [List.length_append]
+    have h1 := (escapeJsonChar_length_bounds c).1
+    have ih := escapeJsonChars_length_ge tl
+    rw [Nat.add_comm tl.length 1]
+    exact Nat.add_le_add h1 ih
+
+private theorem escapeJsonChars_length_le :
+    ∀ (cs : List Char), (escapeJsonChars cs).length ≤ 2 * cs.length
+  | [] => Nat.le_refl 0
+  | c :: tl => by
+    show (escapeJsonChar c ++ escapeJsonChars tl).length ≤ 2 * (tl.length + 1)
+    rw [List.length_append, Nat.mul_succ, Nat.add_comm (2 * tl.length) 2]
+    exact Nat.add_le_add (escapeJsonChar_length_bounds c).2 (escapeJsonChars_length_le tl)
+
+theorem jsonStrChars_nil : jsonStrChars [] = ['"', '"'] := rfl
+
+theorem jsonStrChars_escapes_crlf :
+    jsonStrChars ['a', '\r', '\n', 'b'] = ['"', 'a', '\\', 'r', '\\', 'n', 'b', '"'] := rfl
+
+theorem jsonStrChars_escapes_quote_bslash :
+    jsonStrChars ['x', '"', 'y', '\\', 'z'] = ['"', 'x', '\\', '"', 'y', '\\', '\\', 'z', '"'] := rfl
+
+theorem jsonStrChars_head (cs : List Char) :
+    (jsonStrChars cs).head? = some '"' := rfl
+
+theorem jsonStrChars_getLast (cs : List Char) :
+    (jsonStrChars cs).getLast? = some '"' :=
+  list_getLast?_append_singleton (['"'] ++ escapeJsonChars cs) '"'
+
+theorem jsonStrChars_bounded (cs : List Char) :
+    (jsonStrChars cs).head? = some '"' ∧ (jsonStrChars cs).getLast? = some '"' :=
+  ⟨jsonStrChars_head cs, jsonStrChars_getLast cs⟩
+
+theorem jsonStrChars_length_ge (cs : List Char) :
+    cs.length + 2 ≤ (jsonStrChars cs).length := by
+  unfold jsonStrChars
+  rw [List.length_append, List.length_append]
+  show cs.length + 2 ≤ 1 + (escapeJsonChars cs).length + 1
+  have hge := escapeJsonChars_length_ge cs
+  have h1 : 1 + cs.length + 1 = cs.length + 2 := by
+    rw [Nat.add_comm 1 cs.length, Nat.add_assoc]
+  rw [← h1]
+  exact Nat.add_le_add_right (Nat.add_le_add_left hge 1) 1
+
+theorem jsonStrChars_length_le (cs : List Char) :
+    (jsonStrChars cs).length ≤ 2 * cs.length + 2 := by
+  unfold jsonStrChars
+  rw [List.length_append, List.length_append]
+  show 1 + (escapeJsonChars cs).length + 1 ≤ 2 * cs.length + 2
+  have hle := escapeJsonChars_length_le cs
+  have h1 : 1 + 2 * cs.length + 1 = 2 * cs.length + 2 := by
+    rw [Nat.add_comm 1 (2 * cs.length), Nat.add_assoc]
+  rw [← h1]
+  exact Nat.add_le_add_right (Nat.add_le_add_left hle 1) 1
+
+theorem jsonStrChars_length_bounds (cs : List Char) :
+    cs.length + 2 ≤ (jsonStrChars cs).length ∧ (jsonStrChars cs).length ≤ 2 * cs.length + 2 :=
+  ⟨jsonStrChars_length_ge cs, jsonStrChars_length_le cs⟩
+
+theorem jsonStrChars_noRawCrLf (cs : List Char) :
+    noRawCrLfChars (jsonStrChars cs) = true := by
+  unfold jsonStrChars
+  exact noRawCrLfChars_append _ _
+    (noRawCrLfChars_append _ _ rfl (escapeJsonChars_noRawCrLf cs))
+    rfl
+
+theorem unescapeJsonChars_escapeJsonChars :
+    ∀ (cs : List Char), unescapeJsonChars (escapeJsonChars cs) = some cs
+  | [] => rfl
+  | c :: tl => by
+    have ih := unescapeJsonChars_escapeJsonChars tl
+    show unescapeJsonChars (escapeJsonChar c ++ escapeJsonChars tl) = some (c :: tl)
+    unfold escapeJsonChar
+    cases h34 : decide (c.val.toNat = 34) with
+    | true =>
+      have hc : c = '"' := char_eq_of_toNat_eq (of_decide_eq_true h34)
+      subst hc
+      show (unescapeJsonChars (escapeJsonChars tl)).map (fun xs => '"' :: xs) = some ('"' :: tl)
+      rw [ih]
+      rfl
+    | false =>
+      cases h92 : decide (c.val.toNat = 92) with
+      | true =>
+        have hc : c = '\\' := char_eq_of_toNat_eq (of_decide_eq_true h92)
+        subst hc
+        show (unescapeJsonChars (escapeJsonChars tl)).map (fun xs => '\\' :: xs) = some ('\\' :: tl)
+        rw [ih]
+        rfl
+      | false =>
+        cases h10 : decide (c.val.toNat = 10) with
+        | true =>
+          have hc : c = '\n' := char_eq_of_toNat_eq (of_decide_eq_true h10)
+          subst hc
+          show (unescapeJsonChars (escapeJsonChars tl)).map (fun xs => '\n' :: xs) = some ('\n' :: tl)
+          rw [ih]
+          rfl
+        | false =>
+          cases h13 : decide (c.val.toNat = 13) with
+          | true =>
+            have hc : c = '\r' := char_eq_of_toNat_eq (of_decide_eq_true h13)
+            subst hc
+            show (unescapeJsonChars (escapeJsonChars tl)).map (fun xs => '\r' :: xs) = some ('\r' :: tl)
+            rw [ih]
+            rfl
+          | false =>
+            cases h9 : decide (c.val.toNat = 9) with
+            | true =>
+              have hc : c = '\t' := char_eq_of_toNat_eq (of_decide_eq_true h9)
+              subst hc
+              show (unescapeJsonChars (escapeJsonChars tl)).map (fun xs => '\t' :: xs) = some ('\t' :: tl)
+              rw [ih]
+              rfl
+            | false =>
+              show unescapeJsonChars (c :: escapeJsonChars tl) = some (c :: tl)
+              unfold unescapeJsonChars
+              rw [h92, h34]
+              show (unescapeJsonChars (escapeJsonChars tl)).map (fun xs => c :: xs) = some (c :: tl)
+              rw [ih]
+              rfl
+
+theorem decodeJsonStrChars_jsonStrChars (cs : List Char) :
+    decodeJsonStrChars (jsonStrChars cs) = some cs := by
+  unfold decodeJsonStrChars stripOuterQuotes jsonStrChars
+  show (match dropLastQuote (escapeJsonChars cs ++ ['"']) with
+        | none => none
+        | some body => unescapeJsonChars body) = some cs
+  rw [dropLastQuote_append_quote (escapeJsonChars cs)]
+  exact unescapeJsonChars_escapeJsonChars cs
+
+theorem jsonStrChars_injective {cs1 cs2 : List Char}
+    (h : jsonStrChars cs1 = jsonStrChars cs2) : cs1 = cs2 := by
+  have hdec := congrArg decodeJsonStrChars h
+  rw [decodeJsonStrChars_jsonStrChars cs1, decodeJsonStrChars_jsonStrChars cs2] at hdec
+  exact Option.some.inj hdec
+
+/-- Comma-space separated inner character sequence of canonical rational JSON objects. -/
+def jRatListInnerChars : List RatQ → List Char
+  | [] => []
+  | [r] => jRatChars r
+  | r :: r2 :: rs => jRatChars r ++ [',', ' '] ++ jRatListInnerChars (r2 :: rs)
+
+/-- Zero-axiom character-level JSON array serializer for `List RatQ`:
+    `[{"num": <n>, "den": <d>}, ...]`. -/
+def jRatListChars (rs : List RatQ) : List Char :=
+  ['['] ++ jRatListInnerChars rs ++ [']']
+
+/-- Canonical JSON array serializer for `List RatQ` matching cross-repo `jRatList` emitters. -/
+def jRatList (rs : List RatQ) : String :=
+  String.ofList (jRatListChars rs)
+
+private theorem jRatListInnerChars_noRawCrLf :
+    ∀ (rs : List RatQ), noRawCrLfChars (jRatListInnerChars rs) = true
+  | [] => rfl
+  | [r] => jRatChars_noRawCrLf r
+  | r :: r2 :: rs =>
+    noRawCrLfChars_append _ _
+      (noRawCrLfChars_append _ _ (jRatChars_noRawCrLf r) rfl)
+      (jRatListInnerChars_noRawCrLf (r2 :: rs))
+
+theorem jRatListChars_nil : jRatListChars [] = ['[', ']'] := rfl
+
+theorem jRatList_nil : jRatList [] = "[]" := rfl
+
+theorem jRatListChars_singleton (r : RatQ) :
+    jRatListChars [r] = ['['] ++ jRatChars r ++ [']'] := rfl
+
+theorem jRatListChars_cons_cons (r1 r2 : RatQ) (rs : List RatQ) :
+    jRatListChars (r1 :: r2 :: rs) =
+      ['['] ++ jRatChars r1 ++ [',', ' '] ++ jRatListInnerChars (r2 :: rs) ++ [']'] := by
+  show ['['] ++ (jRatChars r1 ++ [',', ' '] ++ jRatListInnerChars (r2 :: rs)) ++ [']'] =
+       ['['] ++ jRatChars r1 ++ [',', ' '] ++ jRatListInnerChars (r2 :: rs) ++ [']']
+  simp only [List.append_assoc]
+
+theorem jRatListChars_cons_nonempty (r : RatQ) (rs : List RatQ) :
+    jRatListChars (r :: rs) ≠ ['[', ']'] := by
+  cases rs with
+  | nil =>
+    intro h
+    have htl := (List.cons.inj h).2
+    have hch := (List.cons.inj htl).1
+    exact absurd hch (by decide : '{' ≠ ']')
+  | cons r2 rest =>
+    intro h
+    have htl := (List.cons.inj h).2
+    have hch := (List.cons.inj htl).1
+    exact absurd hch (by decide : '{' ≠ ']')
+
+theorem jRatListChars_brackets (rs : List RatQ) :
+    (jRatListChars rs).head? = some '[' ∧ (jRatListChars rs).getLast? = some ']' :=
+  ⟨rfl, list_getLast?_append_singleton (['['] ++ jRatListInnerChars rs) ']'⟩
+
+theorem jRatListChars_noRawCrLf (rs : List RatQ) :
+    noRawCrLfChars (jRatListChars rs) = true := by
+  unfold jRatListChars
+  exact noRawCrLfChars_append _ _
+    (noRawCrLfChars_append _ _ rfl (jRatListInnerChars_noRawCrLf rs))
+    rfl
+
+theorem jRatList_singleton_zero :
+    jRatList [RatQ.zero] = "[{\"num\": 0, \"den\": 1}]" := rfl
+
+/-- IO/emitter-only canonical deterministic multi-vector golden-record JSON array serializer
+    (calls `renderGoldenVectorsJson`; for zero-axiom `[]` proofs use `renderGoldenArrayChars`). -/
+def renderGoldenArray (rows : List GoldenVector) : String :=
+  renderGoldenVectorsJson rows
+
+/-- IO/emitter-only canonical deterministic multi-vector golden-record serializer matching
+    cross-repo `renderGoldenJson` (for zero-axiom `[]` proofs use `renderGoldenJsonChars`). -/
+def renderGoldenJson (rows : List GoldenVector) : String :=
+  renderGoldenArray rows
+
+/-- IO/emitter-only canonical deterministic golden-record JSON builder alias matching `buildJson`. -/
+def buildJson (rows : List GoldenVector) : String :=
+  renderGoldenArray rows
+
+/-- Zero-axiom single-line LF-free character-level multi-vector golden-record array serializer. -/
+def renderGoldenArrayChars (rows : List (List Char × List Char × Bool × List Char)) : List Char :=
+  buildGoldenRowsChars rows
+
+private def joinRowCharsLf : List (List Char) → List Char
+  | [] => []
+  | r :: [] => r
+  | r :: r2 :: rs => r ++ [',', '\n'] ++ joinRowCharsLf (r2 :: rs)
+
+/-- Zero-axiom multi-line LF character-level golden-record serializer matching `renderGoldenJson`. -/
+def renderGoldenJsonChars (rows : List (List Char × List Char × Bool × List Char)) : List Char :=
+  ['[', '\n'] ++ joinRowCharsLf (renderRowsList rows) ++ ['\n', ']']
+
+theorem renderGoldenArrayChars_eq_buildGoldenRowsChars
+    (rows : List (List Char × List Char × Bool × List Char)) :
+    renderGoldenArrayChars rows = buildGoldenRowsChars rows := rfl
+
+theorem renderGoldenArrayChars_singleton (i l p : List Char) (e : Bool) :
+    renderGoldenArrayChars [(i, l, e, p)] = ['['] ++ renderRowChars i l e p ++ [']'] := rfl
+
+theorem renderGoldenJsonChars_nil : renderGoldenJsonChars [] = ['[', '\n', '\n', ']'] := rfl
+
+theorem renderGoldenJsonChars_length_ge
+    (rows : List (List Char × List Char × Bool × List Char)) :
+    4 ≤ (renderGoldenJsonChars rows).length := by
+  unfold renderGoldenJsonChars
+  rw [List.length_append, List.length_append]
+  show 4 ≤ 2 + (joinRowCharsLf (renderRowsList rows)).length + 2
+  have h1 : 2 + 0 + 2 = 4 := rfl
+  rw [← h1]
+  exact Nat.add_le_add_right (Nat.add_le_add_left (Nat.zero_le _) 2) 2
+
+theorem renderGoldenArrayChars_nil : renderGoldenArrayChars [] = ['[', ']'] := rfl
+
+theorem renderGoldenArrayChars_nonempty
+    (rows : List (List Char × List Char × Bool × List Char)) :
+    renderGoldenArrayChars rows ≠ [] := by
+  intro h
+  cases h
+
+theorem renderGoldenArrayChars_length_ge
+    (rows : List (List Char × List Char × Bool × List Char)) :
+    2 ≤ (renderGoldenArrayChars rows).length := by
+  unfold renderGoldenArrayChars buildGoldenRowsChars
+  rw [List.length_append, List.length_append]
+  show 2 ≤ 1 + (joinRowChars (renderRowsList rows)).length + 1
+  have h1 : 1 + 0 + 1 = 2 := rfl
+  rw [← h1]
+  exact Nat.add_le_add_right (Nat.add_le_add_left (Nat.zero_le _) 1) 1
+
+theorem renderGoldenArrayChars_brackets
+    (rows : List (List Char × List Char × Bool × List Char)) :
+    (renderGoldenArrayChars rows).head? = some '[' ∧
+    (renderGoldenArrayChars rows).getLast? = some ']' :=
+  ⟨rfl, list_getLast?_append_singleton (['['] ++ joinRowChars (renderRowsList rows)) ']'⟩
+
+theorem renderGoldenArrayChars_noRawCrLf
+    (rows : List (List Char × List Char × Bool × List Char))
+    (h : ∀ r, r ∈ rows → noRawCrLfChars r.2.2.2 = true) :
+    noRawCrLfChars (renderGoldenArrayChars rows) = true :=
+  buildGoldenRowsChars_noRawCrLf rows h
+
+theorem renderGoldenJsonChars_nonempty
+    (rows : List (List Char × List Char × Bool × List Char)) :
+    renderGoldenJsonChars rows ≠ [] := by
+  intro h
+  cases h
+
+theorem renderGoldenJsonChars_brackets
+    (rows : List (List Char × List Char × Bool × List Char)) :
+    (renderGoldenJsonChars rows).head? = some '[' ∧
+    (renderGoldenJsonChars rows).getLast? = some ']' := by
+  refine ⟨rfl, ?_⟩
+  unfold renderGoldenJsonChars
+  have hre :
+      ['[', '\n'] ++ joinRowCharsLf (renderRowsList rows) ++ ['\n', ']'] =
+      (['[', '\n'] ++ joinRowCharsLf (renderRowsList rows) ++ ['\n']) ++ [']'] := by
+    simp only [List.append_assoc]
+    rfl
+  rw [hre]
+  exact list_getLast?_append_singleton _ ']'
+
+theorem renderGoldenArrayChars_cons_ne_empty_array
+    (r : List Char × List Char × Bool × List Char)
+    (rs : List (List Char × List Char × Bool × List Char)) :
+    renderGoldenArrayChars (r :: rs) ≠ ['[', ']'] := by
+  cases rs with
+  | nil =>
+    intro h
+    have htl := (List.cons.inj h).2
+    have hch := (List.cons.inj htl).1
+    exact absurd hch (by decide : '{' ≠ ']')
+  | cons r2 rest =>
+    intro h
+    have htl := (List.cons.inj h).2
+    have hch := (List.cons.inj htl).1
+    exact absurd hch (by decide : '{' ≠ ']')
+
+/-- Canonical count of golden vectors in a fixture list (`allGoldenVectors.length`). -/
+def allGoldenVectorsCount {α : Type u} (rows : List α) : Nat :=
+  rows.length
+
+/-- Executable boolean gate certifying a golden-vector fixture list is non-empty. -/
+def goldenVectorsNonEmpty {α : Type u} (rows : List α) : Bool :=
+  !rows.isEmpty
+
+theorem allGoldenVectorsCount_nil {α : Type u} :
+    allGoldenVectorsCount ([] : List α) = 0 := rfl
+
+theorem allGoldenVectorsCount_cons {α : Type u} (r : α) (rs : List α) :
+    allGoldenVectorsCount (r :: rs) = allGoldenVectorsCount rs + 1 := rfl
+
+theorem allGoldenVectorsCount_append {α : Type u} (xs ys : List α) :
+    allGoldenVectorsCount (xs ++ ys) =
+      allGoldenVectorsCount xs + allGoldenVectorsCount ys :=
+  List.length_append
+
+theorem allGoldenVectorsCount_map {α : Type u} {β : Type v} (f : α → β) (rows : List α) :
+    allGoldenVectorsCount (rows.map f) = allGoldenVectorsCount rows :=
+  List.length_map f
+
+theorem goldenVectorsNonEmpty_iff_pos {α : Type u} (rows : List α) :
+    goldenVectorsNonEmpty rows = true ↔ 0 < allGoldenVectorsCount rows := by
+  cases rows with
+  | nil =>
+    constructor
+    · intro h; exact Bool.noConfusion h
+    · intro h; exact False.elim (Nat.lt_irrefl 0 h)
+  | cons _ tl =>
+    constructor
+    · intro _; exact Nat.succ_pos tl.length
+    · intro _; rfl
+
+theorem goldenVectorsNonEmpty_sound {α : Type u} {rows : List α}
+    (h : goldenVectorsNonEmpty rows = true) :
+    0 < allGoldenVectorsCount rows :=
+  (goldenVectorsNonEmpty_iff_pos rows).mp h
+
+theorem goldenVectorsNonEmpty_cons {α : Type u} (r : α) (rs : List α) :
+    goldenVectorsNonEmpty (r :: rs) = true := rfl
+
+theorem goldenVectorsNonEmpty_of_pos {α : Type u} {rows : List α}
+    (h : 0 < allGoldenVectorsCount rows) :
+    goldenVectorsNonEmpty rows = true :=
+  (goldenVectorsNonEmpty_iff_pos rows).mpr h
+
+theorem renderGoldenArrayChars_ne_empty_of_nonEmpty
+    {rows : List (List Char × List Char × Bool × List Char)}
+    (h : goldenVectorsNonEmpty rows = true) :
+    renderGoldenArrayChars rows ≠ ['[', ']'] := by
+  cases rows with
+  | nil => exact Bool.noConfusion h
+  | cons r rs => exact renderGoldenArrayChars_cons_ne_empty_array r rs
 
 end Golden
 

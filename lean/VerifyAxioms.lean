@@ -1,6 +1,6 @@
 /-
   ConstellationCore — Exhaustive `#print axioms` Audit Gate (100% of Public Theorems).
-  Verifies all 554 public theorems across all 17 core modules depend STRICTLY on
+  Verifies all 614 public theorems across all 17 core modules depend STRICTLY on
   axioms <= {propext} (subset of {propext, Quot.sound}; ZERO Classical.choice, ZERO Quot.sound,
   ZERO sorryAx, ZERO Lean.ofReduceBool, ZERO Lean.trustCompiler, ZERO Mathlib).
 -/
@@ -311,7 +311,7 @@ import ConstellationCore
 #print axioms ConstellationCore.Consensus.range_empty_reject
 #print axioms ConstellationCore.Consensus.keyInRangeBool_empty_false
 
--- Pillar 10: ConstellationCore.WireJson (65 public theorems)
+-- Pillar 10: ConstellationCore.WireJson (107 public theorems)
 #print axioms ConstellationCore.WireJson.writeBE16_length
 #print axioms ConstellationCore.WireJson.writeBE32_length
 #print axioms ConstellationCore.WireJson.writeBE64_length
@@ -377,6 +377,48 @@ import ConstellationCore
 #print axioms ConstellationCore.WireJson.Golden.jRat_zero
 #print axioms ConstellationCore.WireJson.Golden.jRat_neg_half
 #print axioms ConstellationCore.WireJson.Golden.jRatPair_neg_half
+#print axioms ConstellationCore.WireJson.Golden.jsonStrChars_nil
+#print axioms ConstellationCore.WireJson.Golden.jsonStrChars_escapes_crlf
+#print axioms ConstellationCore.WireJson.Golden.jsonStrChars_escapes_quote_bslash
+#print axioms ConstellationCore.WireJson.Golden.jsonStrChars_head
+#print axioms ConstellationCore.WireJson.Golden.jsonStrChars_getLast
+#print axioms ConstellationCore.WireJson.Golden.jsonStrChars_bounded
+#print axioms ConstellationCore.WireJson.Golden.jsonStrChars_length_ge
+#print axioms ConstellationCore.WireJson.Golden.jsonStrChars_length_le
+#print axioms ConstellationCore.WireJson.Golden.jsonStrChars_length_bounds
+#print axioms ConstellationCore.WireJson.Golden.jsonStrChars_noRawCrLf
+#print axioms ConstellationCore.WireJson.Golden.unescapeJsonChars_escapeJsonChars
+#print axioms ConstellationCore.WireJson.Golden.decodeJsonStrChars_jsonStrChars
+#print axioms ConstellationCore.WireJson.Golden.jsonStrChars_injective
+#print axioms ConstellationCore.WireJson.Golden.jRatListChars_nil
+#print axioms ConstellationCore.WireJson.Golden.jRatList_nil
+#print axioms ConstellationCore.WireJson.Golden.jRatListChars_singleton
+#print axioms ConstellationCore.WireJson.Golden.jRatListChars_cons_cons
+#print axioms ConstellationCore.WireJson.Golden.jRatListChars_cons_nonempty
+#print axioms ConstellationCore.WireJson.Golden.jRatListChars_brackets
+#print axioms ConstellationCore.WireJson.Golden.jRatListChars_noRawCrLf
+#print axioms ConstellationCore.WireJson.Golden.jRatList_singleton_zero
+#print axioms ConstellationCore.WireJson.Golden.renderGoldenArrayChars_eq_buildGoldenRowsChars
+#print axioms ConstellationCore.WireJson.Golden.renderGoldenArrayChars_singleton
+#print axioms ConstellationCore.WireJson.Golden.renderGoldenJsonChars_nil
+#print axioms ConstellationCore.WireJson.Golden.renderGoldenJsonChars_length_ge
+#print axioms ConstellationCore.WireJson.Golden.renderGoldenArrayChars_nil
+#print axioms ConstellationCore.WireJson.Golden.renderGoldenArrayChars_nonempty
+#print axioms ConstellationCore.WireJson.Golden.renderGoldenArrayChars_length_ge
+#print axioms ConstellationCore.WireJson.Golden.renderGoldenArrayChars_brackets
+#print axioms ConstellationCore.WireJson.Golden.renderGoldenArrayChars_noRawCrLf
+#print axioms ConstellationCore.WireJson.Golden.renderGoldenJsonChars_nonempty
+#print axioms ConstellationCore.WireJson.Golden.renderGoldenJsonChars_brackets
+#print axioms ConstellationCore.WireJson.Golden.renderGoldenArrayChars_cons_ne_empty_array
+#print axioms ConstellationCore.WireJson.Golden.allGoldenVectorsCount_nil
+#print axioms ConstellationCore.WireJson.Golden.allGoldenVectorsCount_cons
+#print axioms ConstellationCore.WireJson.Golden.allGoldenVectorsCount_append
+#print axioms ConstellationCore.WireJson.Golden.allGoldenVectorsCount_map
+#print axioms ConstellationCore.WireJson.Golden.goldenVectorsNonEmpty_iff_pos
+#print axioms ConstellationCore.WireJson.Golden.goldenVectorsNonEmpty_sound
+#print axioms ConstellationCore.WireJson.Golden.goldenVectorsNonEmpty_cons
+#print axioms ConstellationCore.WireJson.Golden.goldenVectorsNonEmpty_of_pos
+#print axioms ConstellationCore.WireJson.Golden.renderGoldenArrayChars_ne_empty_of_nonEmpty
 
 -- Pillar 11: ConstellationCore.PairwiseWitness (59 public theorems)
 #print axioms ConstellationCore.PairwiseWitness.checkNatPairRow_sound

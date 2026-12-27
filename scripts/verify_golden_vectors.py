@@ -951,6 +951,74 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         if case.get("dual_tcb_ok") is not exp_tcb:
             raise ValueError(f"V23_DUALTCB_MISMATCH[{name}]: {case.get('dual_tcb_ok')!r} != {exp_tcb!r}")
 
+    # 23. v2.4.0 WireJson.Golden Motifs (jsonStr, jRatList, renderGoldenJson/Array, buildJson, allGoldenVectorsCount)
+    canon_v24_cases = data.get("canon_v24_cases", [])
+    if len(canon_v24_cases) < 6:
+        raise ValueError(f"Expected >= 6 canon_v24_cases, got {len(canon_v24_cases)}")
+    for case in canon_v24_cases:
+        name = str(case["name"])
+        raw_str = str(case["raw_str"])
+        exp_esc = (
+            raw_str.replace("\\", "\\\\")
+            .replace('"', '\\"')
+            .replace("\n", "\\n")
+            .replace("\r", "\\r")
+            .replace("\t", "\\t")
+        )
+        exp_json_str = '"' + exp_esc + '"'
+        got_json_str = str(case["json_str"])
+        if got_json_str != exp_json_str:
+            raise ValueError(f"V24_JSONSTR_MISMATCH[{name}]: {got_json_str!r} != {exp_json_str!r}")
+        if json.loads(got_json_str) != raw_str:
+            raise ValueError(f"V24_JSONSTR_PARSE_MISMATCH[{name}]")
+        got_len = int(case["json_str_chars_len"])
+        if got_len != len(exp_json_str) or not (len(raw_str) + 2 <= got_len <= 2 * len(raw_str) + 2):
+            raise ValueError(f"V24_JSONSTR_LEN_MISMATCH[{name}]: {got_len} vs {len(exp_json_str)}")
+        if case.get("decode_roundtrip_ok") is not True:
+            raise ValueError(f"V24_JSONSTR_ROUNDTRIP_FAIL[{name}]")
+
+        rats = list(case["rats"])
+        exp_jrat_list = "[" + ", ".join(f'{{"num": {int(r["num"])}, "den": {int(r["den"])}}}' for r in rats) + "]"
+        got_jrat_list = str(case["jrat_list"])
+        if got_jrat_list != exp_jrat_list:
+            raise ValueError(f"V24_JRATLIST_MISMATCH[{name}]: {got_jrat_list!r} != {exp_jrat_list!r}")
+        if json.loads(got_jrat_list) != [{"num": int(r["num"]), "den": int(r["den"])} for r in rats]:
+            raise ValueError(f"V24_JRATLIST_PARSE_MISMATCH[{name}]")
+        if case.get("jrat_list_no_crlf") is not True or "\r" in got_jrat_list or "\n" in got_jrat_list:
+            raise ValueError(f"V24_JRATLIST_CRLF[{name}]")
+
+        gv_rows = list(case["gv_rows"])
+        if int(case["gv_count"]) != len(gv_rows):
+            raise ValueError(f"V24_GVCOUNT_MISMATCH[{name}]: {case['gv_count']} != {len(gv_rows)}")
+        if case.get("gv_nonempty") is not (len(gv_rows) > 0):
+            raise ValueError(f"V24_GVNONEMPTY_MISMATCH[{name}]")
+
+        rg_json = str(case["render_golden_json"])
+        rg_arr = str(case["render_golden_array"])
+        b_json = str(case["build_json"])
+        arr_chars = str(case["render_golden_array_chars"])
+        json_chars = str(case["render_golden_json_chars"])
+        if not (rg_json == rg_arr == b_json == json_chars):
+            raise ValueError(f"V24_RENDER_PARITY_MISMATCH[{name}]")
+        if not (rg_json.startswith("[") and rg_json.endswith("]")):
+            raise ValueError(f"V24_RENDER_BRACKETS[{name}]")
+        if not (arr_chars.startswith("[") and arr_chars.endswith("]")):
+            raise ValueError(f"V24_ARRCHARS_BRACKETS[{name}]")
+        if case.get("render_golden_array_chars_no_crlf") is not True or "\r" in arr_chars or "\n" in arr_chars:
+            raise ValueError(f"V24_ARRCHARS_CRLF[{name}]")
+        parsed_rg = json.loads(rg_json)
+        parsed_ac = json.loads(arr_chars)
+        if parsed_rg != parsed_ac or len(parsed_rg) != len(gv_rows):
+            raise ValueError(f"V24_RENDER_PARSE_MISMATCH[{name}]")
+        for got_row, exp_row in zip(parsed_rg, gv_rows, strict=True):
+            if (
+                got_row.get("id") != exp_row["id"]
+                or got_row.get("label") != exp_row["label"]
+                or got_row.get("expected") is not bool(exp_row["expected"])
+                or got_row.get("params") != json.loads(str(exp_row["payload"]))
+            ):
+                raise ValueError(f"V24_ROW_CONTENT_MISMATCH[{name}]: {got_row!r} vs {exp_row!r}")
+
     return {
         "ratq_cases": len(ratq_cases),
         "linalg_cases": len(linalg_cases),
@@ -974,6 +1042,7 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         "bytesec_ascii_v21_cases": len(bytesec_ascii_v21_cases),
         "canon_v22_cases": len(canon_v22_cases),
         "canon_v23_cases": len(canon_v23_cases),
+        "canon_v24_cases": len(canon_v24_cases),
     }
 
 

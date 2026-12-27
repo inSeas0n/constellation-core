@@ -198,7 +198,7 @@ def test_hn5_amalgamation_drift_rejection(tmp_path: Path) -> None:
 
 
 def test_hn6_golden_vector_corruption_rejection(tmp_path: Path) -> None:
-    """TC6 (HN6): 109/109 golden vectors pass; mutating any pillar fails closed."""
+    """TC6 (HN6): 121/121 golden vectors pass; mutating any pillar fails closed."""
     golden_src = ARTIFACTS_DIR / "golden_vectors.json"
     payload = json.loads(golden_src.read_text(encoding="utf-8"))
     counts = verify_golden_vectors.verify_payload(payload)
@@ -218,8 +218,9 @@ def test_hn6_golden_vector_corruption_rejection(tmp_path: Path) -> None:
     assert counts["bytesec_ascii_v21_cases"] == 4
     assert counts["canon_v22_cases"] == 6
     assert counts["canon_v23_cases"] == 6
+    assert counts["canon_v24_cases"] == 6
     assert counts["certcomb_checks"] == 6
-    assert sum(counts.values()) == 115
+    assert sum(counts.values()) == 121
     assert verify_golden_vectors.main(["--input", str(golden_src)]) == 0
 
     # Case A: flip 1 hex digit in NIST SHA-256 "abc"
@@ -376,6 +377,19 @@ def test_hn6_golden_vector_corruption_rejection(tmp_path: Path) -> None:
         bad_v23_path = tmp_path / f"bad_v23_{key}.json"
         bad_v23_path.write_text(json.dumps(bad_v23), encoding="utf-8")
         assert verify_golden_vectors.main(["--input", str(bad_v23_path)]) == 1
+
+    # Case Q: corrupt 1 case in v2.4.0 canon_v24_cases (json_str, jrat_list, gv_count, render_golden_json)
+    for key, mut in (
+        ("json_str", lambda d: d.__setitem__("json_str", '"CORRUPT"')),
+        ("jrat_list", lambda d: d.__setitem__("jrat_list", "[]")),
+        ("gv_count", lambda d: d.__setitem__("gv_count", int(d["gv_count"]) + 1)),
+        ("render_golden_json", lambda d: d.__setitem__("render_golden_json", "[]")),
+    ):
+        bad_v24 = json.loads(json.dumps(payload))
+        mut(bad_v24["canon_v24_cases"][0])
+        bad_v24_path = tmp_path / f"bad_v24_{key}.json"
+        bad_v24_path.write_text(json.dumps(bad_v24), encoding="utf-8")
+        assert verify_golden_vectors.main(["--input", str(bad_v24_path)]) == 1
 
 
 def test_hn7_parquet_roundtrip_and_hygiene(tmp_path: Path) -> None:
@@ -753,7 +767,7 @@ def test_tc12_layout_toolchain_amalgamation_and_axioms() -> None:
                 or f"#print axioms {fqn_golden}" in verify_text
             ), f"Missing from VerifyAxioms.lean: {fqn}"
             core_theorems += 1
-    assert core_theorems == 572
+    assert core_theorems == 614
 
 
 def test_miner_stop_file_fail_closed_rc3(tmp_path: Path) -> None:
@@ -791,7 +805,7 @@ def test_lean_verify_axioms_zero_classical_choice() -> None:
     assert proc.returncode == 0, f"VerifyAxioms failed:\n{proc.stdout}\n{proc.stderr}"
     norm = re.sub(r"\r?\n\s+", " ", proc.stdout)
     lines = [ln for ln in norm.splitlines() if "ConstellationCore." in ln]
-    assert len(lines) == 572
+    assert len(lines) == 614
     ratq_lines = [ln for ln in lines if "ConstellationCore.RatQ." in ln]
     linalg_lines = [ln for ln in lines if "ConstellationCore.LinAlg." in ln]
     finsum_lines = [ln for ln in lines if "ConstellationCore.FinSum." in ln]
@@ -817,14 +831,14 @@ def test_lean_verify_axioms_zero_classical_choice() -> None:
     assert len(eqsat_lines) == 28
     assert len(memlayout_lines) == 24
     assert len(consensus_lines) == 30
-    assert len(wirejson_lines) == 65
+    assert len(wirejson_lines) == 107
     assert len(pw_lines) == 59
     assert len(bugcert_lines) == 43
     assert len(rativ_lines) == 24
     assert len(capflow_lines) == 30
     assert len(pinned_lines) == 17
     assert len(galois_lines) == 24
-    assert len(lines) == 572
+    assert len(lines) == 614
     for ln in lines:
         assert "Classical.choice" not in ln, f"Forbidden Classical.choice leak: {ln}"
         assert "Quot.sound" not in ln, f"Forbidden Quot.sound leak: {ln}"
@@ -840,13 +854,13 @@ def test_lean_verify_axioms_zero_classical_choice() -> None:
     cf_zero = [ln for ln in capflow_lines if "does not depend on any axioms" in ln]
     assert len(cf_zero) == 30
     all_zero = [ln for ln in lines if "does not depend on any axioms" in ln]
-    assert len(all_zero) == 295
+    assert len(all_zero) == 324
 
 
 def test_lean_neg_controls_genuine_kernel_refutations(tmp_path: Path) -> None:
-    """All 50 lean/neg/neg_01..50_*.lean + dynamic tmp_path sorry probe must exit rc=1 on genuine kernel refutation."""
+    """All 53 lean/neg/neg_01..53_*.lean + dynamic tmp_path sorry probe must exit rc=1 on genuine kernel refutation."""
     neg_files = sorted((LEAN_DIR / "neg").glob("neg_*.lean"))
-    assert len(neg_files) == 50
+    assert len(neg_files) == 53
     for neg_path in neg_files:
         proc = subprocess.run(
             ["lake", "env", "lean", "-D", "warningAsError=true", "-D", "warn.sorry=true", str(neg_path)],
@@ -1946,5 +1960,58 @@ def test_tc26_v23_evergreen_e8_canon() -> None:
         ("antiGoodhartDualTcbOk_iff", "ConstellationCore.BugCert"),
     ):
         assert mine_constellation_canon.classify_canon_pillar(sym, ": Prop") == exp_pillar, sym
+
+
+def test_tc27_v24_wirejson_golden_motifs() -> None:
+    """TC27: v2.4.0 WireJson.Golden motifs (jsonStr, jRatList, renderGoldenJson/Array, buildJson, allGoldenVectorsCount)."""
+    wj_src = (LEAN_DIR / "ConstellationCore" / "WireJson.lean").read_text("utf-8")
+    single_src = (REPO_ROOT / "dist" / "ConstellationCoreSingle.lean").read_text("utf-8")
+
+    for decl in (
+        "def jsonStrChars",
+        "def jsonStr ",
+        "def unescapeJsonChars",
+        "def stripOuterQuotes",
+        "def decodeJsonStrChars",
+        "theorem jsonStrChars_bounded",
+        "theorem jsonStrChars_length_bounds",
+        "theorem decodeJsonStrChars_jsonStrChars",
+        "theorem jsonStrChars_injective",
+        "def jRatListInnerChars",
+        "def jRatListChars",
+        "def jRatList ",
+        "theorem jRatListChars_cons_nonempty",
+        "theorem jRatListChars_brackets",
+        "theorem jRatListChars_noRawCrLf",
+        "def renderGoldenArray ",
+        "def renderGoldenJson ",
+        "def buildJson ",
+        "def renderGoldenArrayChars",
+        "def renderGoldenJsonChars",
+        "theorem renderGoldenArrayChars_nonempty",
+        "theorem renderGoldenArrayChars_brackets",
+        "theorem renderGoldenJsonChars_nonempty",
+        "theorem renderGoldenJsonChars_brackets",
+        "def allGoldenVectorsCount",
+        "def goldenVectorsNonEmpty",
+        "theorem goldenVectorsNonEmpty_iff_pos",
+        "theorem renderGoldenArrayChars_ne_empty_of_nonEmpty",
+    ):
+        assert decl in wj_src, f"Missing v2.4.0 WireJson.Golden export: {decl}"
+        assert decl in single_src, f"Missing v2.4.0 WireJson.Golden export in Single: {decl}"
+
+    for sym in (
+        "jsonStr",
+        "jsonStrChars_bounded",
+        "decodeJsonStrChars_jsonStrChars",
+        "jRatList",
+        "jRatListChars_brackets",
+        "renderGoldenJson",
+        "renderGoldenArray",
+        "buildJson",
+        "allGoldenVectorsCount",
+        "goldenVectorsNonEmpty_iff_pos",
+    ):
+        assert mine_constellation_canon.classify_canon_pillar(sym, ": Prop") == "ConstellationCore.WireJson", sym
 
 

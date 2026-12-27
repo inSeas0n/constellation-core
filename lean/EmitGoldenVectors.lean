@@ -881,6 +881,63 @@ private def buildPayload : String :=
     mkV23Case "v23_parity_fail_rejected" (RatQ.mkQ 9 6) (RatQ.mkQ 2 1) 42 [42] [] ⟨true, true, false, true, false⟩,
     mkV23Case "v23_reverse_order_and_empty" (RatQ.mkQ 5 3) (RatQ.mkQ 4 3) 99 [] [] ⟨false, true, false, true, true⟩
   ]
+  -- v2.4.0: WireJson.Golden jsonStr, jRatList, renderGoldenJson/Array, buildJson & allGoldenVectorsCount (6 cases)
+  let mkV24RowJson (row : WireJson.Golden.GoldenVector) : String :=
+    "{\"id\": " ++ jStr row.id ++ ", \"label\": " ++ jStr row.label ++
+    ", \"expected\": " ++ jsonBool row.expected ++ ", \"payload\": " ++ jStr row.payload ++ "}"
+  let mkV24Case (name : String) (rawStr : String) (rats : List RatQ)
+      (rows : List WireJson.Golden.GoldenVector) : String :=
+    let jstrS := WireJson.Golden.jsonStr rawStr
+    let jstrCs := WireJson.Golden.jsonStrChars rawStr.toList
+    let decOk := decide (WireJson.Golden.decodeJsonStrChars jstrCs = some rawStr.toList)
+    let jrlS := WireJson.Golden.jRatList rats
+    let jrlNoCrLf := WireJson.noRawCrLfChars (WireJson.Golden.jRatListChars rats)
+    let rowTuples := rows.map (fun r => (r.id.toList, r.label.toList, r.expected, r.payload.toList))
+    let arrChars := WireJson.Golden.renderGoldenArrayChars rowTuples
+    let jsonChars := WireJson.Golden.renderGoldenJsonChars rowTuples
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"raw_str\": " ++ jStr rawStr ++ ",\n" ++
+    "      \"json_str\": " ++ jStr jstrS ++ ",\n" ++
+    "      \"json_str_chars_len\": " ++ toString jstrCs.length ++ ",\n" ++
+    "      \"decode_roundtrip_ok\": " ++ jsonBool decOk ++ ",\n" ++
+    "      \"rats\": [" ++ String.intercalate ", " (rats.map jsonRat) ++ "],\n" ++
+    "      \"jrat_list\": " ++ jStr jrlS ++ ",\n" ++
+    "      \"jrat_list_no_crlf\": " ++ jsonBool jrlNoCrLf ++ ",\n" ++
+    "      \"gv_rows\": [" ++ String.intercalate ", " (rows.map mkV24RowJson) ++ "],\n" ++
+    "      \"gv_count\": " ++ toString (WireJson.Golden.allGoldenVectorsCount rows) ++ ",\n" ++
+    "      \"gv_nonempty\": " ++ jsonBool (WireJson.Golden.goldenVectorsNonEmpty rows) ++ ",\n" ++
+    "      \"render_golden_json\": " ++ jStr (WireJson.Golden.renderGoldenJson rows) ++ ",\n" ++
+    "      \"render_golden_array\": " ++ jStr (WireJson.Golden.renderGoldenArray rows) ++ ",\n" ++
+    "      \"build_json\": " ++ jStr (WireJson.Golden.buildJson rows) ++ ",\n" ++
+    "      \"render_golden_array_chars\": " ++ jStr (String.ofList arrChars) ++ ",\n" ++
+    "      \"render_golden_json_chars\": " ++ jStr (String.ofList jsonChars) ++ ",\n" ++
+    "      \"render_golden_array_chars_no_crlf\": " ++ jsonBool (WireJson.noRawCrLfChars arrChars) ++ "\n" ++
+    "    }"
+  let canonV24Cases := String.intercalate ",\n" [
+    mkV24Case "v24_plain_two_rats_two_rows" "hello_v24"
+      [RatQ.mkQ 1 2, RatQ.mkQ (-3) 4]
+      [WireJson.Golden.mkRow "gv-01" "accept" true "[1,2]",
+       WireJson.Golden.mkRow "gv-02" "reject" false "[-3,4]"],
+    mkV24Case "v24_empty_str_empty_rats_empty_rows" ""
+      []
+      [],
+    mkV24Case "v24_crlf_quotes_bslash_tab" "a\"b\\c\r\nd\te"
+      [RatQ.zero]
+      [WireJson.Golden.mkRow "gv-\"03\"" "line1\nline2" true "0"],
+    mkV24Case "v24_singleton_neg_rat_three_rows" "alpha"
+      [RatQ.mkQ (-7) 3]
+      [WireJson.Golden.mkRow "r1" "first" true "true",
+       WireJson.Golden.mkRow "r2" "second" false "false",
+       WireJson.Golden.mkRow "r3" "third" true "{\"k\": 1}"],
+    mkV24Case "v24_large_rat_list_four_items" "wire_json_v24"
+      [RatQ.mkQ 1048576 99991, RatQ.mkQ (-1) 1, RatQ.mkQ 42 7, RatQ.mkQ 0 5]
+      [WireJson.Golden.mkRow "big-1" "large" true "[1048576, 99991]",
+       WireJson.Golden.mkRow "big-2" "zero" false "[]"],
+    mkV24Case "v24_escape_only_chars_single_row" "\"\\\n\r\t"
+      [RatQ.mkQ 9 4, RatQ.mkQ (-9) 4]
+      [WireJson.Golden.mkRow "esc-1" "tab\tbackslash\\" true "null"]
+  ]
   "{\n" ++
   "  \"schema\": \"constellation_core.golden_vectors.v1\",\n" ++
   "  \"lean_toolchain\": \"leanprover/lean4:v4.37.0\",\n" ++
@@ -919,7 +976,8 @@ private def buildPayload : String :=
   "  \"galois_control_v21_cases\": [\n" ++ galoisV21Cases ++ "\n  ],\n" ++
   "  \"bytesec_ascii_v21_cases\": [\n" ++ bytesecAsciiV21Cases ++ "\n  ],\n" ++
   "  \"canon_v22_cases\": [\n" ++ canonV22Cases ++ "\n  ],\n" ++
-  "  \"canon_v23_cases\": [\n" ++ canonV23Cases ++ "\n  ]\n" ++
+  "  \"canon_v23_cases\": [\n" ++ canonV23Cases ++ "\n  ],\n" ++
+  "  \"canon_v24_cases\": [\n" ++ canonV24Cases ++ "\n  ]\n" ++
   "}\n"
 
 def main : IO Unit := do
