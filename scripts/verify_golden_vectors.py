@@ -51,8 +51,59 @@ def _py_path_safe(bs: list[int]) -> bool:
     )
 
 
+def _py_sha256_compress_block(
+    iv: tuple[int, int, int, int, int, int, int, int], block_words: list[int]
+) -> tuple[tuple[int, int, int, int, int, int, int, int], list[int]]:
+    """Independent pure-Python FIPS 180-4 SHA-256 single-block compression & round-0 state oracle."""
+    k_consts = (
+        0x428A2F98, 0x71374491, 0xB5C0FBCF, 0xE9B5DBA5, 0x3956C25B, 0x59F111F1, 0x923F82A4, 0xAB1C5ED5,
+        0xD807AA98, 0x12835B01, 0x243185BE, 0x550C7DC3, 0x72BE5D74, 0x80DEB1FE, 0x9BDC06A7, 0xC19BF174,
+        0xE49B69C1, 0xEFBE4786, 0x0FC19DC6, 0x240CA1CC, 0x2DE92C6F, 0x4A7484AA, 0x5CB0A9DC, 0x76F988DA,
+        0x983E5152, 0xA831C66D, 0xB00327C8, 0xBF597FC7, 0xC6E00BF3, 0xD5A79147, 0x06CA6351, 0x14292967,
+        0x27B70A85, 0x2E1B2138, 0x4D2C6DFC, 0x53380D13, 0x650A7354, 0x766A0ABB, 0x81C2C92E, 0x92722C85,
+        0xA2BFE8A1, 0xA81A664B, 0xC24B8B70, 0xC76C51A3, 0xD192E819, 0xD6990624, 0xF40E3585, 0x106AA070,
+        0x19A4C116, 0x1E376C08, 0x2748774C, 0x34B0BCB5, 0x391C0CB3, 0x4ED8AA4A, 0x5B9CCA4F, 0x682E6FF3,
+        0x748F82EE, 0x78A5636F, 0x84C87814, 0x8CC70208, 0x90BEFFFA, 0xA4506CEB, 0xBEF9A3F7, 0xC67178F2,
+    )
+    mask = 0xFFFFFFFF
+
+    def _rotr(x: int, n: int) -> int:
+        return ((x >> n) | ((x << (32 - n)) & mask)) & mask
+
+    w = list(block_words)
+    for i in range(16, 64):
+        s0 = _rotr(w[i - 15], 7) ^ _rotr(w[i - 15], 18) ^ (w[i - 15] >> 3)
+        s1 = _rotr(w[i - 2], 17) ^ _rotr(w[i - 2], 19) ^ (w[i - 2] >> 10)
+        w.append((w[i - 16] + s0 + w[i - 7] + s1) & mask)
+
+    a, b, c, d, e, f, g, h = iv
+    round0_state: list[int] = []
+    for i in range(64):
+        s1 = _rotr(e, 6) ^ _rotr(e, 11) ^ _rotr(e, 25)
+        ch = (e & f) ^ ((~e & mask) & g)
+        t1 = (h + s1 + ch + k_consts[i] + w[i]) & mask
+        s0 = _rotr(a, 2) ^ _rotr(a, 13) ^ _rotr(a, 22)
+        maj = (a & b) ^ (a & c) ^ (b & c)
+        t2 = (s0 + maj) & mask
+        a, b, c, d, e, f, g, h = (t1 + t2) & mask, a, b, c, (d + t1) & mask, e, f, g
+        if i == 0:
+            round0_state = [a, b, c, d, e, f, g, h]
+
+    out = (
+        (iv[0] + a) & mask,
+        (iv[1] + b) & mask,
+        (iv[2] + c) & mask,
+        (iv[3] + d) & mask,
+        (iv[4] + e) & mask,
+        (iv[5] + f) & mask,
+        (iv[6] + g) & mask,
+        (iv[7] + h) & mask,
+    )
+    return out, round0_state
+
+
 def verify_payload(data: dict[str, Any]) -> dict[str, int]:
-    """Verify all 17 pillars + v1.8.0–v2.1.0 bridges (103 vectors) in golden_vectors.json; raise ValueError on mismatch."""
+    """Verify all 18 pillars + v1.8.0–v2.4.0 bridges (127 vectors) in golden_vectors.json; raise ValueError on mismatch."""
     if data.get("schema") != "constellation_core.golden_vectors.v1":
         raise ValueError(f"Unexpected schema: {data.get('schema')!r}")
     if data.get("lean_toolchain") != "leanprover/lean4:v4.37.0":
@@ -1019,6 +1070,138 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
             ):
                 raise ValueError(f"V24_ROW_CONTENT_MISMATCH[{name}]: {got_row!r} vs {exp_row!r}")
 
+    # 24. v2.4.0 Pillar 18 FenchelDual differential verification
+    fenchel_v24_cases = data.get("fenchel_dual_v24_cases", [])
+    if len(fenchel_v24_cases) < 4:
+        raise ValueError(f"Expected >= 4 fenchel_dual_v24_cases, got {len(fenchel_v24_cases)}")
+    for case in fenchel_v24_cases:
+        name = str(case["name"])
+        m_val = int(case["M"])
+        target = int(case["target"])
+        entries = [[int(v) for v in row] for row in case["entries"]]
+        exp_primal = sum(
+            m_val * m_val * ((k + lin + quad) ** 2) for _, k, lin, quad, _, _ in entries
+        )
+        exp_dual = sum(
+            2 * m_val * (w * k) - w * w - 2 * m_val * (abs(w) * l_b) - 2 * m_val * (abs(w) * q_b)
+            for w, k, _, _, l_b, q_b in entries
+        )
+        exp_bounds = all(abs(lin) <= l_b and abs(quad) <= q_b for _, _, lin, quad, l_b, q_b in entries)
+        exp_cert = (m_val >= 0) and exp_bounds and (target <= exp_dual)
+        if exp_cert and exp_primal < target:
+            raise ValueError(f"V24_FENCHEL_SOUNDNESS_BREACH[{name}]")
+        if int(case["primal_energy"]) != exp_primal:
+            raise ValueError(f"V24_FENCHEL_PRIMAL_MISMATCH[{name}]: {case['primal_energy']} != {exp_primal}")
+        if int(case["dual_sum"]) != exp_dual:
+            raise ValueError(f"V24_FENCHEL_DUAL_MISMATCH[{name}]: {case['dual_sum']} != {exp_dual}")
+        if case.get("all_bounds_ok") is not exp_bounds:
+            raise ValueError(f"V24_FENCHEL_BOUNDS_MISMATCH[{name}]")
+        if case.get("cert_ok") is not exp_cert:
+            raise ValueError(f"V24_FENCHEL_CERT_MISMATCH[{name}]")
+
+        xs = [int(v) for v in case["xs"]]
+        ys = [int(v) for v in case["ys"]]
+        exp_dot_i = sum(a * b for a, b in zip(xs, ys, strict=True))
+        exp_nsq_x = sum(a * a for a in xs)
+        exp_nsq_y = sum(b * b for b in ys)
+        exp_lag = exp_nsq_x * exp_nsq_y - exp_dot_i * exp_dot_i
+        if (
+            int(case["dot_int"]) != exp_dot_i
+            or int(case["norm_sq_xs"]) != exp_nsq_x
+            or int(case["norm_sq_ys"]) != exp_nsq_y
+            or int(case["lagrange_pairs_sum"]) != exp_lag
+            or exp_lag < 0
+        ):
+            raise ValueError(f"V24_FENCHEL_CS_INT_MISMATCH[{name}]")
+
+        nxs = [int(v) for v in case["nxs"]]
+        nys = [int(v) for v in case["nys"]]
+        exp_dot_n = sum(a * b for a, b in zip(nxs, nys, strict=True))
+        exp_nsq_nx = sum(a * a for a in nxs)
+        exp_nsq_ny = sum(b * b for b in nys)
+        if (
+            int(case["dot_nat"]) != exp_dot_n
+            or int(case["norm_sq_nxs"]) != exp_nsq_nx
+            or int(case["norm_sq_nys"]) != exp_nsq_ny
+            or exp_dot_n * exp_dot_n > exp_nsq_nx * exp_nsq_ny
+        ):
+            raise ValueError(f"V24_FENCHEL_CS_NAT_MISMATCH[{name}]")
+
+        k_u16 = int(case["k_u16"]) & 0xFFFF
+        k_hat_u16 = int(case["k_hat_u16"]) & 0xFFFF
+        exp_xor = k_u16 ^ k_hat_u16
+        exp_hi = (k_u16 >> 8) & 0xFF
+        exp_lo = k_u16 & 0xFF
+        if (
+            int(case["xor_u16"]) != exp_xor
+            or int(case["xor_roundtrip_u16"]) != k_u16
+            or int(case["split_hi"]) != exp_hi
+            or int(case["split_lo"]) != exp_lo
+            or int(case["join_roundtrip_u16"]) != k_u16
+        ):
+            raise ValueError(f"V24_FENCHEL_XOR_BITPLANE_MISMATCH[{name}]")
+
+        e_val = int(case["e_val"])
+        u_val = int(case["u_val"])
+        exp_step8 = (e_val < u_val) and (e_val % 8 == u_val % 8) and (e_val <= u_val - 8)
+        if case.get("step8_holds") is not exp_step8:
+            raise ValueError(f"V24_FENCHEL_STEP8_MISMATCH[{name}]")
+
+    # 25. v2.4.0 CryptoPrim NIST-448 58-repo debt cure (nist448States0/1 & single-block compression)
+    nist448_v24_cases = data.get("nist448_v24_cases", [])
+    if len(nist448_v24_cases) < 2:
+        raise ValueError(f"Expected >= 2 nist448_v24_cases, got {len(nist448_v24_cases)}")
+    sha256_iv = (
+        0x6A09E667, 0xBB67AE85, 0x3C6EF372, 0xA54FF53A,
+        0x510E527F, 0x9B05688C, 0x1F83D9AB, 0x5BE0CD19,
+    )
+    msg448 = b"abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq"
+    padded448 = msg448 + b"\x80" + (b"\x00" * 63) + struct.pack(">Q", len(msg448) * 8)
+    b0_words = list(struct.unpack(">16I", padded448[:64]))
+    b1_words = list(struct.unpack(">16I", padded448[64:128]))
+    exp_mid0, exp_head0 = _py_sha256_compress_block(sha256_iv, b0_words)
+    exp_final448, _ = _py_sha256_compress_block(exp_mid0, b1_words)
+    exp_mid0_hex = struct.pack(">8I", *exp_mid0).hex()
+    exp_final448_hex = struct.pack(">8I", *exp_final448).hex()
+    if exp_final448_hex != hashlib.sha256(msg448).hexdigest():
+        raise ValueError("V24_NIST448_PY_ORACLE_SELF_CHECK_FAIL")
+
+    by_nist_name = {str(c["name"]): c for c in nist448_v24_cases}
+    if "nist448_two_block_trace_accept" not in by_nist_name or "nist256_single_block_empty_and_abc" not in by_nist_name:
+        raise ValueError("V24_NIST448_MISSING_EXPECTED_CASES")
+    c448 = by_nist_name["nist448_two_block_trace_accept"]
+    if (
+        int(c448["msg_len"]) != 56
+        or int(c448["block0_len"]) != 16
+        or int(c448["block1_len"]) != 16
+        or int(c448["states0_len"]) != 64
+        or int(c448["states1_len"]) != 64
+        or c448.get("block0_schedule_ok") is not True
+        or c448.get("block0_round_trace_ok") is not True
+        or c448.get("block1_schedule_ok") is not True
+        or c448.get("block1_round_trace_ok") is not True
+        or c448.get("head0_words") != exp_head0
+        or c448.get("mid0_hex") != exp_mid0_hex
+        or c448.get("final_hex") != exp_final448_hex
+        or c448.get("mid0_eq_expected") is not True
+        or c448.get("final_eq_expected") is not True
+        or c448.get("mid0_eq_iv_reject") is not False
+        or c448.get("final_eq_mid0_reject") is not False
+    ):
+        raise ValueError(f"V24_NIST448_TRACE_MISMATCH: {c448!r}")
+
+    csingle = by_nist_name["nist256_single_block_empty_and_abc"]
+    if (
+        int(csingle["empty_states_len"]) != 64
+        or int(csingle["abc_states_len"]) != 64
+        or csingle.get("empty_hex") != hashlib.sha256(b"").hexdigest()
+        or csingle.get("abc_hex") != hashlib.sha256(b"abc").hexdigest()
+        or csingle.get("empty_eq_expected") is not True
+        or csingle.get("abc_eq_expected") is not True
+        or csingle.get("empty_eq_abc_reject") is not False
+    ):
+        raise ValueError(f"V24_NIST256_SINGLE_MISMATCH: {csingle!r}")
+
     return {
         "ratq_cases": len(ratq_cases),
         "linalg_cases": len(linalg_cases),
@@ -1043,6 +1226,8 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         "canon_v22_cases": len(canon_v22_cases),
         "canon_v23_cases": len(canon_v23_cases),
         "canon_v24_cases": len(canon_v24_cases),
+        "fenchel_dual_v24_cases": len(fenchel_v24_cases),
+        "nist448_v24_cases": len(nist448_v24_cases),
     }
 
 

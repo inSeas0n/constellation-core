@@ -192,7 +192,7 @@ theorem baseline_memlayout_tensor_guard
     have hdm := Nat.div_add_mod elems blck
     rw [hblkS.2, Nat.add_zero, Nat.mul_comm] at hdm
     exact hdm
-  unfold mmapSubrangeSafe at hmmap
+  unfold mmapSubrangeSafe sliceInBounds at hmmap
   have hWinLe : baseOff + (subOff + subLen) ≤ totalCap := of_decide_eq_true (bool_and_right hmmap)
   have hSum : (baseOff + subOff) + subLen ≤ totalCap := by
     rw [Nat.add_assoc]

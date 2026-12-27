@@ -53,13 +53,13 @@ private theorem le_trans {a b c : RatQ} (hab : RatQ.le a b) (hbc : RatQ.le b c) 
     exact Int.le_trans h1 (by rw [hs2]; exact h2)
   exact Int.le_of_mul_le_mul_right hc (den_int_pos b)
 
-private theorem neg_le_neg {a b : RatQ} (h : RatQ.le a b) : RatQ.le (RatQ.neg b) (RatQ.neg a) := by
+private theorem neg_le_neg {a b : RatQ} (h : RatQ.le a b) : RatQ.le (ReplayBench.Baseline13.RatQ.neg b) (RatQ.neg a) := by
   show (-b.num) * (a.den : Int) ≤ (-a.num) * (b.den : Int)
   rw [Int.neg_mul, Int.neg_mul]
   exact Int.neg_le_neg h
 
 private theorem add_le_add {a b c d : RatQ} (hab : RatQ.le a b) (hcd : RatQ.le c d) :
-    RatQ.le (RatQ.add a c) (RatQ.add b d) := by
+    RatQ.le (ReplayBench.Baseline13.RatQ.add a c) (RatQ.add b d) := by
   show (a.num * (c.den : Int) + c.num * (a.den : Int)) * ((b.den * d.den : Nat) : Int) ≤
        (b.num * (d.den : Int) + d.num * (b.den : Int)) * ((a.den * c.den : Nat) : Int)
   rw [Int.natCast_mul, Int.natCast_mul, Int.add_mul, Int.add_mul]
@@ -81,7 +81,7 @@ private theorem add_le_add {a b c d : RatQ} (hab : RatQ.le a b) (hcd : RatQ.le c
     exact hm
   exact Int.le_trans (Int.add_le_add_right h1 _) (Int.add_le_add_left h2 _)
 
-private theorem zero_le_num {p : RatQ} (hp : RatQ.le RatQ.zero p) : (0 : Int) ≤ p.num := by
+private theorem zero_le_num {p : RatQ} (hp : RatQ.le ReplayBench.Baseline13.RatQ.zero p) : (0 : Int) ≤ p.num := by
   have h' : (0 : Int) * (p.den : Int) ≤ p.num * ((1 : Nat) : Int) := hp
   rw [Int.zero_mul, Int.natCast_one, Int.mul_one] at h'
   exact h'
@@ -99,7 +99,7 @@ private theorem le_add_nonneg {a p : RatQ} (hp : RatQ.le RatQ.zero p) : RatQ.le 
   rw [Int.add_zero] at hle
   exact hle
 
-private theorem sub_le_nonneg {a p : RatQ} (hp : RatQ.le RatQ.zero p) : RatQ.le (RatQ.sub a p) a := by
+private theorem sub_le_nonneg {a p : RatQ} (hp : RatQ.le RatQ.zero p) : RatQ.le (ReplayBench.Baseline13.RatQ.sub a p) a := by
   show (a.num * (p.den : Int) + (-p.num) * (a.den : Int)) * (a.den : Int) ≤
        a.num * ((a.den * p.den : Nat) : Int)
   rw [Int.natCast_mul, Int.add_mul]
@@ -115,10 +115,10 @@ private theorem sub_le_nonneg {a p : RatQ} (hp : RatQ.le RatQ.zero p) : RatQ.le 
   rw [Int.add_zero] at hle
   exact hle
 
-private theorem bleRat_iff (a b : RatQ) : RatQ.bleRat a b = true ↔ RatQ.le a b :=
+private theorem bleRat_iff (a b : RatQ) : ReplayBench.Baseline13.RatQ.bleRat a b = true ↔ RatQ.le a b :=
   decide_eq_true_iff
 
-private theorem minQ_le_left (a b : RatQ) : RatQ.le (RatQ.minQ a b) a := by
+private theorem minQ_le_left (a b : RatQ) : RatQ.le (ReplayBench.Baseline13.RatQ.minQ a b) a := by
   unfold RatQ.minQ
   cases h : RatQ.bleRat a b with
   | true => exact le_refl a
@@ -134,7 +134,7 @@ private theorem minQ_le_right (a b : RatQ) : RatQ.le (RatQ.minQ a b) b := by
   | true => exact (bleRat_iff a b).mp h
   | false => exact le_refl b
 
-private theorem left_le_maxQ (a b : RatQ) : RatQ.le a (RatQ.maxQ a b) := by
+private theorem left_le_maxQ (a b : RatQ) : RatQ.le a (ReplayBench.Baseline13.RatQ.maxQ a b) := by
   unfold RatQ.maxQ
   cases h : RatQ.bleRat a b with
   | true => exact (bleRat_iff a b).mp h

@@ -25,6 +25,7 @@ open ConstellationCore.RatInterval
 open ConstellationCore.CapFlow
 open ConstellationCore.PinnedRegistry
 open ConstellationCore.GaloisControl
+open ConstellationCore.FenchelDual
 
 private def jsonBool (b : Bool) : String :=
   if b then "true" else "false"
@@ -938,6 +939,112 @@ private def buildPayload : String :=
       [RatQ.mkQ 9 4, RatQ.mkQ (-9) 4]
       [WireJson.Golden.mkRow "esc-1" "tab\tbackslash\\" true "null"]
   ]
+  -- v2.4.0: Pillar 18 FenchelDual (4 cases: accept & reject polarity)
+  let mkFenchelEntryJson (e : FenchelDual.FenchelLagEntry) : String :=
+    "[" ++ String.intercalate ", " ([e.w, e.K, e.lin, e.quad, e.L, e.q].map toString) ++ "]"
+  let mkFenchelV24Case (name : String) (M target : Int)
+      (entries : List FenchelDual.FenchelLagEntry)
+      (xs ys : List Int) (nxs nys : List Nat)
+      (kU16 kHatU16 : UInt16) (eVal uVal : Nat) : String :=
+    let primal := FenchelDual.fenchelPrimalEnergy M entries
+    let dual := FenchelDual.fenchelDualSum M entries
+    let boundsOk := CertComb.checkAll FenchelDual.FenchelLagEntry.checkBounds entries
+    let certOk := FenchelDual.fenchelCheckListCert M target entries
+    let dotI := LinAlg.dotIntList xs ys
+    let nsqX := LinAlg.normSqIntList xs
+    let nsqY := LinAlg.normSqIntList ys
+    let lagSum := FenchelDual.lagrangePairsSum xs ys
+    let dotN := FenchelDual.dotNatList nxs nys
+    let nsqNX := FenchelDual.normSqNatList nxs
+    let nsqNY := FenchelDual.normSqNatList nys
+    let xored := FenchelDual.xorU16 kU16 kHatU16
+    let xRt := FenchelDual.xorU16 xored kHatU16
+    let sp := FenchelDual.splitU16 kU16
+    let jRt := FenchelDual.joinU16 sp.1 sp.2
+    let step8Ok := decide (eVal < uVal ∧ eVal % 8 = uVal % 8 ∧ eVal ≤ uVal - 8)
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"M\": " ++ toString M ++ ",\n" ++
+    "      \"target\": " ++ toString target ++ ",\n" ++
+    "      \"entries\": [" ++ String.intercalate ", " (entries.map mkFenchelEntryJson) ++ "],\n" ++
+    "      \"primal_energy\": " ++ toString primal ++ ",\n" ++
+    "      \"dual_sum\": " ++ toString dual ++ ",\n" ++
+    "      \"all_bounds_ok\": " ++ jsonBool boundsOk ++ ",\n" ++
+    "      \"cert_ok\": " ++ jsonBool certOk ++ ",\n" ++
+    "      \"xs\": " ++ emitIntList xs ++ ",\n" ++
+    "      \"ys\": " ++ emitIntList ys ++ ",\n" ++
+    "      \"dot_int\": " ++ toString dotI ++ ",\n" ++
+    "      \"norm_sq_xs\": " ++ toString nsqX ++ ",\n" ++
+    "      \"norm_sq_ys\": " ++ toString nsqY ++ ",\n" ++
+    "      \"lagrange_pairs_sum\": " ++ toString lagSum ++ ",\n" ++
+    "      \"nxs\": " ++ jsonNatList nxs ++ ",\n" ++
+    "      \"nys\": " ++ jsonNatList nys ++ ",\n" ++
+    "      \"dot_nat\": " ++ toString dotN ++ ",\n" ++
+    "      \"norm_sq_nxs\": " ++ toString nsqNX ++ ",\n" ++
+    "      \"norm_sq_nys\": " ++ toString nsqNY ++ ",\n" ++
+    "      \"k_u16\": " ++ toString kU16.toNat ++ ",\n" ++
+    "      \"k_hat_u16\": " ++ toString kHatU16.toNat ++ ",\n" ++
+    "      \"xor_u16\": " ++ toString xored.toNat ++ ",\n" ++
+    "      \"xor_roundtrip_u16\": " ++ toString xRt.toNat ++ ",\n" ++
+    "      \"split_hi\": " ++ toString sp.1.toNat ++ ",\n" ++
+    "      \"split_lo\": " ++ toString sp.2.toNat ++ ",\n" ++
+    "      \"join_roundtrip_u16\": " ++ toString jRt.toNat ++ ",\n" ++
+    "      \"e_val\": " ++ toString eVal ++ ",\n" ++
+    "      \"u_val\": " ++ toString uVal ++ ",\n" ++
+    "      \"step8_holds\": " ++ jsonBool step8Ok ++ "\n" ++
+    "    }"
+  let fenchelDualV24Cases := String.intercalate ",\n" [
+    mkFenchelV24Case "fenchel_accept_dual_cert_and_xor" 2 50
+      [⟨3, 5, -1, -1, 1, 1⟩, ⟨-2, -7, 1, 0, 1, 1⟩]
+      [3, -4, 5] [2, 1, -2] [3, 4, 5] [2, 1, 6] 0xCAFE 0xBEEF 19 35,
+    mkFenchelV24Case "fenchel_reject_envelope_exceeded" 2 0
+      [⟨3, 5, -3, -1, 1, 1⟩]
+      [-5, 12] [4, -3] [7, 11] [2, 9] 0x0000 0xFFFF 20 35,
+    mkFenchelV24Case "fenchel_reject_target_too_high" 2 200
+      [⟨3, 5, -1, -1, 1, 1⟩, ⟨-2, -7, 1, 0, 1, 1⟩]
+      [1, 2, 3] [2, 4, 6] [1, 2, 3] [2, 4, 6] 0x1234 0x1234 27 35,
+    mkFenchelV24Case "fenchel_reject_negative_scale" (-1) 0
+      [⟨1, 2, 0, 0, 0, 0⟩]
+      [] [] [] [] 0xA55A 0x5AA5 35 35
+  ]
+  -- v2.4.0: CryptoPrim NIST-448 58-repo debt cure (nist448States0/1 & single-block compression traces, 2 cases)
+  let nist448MidCalc := CryptoPrim.compressBlock CryptoPrim.sha256IV CryptoPrim.nist448Block0
+  let nist448FinalCalc := CryptoPrim.compressBlock nist448MidCalc CryptoPrim.nist448Block1
+  let nist448Head0 := CryptoPrim.nist448States0.headD CryptoPrim.sha256IV
+  let nistEmptyCalc := CryptoPrim.compressBlock CryptoPrim.sha256IV CryptoPrim.nistEmptyBlock0
+  let nistAbcCalc := CryptoPrim.compressBlock CryptoPrim.sha256IV CryptoPrim.nistAbcBlock0
+  let nist448Case0 :=
+    "    {\n" ++
+    "      \"name\": \"nist448_two_block_trace_accept\",\n" ++
+    "      \"msg_len\": " ++ toString CryptoPrim.nist448Msg.length ++ ",\n" ++
+    "      \"block0_len\": " ++ toString CryptoPrim.nist448Block0.length ++ ",\n" ++
+    "      \"block1_len\": " ++ toString CryptoPrim.nist448Block1.length ++ ",\n" ++
+    "      \"states0_len\": " ++ toString CryptoPrim.nist448States0.length ++ ",\n" ++
+    "      \"states1_len\": " ++ toString CryptoPrim.nist448States1.length ++ ",\n" ++
+    "      \"block0_schedule_ok\": " ++ jsonBool (CryptoPrim.checkScheduleTrace 48 CryptoPrim.nist448Block0.reverse CryptoPrim.nist448WExt0) ++ ",\n" ++
+    "      \"block0_round_trace_ok\": " ++ jsonBool (CryptoPrim.checkRoundTrace CryptoPrim.sha256K (CryptoPrim.appendRev CryptoPrim.nist448WExt0 CryptoPrim.nist448Block0.reverse) CryptoPrim.sha256IV CryptoPrim.nist448States0) ++ ",\n" ++
+    "      \"block1_schedule_ok\": " ++ jsonBool (CryptoPrim.checkScheduleTrace 48 CryptoPrim.nist448Block1.reverse CryptoPrim.nist448WExt1) ++ ",\n" ++
+    "      \"block1_round_trace_ok\": " ++ jsonBool (CryptoPrim.checkRoundTrace CryptoPrim.sha256K (CryptoPrim.appendRev CryptoPrim.nist448WExt1 CryptoPrim.nist448Block1.reverse) CryptoPrim.nist448Mid0 CryptoPrim.nist448States1) ++ ",\n" ++
+    "      \"head0_words\": " ++ jsonNatList [nist448Head0.h0, nist448Head0.h1, nist448Head0.h2, nist448Head0.h3, nist448Head0.h4, nist448Head0.h5, nist448Head0.h6, nist448Head0.h7] ++ ",\n" ++
+    "      \"mid0_hex\": \"" ++ CryptoPrim.digestToHex nist448MidCalc ++ "\",\n" ++
+    "      \"final_hex\": \"" ++ CryptoPrim.digestToHex nist448FinalCalc ++ "\",\n" ++
+    "      \"mid0_eq_expected\": " ++ jsonBool (CryptoPrim.digestEq nist448MidCalc CryptoPrim.nist448Mid0) ++ ",\n" ++
+    "      \"final_eq_expected\": " ++ jsonBool (CryptoPrim.digestEq nist448FinalCalc CryptoPrim.nist448BitDigest) ++ ",\n" ++
+    "      \"mid0_eq_iv_reject\": " ++ jsonBool (CryptoPrim.digestEq CryptoPrim.nist448Mid0 CryptoPrim.sha256IV) ++ ",\n" ++
+    "      \"final_eq_mid0_reject\": " ++ jsonBool (CryptoPrim.digestEq CryptoPrim.nist448BitDigest CryptoPrim.nist448Mid0) ++ "\n" ++
+    "    }"
+  let nist448Case1 :=
+    "    {\n" ++
+    "      \"name\": \"nist256_single_block_empty_and_abc\",\n" ++
+    "      \"empty_states_len\": " ++ toString CryptoPrim.nistEmptyStates0.length ++ ",\n" ++
+    "      \"abc_states_len\": " ++ toString CryptoPrim.nistAbcStates0.length ++ ",\n" ++
+    "      \"empty_hex\": \"" ++ CryptoPrim.digestToHex nistEmptyCalc ++ "\",\n" ++
+    "      \"abc_hex\": \"" ++ CryptoPrim.digestToHex nistAbcCalc ++ "\",\n" ++
+    "      \"empty_eq_expected\": " ++ jsonBool (CryptoPrim.digestEq nistEmptyCalc CryptoPrim.nistEmptyDigest) ++ ",\n" ++
+    "      \"abc_eq_expected\": " ++ jsonBool (CryptoPrim.digestEq nistAbcCalc CryptoPrim.nistAbcDigest) ++ ",\n" ++
+    "      \"empty_eq_abc_reject\": " ++ jsonBool (CryptoPrim.digestEq CryptoPrim.nistEmptyDigest CryptoPrim.nistAbcDigest) ++ "\n" ++
+    "    }"
+  let nist448V24Cases := String.intercalate ",\n" [nist448Case0, nist448Case1]
   "{\n" ++
   "  \"schema\": \"constellation_core.golden_vectors.v1\",\n" ++
   "  \"lean_toolchain\": \"leanprover/lean4:v4.37.0\",\n" ++
@@ -977,18 +1084,24 @@ private def buildPayload : String :=
   "  \"bytesec_ascii_v21_cases\": [\n" ++ bytesecAsciiV21Cases ++ "\n  ],\n" ++
   "  \"canon_v22_cases\": [\n" ++ canonV22Cases ++ "\n  ],\n" ++
   "  \"canon_v23_cases\": [\n" ++ canonV23Cases ++ "\n  ],\n" ++
-  "  \"canon_v24_cases\": [\n" ++ canonV24Cases ++ "\n  ]\n" ++
+  "  \"canon_v24_cases\": [\n" ++ canonV24Cases ++ "\n  ],\n" ++
+  "  \"fenchel_dual_v24_cases\": [\n" ++ fenchelDualV24Cases ++ "\n  ],\n" ++
+  "  \"nist448_v24_cases\": [\n" ++ nist448V24Cases ++ "\n  ]\n" ++
   "}\n"
 
-def main : IO Unit := do
+def main (args : List String) : IO Unit := do
   let hasLakeHere ← System.FilePath.pathExists "lakefile.toml"
   let hasNestedLake ← System.FilePath.pathExists "lean/lakefile.toml"
   if !hasLakeHere || hasNestedLake then
     IO.eprintln "ERROR: EmitGoldenVectors.lean must be run with CWD inside lean/ (containing lakefile.toml)."
     IO.Process.exit 2
-  let artDir : System.FilePath := "../artifacts"
-  IO.FS.createDirAll artDir
-  let outPath : System.FilePath := "../artifacts/golden_vectors.json"
+  let outPath : System.FilePath :=
+    match args with
+    | ["--out", p] => System.FilePath.mk p
+    | [] => System.FilePath.mk "../artifacts/golden_vectors.json"
+    | _ => System.FilePath.mk "../artifacts/golden_vectors.json"
+  if let some parentDir := outPath.parent then
+    IO.FS.createDirAll parentDir
   let payload := buildPayload
   IO.FS.writeFile outPath payload
   IO.println ("Wrote " ++ outPath.toString ++ " (" ++ toString payload.utf8ByteSize ++ " bytes)")

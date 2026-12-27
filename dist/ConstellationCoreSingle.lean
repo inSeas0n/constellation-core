@@ -1,18 +1,18 @@
 /-
   ConstellationCoreSingle.lean — Deterministic Zero-Network Single-File Amalgamation
-  Version: 2.3.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)
+  Version: 2.4.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)
   Axiom Ceiling: strictly <= {propext} (ZERO Classical.choice, ZERO Quot.sound, ZERO sorryAx)
   Author: Jordan D. Endres (Independent Researcher, Madison, WI; ORCID 0009-0007-1081-324X)
   License: MIT
-  sources_manifest_sha256: 8721d53d4260db2bce9d90b6a07803036202ceaafa31a9a59ed79a26e6709bfc
+  sources_manifest_sha256: 4c7395b1d6f8e4b04134a90f12dd7835f625f31026da145b044027c6063e20e4
   source_sha256[lean/ConstellationCore/RatQ.lean]: 24ebf90805d4a3cf8be79a3c7db68b6dcbafa186ecfb1000f06ff1b4f9c8735f
   source_sha256[lean/ConstellationCore/LinAlg.lean]: 9fcaa2c431582d98bafe61732dbf78eb2d0ffdbcb170cdcd456a292d7e4d136d
   source_sha256[lean/ConstellationCore/FinSum.lean]: 11f788991af73a9efda51ce78794cd50fef9f6a815629567c3ad22a1b50fe3f2
   source_sha256[lean/ConstellationCore/CertComb.lean]: 1bbbc4e7a928779f79e32476f183404948467c6d0b3743e935d709deb781cf4c
   source_sha256[lean/ConstellationCore/Protocol.lean]: 2d7e0f52b7756870c0a2999ee96d8db4a5026ab349b7d9496e350d8a5c1112ab
-  source_sha256[lean/ConstellationCore/CryptoPrim.lean]: bc4852f2715be314cb2959541a0f832aebc8824e7a4eaf4c697c07c19f97b7a8
+  source_sha256[lean/ConstellationCore/CryptoPrim.lean]: 0a72eca326e3fb4c804c97d18a1fb36699c3385d79e7dd971328728a53a41bde
   source_sha256[lean/ConstellationCore/ByteSec.lean]: 4e694c3b3b42b7adab356c132ea57c106a94f43f910466346ef13e5a46408475
-  source_sha256[lean/ConstellationCore/AbstractEqSat.lean]: 1a3c16ac2c596432d1faf7c2cf683b778f5d50b06cf53df3fe1c097e01d5abdd
+  source_sha256[lean/ConstellationCore/AbstractEqSat.lean]: 1ceaffe57e176f8019549b7eb53fc4263b67e1f8dc03c3fd25329dea10543bb4
   source_sha256[lean/ConstellationCore/MemLayout.lean]: ce0eb9d813cf07505390cd4d49114f8b81d3c6dddb280fdbdd66209df53214af
   source_sha256[lean/ConstellationCore/Consensus.lean]: fe3fb1926f1f4c96d698e40a0430a8d81d322bc9a1e004507d0f7e86291507be
   source_sha256[lean/ConstellationCore/WireJson.lean]: 7108f04ab3d38317d71fc773177761c3f6c3371c18059a377fbe1f16c7802858
@@ -2275,7 +2275,7 @@ end ConstellationCore.Protocol
 
 -- ============================================================================
 -- BEGIN AMALGAMATED MODULE: ConstellationCore.CryptoPrim (lean/ConstellationCore/CryptoPrim.lean)
--- sha256: bc4852f2715be314cb2959541a0f832aebc8824e7a4eaf4c697c07c19f97b7a8
+-- sha256: 0a72eca326e3fb4c804c97d18a1fb36699c3385d79e7dd971328728a53a41bde
 -- ============================================================================
 /-
   ConstellationCore.CryptoPrim — Pillar 5: UInt32/UInt64 Overflow Guards, Multi-Limb
@@ -2415,6 +2415,8 @@ def capSigma0 (x : Word32) : Word32 := xor3 (rotr32 x 2) (rotr32 x 13) (rotr32 x
 def capSigma1 (x : Word32) : Word32 := xor3 (rotr32 x 6) (rotr32 x 11) (rotr32 x 25)
 def sigma0 (x : Word32) : Word32 := xor3 (rotr32 x 7) (rotr32 x 18) (shr32 x 3)
 def sigma1 (x : Word32) : Word32 := xor3 (rotr32 x 17) (rotr32 x 19) (shr32 x 10)
+
+private theorem capSigma0_iv_h0 : capSigma0 0x6a09e667 = 0xce20b47e := rfl
 
 /-- 64 NIST FIPS 180-4 SHA-256 round constants `K[0..63]`. -/
 def sha256K : List Word32 :=
@@ -3950,7 +3952,7 @@ end ConstellationCore.ByteSec
 
 -- ============================================================================
 -- BEGIN AMALGAMATED MODULE: ConstellationCore.AbstractEqSat (lean/ConstellationCore/AbstractEqSat.lean)
--- sha256: 1a3c16ac2c596432d1faf7c2cf683b778f5d50b06cf53df3fe1c097e01d5abdd
+-- sha256: 1ceaffe57e176f8019549b7eb53fc4263b67e1f8dc03c3fd25329dea10543bb4
 -- ============================================================================
 /-
   ConstellationCore.AbstractEqSat — Pillar 7: Equality Saturation as an Abstract Interpretation
@@ -4112,7 +4114,7 @@ theorem sign_join_sound_right {a b : Sign} {v : Int} (h : b.holds v) :
   rw [sign_join_comm]
   exact sign_join_sound_left h
 
-theorem sign_ofInt_sound (n : Int) : (Sign.ofInt n).holds n := by
+theorem sign_ofInt_sound (n : Int) : (ConstellationCore.AbstractEqSat.Sign.ofInt n).holds n := by
   cases n with
   | ofNat k =>
     cases k with

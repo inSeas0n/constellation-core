@@ -96,7 +96,7 @@ private theorem evalSign_sound (ctx : Nat → Sign) (env : Nat → Int)
     (hctx : ∀ i, (ctx i).holds (env i)) :
     ∀ t : ATerm, (evalSign ctx t).holds (evalTerm env t)
   | .num c => by
-    unfold evalSign Sign.ofInt evalTerm
+    unfold evalSign ReplayBench.Baseline07.Sign.ofInt evalTerm
     by_cases hp : 0 < c
     · simp [hp, Sign.holds]
     · by_cases hn : 0 ≤ c <;> simp [hp, hn, Sign.holds]

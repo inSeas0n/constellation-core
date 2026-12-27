@@ -8,7 +8,6 @@ namespace ReplayBench.Baseline06
 
 def sliceInBounds (off len cap : Nat) : Bool := decide (off + len ≤ cap)
 def isByte (b : Nat) : Bool := decide (b ≤ 255)
-def isCrLf (b : Nat) : Bool := decide (b = 13 ∨ b = 10)
 def isNullByte (b : Nat) : Bool := decide (b = 0)
 def isHeaderCtl (b : Nat) : Bool := decide ((b < 32 ∧ b ≠ 9) ∨ b = 127)
 def isPathSep (b : Nat) : Bool := decide (b = 47 ∨ b = 92)
@@ -17,10 +16,6 @@ def isDot (b : Nat) : Bool := decide (b = 46)
 def allBytes : List Nat → Bool
   | [] => true
   | b :: bs => isByte b && allBytes bs
-
-def noCrLfInject : List Nat → Bool
-  | [] => true
-  | b :: bs => !isCrLf b && noCrLfInject bs
 
 def noCtlHeader : List Nat → Bool
   | [] => true
@@ -96,7 +91,9 @@ private theorem ctl_sound (bs : List Nat) (h : noCtlHeader bs = true) :
   | cons hd tl ih =>
     intro b hb
     cases hb with
-    | head => exact of_decide_eq_false (bnotf (bleft h))
+    | head =>
+      have hhd : isHeaderCtl hd = false := bnotf (bleft h)
+      exact of_decide_eq_false hhd
     | tail _ hm => exact ih (bright h) b hm
 
 private theorem smuggle_false (pfx sfx : List Nat) :

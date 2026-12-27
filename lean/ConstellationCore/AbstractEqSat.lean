@@ -159,7 +159,7 @@ theorem sign_join_sound_right {a b : Sign} {v : Int} (h : b.holds v) :
   rw [sign_join_comm]
   exact sign_join_sound_left h
 
-theorem sign_ofInt_sound (n : Int) : (Sign.ofInt n).holds n := by
+theorem sign_ofInt_sound (n : Int) : (ConstellationCore.AbstractEqSat.Sign.ofInt n).holds n := by
   cases n with
   | ofNat k =>
     cases k with

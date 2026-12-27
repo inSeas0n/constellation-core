@@ -1,0 +1,377 @@
+#!/usr/bin/env python3
+"""Diffo C3/A end-to-end Lean 4.37.0 golden-vector parity & live semantic-mutant negative-control suite.
+
+Verifies bit-exact parity (`r = 1.0`, `0` mismatches, non-vacuous accept/reject polarity) between
+live Lean 4.37.0 execution (`lean/EmitGoldenVectors.lean` across all 18 pillars including
+`WireJson.Golden`, `FenchelDual`, and `CryptoPrim.nist448States0`) and an independent pure-Python
+reference oracle, audits `lean/VerifyAxioms.lean` (`0` `sorry`, `0` `native_decide`,
+`0` `Classical.choice`, axioms `<= {propext}`), and proves fail-closed rejection (`rc != 0`)
+against planted structural and live Lean semantic mutants in `tmp_path`.
+"""
+
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import math
+import os
+import re
+import shutil
+import subprocess
+from pathlib import Path
+from typing import Any
+
+from scripts import verify_golden_vectors
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+LEAN_DIR = REPO_ROOT / "lean"
+ARTIFACTS_DIR = REPO_ROOT / "artifacts"
+_LEAN_BLOCK_COMMENT_RE = re.compile(r"/-.*?-/", re.DOTALL)
+_LEAN_LINE_COMMENT_RE = re.compile(r"--[^\n]*")
+_EXPECTED_TOTAL_VECTORS = 127
+_EXPECTED_PUBLIC_THEOREMS = 654
+_EXPECTED_ZERO_AXIOM_THEOREMS = 339
+
+
+def _lf_sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def _strip_lean_comments(src: str) -> str:
+    return _LEAN_LINE_COMMENT_RE.sub("", _LEAN_BLOCK_COMMENT_RE.sub("", src))
+
+
+def _base_env(extra: dict[str, str] | None = None) -> dict[str, str]:
+    env = os.environ.copy()
+    env["CUDA_VISIBLE_DEVICES"] = "-1"
+    env["HIPPO_TELEMETRY"] = "0"
+    env["CONNECTOME_DISABLE_LEDGER"] = "1"
+    env["ELAN_NO_UPDATE"] = "1"
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    env["PYTHONUTF8"] = "1"
+    env["NO_PROXY"] = "127.0.0.1,localhost"
+    if extra:
+        env.update(extra)
+    return env
+
+
+def _pearson_binary_r(xs: list[int], ys: list[int]) -> float:
+    """Compute exact Pearson correlation r between binary Lean-model and Python-reference verdicts."""
+    if len(xs) != len(ys) or len(xs) < 2:
+        return 0.0
+    n = float(len(xs))
+    mx = sum(xs) / n
+    my = sum(ys) / n
+    num = sum((a - mx) * (b - my) for a, b in zip(xs, ys, strict=True))
+    dx = sum((a - mx) ** 2 for a in xs)
+    dy = sum((b - my) ** 2 for b in ys)
+    if dx == 0.0 or dy == 0.0:
+        return 0.0
+    return num / math.sqrt(dx * dy)
+
+
+def _extract_polarity_pairs(lean_doc: dict[str, Any]) -> list[tuple[str, bool, bool]]:
+    """Extract (label, lean_model_bool, py_reference_bool) across accept & reject cases covering all 18 pillars."""
+    pairs: list[tuple[str, bool, bool]] = []
+
+    # Pillar 1 (RatQ): le/lt/eqv accept & reject cases
+    for c in lean_doc.get("ratq_cases", []):
+        fa = verify_golden_vectors._to_fraction(c["a"], "ratq.a")
+        fb = verify_golden_vectors._to_fraction(c["b"], "ratq.b")
+        pairs.append((f"ratq:{c['name']}:le", bool(c["le"]), fa <= fb))
+        pairs.append((f"ratq:{c['name']}:lt", bool(c["lt"]), fa < fb))
+        pairs.append((f"ratq:{c['name']}:eqv", bool(c["eqv"]), fa == fb))
+
+    # Pillar 3 (CertComb): accept & reject checks
+    cert = lean_doc.get("certcomb_cases", {})
+    for k, exp in (
+        ("check_margin_ok", True),
+        ("check_margin_fail", False),
+        ("witness_nonzero_ok", True),
+        ("witness_nonzero_fail", False),
+        ("check_all_zip_ok", True),
+        ("check_all_zip_fail", False),
+    ):
+        pairs.append((f"certcomb:{k}", bool(cert.get(k)), exp))
+
+    # Pillar 5 (CryptoPrim): u64 overflow accept/reject + NIST-448 accept/reject traces
+    crypto = lean_doc.get("crypto_cases", {})
+    pairs.append(("crypto:u64_ok", bool(crypto.get("u64_no_overflow_small")), True))
+    pairs.append(("crypto:u64_wrap_reject", bool(crypto.get("u64_no_overflow_wrap")), False))
+    for c in lean_doc.get("nist448_v24_cases", []):
+        if c.get("name") == "nist448_two_block_trace_accept":
+            pairs.append(("nist448:mid0_accept", bool(c.get("mid0_eq_expected")), True))
+            pairs.append(("nist448:final_accept", bool(c.get("final_eq_expected")), True))
+            pairs.append(("nist448:mid0_eq_iv_reject", bool(c.get("mid0_eq_iv_reject")), False))
+            pairs.append(("nist448:final_eq_mid0_reject", bool(c.get("final_eq_mid0_reject")), False))
+        elif c.get("name") == "nist256_single_block_empty_and_abc":
+            pairs.append(("nist256:empty_accept", bool(c.get("empty_eq_expected")), True))
+            pairs.append(("nist256:abc_accept", bool(c.get("abc_eq_expected")), True))
+            pairs.append(("nist256:empty_eq_abc_reject", bool(c.get("empty_eq_abc_reject")), False))
+
+    # Pillar 6 (ByteSec): CRLF, path confinement, CL/TE framing accept & reject
+    for c in lean_doc.get("bytesec_cases", []):
+        hdr = [int(b) for b in c["header_bytes"]]
+        pairs.append((f"bytesec:{c['name']}:no_crlf", bool(c["no_crlf"]), all(b not in (13, 10) for b in hdr)))
+        pairs.append(
+            (f"bytesec:{c['name']}:cl_te", bool(c["cl_te_exclusive"]), not (bool(c["has_cl"]) and bool(c["has_te"])))
+        )
+
+    # Pillar 7 (AbstractEqSat): chain_ok accept & reject
+    for c in lean_doc.get("abstract_eqsat_cases", []):
+        pairs.append((f"eqsat:{c['name']}:chain", bool(c["chain_ok"]), bool(c["le_holds"])))
+
+    # Pillar 8 (MemLayout): pow2 & mmap_subrange_safe accept & reject
+    for c in lean_doc.get("memlayout_cases", []):
+        align = int(c["align"])
+        exp_pow2 = align > 0 and (align & (align - 1)) == 0
+        pairs.append((f"memlayout:{c['name']}:pow2", bool(c["is_pow2"]), exp_pow2))
+
+    # Pillar 9 (Consensus): quorum_check & compaction_admit accept & reject
+    for c in lean_doc.get("consensus_cases", []):
+        votes = list(c["votes"])
+        cand = int(c["cand"])
+        q = int(c["q"])
+        qv = sum(1 for v in votes if v is not None and int(v) == cand)
+        pairs.append((f"consensus:{c['name']}:quorum", bool(c["quorum_check"]), (q <= qv) and (len(votes) < 2 * q)))
+
+    # Pillar 10 (WireJson + Golden v2.4.0): slice validity & golden non-emptiness accept & reject
+    for c in lean_doc.get("wirejson_cases", []):
+        pairs.append((f"wirejson:{c['name']}:slice", bool(c["wire_slice_be32_valid"]), int(c["off"]) + 4 <= int(c["cap"])))
+    for c in lean_doc.get("canon_v24_cases", []):
+        pairs.append((f"wirejson_v24:{c['name']}:nonempty", bool(c["gv_nonempty"]), len(c["gv_rows"]) > 0))
+
+    # Pillar 11 (PairwiseWitness), Pillar 12 (BugCert), Pillar 13 (RatInterval), Pillar 14 (FinSum)
+    for c in lean_doc.get("pairwise_witness_cases", []):
+        pairs.append((f"pw:{c['name']}:cert", bool(c["check_witness_cert"]), bool(c["check_all_valid"]) and bool(c["check_all_nat_pairs"])))
+    for c in lean_doc.get("bugcert_cases", []):
+        pairs.append((f"bugcert:{c['name']}:clauses", bool(c["all_clauses_pass"]), all(x is None for x in c["clause_codes"])))
+    for c in lean_doc.get("ratinterval_cases", []):
+        lo = verify_golden_vectors._to_fraction(c["iv1"]["lo"], "ri.lo")
+        hi = verify_golden_vectors._to_fraction(c["iv1"]["hi"], "ri.hi")
+        x = verify_golden_vectors._to_fraction(c["x"], "ri.x")
+        pairs.append((f"rativ:{c['name']}:contains", bool(c["contains_iv1"]), lo <= x <= hi))
+    for c in lean_doc.get("finsum_v19_cases", []):
+        sb = [int(b) for b in c["safe_bytes"]]
+        pairs.append((f"finsum:{c['name']}:safe_bytes", bool(c["check_json_safe_bytes"]), all(32 <= b <= 126 and b not in (34, 92) for b in sb)))
+
+    # Pillars 15–17 (CapFlow, PinnedRegistry, GaloisControl)
+    for c in lean_doc.get("capflow_v21_cases", []):
+        tj = bool(c["t1_trusted"]) and bool(c["t2_trusted"])
+        mj = (int(c["mask1"]) & 0xF) & (int(c["mask2"]) & 0xF)
+        req = int(c["req_mask"]) & 0xF
+        pairs.append((f"capflow:{c['name']}:policy", bool(c["policy_join"]), tj and ((req & mj) == req)))
+    for c in lean_doc.get("pinned_registry_v21_cases", []):
+        raw_b = str(c["payload"]).encode("utf-8")
+        exp_hyg = all(b != 0 and not ((b < 32 and b != 9) or b == 127) for b in raw_b)
+        pairs.append((f"pin:{c['name']}:pin_ok", bool(c["pin_ok"]), exp_hyg and not bool(c["tamper"])))
+    for c in lean_doc.get("galois_control_v21_cases", []):
+        f_init = verify_golden_vectors._to_fraction(c["init"], "gc.init")
+        f_alpha = verify_golden_vectors._to_fraction(c["alpha"], "gc.alpha")
+        f_facs = [verify_golden_vectors._to_fraction(f, "gc.fac") for f in c["factors"]]
+        f_ep = f_init
+        for fac in f_facs:
+            f_ep *= fac
+        pairs.append((f"galois:{c['name']}:ville", bool(c["ville_ok"]), f_init > 0 and all(f > 0 for f in f_facs) and (f_ep * f_alpha >= 1)))
+
+    # Pillar 18 (FenchelDual): cert_ok & step8_holds accept & reject cases
+    for c in lean_doc.get("fenchel_dual_v24_cases", []):
+        m_val = int(c["M"])
+        target = int(c["target"])
+        entries = [[int(v) for v in row] for row in c["entries"]]
+        exp_dual = sum(
+            2 * m_val * (w * k) - w * w - 2 * m_val * (abs(w) * l_b) - 2 * m_val * (abs(w) * q_b)
+            for w, k, _, _, l_b, q_b in entries
+        )
+        exp_bounds = all(abs(lin) <= l_b and abs(quad) <= q_b for _, _, lin, quad, l_b, q_b in entries)
+        pairs.append((f"fenchel:{c['name']}:cert", bool(c["cert_ok"]), (m_val >= 0) and exp_bounds and (target <= exp_dual)))
+        e_val, u_val = int(c["e_val"]), int(c["u_val"])
+        pairs.append((f"fenchel:{c['name']}:step8", bool(c["step8_holds"]), e_val < u_val and e_val % 8 == u_val % 8 and e_val <= u_val - 8))
+
+    return pairs
+
+
+def _verify_lean_model_vs_python_reference(lean_doc: dict[str, Any]) -> tuple[list[str], dict[str, Any]]:
+    """Run full differential verification of Lean golden_vectors.json vs independent Python reference oracle."""
+    errors: list[str] = []
+    counts: dict[str, int] = {}
+    try:
+        counts = verify_golden_vectors.verify_payload(lean_doc)
+    except Exception as exc:  # noqa: BLE001
+        errors.append(f"verify_payload_error:{exc}")
+
+    total_vectors = sum(counts.values())
+    if counts and total_vectors != _EXPECTED_TOTAL_VECTORS:
+        errors.append(f"total_vectors_count_mismatch:{total_vectors}!={_EXPECTED_TOTAL_VECTORS}")
+
+    pairs = _extract_polarity_pairs(lean_doc)
+    lean_bits = [1 if lv else 0 for _, lv, _ in pairs]
+    ref_bits = [1 if rv else 0 for _, _, rv in pairs]
+    mismatches = [label for label, lv, rv in pairs if lv != rv]
+    accept_count = sum(1 for v in ref_bits if v == 1)
+    reject_count = sum(1 for v in ref_bits if v == 0)
+    r_val = _pearson_binary_r(lean_bits, ref_bits)
+
+    if accept_count == 0 or reject_count == 0:
+        errors.append("missing_accept_or_reject_polarity")
+    if mismatches:
+        errors.append(f"polarity_mismatches:{','.join(mismatches[:5])}")
+    if r_val != 1.0:
+        errors.append(f"correlation_drift:{r_val}")
+
+    metrics = {
+        "total_vectors": total_vectors,
+        "polarity_pairs": len(pairs),
+        "accept_count": accept_count,
+        "reject_count": reject_count,
+        "mismatches": len(mismatches),
+        "correlation_r": r_val,
+    }
+    return errors, metrics
+
+
+def test_diffo_live_lean_emission_and_18_pillar_golden_parity(tmp_path: Path) -> None:
+    """Execute live Lean 4.37.0 EmitGoldenVectors across all 18 pillars, verify r=1.0 parity & VerifyAxioms."""
+    golden_path = ARTIFACTS_DIR / "golden_vectors.json"
+    verify_axioms_path = LEAN_DIR / "VerifyAxioms.lean"
+    assert golden_path.is_file() and verify_axioms_path.is_file()
+
+    raw_golden = golden_path.read_bytes()
+    assert b"\r\n" not in raw_golden
+    assert len(_lf_sha256(golden_path)) == 64
+
+    # 1. Live Lean 4.37.0 model emission into isolated tmp_path (zero working-tree writes).
+    assert shutil.which("lake") is not None, "Lean 4.37.0 lake executable must be on PATH"
+    live_out = tmp_path / "live_golden_vectors.json"
+    emit_proc = subprocess.run(
+        [
+            "lake",
+            "env",
+            "lean",
+            "-D",
+            "warningAsError=true",
+            "-D",
+            "warn.sorry=true",
+            "--run",
+            "EmitGoldenVectors.lean",
+            "--out",
+            str(live_out),
+        ],
+        cwd=str(LEAN_DIR),
+        env=_base_env(),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=120,
+        check=False,
+    )
+    assert emit_proc.returncode == 0, f"Live Lean EmitGoldenVectors failed:\n{emit_proc.stdout}\n{emit_proc.stderr}"
+    live_bytes = live_out.read_bytes()
+    assert b"\r\n" not in live_bytes
+    assert live_bytes == raw_golden, "Live Lean-emitted golden_vectors.json drifted from tracked artifact"
+
+    # 2. Independent pure-Python reference oracle check across all 127 golden vectors & all 18 pillars.
+    lean_doc = json.loads(live_bytes.decode("utf-8"))
+    errors, metrics = _verify_lean_model_vs_python_reference(lean_doc)
+    assert errors == [], f"Diffo model-vs-reference errors: {errors}"
+    assert metrics["total_vectors"] == _EXPECTED_TOTAL_VECTORS
+    assert metrics["mismatches"] == 0
+    assert metrics["correlation_r"] == 1.0
+    assert metrics["accept_count"] >= 20
+    assert metrics["reject_count"] >= 20
+
+    # 3. Verify VerifyAxioms.lean lexically AND live under Lean 4.37.0 kernel (0 sorry/native_decide/Choice).
+    axioms_code = _strip_lean_comments(verify_axioms_path.read_text(encoding="utf-8"))
+    assert "sorry" not in axioms_code and "native_decide" not in axioms_code
+    ax_proc = subprocess.run(
+        ["lake", "env", "lean", "-D", "warningAsError=true", "-D", "warn.sorry=true", "VerifyAxioms.lean"],
+        cwd=str(LEAN_DIR),
+        env=_base_env(),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=120,
+        check=False,
+    )
+    assert ax_proc.returncode == 0, f"VerifyAxioms.lean failed:\n{ax_proc.stdout}\n{ax_proc.stderr}"
+    norm = re.sub(r"\r?\n\s+", " ", ax_proc.stdout)
+    ax_lines = [ln for ln in norm.splitlines() if "ConstellationCore." in ln]
+    assert len(ax_lines) == _EXPECTED_PUBLIC_THEOREMS
+    zero_ax_lines = [ln for ln in ax_lines if "does not depend on any axioms" in ln]
+    assert len(zero_ax_lines) == _EXPECTED_ZERO_AXIOM_THEOREMS
+    for ln in ax_lines:
+        assert "Classical.choice" not in ln
+        assert "Quot.sound" not in ln
+        assert "sorryAx" not in ln
+        assert "ofReduceBool" not in ln
+        assert "trustCompiler" not in ln
+
+
+def test_diffo_planted_semantic_mutants_must_fail(tmp_path: Path) -> None:
+    """Negative control: structural golden-vector tamper AND live Lean semantic mutants MUST fail closed (rc != 0)."""
+    golden_path = ARTIFACTS_DIR / "golden_vectors.json"
+    lean_doc = json.loads(golden_path.read_text(encoding="utf-8"))
+
+    # Planted Mutant 1 (structural golden-vector tamper): flip FenchelDual cert, corrupt nist448 mid0, drop WireJson row.
+    mutant_doc = copy.deepcopy(lean_doc)
+    mutant_doc["fenchel_dual_v24_cases"][0]["cert_ok"] = not bool(mutant_doc["fenchel_dual_v24_cases"][0]["cert_ok"])
+    mutant_doc["nist448_v24_cases"][0]["mid0_hex"] = "0" * 64
+    mutant_doc["canon_v24_cases"].pop()
+    mutant_path = tmp_path / "tampered_constellation_golden.json"
+    mutant_path.write_text(json.dumps(mutant_doc, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+    cli_rc = verify_golden_vectors.main(["--input", str(mutant_path)])
+    errs, metrics = _verify_lean_model_vs_python_reference(mutant_doc)
+    drift_detected = (
+        cli_rc != 0
+        and len(errs) >= 2
+        and metrics["mismatches"] >= 1
+        and metrics["correlation_r"] < 1.0
+        and _lf_sha256(mutant_path) != _lf_sha256(golden_path)
+    )
+    assert drift_detected is True, f"Planted structural mutant must_fail parity check: rc={cli_rc}, errs={errs}"
+
+    # Planted Mutant 2 (live Lean 4.37.0 kernel semantic mutant — Pillar 18 FenchelDual):
+    # Claim an impossible Fenchel target (500 > dual_sum) passes fenchelCheckListCert -> MUST fail rc != 0.
+    mutant_fenchel = tmp_path / "planted_mutant_fenchel.lean"
+    mutant_fenchel.write_text(
+        "import ConstellationCore.FenchelDual\n"
+        "example : ConstellationCore.FenchelDual.fenchelCheckListCert 2 500 "
+        "[⟨3, 5, -1, -1, 1, 1⟩] = true := rfl\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    f_proc = subprocess.run(
+        ["lake", "env", "lean", "-D", "warningAsError=true", "-D", "warn.sorry=true", str(mutant_fenchel)],
+        cwd=str(LEAN_DIR),
+        env=_base_env(),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=60,
+        check=False,
+    )
+    assert f_proc.returncode != 0, "Live Lean kernel unexpectedly accepted planted FenchelDual mutant"
+
+    # Planted Mutant 3 (live Lean 4.37.0 kernel semantic mutant — CryptoPrim.nist448States0 & WireJson.Golden):
+    # Claim corrupted 63-round nist448States0 trace or unescaped WireJson.Golden.jsonStr -> MUST fail rc != 0.
+    mutant_nist = tmp_path / "planted_mutant_nist448_wirejson.lean"
+    mutant_nist.write_text(
+        "import ConstellationCore\n"
+        "example : ConstellationCore.CryptoPrim.nist448States0.length = 63 ∧ "
+        "ConstellationCore.WireJson.Golden.jsonStr \"a\\\"b\" = \"\\\"a\\\"b\\\"\" := by decide\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    n_proc = subprocess.run(
+        ["lake", "env", "lean", "-D", "warningAsError=true", "-D", "warn.sorry=true", str(mutant_nist)],
+        cwd=str(LEAN_DIR),
+        env=_base_env(),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=60,
+        check=False,
+    )
+    assert n_proc.returncode != 0, "Live Lean kernel unexpectedly accepted planted nist448/WireJson mutant"

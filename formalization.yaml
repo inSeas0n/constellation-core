@@ -2,28 +2,28 @@
 version: "v0.4"
 
 project:
-  name: "ConstellationCore: Pure-Init Lean 4.37.0 17-Pillar Shared Proof Canon, CapFlow, PinnedRegistry, GaloisControl, FinSum, RatInterval, BugCert, PairwiseWitness, WireJson, Consensus, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
+  name: "ConstellationCore: Pure-Init Lean 4.37.0 18-Pillar Shared Proof Canon, FenchelDual, CapFlow, PinnedRegistry, GaloisControl, FinSum, RatInterval, BugCert, PairwiseWitness, WireJson, Consensus, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
   description: >-
     Pure Init-only Lean 4 (v4.37.0, 0 Mathlib, 0 Classical.choice, 0 Quot.sound) shared proof
-    library across seventeen curated pillars (ConstellationCore v2.3.0) absorbing live
-    Evergreen E8 cross-repo proof motifs RatQ (reduceRatQ/reduceRatQ_eqv/reduceRatQ_nonneg,
-    equiv_trans, ratq_le_of_eqv_right, not_le_of_lt, lt_of_not_le), LinAlg
-    (sumFinRatQ_congr/sumFinRatQ_le_sum/sumFinRatQ_add_eqv), CertComb (containsNat
-    sound/complete/iff/append), and BugCert (AntiGoodhartDualTcbSpec & zero-axiom
-    antiGoodhartDualTcbOk soundness/completeness/buggy-rejection) on top of all seventeen
-    v2.2.0 pillars (RatQ, LinAlg, FinSum, CertComb, Protocol, CryptoPrim, ByteSec,
+    library across eighteen curated pillars (ConstellationCore v2.4.0) adding WireJson.Golden
+    v2.4.0 motifs (jsonStr/jRatList/renderGoldenJson/Array/buildJson/allGoldenVectorsCount),
+    Pillar 18 FenchelDual (33 theorems covering exact integer Fenchel dual bounds, list/Nat
+    Cauchy-Schwarz, zero-Choice UInt16 XOR/bitplane bijections, mod-8 step lifting &
+    MDL compression-debt auditor), and 7 zero-axiom CryptoPrim NIST-448 58-repo
+    debt-cure theorems (nist448States0/1, -32.43% unfactored MDL) on top of all seventeen
+    v2.3.0 pillars (RatQ, LinAlg, FinSum, CertComb, Protocol, CryptoPrim, ByteSec,
     AbstractEqSat [arXiv:2612.00698], MemLayout, Consensus, WireJson, PairwiseWitness,
     BugCert, RatInterval, CapFlow [arXiv:2503.18813], PinnedRegistry [arXiv:2503.23278],
-    GaloisControl; 572 audited public theorems in lean/VerifyAxioms.lean, 175 flagship
+    GaloisControl; 654 audited public theorems in lean/VerifyAxioms.lean, 197 flagship
     theorems restated and axiom-pinned in lean/Challenge.lean, 0 sorryAx, 0 native_decide,
-    0 Lean.ofReduceBool, 0 grind). Axioms are strictly within {propext} (295 of 572 public
-    theorems, 30/30 Consensus, 43/43 BugCert, 30/30 CapFlow, and 72/175 flagship theorems
-    are zero-axiom). Paired with a deterministic zero-network 17-module single-file
-    amalgamation (dist/ConstellationCoreSingle.lean, 406,604 B) verified across 5 downstream
-    repos in TempDir builds, 115 bit-exact differential golden vectors, 18 ReplayBench
-    consumer proofs achieving 87.99% LOC reduction (359 vs. 2,988 LOC), 50 failing kernel
-    negative controls (lean/neg/), an allowlisted 111-repo SHIPPED_ZENODO binder-modulo
-    proof hypergraph miner (arXiv:2611.29603), and a portable out-of-repo SQLite + FTS5 proof graph.
+    0 Lean.ofReduceBool, 0 grind). Axioms are strictly within {propext} (339 of 654 public
+    theorems, 30/30 Consensus, 43/43 BugCert, 30/30 CapFlow, and 83/197 flagship theorems
+    are zero-axiom). Paired with a deterministic zero-network 18-module single-file
+    amalgamation (dist/ConstellationCoreSingle.lean, 464,101 B), C3/A Diffo parity across
+    127 bit-exact differential golden vectors, 18 ReplayBench consumer proofs achieving
+    87.99% LOC reduction (359 vs. 2,989 LOC), 59 failing kernel negative controls (lean/neg/),
+    an allowlisted 111-repo SHIPPED_ZENODO binder-modulo proof hypergraph miner
+    (arXiv:2611.29603), and a portable out-of-repo SQLite + FTS5 proof graph.
   authors:
     - "Jordan D. Endres"
   responsible_maintainers:
@@ -99,7 +99,7 @@ related_formalizations:
     note: >-
       Structural alignment with the Palomar minimal-import Challenge.lean, formalization.yaml
       (v0.4), and comparator.json verification convention (arXiv:2611.21749); mathematically
-      independent 17-pillar Pure-Init Lean 4.37.0 shared proof library with zero Mathlib and
+      independent 18-pillar Pure-Init Lean 4.37.0 shared proof library with zero Mathlib and
       zero Classical.choice.
 
 automation:
@@ -108,7 +108,7 @@ automation:
       models:
         - "Gemini 4 Neon xHigh"
       framework: "Antigravity"
-      tool_setup: "Pure-Init Lean 4.37.0 Lake build, #guard_msgs exact axiom pinning (0 Classical.choice, 0 Quot.sound), 41/41 kernel negative controls, 17-module standalone amalgamation compile, 103 differential golden vectors, 5-repo TempDir compat, and agy-verify 5-kernel replay"
+      tool_setup: "Pure-Init Lean 4.37.0 Lake build, #guard_msgs exact axiom pinning (0 Classical.choice, 0 Quot.sound), 59/59 kernel negative controls, 18-module standalone amalgamation compile, 127 differential golden vectors (C3/A Diffo parity), and agy-verify 5-kernel replay"
       cost:
         hardware: "CPU-only Lean 4.37.0 verification (0 B GPU)"
   notes: >-
@@ -123,14 +123,15 @@ automation:
 
 status:
   scope: >-
-    Covers 17 core Pure-Init Lean 4.37.0 modules (RatQ, LinAlg, FinSum, CertComb, Protocol,
+    Covers 18 core Pure-Init Lean 4.37.0 modules (RatQ, LinAlg, FinSum, CertComb, Protocol,
     CryptoPrim, ByteSec, AbstractEqSat, MemLayout, Consensus, WireJson, PairwiseWitness,
-    BugCert, RatInterval, CapFlow, PinnedRegistry, GaloisControl), umbrella ConstellationCore.lean,
-    Challenge.lean (128 curated flagship theorems with exact #guard_msgs axiom pinning strictly
-    <= {propext}, zero Classical.choice, zero Quot.sound), VerifyAxioms.lean (all 519 public
-    theorems), EmitGoldenVectors.lean (103 golden vectors), 18 ReplayBench consumer proofs +
-    18 inline baselines (87.99% LOC reduction), standalone dist/ConstellationCoreSingle.lean
-    v2.1.0, and 41 failing negative controls (lean/neg/).
+    BugCert, RatInterval, CapFlow, PinnedRegistry, GaloisControl, FenchelDual), umbrella
+    ConstellationCore.lean, Challenge.lean (197 curated flagship theorems with exact
+    #guard_msgs axiom pinning strictly <= {propext}, zero Classical.choice, zero Quot.sound),
+    VerifyAxioms.lean (all 654 public theorems), EmitGoldenVectors.lean (127 golden vectors
+    verified with C3/A Diffo parity), 18 ReplayBench consumer proofs + 18 inline baselines
+    (87.99% LOC reduction), standalone dist/ConstellationCoreSingle.lean v2.4.0, and 59
+    failing negative controls (lean/neg/).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:

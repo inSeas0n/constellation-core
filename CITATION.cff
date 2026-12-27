@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use ConstellationCore or its Pure-Init Lean 4.37.0 proof canon, single-file amalgamation, or binder-modulo proof hypergraph, please cite this work."
-title: "ConstellationCore: Pure-Init Lean 4.37.0 17-Pillar Shared Proof Canon, CapFlow, PinnedRegistry, GaloisControl, FinSum, ByteSec, AbstractEqSat, MemLayout, Consensus, WireJson, PairwiseWitness, BugCert, RatInterval, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
-version: "2.3.0"
+title: "ConstellationCore: Pure-Init Lean 4.37.0 18-Pillar Shared Proof Canon, FenchelDual, CapFlow, PinnedRegistry, GaloisControl, FinSum, ByteSec, AbstractEqSat, MemLayout, Consensus, WireJson, PairwiseWitness, BugCert, RatInterval, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
+version: "2.4.0"
 date-released: "2026-12-27"
 doi: "10.5281/zenodo.25448872"
 type: software
@@ -18,7 +18,7 @@ repository-code: "https://github.com/inSeas0n/constellation-core"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25448872"
-    description: "Zenodo concept DOI representing all versions (v2.3.0 pre-mint branch)"
+    description: "Zenodo concept DOI representing all versions (v2.4.0 pre-mint branch)"
   - type: doi
     value: "10.5281/zenodo.25647524"
     description: "Zenodo prior v2.0.0 version archive"
@@ -42,20 +42,19 @@ identifiers:
     description: "Zenodo prior v1.1.0 version archive"
 license: MIT
 abstract: >-
-  ConstellationCore v2.3.0 is a 17-pillar Pure-Init Lean 4.37.0 shared proof canon absorbing
-  live Evergreen E8 cross-repo proof motifs RatQ (reduceRatQ/reduceRatQ_eqv/not_le_of_lt/equiv_trans),
-  LinAlg (sumFinRatQ_congr/sumFinRatQ_le_sum/sumFinRatQ_add_eqv), CertComb (containsNat), and
-  BugCert (AntiGoodhartDualTcbSpec & zero-axiom antiGoodhartDualTcbOk) on top of all 17 v2.2.0
-  pillars (RatQ, LinAlg, FinSum, CertComb, Protocol, CryptoPrim, ByteSec, AbstractEqSat,
-  MemLayout, Consensus, WireJson, PairwiseWitness, BugCert, RatInterval, CapFlow,
-  PinnedRegistry, GaloisControl; 572 audited public theorems, 175 Challenge flagship
+  ConstellationCore v2.4.0 is an 18-pillar Pure-Init Lean 4.37.0 shared proof canon adding
+  WireJson.Golden v2.4.0 serialization motifs (jsonStr/jRatList/renderGoldenJson/Array/buildJson/allGoldenVectorsCount),
+  Pillar 18 FenchelDual (33 theorems covering exact integer Fenchel dual bounds, list/Nat Cauchy-Schwarz,
+  zero-Choice UInt16 XOR/bitplane bijections, mod-8 step lifting & MDL compression-debt auditor),
+  and 7 zero-axiom CryptoPrim NIST-448 58-repo debt-cure theorems (nist448States0/1, -32.43% unfactored MDL)
+  on top of all 17 v2.3.0 pillars (654 audited public theorems, 197 Challenge flagship
   restatements) with zero Mathlib and zero Classical.choice (axioms strictly subset of
-  {propext}; 0 Quot.sound; 0 sorryAx), paired with a deterministic zero-network 17-module
-  single-file amalgamation (dist/ConstellationCoreSingle.lean, 406,604 B), 5-repo TempDir
-  drop-in compatibility, 115 bit-exact differential golden vectors, 18 ReplayBench proofs
-  achieving 87.99% LOC reduction, 50 failing kernel negative controls, an allowlisted
-  111-repo binder-modulo proof hypergraph miner, and a deterministic out-of-repo SQLite +
-  FTS5 proof graph. Independent Researcher, Madison, WI (company: null). Affiliation Disclaimer: This work is independent research by Jordan D. Endres and
+  {propext}; 0 Quot.sound; 0 sorryAx), paired with a deterministic zero-network 18-module
+  single-file amalgamation (dist/ConstellationCoreSingle.lean, 464,101 B), C3/A Diffo parity
+  across 127 bit-exact differential golden vectors, 18 ReplayBench proofs achieving 87.99% LOC
+  reduction (359 vs. 2,989 LOC), 59 failing kernel negative controls, an allowlisted 111-repo
+  binder-modulo proof hypergraph miner, and a deterministic out-of-repo SQLite + FTS5 proof
+  graph. Independent Researcher, Madison, WI (company: null). Affiliation Disclaimer: This work is independent research by Jordan D. Endres and
   is not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC,
   Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio. Preprints are
   self-published independent technical reports; any references to Gemini or Google products

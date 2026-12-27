@@ -54,7 +54,8 @@ private theorem lt_of_lt_le {a b c : RatQ} (hab : RatQ.lt a b) (hbc : RatQ.le b 
     rw [s1, ← s3]; exact Int.lt_of_lt_of_le h1 (by rw [s2]; exact h2)
   exact Int.lt_of_mul_lt_mul_right hcomb (Int.natCast_nonneg b.den)
 
-private theorem lt_add_pos (a g : RatQ) (hg : RatQ.lt RatQ.zero g) : RatQ.lt a (RatQ.add a g) := by
+private theorem lt_add_pos (a g : RatQ) (hg : RatQ.lt ReplayBench.Baseline03.RatQ.zero g) :
+    RatQ.lt a (ReplayBench.Baseline03.RatQ.add a g) := by
   have hg' : (0 : Int) * (g.den : Int) < g.num * ((1 : Nat) : Int) := hg
   rw [Int.zero_mul, Int.natCast_one, Int.mul_one] at hg'
   show a.num * ((a.den * g.den : Nat) : Int) <

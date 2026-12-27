@@ -219,8 +219,10 @@ def test_hn6_golden_vector_corruption_rejection(tmp_path: Path) -> None:
     assert counts["canon_v22_cases"] == 6
     assert counts["canon_v23_cases"] == 6
     assert counts["canon_v24_cases"] == 6
+    assert counts["fenchel_dual_v24_cases"] == 4
+    assert counts["nist448_v24_cases"] == 2
     assert counts["certcomb_checks"] == 6
-    assert sum(counts.values()) == 121
+    assert sum(counts.values()) == 127
     assert verify_golden_vectors.main(["--input", str(golden_src)]) == 0
 
     # Case A: flip 1 hex digit in NIST SHA-256 "abc"
@@ -390,6 +392,28 @@ def test_hn6_golden_vector_corruption_rejection(tmp_path: Path) -> None:
         bad_v24_path = tmp_path / f"bad_v24_{key}.json"
         bad_v24_path.write_text(json.dumps(bad_v24), encoding="utf-8")
         assert verify_golden_vectors.main(["--input", str(bad_v24_path)]) == 1
+
+    # Case R: corrupt Pillar 18 FenchelDual cert_ok and xor_u16
+    for key, mut in (
+        ("cert_ok", lambda d: d.__setitem__("cert_ok", not d["cert_ok"])),
+        ("xor_u16", lambda d: d.__setitem__("xor_u16", int(d["xor_u16"]) ^ 1)),
+    ):
+        bad_fd = json.loads(json.dumps(payload))
+        mut(bad_fd["fenchel_dual_v24_cases"][0])
+        bad_fd_path = tmp_path / f"bad_fenchel_{key}.json"
+        bad_fd_path.write_text(json.dumps(bad_fd), encoding="utf-8")
+        assert verify_golden_vectors.main(["--input", str(bad_fd_path)]) == 1
+
+    # Case S: corrupt CryptoPrim NIST-448 trace verdict and head0 word
+    for key, mut in (
+        ("mid0_hex", lambda d: d.__setitem__("mid0_hex", "0" * 64)),
+        ("states0_len", lambda d: d.__setitem__("states0_len", 63)),
+    ):
+        bad_n448 = json.loads(json.dumps(payload))
+        mut(bad_n448["nist448_v24_cases"][0])
+        bad_n448_path = tmp_path / f"bad_nist448_{key}.json"
+        bad_n448_path.write_text(json.dumps(bad_n448), encoding="utf-8")
+        assert verify_golden_vectors.main(["--input", str(bad_n448_path)]) == 1
 
 
 def test_hn7_parquet_roundtrip_and_hygiene(tmp_path: Path) -> None:
@@ -734,7 +758,7 @@ def test_tc12_layout_toolchain_amalgamation_and_axioms() -> None:
     assert (LEAN_DIR / "lean-toolchain").read_text("utf-8").strip() == "leanprover/lean4:v4.37.0"
 
     single_text = (REPO_ROOT / "dist" / "ConstellationCoreSingle.lean").read_text("utf-8")
-    assert "Version: 2.3.0" in single_text
+    assert "Version: 2.4.0" in single_text
     assert "BEGIN AMALGAMATED MODULE: ConstellationCore.FinSum" in single_text
     assert "BEGIN AMALGAMATED MODULE: ConstellationCore.ByteSec" in single_text
     assert "BEGIN AMALGAMATED MODULE: ConstellationCore.AbstractEqSat" in single_text
@@ -1286,7 +1310,7 @@ def test_tc19_bugcert_and_sha256hex_exports_parity_and_classification(tmp_path: 
     # Version parity across pyproject.toml, uv.lock, AGENTS.md, and hero SVGs ([H1]/[M3] regression lock)
     for rel in ("pyproject.toml", "uv.lock", "AGENTS.md", "assets/hero-light.svg", "assets/hero-dark.svg"):
         txt = (REPO_ROOT / rel).read_text("utf-8")
-        assert "2.3.0" in txt, f"Version 2.3.0 missing from {rel}"
+        assert "2.4.0" in txt, f"Version 2.4.0 missing from {rel}"
 
     repos_dir = tmp_path / "repos"
     for rname in ("codecert-alpha", "codecert-beta"):

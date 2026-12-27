@@ -74,7 +74,8 @@ private theorem add_le_add_inline {a b c d : RatQ} (hab : RatQ.le a b) (hcd : Ra
   exact Int.le_trans (Int.add_le_add_right h1 _) (Int.add_le_add_left h2 _)
 
 private theorem am_gm_inline (a b : RatQ) :
-    RatQ.le (RatQ.mul (RatQ.ofInt 2) (RatQ.mul a b)) (RatQ.add (RatQ.sq a) (RatQ.sq b)) := by
+    RatQ.le (ReplayBench.Baseline01.RatQ.mul (ReplayBench.Baseline01.RatQ.ofInt 2) (RatQ.mul a b))
+      (ReplayBench.Baseline01.RatQ.add (ReplayBench.Baseline01.RatQ.sq a) (RatQ.sq b)) := by
   show (2 * (a.num * b.num)) * ((a.den * a.den * (b.den * b.den) : Nat) : Int) ≤
        (a.num * a.num * ((b.den * b.den : Nat) : Int) +
         b.num * b.num * ((a.den * a.den : Nat) : Int)) * ((1 * (a.den * b.den) : Nat) : Int)
