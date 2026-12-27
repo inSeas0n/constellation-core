@@ -2778,4 +2778,63 @@ example :
 #guard_msgs (whitespace := lax) in
 #print axioms ConstellationCore.VeriStepFabric.veristep_concrete_witness
 
+/-! ## Pillar 28: `ConstellationCore.ProofChainRSI` (`v2.10.0`, 6 Flagship Theorems) -/
+
+example (s : ProofChainRSI.TideSandState) (h : ProofChainRSI.tidesandAdmit s = true) :
+    1 ≤ s.reqLoad ∧ s.activeLoad + s.reqLoad ≤ s.hostCap ∧
+    s.allocLoad = s.reqLoad ∧ s.restoredDigest = s.offloadedDigest :=
+  ProofChainRSI.tidesand_admit_within_capacity s h
+
+example (c : ProofChainRSI.GkrSmtClaim) (h : ProofChainRSI.gkrSmtAdmit c = true) :
+    c.chainCheck = true ∧ c.poseidonSubcircuitOk = true ∧ 1 ≤ c.securityFactor ∧
+    (c.sOut + c.layerWireBudget) * c.securityFactor < ProofChainRSI.koalaBearExt4 :=
+  ProofChainRSI.gkr_soundness_admit_sound c h
+
+example (r : ProofChainRSI.RekorTransition) (h : ProofChainRSI.rekorTransitionAdmit r = true) :
+    r.sizeOld ≤ r.sizeNew ∧ r.prefixVerified = true ∧
+    1 ≤ r.quorum ∧ r.quorum ≤ r.distinctWitnesses ∧ r.operatorInWitnesses = false :=
+  ProofChainRSI.rekor_transition_admit_sound r h
+
+example (p : ProofChainRSI.PescoGateState) (h : ProofChainRSI.pescoAdmit p = true) :
+    ProofChainRSI.saffronNextWealth p + p.alphaSpend = p.wealthCur + p.rejectGain :=
+  ProofChainRSI.pesco_saffron_wealth_conservation p h
+
+example (a : ProofChainRSI.SpecAuditState) :
+    ProofChainRSI.specAuditMasteryGain a ≤ a.maxGain :=
+  ProofChainRSI.spec_audit_mastery_clamped a
+
+example (st : ProofChainRSI.ProofChainState) (h : ProofChainRSI.proofChainAdmit st = true) :
+    (st.os.activeLoad + st.os.reqLoad ≤ st.os.hostCap ∧ st.os.restoredDigest = st.os.offloadedDigest) ∧
+    (st.gkr.chainCheck = true ∧ (st.gkr.sOut + st.gkr.layerWireBudget) * st.gkr.securityFactor < ProofChainRSI.koalaBearExt4) ∧
+    (st.sig.exitCode = 0 ∧ st.sig.epochPre < st.sig.epochPost ∧ st.sig.nonceReused = false ∧ st.sig.freshPqDh = true) ∧
+    (st.rekor.sizeOld ≤ st.rekor.sizeNew ∧ st.rekor.prefixVerified = true ∧ st.rekor.quorum ≤ st.rekor.distinctWitnesses ∧ st.rekor.operatorInWitnesses = false) ∧
+    (st.pesco.ring0DigestPost = st.pesco.ring0DigestPre ∧ st.pesco.exposuresPre = 0 ∧ st.pesco.baseCompAccBp ≤ st.pesco.compAccBp ∧ st.pesco.truncBp ≤ st.pesco.maxTruncBp) ∧
+    (st.audit.nonVacuityWitness = true ∧ st.audit.commitRound < st.audit.revealRound ∧ st.audit.mutantCaught = true ∧ st.audit.smuggledCount = 0) ∧
+    (st.slsa.slsaPinned = true ∧ st.slsa.smuggledCount = 0 ∧ st.slsa.forbiddenAxioms = 0 ∧ st.slsa.tier1Loc * 20 ≤ st.slsa.projLoc) :=
+  ProofChainRSI.proofchain_rsi_six_pillar_soundness st h
+
+/-- info: 'ConstellationCore.ProofChainRSI.tidesand_admit_within_capacity' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofChainRSI.tidesand_admit_within_capacity
+
+/-- info: 'ConstellationCore.ProofChainRSI.gkr_soundness_admit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofChainRSI.gkr_soundness_admit_sound
+
+/-- info: 'ConstellationCore.ProofChainRSI.rekor_transition_admit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofChainRSI.rekor_transition_admit_sound
+
+/-- info: 'ConstellationCore.ProofChainRSI.pesco_saffron_wealth_conservation' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofChainRSI.pesco_saffron_wealth_conservation
+
+/-- info: 'ConstellationCore.ProofChainRSI.spec_audit_mastery_clamped' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofChainRSI.spec_audit_mastery_clamped
+
+/-- info: 'ConstellationCore.ProofChainRSI.proofchain_rsi_six_pillar_soundness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofChainRSI.proofchain_rsi_six_pillar_soundness
+
 end ConstellationCore.Challenge

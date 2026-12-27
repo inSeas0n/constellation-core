@@ -2774,5 +2774,111 @@
       "mastery_gain": 20,
       "bundle_ok": false
     }
+  ],
+  "proofchain_v210_cases": [
+    {
+      "name": "pc_accept_six_pillar_bundle",
+      "tidesand_ok": true,
+      "gkr_ok": true,
+      "sig_ok": true,
+      "rekor_ok": true,
+      "pesco_ok": true,
+      "audit_ok": true,
+      "slsa_ok": true,
+      "saffron_next": 550,
+      "mastery_gain": 50,
+      "bundle_ok": true
+    },
+    {
+      "name": "pc_accept_clamped_mastery_bundle",
+      "tidesand_ok": true,
+      "gkr_ok": true,
+      "sig_ok": true,
+      "rekor_ok": true,
+      "pesco_ok": true,
+      "audit_ok": true,
+      "slsa_ok": true,
+      "saffron_next": 550,
+      "mastery_gain": 100,
+      "bundle_ok": true
+    },
+    {
+      "name": "pc_reject_tidesand_overcommit",
+      "tidesand_ok": false,
+      "gkr_ok": true,
+      "sig_ok": true,
+      "rekor_ok": true,
+      "pesco_ok": true,
+      "audit_ok": true,
+      "slsa_ok": true,
+      "saffron_next": 550,
+      "mastery_gain": 50,
+      "bundle_ok": false
+    },
+    {
+      "name": "pc_reject_gkr_drop_chain",
+      "tidesand_ok": true,
+      "gkr_ok": false,
+      "sig_ok": true,
+      "rekor_ok": true,
+      "pesco_ok": true,
+      "audit_ok": true,
+      "slsa_ok": true,
+      "saffron_next": 550,
+      "mastery_gain": 50,
+      "bundle_ok": false
+    },
+    {
+      "name": "pc_reject_signal_stale_pcs",
+      "tidesand_ok": true,
+      "gkr_ok": true,
+      "sig_ok": false,
+      "rekor_ok": true,
+      "pesco_ok": true,
+      "audit_ok": true,
+      "slsa_ok": true,
+      "saffron_next": 550,
+      "mastery_gain": 50,
+      "bundle_ok": false
+    },
+    {
+      "name": "pc_reject_rekor_self_witness",
+      "tidesand_ok": true,
+      "gkr_ok": true,
+      "sig_ok": true,
+      "rekor_ok": false,
+      "pesco_ok": true,
+      "audit_ok": true,
+      "slsa_ok": true,
+      "saffron_next": 550,
+      "mastery_gain": 50,
+      "bundle_ok": false
+    },
+    {
+      "name": "pc_reject_pesco_truncation_illusion",
+      "tidesand_ok": true,
+      "gkr_ok": true,
+      "sig_ok": true,
+      "rekor_ok": true,
+      "pesco_ok": false,
+      "audit_ok": true,
+      "slsa_ok": true,
+      "saffron_next": 550,
+      "mastery_gain": 50,
+      "bundle_ok": false
+    },
+    {
+      "name": "pc_reject_audit_vacuous_spec",
+      "tidesand_ok": true,
+      "gkr_ok": true,
+      "sig_ok": true,
+      "rekor_ok": true,
+      "pesco_ok": true,
+      "audit_ok": false,
+      "slsa_ok": true,
+      "saffron_next": 550,
+      "mastery_gain": 0,
+      "bundle_ok": false
+    }
   ]
 }

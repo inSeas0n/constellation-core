@@ -1485,6 +1485,76 @@ private def buildPayload : String :=
     mkVeriStepV29Case "vs_reject_merlean_sorry_admit"
       { vsBase with merlean := { vsValidMerLean with sorryCount := 1 } }
   ]
+  let pcValidOs : ProofChainRSI.TideSandState :=
+    { activeLoad := 4, reqLoad := 3, hostCap := 8, allocLoad := 3,
+      offloadedDigest := 42, restoredDigest := 42, evictedLoad := 1 }
+  let pcValidGkr : ProofChainRSI.GkrSmtClaim :=
+    { sOut := 8, layerWireBudget := 64, securityFactor := 1024,
+      chainCheck := true, poseidonSubcircuitOk := true }
+  let pcValidSig : ProofChainRSI.SignalRatchetStep :=
+    { exitCode := 0, epochPre := 5, epochPost := 6,
+      nonceReused := false, freshPqDh := true }
+  let pcValidRekor : ProofChainRSI.RekorTransition :=
+    { sizeOld := 100, sizeNew := 120, prefixVerified := true,
+      quorum := 2, distinctWitnesses := 3, operatorInWitnesses := false }
+  let pcValidPesco : ProofChainRSI.PescoGateState :=
+    { ring0DigestPre := 777, ring0DigestPost := 777,
+      exposuresPre := 0, exposuresPost := 1,
+      wealthCur := 500, alphaSpend := 50, rejectGain := 100,
+      compAccBp := 8200, baseCompAccBp := 7000,
+      truncBp := 200, maxTruncBp := 500,
+      regressions := 1, rescues := 4 }
+  let pcValidAudit : ProofChainRSI.SpecAuditState :=
+    { nonVacuityWitness := true, commitRound := 1, revealRound := 2,
+      mutantCaught := true, smuggledCount := 0, rawGain := 50, maxGain := 100 }
+  let pcValidSlsa : ProofChainRSI.SlsaProofClosure :=
+    { slsaPinned := true, smuggledCount := 0, forbiddenAxioms := 0,
+      tier1Loc := 10, projLoc := 250 }
+  let pcBase : ProofChainRSI.ProofChainState :=
+    { os := pcValidOs, gkr := pcValidGkr, sig := pcValidSig,
+      rekor := pcValidRekor, pesco := pcValidPesco,
+      audit := pcValidAudit, slsa := pcValidSlsa }
+  let mkProofChainV210Case := fun (name : String) (st : ProofChainRSI.ProofChainState) =>
+    let osOk := ProofChainRSI.tidesandAdmit st.os
+    let gkrOk := ProofChainRSI.gkrSmtAdmit st.gkr
+    let sigOk := ProofChainRSI.signalStepAdmit st.sig
+    let rekorOk := ProofChainRSI.rekorTransitionAdmit st.rekor
+    let pescoOk := ProofChainRSI.pescoAdmit st.pesco
+    let auditOk := ProofChainRSI.specAuditAdmit st.audit
+    let slsaOk := ProofChainRSI.slsaProofAdmit st.slsa
+    let saffronNext := ProofChainRSI.saffronNextWealth st.pesco
+    let gain := ProofChainRSI.specAuditMasteryGain st.audit
+    let bundleOk := ProofChainRSI.proofChainAdmit st
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"tidesand_ok\": " ++ jsonBool osOk ++ ",\n" ++
+    "      \"gkr_ok\": " ++ jsonBool gkrOk ++ ",\n" ++
+    "      \"sig_ok\": " ++ jsonBool sigOk ++ ",\n" ++
+    "      \"rekor_ok\": " ++ jsonBool rekorOk ++ ",\n" ++
+    "      \"pesco_ok\": " ++ jsonBool pescoOk ++ ",\n" ++
+    "      \"audit_ok\": " ++ jsonBool auditOk ++ ",\n" ++
+    "      \"slsa_ok\": " ++ jsonBool slsaOk ++ ",\n" ++
+    "      \"saffron_next\": " ++ toString saffronNext ++ ",\n" ++
+    "      \"mastery_gain\": " ++ toString gain ++ ",\n" ++
+    "      \"bundle_ok\": " ++ jsonBool bundleOk ++ "\n" ++
+    "    }"
+  let proofchainV210Cases := String.intercalate ",\n" [
+    mkProofChainV210Case "pc_accept_six_pillar_bundle" pcBase,
+    mkProofChainV210Case "pc_accept_clamped_mastery_bundle"
+      { pcBase with audit := { pcValidAudit with rawGain := 150, maxGain := 100 } },
+    mkProofChainV210Case "pc_reject_tidesand_overcommit"
+      { pcBase with os := { pcValidOs with activeLoad := 7, reqLoad := 4, allocLoad := 4 } },
+    mkProofChainV210Case "pc_reject_gkr_drop_chain"
+      { pcBase with gkr := { pcValidGkr with chainCheck := false } },
+    mkProofChainV210Case "pc_reject_signal_stale_pcs"
+      { pcBase with sig := { pcValidSig with freshPqDh := false } },
+    mkProofChainV210Case "pc_reject_rekor_self_witness"
+      { pcBase with rekor := { pcValidRekor with operatorInWitnesses := true } },
+    mkProofChainV210Case "pc_reject_pesco_truncation_illusion"
+      { pcBase with pesco := { pcValidPesco with compAccBp := 4538, truncBp := 6562 } },
+    mkProofChainV210Case "pc_reject_audit_vacuous_spec"
+      { pcBase with audit := { pcValidAudit with nonVacuityWitness := false } }
+  ]
   "{\n" ++
   "  \"schema\": \"constellation_core.golden_vectors.v1\",\n" ++
   "  \"lean_toolchain\": \"leanprover/lean4:v4.37.0\",\n" ++
@@ -1535,7 +1605,8 @@ private def buildPayload : String :=
   "  \"trusted_closure_v26_cases\": [\n" ++ trustedClosureV26Cases ++ "\n  ],\n" ++
   "  \"proofmesh_v27_cases\": [\n" ++ proofMeshV27Cases ++ "\n  ],\n" ++
   "  \"veritap_v28_cases\": [\n" ++ veritapV28Cases ++ "\n  ],\n" ++
-  "  \"veristep_v29_cases\": [\n" ++ veristepV29Cases ++ "\n  ]\n" ++
+  "  \"veristep_v29_cases\": [\n" ++ veristepV29Cases ++ "\n  ],\n" ++
+  "  \"proofchain_v210_cases\": [\n" ++ proofchainV210Cases ++ "\n  ]\n" ++
   "}\n"
 
 def main (args : List String) : IO Unit := do

@@ -248,7 +248,13 @@
     "ConstellationCore.VeriStepFabric.latsecAdmit_sound",
     "ConstellationCore.VeriStepFabric.frost_binding_anti_ros_nonlinear",
     "ConstellationCore.VeriStepFabric.veristep_end_to_end_sound",
-    "ConstellationCore.VeriStepFabric.veristep_concrete_witness"
+    "ConstellationCore.VeriStepFabric.veristep_concrete_witness",
+    "ConstellationCore.ProofChainRSI.tidesand_admit_within_capacity",
+    "ConstellationCore.ProofChainRSI.gkr_soundness_admit_sound",
+    "ConstellationCore.ProofChainRSI.rekor_transition_admit_sound",
+    "ConstellationCore.ProofChainRSI.pesco_saffron_wealth_conservation",
+    "ConstellationCore.ProofChainRSI.spec_audit_mastery_clamped",
+    "ConstellationCore.ProofChainRSI.proofchain_rsi_six_pillar_soundness"
   ],
   "permitted_axioms": [
     "propext",
@@ -260,8 +266,8 @@
   "challenge_file": "lean/Challenge.lean",
   "comparator_hash": "d4112f9183ed658fa134d5d88a5f99b2633d616e87e942491618bcf9894b2b95",
   "file_sha256": {
-    "lean/Challenge.lean": "adade20a1c473652a1b8890b9777748a2bae48022838afcf3be46b18346be1d1",
-    "lean/ConstellationCore.lean": "c39a43115a1a51b8ec2b4643497aff30e5687674dbaadb0c288a75c8069eeaa4",
+    "lean/Challenge.lean": "0ab61ca86c9981c582a45d4f8bacbe38a47bccc03344e62df5124e6cad08df39",
+    "lean/ConstellationCore.lean": "72dbe63a350f1c077c4b9fe9f75e4da065fb9d19a665feda1535901867e60117",
     "lean/ConstellationCore/RatQ.lean": "24ebf90805d4a3cf8be79a3c7db68b6dcbafa186ecfb1000f06ff1b4f9c8735f",
     "lean/ConstellationCore/LinAlg.lean": "9fcaa2c431582d98bafe61732dbf78eb2d0ffdbcb170cdcd456a292d7e4d136d",
     "lean/ConstellationCore/FinSum.lean": "11f788991af73a9efda51ce78794cd50fef9f6a815629567c3ad22a1b50fe3f2",
@@ -291,7 +297,8 @@
     "lean/ConstellationCore/TrustedClosure.lean": "12df165763ad42444273cd7d4c933df3a17742388537cbceba6845c8763b2806",
     "lean/ConstellationCore/ProofMesh.lean": "c4f320a416a91e2ab1cfd0e1069e439ac23fb52aef7a33a7c4b16add1d996539",
     "lean/ConstellationCore/VeriTapFabric.lean": "f3f8b74d37393d1ad256963de1926f19601f891154989feb7f0016e4710673ad",
-    "lean/ConstellationCore/VeriStepFabric.lean": "610e147c143f40ab3a3cb342e449eeb19603b13f2c1547a94d0cb238ac250778"
+    "lean/ConstellationCore/VeriStepFabric.lean": "610e147c143f40ab3a3cb342e449eeb19603b13f2c1547a94d0cb238ac250778",
+    "lean/ConstellationCore/ProofChainRSI.lean": "d1c5a0303a86d0a0eab1ed89907d78468ded6ac1028106066257bb71dee4a155"
   },
   "paranoid_kernel_receipt": {
     "lean_check_level": "KERNEL_PARANOID",
@@ -306,8 +313,8 @@
       "lean4lean:incompatible_olean_header_v4.37.0",
       "lean4lean:incompatible_olean_header_v4.37.1"
     ],
-    "paranoid_theorems_checked": 246,
-    "note": "100% Pure-Init Lean 4.37.0 across all 27 pillars (ConstellationCore v2.9.0: adds Pillar 27 VeriStepFabric [36 thms: eBPF O(1) tnum_step & 5-domain dead-path pruning, LaTSEC NI-IA, FROST TS-SUF-4 binding anti-ROS, MLS TreeKEM PCS/FS, RFC 6962 Merkle transparency & 0-unsafe, MerLean compiler-guided proof repair, SocraticRepair] on top of all 26 v2.8.0 pillars; 0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx, 0 native_decide; 102 zero-axiom + 144 [propext] across 246 Challenge.lean flagship theorems, 436 zero-axiom + 421 [propext] across 857 public theorems; Diffo C3/A parity r=1.0 across 171 golden vectors and 77/77 failing kernel negative controls).",
+    "paranoid_theorems_checked": 252,
+    "note": "100% Pure-Init Lean 4.37.0 across all 28 pillars (ConstellationCore v2.10.0: adds Pillar 28 ProofChainRSI [38 thms: TideSand OS multiplexing, KoalaBear GKR Sparse-Merkle, Signal PCS ratchet, Sigstore Rekor RFC 6962 witness gossip, PESCO-RSI SAFFRON wealth & truncation-illusion gate, 3-lock anti-translation-loss spec audit, SLSA v1.0 + Kernel #6] on top of all 27 v2.9.0 pillars; 0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx, 0 native_decide; 107 zero-axiom + 145 [propext] across 252 Challenge.lean flagship theorems, 472 zero-axiom + 423 [propext] across 895 public theorems; Diffo C3/A parity r=1.0 across 179 golden vectors and 79/79 failing kernel negative controls).",
     "verify_command": "agy-verify publish-audit --repo constellation-core --site-root \"\" --paranoid --palomar-ready --pretty"
   }
 }

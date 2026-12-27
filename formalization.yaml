@@ -1402,3 +1402,33 @@ status:
       sorry_count: 0
       axioms: []
       comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofChainRSI.tidesand_admit_within_capacity"
+      file: "lean/ConstellationCore/ProofChainRSI.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofChainRSI.gkr_soundness_admit_sound"
+      file: "lean/ConstellationCore/ProofChainRSI.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofChainRSI.rekor_transition_admit_sound"
+      file: "lean/ConstellationCore/ProofChainRSI.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofChainRSI.pesco_saffron_wealth_conservation"
+      file: "lean/ConstellationCore/ProofChainRSI.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofChainRSI.spec_audit_mastery_clamped"
+      file: "lean/ConstellationCore/ProofChainRSI.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofChainRSI.proofchain_rsi_six_pillar_soundness"
+      file: "lean/ConstellationCore/ProofChainRSI.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"

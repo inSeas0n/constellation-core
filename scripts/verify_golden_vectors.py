@@ -1473,6 +1473,44 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
     if missing_vs:
         raise ValueError(f"V29_VERISTEP_MISSING_CASES: {sorted(missing_vs)}")
 
+    # 35. Pillar 28 ProofChainRSI (v2.10.0 Six-Pillar Constitutional Synthesis) differential verification
+    pc_v210_cases = data.get("proofchain_v210_cases", [])
+    if len(pc_v210_cases) < 8:
+        raise ValueError(f"Expected >= 8 proofchain_v210_cases, got {len(pc_v210_cases)}")
+    exp_pc = {
+        "pc_accept_six_pillar_bundle": (True, True, True, True, True, True, True, 550, 50, True),
+        "pc_accept_clamped_mastery_bundle": (True, True, True, True, True, True, True, 550, 100, True),
+        "pc_reject_tidesand_overcommit": (False, True, True, True, True, True, True, 550, 50, False),
+        "pc_reject_gkr_drop_chain": (True, False, True, True, True, True, True, 550, 50, False),
+        "pc_reject_signal_stale_pcs": (True, True, False, True, True, True, True, 550, 50, False),
+        "pc_reject_rekor_self_witness": (True, True, True, False, True, True, True, 550, 50, False),
+        "pc_reject_pesco_truncation_illusion": (True, True, True, True, False, True, True, 550, 50, False),
+        "pc_reject_audit_vacuous_spec": (True, True, True, True, True, False, True, 550, 0, False),
+    }
+    seen_pc: set[str] = set()
+    for case in pc_v210_cases:
+        name = str(case["name"])
+        seen_pc.add(name)
+        if name not in exp_pc:
+            raise ValueError(f"V210_PROOFCHAIN_UNKNOWN_CASE[{name}]")
+        eos, egkr, esig, erek, epes, eaud, esls, esaf, egain, ebok = exp_pc[name]
+        if (
+            case.get("tidesand_ok") is not eos
+            or case.get("gkr_ok") is not egkr
+            or case.get("sig_ok") is not esig
+            or case.get("rekor_ok") is not erek
+            or case.get("pesco_ok") is not epes
+            or case.get("audit_ok") is not eaud
+            or case.get("slsa_ok") is not esls
+            or int(case["saffron_next"]) != esaf
+            or int(case["mastery_gain"]) != egain
+            or case.get("bundle_ok") is not ebok
+        ):
+            raise ValueError(f"V210_PROOFCHAIN_MISMATCH[{name}]")
+    missing_pc = set(exp_pc) - seen_pc
+    if missing_pc:
+        raise ValueError(f"V210_PROOFCHAIN_MISSING_CASES: {sorted(missing_pc)}")
+
     return {
         "ratq_cases": len(ratq_cases),
         "linalg_cases": len(linalg_cases),
@@ -1508,6 +1546,7 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         "proofmesh_v27_cases": len(pm_v27_cases),
         "veritap_v28_cases": len(vt_v28_cases),
         "veristep_v29_cases": len(vs_v29_cases),
+        "proofchain_v210_cases": len(pc_v210_cases),
     }
 
 

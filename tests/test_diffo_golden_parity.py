@@ -29,9 +29,9 @@ LEAN_DIR = REPO_ROOT / "lean"
 ARTIFACTS_DIR = REPO_ROOT / "artifacts"
 _LEAN_BLOCK_COMMENT_RE = re.compile(r"/-.*?-/", re.DOTALL)
 _LEAN_LINE_COMMENT_RE = re.compile(r"--[^\n]*")
-_EXPECTED_TOTAL_VECTORS = 171
-_EXPECTED_PUBLIC_THEOREMS = 857
-_EXPECTED_ZERO_AXIOM_THEOREMS = 436
+_EXPECTED_TOTAL_VECTORS = 179
+_EXPECTED_PUBLIC_THEOREMS = 895
+_EXPECTED_ZERO_AXIOM_THEOREMS = 472
 
 
 def _lf_sha256(path: Path) -> str:
@@ -271,6 +271,23 @@ def _extract_polarity_pairs(lean_doc: dict[str, Any]) -> list[tuple[str, bool, b
         pairs.append((f"veristep:{c['name']}:merkle", bool(c["merkle_ok"]), exp_merkle))
         pairs.append((f"veristep:{c['name']}:merlean", bool(c["merlean_ok"]), exp_merlean))
         pairs.append((f"veristep:{c['name']}:bundle", bool(c["bundle_ok"]), exp_bundle))
+
+    # Pillar 28 (v2.10.0 ProofChainRSI Six-Pillar Constitutional Synthesis): accept & reject polarity coverage
+    for c in lean_doc.get("proofchain_v210_cases", []):
+        exp_bundle = c["name"].startswith("pc_accept_")
+        exp_os = c["name"] != "pc_reject_tidesand_overcommit"
+        exp_gkr = c["name"] != "pc_reject_gkr_drop_chain"
+        exp_sig = c["name"] != "pc_reject_signal_stale_pcs"
+        exp_rekor = c["name"] != "pc_reject_rekor_self_witness"
+        exp_pesco = c["name"] != "pc_reject_pesco_truncation_illusion"
+        exp_audit = c["name"] != "pc_reject_audit_vacuous_spec"
+        pairs.append((f"proofchain:{c['name']}:tidesand", bool(c["tidesand_ok"]), exp_os))
+        pairs.append((f"proofchain:{c['name']}:gkr", bool(c["gkr_ok"]), exp_gkr))
+        pairs.append((f"proofchain:{c['name']}:sig", bool(c["sig_ok"]), exp_sig))
+        pairs.append((f"proofchain:{c['name']}:rekor", bool(c["rekor_ok"]), exp_rekor))
+        pairs.append((f"proofchain:{c['name']}:pesco", bool(c["pesco_ok"]), exp_pesco))
+        pairs.append((f"proofchain:{c['name']}:audit", bool(c["audit_ok"]), exp_audit))
+        pairs.append((f"proofchain:{c['name']}:bundle", bool(c["bundle_ok"]), exp_bundle))
 
     return pairs
 
