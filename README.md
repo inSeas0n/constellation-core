@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
-    <img alt="ConstellationCore v2.5.0: 23-Pillar Pure-Init Lean 4.37.0 Six-Mission Shared Proof Canon, Offline Amalgamation & Proof Hypergraph" src="assets/hero-light.svg" width="100%">
+    <img alt="ConstellationCore v2.6.0: 24-Pillar Pure-Init Lean 4.37.0 Six-Mission Shared Proof Canon, Offline Amalgamation & Proof Hypergraph" src="assets/hero-light.svg" width="100%">
   </picture>
 </p>
 
@@ -10,11 +10,11 @@
 > **[@inSeas0n Research Constellation](https://github.com/inSeas0n)** · [Pillar III · Formal Verification & Silicon](https://jordanendres.com/systems) · Related: [`camelcert-frontier`](https://doi.org/10.5281/zenodo.25647833) · [`purplecontrolcert-frontier`](https://doi.org/10.5281/zenodo.25647839) · [`libcrux-codecert`](https://github.com/inSeas0n/libcrux-codecert) · [`systems`](https://jordanendres.com/systems) · [Agent Index](llms.txt)
 <!-- fleet:constellation:end -->
 
-# ConstellationCore (`v2.5.0`)
+# ConstellationCore (`v2.6.0`)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25448872.svg)](https://doi.org/10.5281/zenodo.25448872) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**23-Pillar Pure-`Init` Lean 4.37.0 Six-Mission Shared Proof Canon (`RatQ`, `LinAlg`, `FinSum`, `CertComb`, `Protocol`, `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`, `WireJson`, `PairwiseWitness`, `BugCert`, `RatInterval`, `CapFlow`, `PinnedRegistry`, `GaloisControl`, `FenchelDual`, `BiomeCalculus`, `PedagogyDSR`, `OSKernel`, `DecentralizedCRDT`, `PQThreshold`), Offline Amalgamation, C3/A Diffo Parity, SQLite FTS5 Graph & Proof Hypergraph.** Concept DOI [`10.5281/zenodo.25448872`](https://doi.org/10.5281/zenodo.25448872) (`v2.5.0` isolated Six-Pillar feature branch; `v2.4.0` pre-mint branch `be46633`; `v2.3.0` `main@d5a0b71`; minted `v2.0.0`: [`25647524`](https://doi.org/10.5281/zenodo.25647524)).
+**24-Pillar Pure-`Init` Lean 4.37.0 Six-Mission Shared Proof Canon (`RatQ`, `LinAlg`, `FinSum`, `CertComb`, `Protocol`, `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`, `WireJson`, `PairwiseWitness`, `BugCert`, `RatInterval`, `CapFlow`, `PinnedRegistry`, `GaloisControl`, `FenchelDual`, `BiomeCalculus`, `PedagogyDSR`, `OSKernel`, `DecentralizedCRDT`, `PQThreshold`, `TrustedClosure`), Offline Amalgamation, C3/A Diffo Parity, SQLite FTS5 Graph & Proof Hypergraph.** Concept DOI [`10.5281/zenodo.25448872`](https://doi.org/10.5281/zenodo.25448872) (`v2.6.0` isolated TrustedClosure branch; `v2.5.0` `245db0d`; `v2.4.0` `be46633`; `v2.3.0` `main@d5a0b71`; minted `v2.0.0`: [`25647524`](https://doi.org/10.5281/zenodo.25647524)).
 
 ## Architecture & Trust Boundary
 
@@ -45,14 +45,15 @@
 | **21. OS Kernel** | `OSKernel` | Linux EEVDF exact weighted-lag conservation `sum w_i(M - W v_i) = 0`, constructive starvation-freedom, deadline optimality & Landlock LSM monotonicity (`20` thms) | `<= {propext}` (`4` `[]`) |
 | **22. Decentralized CRDT** | `DecentralizedCRDT` | `GCounter`/`LWWReg` SEC convergence, Fugue concurrent-block non-interleaving (`arXiv:1608.03960`), Bullshark `3f+1` honest quorum commit (`arXiv:2201.05677`) (`20` thms) | `<= {propext}` (`8` `[]`) |
 | **23. PQ Threshold** | `PQThreshold` | Integer `vecInfNorm`, `T`-of-`N` lattice linearity, active-adversary commit/abort gate (`arXiv:2608.26792`), FSwA `2B` rewinding extraction (`arXiv:2607.05831`) (`15` thms) | `<= {propext}` (`3` `[]`) |
+| **24. Trusted Closure** | `TrustedClosure` | Palomar Kernel #6: `stmtClosure_ignores_proof_body`, `countSmuggled_zero_iff_all_trusted`, `hoistDeclToTier1_le_countSmuggled`, dual `betaKernel`/`betaLoc`, `evalQedLeafGate_sound` (`22` thms) | `<= {propext}` (`12` `[]`) |
 
 ## Verification Receipts
 
-- **Axiom Ceiling (`lean/VerifyAxioms.lean`):** All **746 / 746** public theorems <= `{propext}` (`357 []`, `389 [propext]`, **0 `Classical.choice`**, **0 `Quot.sound`**, **0 `sorryAx`**, **0 `native_decide`**, **0 `grind`**; `Consensus` `30/30 []`, `BugCert` `43/43 []`, `CapFlow` `30/30 []`).
-- **Palomar 5/5 Replay (`lean/Challenge.lean` + `Single`):** **222** flagship `Challenge.lean` pins (`88 []` + `134 [propext]`) and **746** public theorems pass `lean-kernel-challenge`, `leanchecker-paranoid`, `nanoda_bin`, `con-leche`, and `con-ron`.
-- **23-Module Amalgamation (`dist/ConstellationCoreSingle.lean`):** `543,659 B`, SHA-256 `ffa59f9d...`, verified via `build_amalgamation.py --check --verify-compile`.
-- **Diffo C3/A Parity & ReplayBench:** `147` golden vectors (`r = 1.0`, `0` mismatches across all `23` pillars, `tests/test_diffo_golden_parity.py`); `18` ReplayBench tasks achieve **`87.99%`** LOC cut (`359` vs. `2,989` LOC).
-- **Negative Controls & Suite:** `69/69` kernel refutations (`lean/neg/neg_01..69_*.lean`, `rc = 1`), `C3/A` (`0/0` `ESC-01..13`), `beta_audit = 0.0000%`, and offline `pytest`.
+- **Axiom Ceiling (`lean/VerifyAxioms.lean`):** All **768 / 768** public theorems <= `{propext}` (`369 []`, `399 [propext]`, **0 `Classical.choice`**, **0 `Quot.sound`**, **0 `sorryAx`**, **0 `native_decide`**, **0 `grind`**; `Consensus` `30/30 []`, `BugCert` `43/43 []`, `CapFlow` `30/30 []`).
+- **Palomar 5/5 + Kernel #6 Replay (`lean/Challenge.lean`):** **228** flagship `Challenge.lean` pins (`90 []` + `138 [propext]`) pass `5/5` Palomar kernels and `#trusted_closure` (`0` smuggled).
+- **24-Module Amalgamation (`dist/ConstellationCoreSingle.lean`):** Standalone verified via `build_amalgamation.py --check --verify-compile`.
+- **Diffo C3/A Parity & ReplayBench:** `151` golden vectors (`r = 1.0`, `0` mismatches across `24` pillars, `tests/test_diffo_golden_parity.py`); `18` ReplayBench tasks achieve **`87.99%`** LOC cut (`359` vs. `2,989` LOC).
+- **Negative Controls & Suite:** `71/71` kernel refutations (`lean/neg/neg_01..71_*.lean`, `rc = 1`), `C3/A` (`0/0` `ESC-01..13`), `beta_audit = 0.0000%`, and offline `pytest`.
 - **111-Repo Hypergraph (`scripts/mine_constellation_canon.py`):** Law C4 (`>= 62` `SHIPPED_ZENODO`; live `111` admitted / `109` Lean-bearing, `2,328` files, `211,511` decls, `144,821` edges, `1,325` eq classes, `938` canon maps across `17` pillars, `0` taint leaks) with out-of-repo SQLite FTS5.
 
 ## Quickstart

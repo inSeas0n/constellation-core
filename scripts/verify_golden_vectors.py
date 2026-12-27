@@ -1351,6 +1351,30 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         ):
             raise ValueError(f"V25_PQTHRESHOLD_MISMATCH[{name}]")
 
+    # 31. v2.6.0 Pillar 24 TrustedClosure (4 cases)
+    tc_v26_cases = data.get("trusted_closure_v26_cases", [])
+    if len(tc_v26_cases) < 4:
+        raise ValueError(f"Expected >= 4 trusted_closure_v26_cases, got {len(tc_v26_cases)}")
+    exp_tc = {
+        "tc_accept_clean_spec_closure": (True, 0, 0, True, True),
+        "tc_reject_mbedtls_smuggle_cured_by_hoist": (True, 1, 0, False, True),
+        "tc_reject_buginj_leaked_into_spec": (True, 1, 0, False, True),
+        "tc_reject_axiom_stub_even_zero_smuggle": (True, 0, 0, False, False),
+    }
+    for case in tc_v26_cases:
+        name = str(case["name"])
+        if name not in exp_tc:
+            raise ValueError(f"V26_TRUSTED_CLOSURE_UNKNOWN_CASE[{name}]")
+        ecp, esb, esa, egok, egah = exp_tc[name]
+        if (
+            case.get("closure_preserved") is not ecp
+            or int(case["smuggled_before"]) != esb
+            or int(case["smuggled_after_hoist"]) != esa
+            or case.get("gate_ok") is not egok
+            or case.get("gate_after_hoist") is not egah
+        ):
+            raise ValueError(f"V26_TRUSTED_CLOSURE_MISMATCH[{name}]")
+
     return {
         "ratq_cases": len(ratq_cases),
         "linalg_cases": len(linalg_cases),
@@ -1382,6 +1406,7 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         "oskernel_v25_cases": len(oskernel_v25_cases),
         "decentralized_v25_cases": len(decent_v25_cases),
         "pqthreshold_v25_cases": len(pq_v25_cases),
+        "trusted_closure_v26_cases": len(tc_v26_cases),
     }
 
 

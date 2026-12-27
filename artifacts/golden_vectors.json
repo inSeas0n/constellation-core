@@ -2510,5 +2510,39 @@
       "diff_inf_norm": 4,
       "c_diff": 2
     }
+  ],
+  "trusted_closure_v26_cases": [
+    {
+      "name": "tc_accept_clean_spec_closure",
+      "closure_preserved": true,
+      "smuggled_before": 0,
+      "smuggled_after_hoist": 0,
+      "gate_ok": true,
+      "gate_after_hoist": true
+    },
+    {
+      "name": "tc_reject_mbedtls_smuggle_cured_by_hoist",
+      "closure_preserved": true,
+      "smuggled_before": 1,
+      "smuggled_after_hoist": 0,
+      "gate_ok": false,
+      "gate_after_hoist": true
+    },
+    {
+      "name": "tc_reject_buginj_leaked_into_spec",
+      "closure_preserved": true,
+      "smuggled_before": 1,
+      "smuggled_after_hoist": 0,
+      "gate_ok": false,
+      "gate_after_hoist": true
+    },
+    {
+      "name": "tc_reject_axiom_stub_even_zero_smuggle",
+      "closure_preserved": true,
+      "smuggled_before": 0,
+      "smuggled_after_hoist": 0,
+      "gate_ok": false,
+      "gate_after_hoist": false
+    }
   ]
 }

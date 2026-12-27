@@ -29,9 +29,9 @@ LEAN_DIR = REPO_ROOT / "lean"
 ARTIFACTS_DIR = REPO_ROOT / "artifacts"
 _LEAN_BLOCK_COMMENT_RE = re.compile(r"/-.*?-/", re.DOTALL)
 _LEAN_LINE_COMMENT_RE = re.compile(r"--[^\n]*")
-_EXPECTED_TOTAL_VECTORS = 147
-_EXPECTED_PUBLIC_THEOREMS = 746
-_EXPECTED_ZERO_AXIOM_THEOREMS = 357
+_EXPECTED_TOTAL_VECTORS = 151
+_EXPECTED_PUBLIC_THEOREMS = 768
+_EXPECTED_ZERO_AXIOM_THEOREMS = 369
 
 
 def _lf_sha256(path: Path) -> str:
@@ -225,6 +225,13 @@ def _extract_polarity_pairs(lean_doc: dict[str, Any]) -> list[tuple[str, bool, b
     for c in lean_doc.get("pqthreshold_v25_cases", []):
         exp_ok = c["name"] == "pq_accept_2of2_and_fswa_rewind"
         pairs.append((f"pqthreshold:{c['name']}:agg", bool(c["verify_agg_ok"]), exp_ok))
+
+    # Pillar 24 (v2.6.0 TrustedClosure Kernel #6): accept & reject polarity coverage
+    for c in lean_doc.get("trusted_closure_v26_cases", []):
+        exp_gate = c["name"] == "tc_accept_clean_spec_closure"
+        exp_after = c["name"] != "tc_reject_axiom_stub_even_zero_smuggle"
+        pairs.append((f"trusted_closure:{c['name']}:gate", bool(c["gate_ok"]), exp_gate))
+        pairs.append((f"trusted_closure:{c['name']}:after_hoist", bool(c["gate_after_hoist"]), exp_after))
 
     return pairs
 

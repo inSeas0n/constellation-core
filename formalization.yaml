@@ -1282,3 +1282,33 @@ status:
       sorry_count: 0
       axioms: []
       comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.TrustedClosure.stmtClosure_ignores_proof_body"
+      file: "lean/ConstellationCore/TrustedClosure.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.TrustedClosure.countSmuggled_zero_iff_all_trusted"
+      file: "lean/ConstellationCore/TrustedClosure.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.TrustedClosure.hoistDeclToTier1_le_countSmuggled"
+      file: "lean/ConstellationCore/TrustedClosure.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.TrustedClosure.betaKernel_ex_le_inclusive"
+      file: "lean/ConstellationCore/TrustedClosure.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.TrustedClosure.evalQedLeafGate_sound"
+      file: "lean/ConstellationCore/TrustedClosure.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.TrustedClosure.trustedClosure_concrete_witness"
+      file: "lean/ConstellationCore/TrustedClosure.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"

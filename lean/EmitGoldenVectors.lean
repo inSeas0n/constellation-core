@@ -1242,6 +1242,44 @@ private def buildPayload : String :=
       [⟨1, [2, 1], CryptoPrim.sha256IV⟩]
       [CryptoPrim.sha256IV] 2 6 8 [5, -5] [1, 2] 4 2
   ]
+  let mkTrustedClosureV26Case := fun (name : String) (inBugInj : Bool)
+      (env : List TrustedClosure.DeclNode) (hoistId : Nat) (roots : List Nat) (fuel : Nat)
+      (inp : TrustedClosure.QedLeafInputs) =>
+    let closBefore := TrustedClosure.stmtClosure env roots fuel
+    let envHoist := TrustedClosure.hoistDeclToTier1 hoistId env
+    let closAfter := TrustedClosure.stmtClosure envHoist roots fuel
+    let smugBefore := TrustedClosure.countSmuggled env inBugInj closBefore
+    let smugAfter := TrustedClosure.countSmuggled envHoist inBugInj closAfter
+    let gateOk := TrustedClosure.evalQedLeafGate inp
+    let gateAfter := TrustedClosure.evalQedLeafGate { inp with smuggledCount := smugAfter }
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"closure_preserved\": " ++ jsonBool (closBefore == closAfter) ++ ",\n" ++
+    "      \"smuggled_before\": " ++ toString smugBefore ++ ",\n" ++
+    "      \"smuggled_after_hoist\": " ++ toString smugAfter ++ ",\n" ++
+    "      \"gate_ok\": " ++ jsonBool gateOk ++ ",\n" ++
+    "      \"gate_after_hoist\": " ++ jsonBool gateAfter ++ "\n" ++
+    "    }"
+  let tcEnvSmug : List TrustedClosure.DeclNode :=
+    [ { id := 1, stratum := .tier1Spec, typeDeps := [2], proofDeps := [99] }
+    , { id := 2, stratum := .smuggled,  typeDeps := [3], proofDeps := [88] }
+    , { id := 3, stratum := .initKernel, typeDeps := [], proofDeps := [] } ]
+  let tcEnvBug : List TrustedClosure.DeclNode :=
+    [ { id := 1, stratum := .tier1Spec, typeDeps := [2], proofDeps := [77] }
+    , { id := 2, stratum := .bugInjection, typeDeps := [3], proofDeps := [] }
+    , { id := 3, stratum := .vendoredCanon, typeDeps := [], proofDeps := [] } ]
+  let trustedClosureV26Cases := String.intercalate ",\n" [
+    mkTrustedClosureV26Case "tc_accept_clean_spec_closure" false
+      [ { id := 1, stratum := .tier1Spec, typeDeps := [2], proofDeps := [99] }
+      , { id := 2, stratum := .vendoredCanon, typeDeps := [], proofDeps := [] } ]
+      2 [1] 3 ⟨222, 222, 0, 0, 0, 0, 0, 0, 1, 1, 1⟩,
+    mkTrustedClosureV26Case "tc_reject_mbedtls_smuggle_cured_by_hoist" false
+      tcEnvSmug 2 [1] 3 ⟨74, 74, 0, 0, 0, 0, 1, 172, 519, 1, 1⟩,
+    mkTrustedClosureV26Case "tc_reject_buginj_leaked_into_spec" false
+      tcEnvBug 2 [1] 3 ⟨30, 30, 0, 0, 0, 0, 1, 39, 100, 1, 1⟩,
+    mkTrustedClosureV26Case "tc_reject_axiom_stub_even_zero_smuggle" true
+      tcEnvBug 2 [1] 3 ⟨30, 30, 0, 1, 0, 0, 0, 10, 100, 1, 1⟩
+  ]
   "{\n" ++
   "  \"schema\": \"constellation_core.golden_vectors.v1\",\n" ++
   "  \"lean_toolchain\": \"leanprover/lean4:v4.37.0\",\n" ++
@@ -1288,7 +1326,8 @@ private def buildPayload : String :=
   "  \"pedagogy_dsr_v25_cases\": [\n" ++ pedagogyDsrV25Cases ++ "\n  ],\n" ++
   "  \"oskernel_v25_cases\": [\n" ++ oskernelV25Cases ++ "\n  ],\n" ++
   "  \"decentralized_v25_cases\": [\n" ++ decentralizedV25Cases ++ "\n  ],\n" ++
-  "  \"pqthreshold_v25_cases\": [\n" ++ pqthresholdV25Cases ++ "\n  ]\n" ++
+  "  \"pqthreshold_v25_cases\": [\n" ++ pqthresholdV25Cases ++ "\n  ],\n" ++
+  "  \"trusted_closure_v26_cases\": [\n" ++ trustedClosureV26Cases ++ "\n  ]\n" ++
   "}\n"
 
 def main (args : List String) : IO Unit := do

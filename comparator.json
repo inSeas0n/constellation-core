@@ -224,7 +224,13 @@
     "ConstellationCore.PQThreshold.agg_inf_norm_le_mul_bound",
     "ConstellationCore.PQThreshold.verifyThresholdAgg_sound",
     "ConstellationCore.PQThreshold.fswa_rewind_extract_linear",
-    "ConstellationCore.PQThreshold.pqthreshold_concrete_witness"
+    "ConstellationCore.PQThreshold.pqthreshold_concrete_witness",
+    "ConstellationCore.TrustedClosure.stmtClosure_ignores_proof_body",
+    "ConstellationCore.TrustedClosure.countSmuggled_zero_iff_all_trusted",
+    "ConstellationCore.TrustedClosure.hoistDeclToTier1_le_countSmuggled",
+    "ConstellationCore.TrustedClosure.betaKernel_ex_le_inclusive",
+    "ConstellationCore.TrustedClosure.evalQedLeafGate_sound",
+    "ConstellationCore.TrustedClosure.trustedClosure_concrete_witness"
   ],
   "permitted_axioms": [
     "propext",
@@ -236,8 +242,8 @@
   "challenge_file": "lean/Challenge.lean",
   "comparator_hash": "d4112f9183ed658fa134d5d88a5f99b2633d616e87e942491618bcf9894b2b95",
   "file_sha256": {
-    "lean/Challenge.lean": "05d4cae6468d70896526bd27fadb7db3c6cdd0cc51eea01b3af4a23f4c9e6631",
-    "lean/ConstellationCore.lean": "fd1e6024ffa718c167ed702691157c85b62a0a49b8399b44a085b825199db690",
+    "lean/Challenge.lean": "14df3cdb96e1e20f7a3b539365bdc55a1dec2b22881f02396497a9be0d3302cc",
+    "lean/ConstellationCore.lean": "f09d214a4cfe6016631c8a6a91daf37d0a281c64e68e2f2677e35b29f80d3eda",
     "lean/ConstellationCore/RatQ.lean": "24ebf90805d4a3cf8be79a3c7db68b6dcbafa186ecfb1000f06ff1b4f9c8735f",
     "lean/ConstellationCore/LinAlg.lean": "9fcaa2c431582d98bafe61732dbf78eb2d0ffdbcb170cdcd456a292d7e4d136d",
     "lean/ConstellationCore/FinSum.lean": "11f788991af73a9efda51ce78794cd50fef9f6a815629567c3ad22a1b50fe3f2",
@@ -263,7 +269,8 @@
     "lean/ConstellationCore/PQThreshold.lean": "f4eabf1973a592767f92a86f5efe22c2ecceae0f2f2504b59f0e14e93c31cc90",
     "lean/lean-toolchain": "32041a819f6cae66777e74d0192fe085aca70cf6933c88130ce8a5a15166341e",
     "lean/lakefile.toml": "d16b4c72ea12854221654a91cade0b55f7f2c940ae0d61fc0d4ea1d811a3f5ed",
-    "lean/lake-manifest.json": "17ac5b36d208dc3fbe4cbd7f605af67439c9669c61a7740b679c622460d5fce8"
+    "lean/lake-manifest.json": "17ac5b36d208dc3fbe4cbd7f605af67439c9669c61a7740b679c622460d5fce8",
+    "lean/ConstellationCore/TrustedClosure.lean": "12df165763ad42444273cd7d4c933df3a17742388537cbceba6845c8763b2806"
   },
   "paranoid_kernel_receipt": {
     "lean_check_level": "KERNEL_PARANOID",

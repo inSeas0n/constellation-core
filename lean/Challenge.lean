@@ -2260,4 +2260,79 @@ example :
 #guard_msgs (whitespace := lax) in
 #print axioms ConstellationCore.PQThreshold.pqthreshold_concrete_witness
 
+/-! ## Pillar 24: `ConstellationCore.TrustedClosure` (6 Flagship Theorems) -/
+
+example (f : Nat → List Nat) (env : List TrustedClosure.DeclNode)
+    (roots : List Nat) (fuel : Nat) :
+    TrustedClosure.stmtClosure (TrustedClosure.replaceProofDeps f env) roots fuel =
+      TrustedClosure.stmtClosure env roots fuel :=
+  TrustedClosure.stmtClosure_ignores_proof_body f env roots fuel
+
+example (env : List TrustedClosure.DeclNode) (inBugInj : Bool) (xs : List Nat) :
+    TrustedClosure.countSmuggled env inBugInj xs = 0 ↔
+      ∀ id, TrustedClosure.memNat id xs = true →
+        TrustedClosure.isTrustedStratum inBugInj (TrustedClosure.lookupStratum env id) = true :=
+  TrustedClosure.countSmuggled_zero_iff_all_trusted env inBugInj xs
+
+example (target : Nat) (env : List TrustedClosure.DeclNode) (inBugInj : Bool) (xs : List Nat) :
+    TrustedClosure.countSmuggled (TrustedClosure.hoistDeclToTier1 target env) inBugInj xs ≤
+      TrustedClosure.countSmuggled env inBugInj xs :=
+  TrustedClosure.hoistDeclToTier1_le_countSmuggled target env inBugInj xs
+
+example (ownClos ownEnv venClos : Nat) (h : ownClos ≤ ownEnv) :
+    ownClos * (ownEnv + venClos) ≤ (ownClos + venClos) * ownEnv :=
+  TrustedClosure.betaKernel_ex_le_inclusive ownClos ownEnv venClos h
+
+example (inp : TrustedClosure.QedLeafInputs) (h : TrustedClosure.evalQedLeafGate inp = true) :
+    1 ≤ inp.targetThms ∧
+    inp.checkedThms = inp.targetThms ∧
+    inp.missingThms = 0 ∧
+    inp.axiomStubs = 0 ∧
+    inp.incompleteCount = 0 ∧
+    inp.forbiddenAxioms = 0 ∧
+    inp.smuggledCount = 0 ∧
+    1 ≤ inp.betaKernelDen ∧
+    1 ≤ inp.betaCapDen ∧
+    inp.betaKernelNum * inp.betaCapDen ≤ inp.betaCapNum * inp.betaKernelDen :=
+  TrustedClosure.evalQedLeafGate_sound inp h
+
+example :
+    let envBefore : List TrustedClosure.DeclNode :=
+      [ { id := 1, stratum := .tier1Spec, typeDeps := [2], proofDeps := [99] }
+      , { id := 2, stratum := .smuggled,  typeDeps := [3], proofDeps := [88] }
+      , { id := 3, stratum := .initKernel, typeDeps := [], proofDeps := [] } ]
+    let envAfter := TrustedClosure.hoistDeclToTier1 2 envBefore
+    let closBefore := TrustedClosure.stmtClosure envBefore [1] 3
+    let closAfter := TrustedClosure.stmtClosure envAfter [1] 3
+    closBefore = closAfter ∧
+    TrustedClosure.countSmuggled envBefore false closBefore = 1 ∧
+    TrustedClosure.countSmuggled envAfter false closAfter = 0 ∧
+    TrustedClosure.evalQedLeafGate ⟨74, 74, 0, 0, 0, 0, 1, 172, 519, 1, 1⟩ = false ∧
+    TrustedClosure.evalQedLeafGate ⟨74, 74, 0, 0, 0, 0, 0, 172, 519, 1, 1⟩ = true :=
+  TrustedClosure.trustedClosure_concrete_witness
+
+/-- info: 'ConstellationCore.TrustedClosure.stmtClosure_ignores_proof_body' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.TrustedClosure.stmtClosure_ignores_proof_body
+
+/-- info: 'ConstellationCore.TrustedClosure.countSmuggled_zero_iff_all_trusted' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.TrustedClosure.countSmuggled_zero_iff_all_trusted
+
+/-- info: 'ConstellationCore.TrustedClosure.hoistDeclToTier1_le_countSmuggled' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.TrustedClosure.hoistDeclToTier1_le_countSmuggled
+
+/-- info: 'ConstellationCore.TrustedClosure.betaKernel_ex_le_inclusive' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.TrustedClosure.betaKernel_ex_le_inclusive
+
+/-- info: 'ConstellationCore.TrustedClosure.evalQedLeafGate_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.TrustedClosure.evalQedLeafGate_sound
+
+/-- info: 'ConstellationCore.TrustedClosure.trustedClosure_concrete_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.TrustedClosure.trustedClosure_concrete_witness
+
 end ConstellationCore.Challenge
