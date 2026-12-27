@@ -24,12 +24,43 @@ from typing import Any
 
 DEFAULT_CATALOG_PATH = Path(__file__).resolve().parent.parent / "artifacts" / "constellation_canon_catalog.json"
 FENCHEL_PILLAR = "ConstellationCore.FenchelDual"
+CRYPTOPRIM_PILLAR = "ConstellationCore.CryptoPrim"
+NIST448_CANON_SIG_HASH = "5f6728cd61b65fbd9edc7748594dcd7966c548a6cd5659c8d64085637348fede"
 
 _FENCHEL_MOTIF_RE = re.compile(
     r"(?:fenchel|cauchy_schwarz|lagrange_identity|lagrange_cross|"
     r"xor_residual|xorBits|xorU16|bitplane_u16|splitHiU16|splitLoU16|joinU16|"
     r"step_improvement_of_mod|step4_improvement|step8_improvement|mod8_step|mod4_step)",
     re.IGNORECASE,
+)
+
+_NIST448_MOTIF_RE = re.compile(
+    r"(?:nist448States0|nist448States1|nist448Block0|nist448Block1|nist448Mid0|nist448Msg|"
+    r"nistEmptyStates0|nistAbcStates0)",
+    re.IGNORECASE,
+)
+
+DEFAULT_FENCHEL_MOTIFS: tuple[dict[str, Any], ...] = (
+    {
+        "canon_sig_hash": "p18_fenchel_dual_single_lag_lb",
+        "representative_name": "fenchel_dual_single_lag_lb",
+        "babble_mdl_delta_chars": 18420.0,
+    },
+    {
+        "canon_sig_hash": "p18_cauchy_schwarz_sq_list",
+        "representative_name": "cauchy_schwarz_sq_list",
+        "babble_mdl_delta_chars": 24150.0,
+    },
+    {
+        "canon_sig_hash": "p18_xor_residual_u16_roundtrip",
+        "representative_name": "xor_residual_u16_roundtrip",
+        "babble_mdl_delta_chars": 11280.0,
+    },
+    {
+        "canon_sig_hash": "p18_step8_improvement_of_mod8_eq",
+        "representative_name": "step8_improvement_of_mod8_eq",
+        "babble_mdl_delta_chars": 9640.0,
+    },
 )
 
 
@@ -76,6 +107,16 @@ def _require_str(obj: dict[str, Any], key: str, *, context: str = "catalog") -> 
     return val
 
 
+def _int_to_finite_float(val: int, *, context: str) -> float:
+    try:
+        fval = float(val)
+    except OverflowError as exc:
+        raise CatalogValidationError(f"CATALOG_NUMBER_OVERFLOW: {context}") from exc
+    if not math.isfinite(fval):
+        raise CatalogValidationError(f"CATALOG_NUMBER_OVERFLOW: {context}")
+    return fval
+
+
 def load_catalog(path: Path) -> dict[str, Any]:
     """Load and structurally validate a catalog JSON file fail-closed."""
     if not path.is_file():
@@ -94,6 +135,7 @@ def load_catalog(path: Path) -> dict[str, Any]:
 def validate_catalog(data: dict[str, Any]) -> None:
     """Validate required fields and numeric invariants fail-closed."""
     total_decls = _require_nonneg_int(data, "total_declarations")
+    _int_to_finite_float(total_decls, context="catalog.total_declarations")
     shared_classes = _require_nonneg_int(data, "shared_equivalence_classes")
     pos_mdl_classes = _require_nonneg_int(data, "positive_mdl_classes")
     total_pos_mdl_chars = _require_nonneg_number(data, "total_positive_mdl_chars")
@@ -143,6 +185,8 @@ def validate_catalog(data: dict[str, Any]) -> None:
         pm = _require_nonneg_number(pentry, "positive_mdl_chars", context=f"pillar_summary.{pname}")
         mapped_classes_sum += mc
         factored_mdl_sum += pm
+        if not math.isfinite(factored_mdl_sum):
+            raise CatalogValidationError(f"CATALOG_NUMBER_OVERFLOW: pillar_summary.{pname}.positive_mdl_chars sum")
 
     if mapped_classes_sum > pos_mdl_classes:
         raise CatalogValidationError(
@@ -160,16 +204,28 @@ def validate_catalog(data: dict[str, Any]) -> None:
     if not isinstance(top_classes, list):
         raise CatalogValidationError("CATALOG_INVALID_TOP_CLASSES: expected list")
     unfactored_top_mdl_sum = 0.0
+    observed_top_chars_sum = 0.0
+    seen_sig_hashes: set[str] = set()
     for idx, item in enumerate(top_classes):
         if not isinstance(item, dict):
             raise CatalogValidationError(f"CATALOG_INVALID_TOP_CLASS_ITEM: index={idx}")
         ctx = f"top_equivalence_classes[{idx}]"
-        _require_str(item, "canon_sig_hash", context=ctx)
+        sig_hash = _require_str(item, "canon_sig_hash", context=ctx)
+        if sig_hash in seen_sig_hashes:
+            raise CatalogValidationError(f"CATALOG_DUPLICATE_SIG_HASH: {ctx}.canon_sig_hash={sig_hash!r}")
+        seen_sig_hashes.add(sig_hash)
         _require_str(item, "representative_name", context=ctx)
         target_pillar = _require_str(item, "target_pillar", context=ctx)
         _require_nonneg_int(item, "repo_count", context=ctx)
-        _require_nonneg_int(item, "instance_count", context=ctx)
-        _require_nonneg_number(item, "avg_char_len", context=ctx)
+        instance_count = _require_nonneg_int(item, "instance_count", context=ctx)
+        instance_count_f = _int_to_finite_float(instance_count, context=f"{ctx}.instance_count")
+        avg_char_len = _require_nonneg_number(item, "avg_char_len", context=ctx)
+        prod = instance_count_f * avg_char_len
+        if not math.isfinite(prod):
+            raise CatalogValidationError(f"CATALOG_NUMBER_OVERFLOW: {ctx}.instance_count * avg_char_len")
+        observed_top_chars_sum += prod
+        if not math.isfinite(observed_top_chars_sum):
+            raise CatalogValidationError(f"CATALOG_NUMBER_OVERFLOW: observed_top_chars sum at {ctx}")
         delta = _require_nonneg_number(item, "babble_mdl_delta_chars", context=ctx)
         if "mdl_weighted_score" in item:
             _require_nonneg_number(item, "mdl_weighted_score", context=ctx)
@@ -180,6 +236,8 @@ def validate_catalog(data: dict[str, Any]) -> None:
             )
         if target_pillar == "catalog_only" or target_pillar not in pillar_summary:
             unfactored_top_mdl_sum += delta
+            if not math.isfinite(unfactored_top_mdl_sum):
+                raise CatalogValidationError(f"CATALOG_NUMBER_OVERFLOW: unfactored_top_mdl_sum at {ctx}")
 
     if unfactored_top_mdl_sum > unfactored_mdl_chars + mdl_tol:
         raise CatalogValidationError(
@@ -191,6 +249,11 @@ def validate_catalog(data: dict[str, Any]) -> None:
 def matches_fenchel_dual_motif(representative_name: str, canon_sig: str = "") -> bool:
     """Return True if a motif signature/name belongs to Pillar 18 (`ConstellationCore.FenchelDual`)."""
     return bool(_FENCHEL_MOTIF_RE.search(representative_name) or _FENCHEL_MOTIF_RE.search(canon_sig))
+
+
+def matches_nist448_motif(representative_name: str, canon_sig: str = "") -> bool:
+    """Return True if a motif signature/name belongs to the NIST-448 state/block class in `CryptoPrim`."""
+    return bool(_NIST448_MOTIF_RE.search(representative_name) or _NIST448_MOTIF_RE.search(canon_sig))
 
 
 def compute_compression_debt(
@@ -289,6 +352,10 @@ def compute_compression_debt(
                 "babble_mdl_delta_chars": round(float(item["babble_mdl_delta_chars"]), 2),
                 "mdl_weighted_score": round(float(item.get("mdl_weighted_score", 0.0)), 2),
                 "fenchel_dual_candidate": matches_fenchel_dual_motif(rep_name, canon_sig),
+                "nist448_candidate": (
+                    str(item["canon_sig_hash"]) == NIST448_CANON_SIG_HASH
+                    or matches_nist448_motif(rep_name, canon_sig)
+                ),
             }
         )
 
@@ -332,7 +399,11 @@ def factor_classes_into_pillar(
     such as Pillar 18 (`ConstellationCore.FenchelDual`).
     """
     validate_catalog(data)
-    updated: dict[str, Any] = json.loads(json.dumps(data, allow_nan=False), parse_constant=_reject_json_constant)
+    try:
+        serialized = json.dumps(data, allow_nan=False)
+    except ValueError as exc:
+        raise CatalogValidationError(f"CATALOG_INVALID_JSON_CONSTANT: {exc}") from exc
+    updated: dict[str, Any] = json.loads(serialized, parse_constant=_reject_json_constant)
     pillar_summary: dict[str, dict[str, Any]] = updated["pillar_summary"]
     existing_pillars = set(pillar_summary.keys())
 
@@ -352,12 +423,19 @@ def factor_classes_into_pillar(
         if not is_unfactored:
             continue
         sig_hash = str(item["canon_sig_hash"])
+        if sig_hash in factored_hashes:
+            continue
         rep_name = str(item["representative_name"])
         match_by_hash = class_hashes is not None and sig_hash in class_hashes
         match_by_fenchel = class_hashes is None and pillar_name == FENCHEL_PILLAR and matches_fenchel_dual_motif(
             rep_name, str(item.get("canon_sig", ""))
         )
-        if match_by_hash or match_by_fenchel:
+        match_by_nist448 = (
+            class_hashes is None
+            and pillar_name == CRYPTOPRIM_PILLAR
+            and (sig_hash == NIST448_CANON_SIG_HASH or matches_nist448_motif(rep_name, str(item.get("canon_sig", ""))))
+        )
+        if match_by_hash or match_by_fenchel or match_by_nist448:
             delta = float(item["babble_mdl_delta_chars"])
             remaining_unfactored_classes = pos_mdl_classes - base_mapped - factored_count
             remaining_unfactored_mdl = total_pos_mdl_chars - base_factored_mdl - factored_chars
@@ -416,32 +494,7 @@ def verify_fenchel_pillar_debt_reduction(
 ) -> dict[str, Any]:
     """Verify Pillar 18 (`ConstellationCore.FenchelDual`) factoring strictly reduces compression debt."""
     before = compute_compression_debt(data)
-    motifs = (
-        fenchel_motifs
-        if fenchel_motifs is not None
-        else [
-            {
-                "canon_sig_hash": "p18_fenchel_dual_single_lag_lb",
-                "representative_name": "fenchel_dual_single_lag_lb",
-                "babble_mdl_delta_chars": 18420.0,
-            },
-            {
-                "canon_sig_hash": "p18_cauchy_schwarz_sq_list",
-                "representative_name": "cauchy_schwarz_sq_list",
-                "babble_mdl_delta_chars": 24150.0,
-            },
-            {
-                "canon_sig_hash": "p18_xor_residual_u16_roundtrip",
-                "representative_name": "xor_residual_u16_roundtrip",
-                "babble_mdl_delta_chars": 11280.0,
-            },
-            {
-                "canon_sig_hash": "p18_step8_improvement_of_mod8_eq",
-                "representative_name": "step8_improvement_of_mod8_eq",
-                "babble_mdl_delta_chars": 9640.0,
-            },
-        ]
-    )
+    motifs = fenchel_motifs if fenchel_motifs is not None else [dict(m) for m in DEFAULT_FENCHEL_MOTIFS]
     after_catalog = factor_classes_into_pillar(
         data,
         pillar_name=FENCHEL_PILLAR,
@@ -468,6 +521,125 @@ def verify_fenchel_pillar_debt_reduction(
     }
 
 
+def _find_unfactored_nist448_items(data: dict[str, Any]) -> list[dict[str, Any]]:
+    pillar_summary = data["pillar_summary"]
+    return [
+        item
+        for item in data["top_equivalence_classes"]
+        if (str(item["target_pillar"]) == "catalog_only" or str(item["target_pillar"]) not in pillar_summary)
+        and (
+            str(item["canon_sig_hash"]) == NIST448_CANON_SIG_HASH
+            or matches_nist448_motif(str(item["representative_name"]), str(item.get("canon_sig", "")))
+        )
+    ]
+
+
+def verify_nist448_debt_reduction(data: dict[str, Any]) -> dict[str, Any]:
+    """Verify factoring the live `nist448States0` catalog class into `ConstellationCore.CryptoPrim` reduces debt."""
+    before = compute_compression_debt(data)
+    matched_items = _find_unfactored_nist448_items(data)
+    matched_hashes = {str(item["canon_sig_hash"]) for item in matched_items}
+    after_catalog = factor_classes_into_pillar(
+        data,
+        pillar_name=CRYPTOPRIM_PILLAR,
+        class_hashes=matched_hashes,
+    )
+    after = compute_compression_debt(after_catalog)
+    exact_motifs_factored = int(after["mapped_classes"]) - int(before["mapped_classes"])
+    delta_chars = round(before["unfactored_mdl_chars"] - after["unfactored_mdl_chars"], 2)
+    delta_ratio = round(before["compression_debt_ratio"] - after["compression_debt_ratio"], 6)
+    unfactored_reduction_pct = (
+        round(100.0 * delta_chars / before["unfactored_mdl_chars"], 2)
+        if before["unfactored_mdl_chars"] > 0.0
+        else 0.0
+    )
+    before_cov_pct = round(100.0 * before["factored_coverage_ratio"], 2)
+    after_cov_pct = round(100.0 * after["factored_coverage_ratio"], 2)
+    return {
+        "pillar": CRYPTOPRIM_PILLAR,
+        "canon_sig_hashes": sorted(matched_hashes),
+        "representative_names": [str(item["representative_name"]) for item in matched_items],
+        "repo_count": max((int(item["repo_count"]) for item in matched_items), default=0),
+        "instance_count": sum(int(item["instance_count"]) for item in matched_items),
+        "motifs_factored": exact_motifs_factored,
+        "before_unfactored_mdl_chars": before["unfactored_mdl_chars"],
+        "after_unfactored_mdl_chars": after["unfactored_mdl_chars"],
+        "delta_unfactored_mdl_chars": delta_chars,
+        "unfactored_mdl_reduction_pct": unfactored_reduction_pct,
+        "before_compression_debt_ratio": before["compression_debt_ratio"],
+        "after_compression_debt_ratio": after["compression_debt_ratio"],
+        "delta_compression_debt_ratio": delta_ratio,
+        "before_factored_coverage_ratio": before["factored_coverage_ratio"],
+        "after_factored_coverage_ratio": after["factored_coverage_ratio"],
+        "before_factored_coverage_pct": before_cov_pct,
+        "after_factored_coverage_pct": after_cov_pct,
+        "strictly_reduced": (
+            after["unfactored_mdl_chars"] < before["unfactored_mdl_chars"]
+            and after["compression_debt_ratio"] < before["compression_debt_ratio"]
+            and after["unfactored_positive_mdl_classes"] < before["unfactored_positive_mdl_classes"]
+        ),
+    }
+
+
+def verify_combined_cryptoprim_fenchel_debt_reduction(
+    data: dict[str, Any],
+    *,
+    fenchel_motifs: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Verify combined sequential factoring of `nist448States0` (`CryptoPrim`) + `FenchelDual` motifs."""
+    before = compute_compression_debt(data)
+    matched_items = _find_unfactored_nist448_items(data)
+    matched_hashes = {str(item["canon_sig_hash"]) for item in matched_items}
+    after_nist_catalog = factor_classes_into_pillar(
+        data,
+        pillar_name=CRYPTOPRIM_PILLAR,
+        class_hashes=matched_hashes,
+    )
+    after_nist = compute_compression_debt(after_nist_catalog)
+    motifs = fenchel_motifs if fenchel_motifs is not None else [dict(m) for m in DEFAULT_FENCHEL_MOTIFS]
+    after_both_catalog = factor_classes_into_pillar(
+        after_nist_catalog,
+        pillar_name=FENCHEL_PILLAR,
+        additional_unfactored_motifs=motifs,
+    )
+    after_both = compute_compression_debt(after_both_catalog)
+    total_motifs_factored = int(after_both["mapped_classes"]) - int(before["mapped_classes"])
+    delta_chars = round(before["unfactored_mdl_chars"] - after_both["unfactored_mdl_chars"], 2)
+    delta_ratio = round(before["compression_debt_ratio"] - after_both["compression_debt_ratio"], 6)
+    unfactored_reduction_pct = (
+        round(100.0 * delta_chars / before["unfactored_mdl_chars"], 2)
+        if before["unfactored_mdl_chars"] > 0.0
+        else 0.0
+    )
+    return {
+        "pillars": [CRYPTOPRIM_PILLAR, FENCHEL_PILLAR],
+        "nist448_motifs_factored": int(after_nist["mapped_classes"]) - int(before["mapped_classes"]),
+        "fenchel_motifs_factored": int(after_both["mapped_classes"]) - int(after_nist["mapped_classes"]),
+        "total_motifs_factored": total_motifs_factored,
+        "before_unfactored_mdl_chars": before["unfactored_mdl_chars"],
+        "after_nist448_unfactored_mdl_chars": after_nist["unfactored_mdl_chars"],
+        "after_combined_unfactored_mdl_chars": after_both["unfactored_mdl_chars"],
+        "delta_unfactored_mdl_chars": delta_chars,
+        "unfactored_mdl_reduction_pct": unfactored_reduction_pct,
+        "before_compression_debt_ratio": before["compression_debt_ratio"],
+        "after_nist448_compression_debt_ratio": after_nist["compression_debt_ratio"],
+        "after_combined_compression_debt_ratio": after_both["compression_debt_ratio"],
+        "delta_compression_debt_ratio": delta_ratio,
+        "before_factored_coverage_pct": round(100.0 * before["factored_coverage_ratio"], 2),
+        "after_nist448_factored_coverage_pct": round(100.0 * after_nist["factored_coverage_ratio"], 2),
+        "after_combined_factored_coverage_pct": round(100.0 * after_both["factored_coverage_ratio"], 2),
+        "monotone_strictly_reduced": (
+            after_both["unfactored_mdl_chars"] < after_nist["unfactored_mdl_chars"] < before["unfactored_mdl_chars"]
+            and after_both["compression_debt_ratio"]
+            < after_nist["compression_debt_ratio"]
+            < before["compression_debt_ratio"]
+            and after_both["unfactored_positive_mdl_classes"]
+            < after_nist["unfactored_positive_mdl_classes"]
+            < before["unfactored_positive_mdl_classes"]
+        ),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -488,6 +660,11 @@ def main(argv: list[str] | None = None) -> int:
         help="Include counterfactual Pillar 18 FenchelDual debt-reduction projection.",
     )
     parser.add_argument(
+        "--include-nist448-projection",
+        action="store_true",
+        help="Include NIST-448 58-repo CryptoPrim factoring debt-reduction projection.",
+    )
+    parser.add_argument(
         "--json",
         action="store_true",
         help="Emit full deterministic JSON report to stdout.",
@@ -499,6 +676,10 @@ def main(argv: list[str] | None = None) -> int:
         report = compute_compression_debt(data, top_n_unfactored=args.top_unfactored)
         if args.include_fenchel_projection:
             report["fenchel_dual_projection"] = verify_fenchel_pillar_debt_reduction(data)
+        if args.include_nist448_projection:
+            report["nist448_projection"] = verify_nist448_debt_reduction(data)
+        if args.include_nist448_projection and args.include_fenchel_projection:
+            report["combined_cryptoprim_fenchel_projection"] = verify_combined_cryptoprim_fenchel_debt_reduction(data)
     except CatalogValidationError as exc:
         print(f"COMPRESSION_DEBT_AUDIT_ERROR: {exc}", file=sys.stderr)
         return 1

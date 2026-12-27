@@ -4,13 +4,13 @@
   Axiom Ceiling: strictly <= {propext} (ZERO Classical.choice, ZERO Quot.sound, ZERO sorryAx)
   Author: Jordan D. Endres (Independent Researcher, Madison, WI; ORCID 0009-0007-1081-324X)
   License: MIT
-  sources_manifest_sha256: 3d00631c3629b3ebe6a8df347b6bb6a5323d2839be26e5dea52573c3a01cb548
+  sources_manifest_sha256: 8721d53d4260db2bce9d90b6a07803036202ceaafa31a9a59ed79a26e6709bfc
   source_sha256[lean/ConstellationCore/RatQ.lean]: 24ebf90805d4a3cf8be79a3c7db68b6dcbafa186ecfb1000f06ff1b4f9c8735f
   source_sha256[lean/ConstellationCore/LinAlg.lean]: 9fcaa2c431582d98bafe61732dbf78eb2d0ffdbcb170cdcd456a292d7e4d136d
   source_sha256[lean/ConstellationCore/FinSum.lean]: 11f788991af73a9efda51ce78794cd50fef9f6a815629567c3ad22a1b50fe3f2
   source_sha256[lean/ConstellationCore/CertComb.lean]: 1bbbc4e7a928779f79e32476f183404948467c6d0b3743e935d709deb781cf4c
   source_sha256[lean/ConstellationCore/Protocol.lean]: 2d7e0f52b7756870c0a2999ee96d8db4a5026ab349b7d9496e350d8a5c1112ab
-  source_sha256[lean/ConstellationCore/CryptoPrim.lean]: b67d0cf5ed8a6b904b222eab16d3c84d9010689c7d0580ad9a56968ae0202101
+  source_sha256[lean/ConstellationCore/CryptoPrim.lean]: bc4852f2715be314cb2959541a0f832aebc8824e7a4eaf4c697c07c19f97b7a8
   source_sha256[lean/ConstellationCore/ByteSec.lean]: 4e694c3b3b42b7adab356c132ea57c106a94f43f910466346ef13e5a46408475
   source_sha256[lean/ConstellationCore/AbstractEqSat.lean]: 1a3c16ac2c596432d1faf7c2cf683b778f5d50b06cf53df3fe1c097e01d5abdd
   source_sha256[lean/ConstellationCore/MemLayout.lean]: ce0eb9d813cf07505390cd4d49114f8b81d3c6dddb280fdbdd66209df53214af
@@ -2275,13 +2275,13 @@ end ConstellationCore.Protocol
 
 -- ============================================================================
 -- BEGIN AMALGAMATED MODULE: ConstellationCore.CryptoPrim (lean/ConstellationCore/CryptoPrim.lean)
--- sha256: b67d0cf5ed8a6b904b222eab16d3c84d9010689c7d0580ad9a56968ae0202101
+-- sha256: bc4852f2715be314cb2959541a0f832aebc8824e7a4eaf4c697c07c19f97b7a8
 -- ============================================================================
 /-
   ConstellationCore.CryptoPrim — Pillar 5: UInt32/UInt64 Overflow Guards, Multi-Limb
   Value Preservation & Executable Pure-Init SHA-256 (NIST FIPS 180-4).
   Pure Init-only Lean 4.37.0 (zero Mathlib, zero Classical.choice, zero sorryAx).
-  Axiom ceiling: strictly <= {propext} (6 [], 8 [propext] across all 14 public theorems; sha256_empty_nist/sha256_abc_nist/padSha256_eq_sha256Pad: [], sha256_448bit_nist/padSha256_len_mod_64: [propext]; 0 Quot.sound).
+  Axiom ceiling: strictly <= {propext} (13 [], 8 [propext] across all 21 public theorems; sha256_empty_nist/sha256_abc_nist/padSha256_eq_sha256Pad/nist448_*/nist256_*: [], sha256_448bit_nist/padSha256_len_mod_64: [propext]; 0 Quot.sound).
 -/
 
 namespace ConstellationCore.CryptoPrim
@@ -2846,19 +2846,22 @@ def nist448BitBytes : List Nat :=
     0x6b, 0x6c, 0x6d, 0x6e, 0x6c, 0x6d, 0x6e, 0x6f,
     0x6d, 0x6e, 0x6f, 0x70, 0x6e, 0x6f, 0x70, 0x71 ]
 
+/-- Canonical alias for the NIST FIPS 180-4 448-bit (2-block) test message (`56` bytes). -/
+def nist448Msg : List Nat := nist448BitBytes
+
 def nist448BitDigest : Digest256 :=
   { h0 := 0x248d6a61, h1 := 0xd20638b8, h2 := 0xe5c02693, h3 := 0x0c3e6039,
     h4 := 0xa33ce459, h5 := 0x64ff2167, h6 := 0xf6ecedd4, h7 := 0x19db06c1 }
 
 -- nistEmpty verified: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 (1 block(s))
-private def nistEmptyWExt0 : List Word32 := [
+def nistEmptyWExt0 : List Word32 := [
   0x80000000, 0x00000000, 0x00205000, 0x00000000, 0x22000800, 0x00000000, 0x05089542, 0x80000000,
   0x58080000, 0x0040a000, 0x00162505, 0x66001800, 0xd6222580, 0x14225508, 0xd645f95c, 0xc9282000,
   0xc3f10094, 0x284ca766, 0x06886dc6, 0xa37bf116, 0x717cbe96, 0xfec2d74a, 0xa7b67f00, 0x811596a2,
   0x98a6e768, 0x03b20c82, 0x5d1da7c9, 0xb156b935, 0xc3ddca11, 0x249c107f, 0xc48d24ef, 0x5de54c30,
   0xdefece65, 0x2ca1480d, 0x3c15332c, 0x01cec9ad, 0x160cccd0, 0x0bacda98, 0x361b8fe0, 0xd2320ba6,
   0x029b7007, 0x7546587c, 0x07f54f39, 0xf808ddc3, 0xdcca7608, 0x5e427188, 0x44bcec5d, 0x3b5ec49b ]
-private def nistEmptyStates0 : List Digest256 := [
+def nistEmptyStates0 : List Digest256 := [
   ⟨0x7c08884d, 0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0x18c7e2a2, 0x510e527f, 0x9b05688c, 0x1f83d9ab⟩,
   ⟨0x9ce564d0, 0x7c08884d, 0x6a09e667, 0xbb67ae85, 0x2001b256, 0x18c7e2a2, 0x510e527f, 0x9b05688c⟩,
   ⟨0xc4ac5526, 0x9ce564d0, 0x7c08884d, 0x6a09e667, 0x6fdb22fa, 0x2001b256, 0x18c7e2a2, 0x510e527f⟩,
@@ -2924,14 +2927,14 @@ private def nistEmptyStates0 : List Digest256 := [
   ⟨0xdd946d8f, 0x5e8d0156, 0xf41fc3ea, 0x04441c0e, 0xc9962ac0, 0x8511bf70, 0x1c71eb3c, 0xaaefa044⟩,
   ⟨0x79a6dddb, 0xdd946d8f, 0x5e8d0156, 0xf41fc3ea, 0xd69fef65, 0xc9962ac0, 0x8511bf70, 0x1c71eb3c⟩ ]
 -- nistAbc verified: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad (1 block(s))
-private def nistAbcWExt0 : List Word32 := [
+def nistAbcWExt0 : List Word32 := [
   0x61626380, 0x000f0000, 0x7da86405, 0x600003c6, 0x3e9d7b78, 0x0183fc00, 0x12dcbfdb, 0xe2e2c38e,
   0xc8215c1a, 0xb73679a2, 0xe5bc3909, 0x32663c5b, 0x9d209d67, 0xec8726cb, 0x702138a4, 0xd3b7973b,
   0x93f5997f, 0x3b68ba73, 0xaff4ffc1, 0xf10a5c62, 0x0a8b3996, 0x72af830a, 0x9409e33e, 0x24641522,
   0x9f47bf94, 0xf0a64f5a, 0x3e246a79, 0x27333ba3, 0x0c4763f2, 0x840abf27, 0x7a290d5d, 0x065c43da,
   0xfb3e89cb, 0xcc7617db, 0xb9e66c34, 0xa9993667, 0x84badedd, 0xc21462bc, 0x1487472c, 0xb20f7a99,
   0xef57b9cd, 0xebe6b238, 0x9fe3095e, 0x78bc8d4b, 0xa43fcf15, 0x668b2ff8, 0xeeaba2cc, 0x12b1edeb ]
-private def nistAbcStates0 : List Digest256 := [
+def nistAbcStates0 : List Digest256 := [
   ⟨0x5d6aebcd, 0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xfa2a4622, 0x510e527f, 0x9b05688c, 0x1f83d9ab⟩,
   ⟨0x5a6ad9ad, 0x5d6aebcd, 0x6a09e667, 0xbb67ae85, 0x78ce7989, 0xfa2a4622, 0x510e527f, 0x9b05688c⟩,
   ⟨0xc8c347a7, 0x5a6ad9ad, 0x5d6aebcd, 0x6a09e667, 0xf92939eb, 0x78ce7989, 0xfa2a4622, 0x510e527f⟩,
@@ -2997,14 +3000,14 @@ private def nistAbcStates0 : List Digest256 := [
   ⟨0xd39a2165, 0x04d24d6c, 0xb85e2ce9, 0xb6ae8fff, 0xfb121210, 0x948d25b6, 0x961f4894, 0xb21bad3d⟩,
   ⟨0x506e3058, 0xd39a2165, 0x04d24d6c, 0xb85e2ce9, 0x5ef50f24, 0xfb121210, 0x948d25b6, 0x961f4894⟩ ]
 -- nist448 verified: 248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1 (2 block(s))
-private def nist448WExt0 : List Word32 := [
+def nist448WExt0 : List Word32 := [
   0xeb8012ad, 0xa7c3ae92, 0x76e93ba2, 0xba42e743, 0x92a92204, 0xd847e75e, 0x9e160036, 0xb280a7cb,
   0xddeb1516, 0xf36586f4, 0x969cd048, 0xe959d99d, 0x6accc0ec, 0xf54cb098, 0x2af1b2da, 0xee59c4c9,
   0xa835e16a, 0x1dff4429, 0xd6e15959, 0xc397cd6e, 0x6f1801ca, 0x21574205, 0x35ff7a84, 0x9743ee78,
   0xe44183e7, 0x0d09f00d, 0x9c89af54, 0x042d5bef, 0x71f134d0, 0x0f94f463, 0x7e49dc63, 0x6f65c997,
   0x0b706583, 0x179312ca, 0x503054e9, 0xba125c39, 0x7e9392c9, 0xd5cbaa1e, 0x78e0585d, 0xf6e7611c,
   0x8ac830ce, 0x8b47a303, 0xfd6e627f, 0x8c6e2c6a, 0x4001adf1, 0x1a3dd097, 0xa9df6f62, 0x6aa60a39 ]
-private def nist448States0 : List Digest256 := [
+def nist448States0 : List Digest256 := [
   ⟨0x5d6aebb1, 0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xfa2a4606, 0x510e527f, 0x9b05688c, 0x1f83d9ab⟩,
   ⟨0x2f2d5fcf, 0x5d6aebb1, 0x6a09e667, 0xbb67ae85, 0x4eb1cfce, 0xfa2a4606, 0x510e527f, 0x9b05688c⟩,
   ⟨0x97651825, 0x2f2d5fcf, 0x5d6aebb1, 0x6a09e667, 0x62d5c49e, 0x4eb1cfce, 0xfa2a4606, 0x510e527f⟩,
@@ -3069,15 +3072,16 @@ private def nist448States0 : List Digest256 := [
   ⟨0xf6f443f8, 0xbcfce922, 0xe18f259a, 0x921fccb6, 0xacc75916, 0x962d8621, 0x51e15869, 0x43d8a034⟩,
   ⟨0x86126910, 0xf6f443f8, 0xbcfce922, 0xe18f259a, 0x2fc08f85, 0xacc75916, 0x962d8621, 0x51e15869⟩,
   ⟨0x1bdc6f6f, 0x86126910, 0xf6f443f8, 0xbcfce922, 0x25d2430a, 0x2fc08f85, 0xacc75916, 0x962d8621⟩ ]
-private def nist448Mid0 : Digest256 := ⟨0x85e655d6, 0x417a1795, 0x3363376a, 0x624cde5c, 0x76e09589, 0xcac5f811, 0xcc4b32c1, 0xf20e533a⟩
-private def nist448WExt1 : List Word32 := [
+/-- Intermediate NIST FIPS 180-4 SHA-256 hash state `H^(1)` after compressing `nist448Block0`. -/
+def nist448Mid0 : Digest256 := ⟨0x85e655d6, 0x417a1795, 0x3363376a, 0x624cde5c, 0x76e09589, 0xcac5f811, 0xcc4b32c1, 0xf20e533a⟩
+def nist448WExt1 : List Word32 := [
   0x00000000, 0x00d80000, 0x00000000, 0x00003677, 0x00000000, 0x1df5600d, 0x000001c0, 0x1c00501c,
   0x01b00000, 0x220a8d94, 0x0000a365, 0x177017e7, 0x63d38035, 0x090ab713, 0x4c7539ca, 0x0f19a8c9,
   0x5df4b0c4, 0xe257036a, 0xc97bb6f1, 0xc5b46f4d, 0xf8253c4e, 0xa558d189, 0x78696285, 0xed07117f,
   0x107358f6, 0x390ae496, 0x565010a2, 0xc51d7d44, 0x9e74c972, 0x6614b561, 0x30fc129d, 0x9ac684a8,
   0x2b658dbd, 0xe290f793, 0x9eebb24c, 0x9713b5de, 0x41061ab7, 0xe022e23b, 0x0772079e, 0x7de22d9c,
   0xc8b83778, 0x75a79849, 0xd93dbddb, 0x0a036c9d, 0xcb4f6ac6, 0x823f97e2, 0xea2f2a7a, 0xb9018b52 ]
-private def nist448States1 : List Digest256 := [
+def nist448States1 : List Digest256 := [
   ⟨0x7c20c838, 0x85e655d6, 0x417a1795, 0x3363376a, 0x4670ae6e, 0x76e09589, 0xcac5f811, 0xcc4b32c1⟩,
   ⟨0x7c3c0f86, 0x7c20c838, 0x85e655d6, 0x417a1795, 0x8c51be64, 0x4670ae6e, 0x76e09589, 0xcac5f811⟩,
   ⟨0xfd1eebdc, 0x7c3c0f86, 0x7c20c838, 0x85e655d6, 0xaf71b9ea, 0x8c51be64, 0x4670ae6e, 0x76e09589⟩,
@@ -3148,19 +3152,19 @@ theorem sha256K_length : sha256K.length = 64 := rfl
 theorem add32_lt_mod32 (a b : Word32) : add32 a b < MOD32 :=
   Nat.mod_lt (a + b) (by decide : 0 < MOD32)
 
-private def nistEmptyBlock0 : List Word32 :=
+def nistEmptyBlock0 : List Word32 :=
   [0x80000000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 
-private def nistAbcBlock0 : List Word32 :=
+def nistAbcBlock0 : List Word32 :=
   [0x61626380, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24]
 
-private def nist448Block0 : List Word32 :=
+def nist448Block0 : List Word32 :=
   [0x61626364, 0x62636465, 0x63646566, 0x64656667,
    0x65666768, 0x66676869, 0x6768696a, 0x68696a6b,
    0x696a6b6c, 0x6a6b6c6d, 0x6b6c6d6e, 0x6c6d6e6f,
    0x6d6e6f70, 0x6e6f7071, 0x80000000, 0]
 
-private def nist448Block1 : List Word32 :=
+def nist448Block1 : List Word32 :=
   [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 448]
 
 theorem sha256_empty_nist : sha256Bytes [] = nistEmptyDigest := by
@@ -3262,6 +3266,71 @@ theorem padSha256_len_mod_64 (msg : List Nat) : (padSha256 msg).length % 64 = 0 
       _ = 64 * ((msg.length + 1) / 64) + 120 + 8 := by rw [Nat.add_sub_of_le hr120]
       _ = 64 * ((msg.length + 1) / 64) + 64 * 2 := by rw [Nat.add_assoc]
       _ = 64 * ((msg.length + 1) / 64 + 2) := (Nat.mul_add 64 ((msg.length + 1) / 64) 2).symm
+
+/-! ### `v2.4.0` Canonical NIST FIPS 180-4 448-Bit & Single-Block State Compression Motifs (`[]` Zero-Axiom) -/
+
+/-- Exact NIST FIPS 180-4 448-bit block-0 compression produces intermediate state `H^(1) = nist448Mid0`. -/
+theorem nist448_block0_compress_exact :
+    compressBlock sha256IV nist448Block0 = nist448Mid0 := by
+  rw [compressBlock_of_trace sha256IV nist448Block0 nist448WExt0 nist448States0 rfl rfl]
+  rfl
+
+/-- Exact NIST FIPS 180-4 448-bit two-block compression chain (`block0 -> block1`) produces
+    digest `248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1`. -/
+theorem nist448_two_block_chain_exact :
+    compressBlock (compressBlock sha256IV nist448Block0) nist448Block1 = nist448BitDigest := by
+  rw [nist448_block0_compress_exact,
+      compressBlock_of_trace nist448Mid0 nist448Block1 nist448WExt1 nist448States1 rfl rfl]
+  rfl
+
+/-- Head of `nist448States0` matches round 0 applied to NIST initial state `sha256IV`,
+    preserving all six shifted register lanes (`h1..h3`, `h5..h7`) from `sha256IV`. -/
+theorem nist448States0_head_eq_init :
+    nist448States0.head? =
+      some (compressRound (listGet0 sha256K 0) (listGet0 nist448Block0 0) sha256IV) ∧
+    (match nist448States0 with
+     | s :: _ =>
+         s.h1 = sha256IV.h0 ∧ s.h2 = sha256IV.h1 ∧ s.h3 = sha256IV.h2 ∧
+         s.h5 = sha256IV.h4 ∧ s.h6 = sha256IV.h5 ∧ s.h7 = sha256IV.h6
+     | [] => False) :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- Both canonical NIST FIPS 180-4 448-bit compression state traces have exact length 64 rounds. -/
+theorem nist448States0_len_exact :
+    nist448States0.length = 64 ∧ nist448States1.length = 64 :=
+  ⟨rfl, rfl⟩
+
+/-- Zero-axiom single-block golden state compression witness for NIST empty message `""`. -/
+theorem nist256_empty_block_compress_exact :
+    compressBlock sha256IV nistEmptyBlock0 = nistEmptyDigest := by
+  rw [compressBlock_of_trace sha256IV nistEmptyBlock0 nistEmptyWExt0 nistEmptyStates0 rfl rfl]
+  rfl
+
+/-- Zero-axiom single-block golden state compression witness for NIST message `"abc"`. -/
+theorem nist256_abc_block_compress_exact :
+    compressBlock sha256IV nistAbcBlock0 = nistAbcDigest := by
+  rw [compressBlock_of_trace sha256IV nistAbcBlock0 nistAbcWExt0 nistAbcStates0 rfl rfl]
+  rfl
+
+/-- Concrete zero-axiom (`[]`) non-vacuity witness (`ESC-05` cure) certifying message length,
+    block widths, 64-round schedule/state trace verification, exact two-block chaining, and
+    non-trivial state transitions `sha256IV ≠ nist448Mid0 ≠ nist448BitDigest`. -/
+theorem nist448_golden_state_witness :
+    nist448Msg.length = 56 ∧
+    nist448Block0.length = 16 ∧
+    nist448Block1.length = 16 ∧
+    nist448States0.length = 64 ∧
+    nist448States1.length = 64 ∧
+    checkScheduleTrace 48 nist448Block0.reverse nist448WExt0 = true ∧
+    checkRoundTrace sha256K (appendRev nist448WExt0 nist448Block0.reverse) sha256IV nist448States0 = true ∧
+    checkScheduleTrace 48 nist448Block1.reverse nist448WExt1 = true ∧
+    checkRoundTrace sha256K (appendRev nist448WExt1 nist448Block1.reverse) nist448Mid0 nist448States1 = true ∧
+    digestEq (compressBlock sha256IV nist448Block0) nist448Mid0 = true ∧
+    digestEq (compressBlock (compressBlock sha256IV nist448Block0) nist448Block1) nist448BitDigest = true ∧
+    digestEq nist448Mid0 sha256IV = false ∧
+    digestEq nist448BitDigest nist448Mid0 = false := by
+  rw [nist448_two_block_chain_exact, nist448_block0_compress_exact]
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 end ConstellationCore.CryptoPrim
 -- END AMALGAMATED MODULE: ConstellationCore.CryptoPrim

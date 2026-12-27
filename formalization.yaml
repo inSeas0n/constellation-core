@@ -1089,3 +1089,38 @@ status:
       sorry_count: 0
       axioms: []
       comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CryptoPrim.nist448_block0_compress_exact"
+      file: "lean/ConstellationCore/CryptoPrim.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CryptoPrim.nist448_two_block_chain_exact"
+      file: "lean/ConstellationCore/CryptoPrim.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CryptoPrim.nist448States0_head_eq_init"
+      file: "lean/ConstellationCore/CryptoPrim.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CryptoPrim.nist448States0_len_exact"
+      file: "lean/ConstellationCore/CryptoPrim.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CryptoPrim.nist256_empty_block_compress_exact"
+      file: "lean/ConstellationCore/CryptoPrim.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CryptoPrim.nist256_abc_block_compress_exact"
+      file: "lean/ConstellationCore/CryptoPrim.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CryptoPrim.nist448_golden_state_witness"
+      file: "lean/ConstellationCore/CryptoPrim.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"

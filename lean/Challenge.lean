@@ -7,17 +7,19 @@ import ConstellationCore
 convention (Pure `Init`-only Lean 4.37.0, `0` Mathlib, `0` external libraries):
 - Definitional `example`s verify by `rfl` how every core structure and operator unfolds into
   primitive Lean `Init` types (`Nat`, `Int`, `Bool`, `Fin`, `List`, `UInt32`, `UInt64`).
-- 163 curated flagship theorems (spanning all 17 pillars: `RatQ`, `LinAlg`, `FinSum`,
+- 197 curated flagship theorems (spanning all 18 pillars: `RatQ`, `LinAlg`, `FinSum`,
   `CertComb`, `Protocol`, `CryptoPrim`, `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`,
   `WireJson`, `PairwiseWitness`, `BugCert`, `RatInterval`, `CapFlow`, `PinnedRegistry`,
-  `GaloisControl`, including `v1.8.0` constructive `isqrtNat`, `reduce`, `clip`, sublinear
-  envelopes, `E8` motif bridges, `v1.9.0` `RatQ` ring-hom/e-value/CBF, Pillar 14 `FinSum`,
-  scoped `WireJson.Golden`, `CryptoPrim.padSha256`, `v2.0.0` `PairwiseWitness.ShiftedProj`/`mkVec`,
-  `RatQ` `mul_eqv_mul`/`le_of_eqv_left`/`mul_pos`, `WireJson.Golden.buildGoldenRowsChars_noRawCrLf`,
-  `v2.1.0` `ByteSec.asciiLowerByte`, `CapFlow`, `PinnedRegistry`, `GaloisControl`, and `v2.2.0`
-  `RatQ` `mul_zero_eqv`/`zero_mul_eqv`/`mul_lt_mul_of_pos_{right,left}` + monotonicity/cancellation
-  companions, `PairwiseWitness.normSq`, and `WireJson.Golden.jRat`) are
-  restated as anonymous `example`s with full un-abbreviated types.
+  `GaloisControl`, `FenchelDual`, including `v1.8.0` constructive `isqrtNat`, `reduce`, `clip`,
+  sublinear envelopes, `E8` motif bridges, `v1.9.0` `RatQ` ring-hom/e-value/CBF, Pillar 14
+  `FinSum`, scoped `WireJson.Golden`, `CryptoPrim.padSha256`, `v2.0.0`
+  `PairwiseWitness.ShiftedProj`/`mkVec`, `RatQ` `mul_eqv_mul`/`le_of_eqv_left`/`mul_pos`,
+  `WireJson.Golden.buildGoldenRowsChars_noRawCrLf`, `v2.1.0` `ByteSec.asciiLowerByte`,
+  `CapFlow`, `PinnedRegistry`, `GaloisControl`, `v2.2.0` `RatQ`
+  `mul_zero_eqv`/`zero_mul_eqv`/`mul_lt_mul_of_pos_{right,left}` + monotonicity/cancellation
+  companions, `PairwiseWitness.normSq`, `WireJson.Golden.jRat`, `v2.3.0` Evergreen E8 canon,
+  and `v2.4.0` Pillar 18 `FenchelDual` + `CryptoPrim` NIST-448 58-repo state/compression motifs)
+  are restated as anonymous `example`s with full un-abbreviated types.
 - Every `#guard_msgs` block pins the exact live axiom footprint strictly within
   `{propext}` (subset of `{propext, Quot.sound}`; ZERO `Classical.choice`, ZERO `sorryAx`,
   ZERO `Lean.ofReduceBool`, ZERO `Lean.trustCompiler`, ZERO custom axioms).
@@ -227,6 +229,7 @@ example (x : UInt16) :
     FenchelDual.splitU16 x = (FenchelDual.splitHiU16 x, FenchelDual.splitLoU16 x) := rfl
 example (hi lo : UInt8) :
     FenchelDual.joinU16 hi lo = UInt16.ofNat (hi.toNat * 256 + lo.toNat) := rfl
+example : CryptoPrim.nist448Msg = CryptoPrim.nist448BitBytes := rfl
 
 /-! ## Pillar 1: `ConstellationCore.RatQ` (6 Flagship Theorems) -/
 
@@ -1889,5 +1892,92 @@ example :
 /-- info: 'ConstellationCore.FenchelDual.step8_mod8_concrete_witness' does not depend on any axioms -/
 #guard_msgs (whitespace := lax) in
 #print axioms ConstellationCore.FenchelDual.step8_mod8_concrete_witness
+
+/-! ## `v2.4.0` `ConstellationCore.CryptoPrim` NIST-448 58-Repo Compression-Debt Cure (7 Flagship Theorems) -/
+
+example : CryptoPrim.compressBlock CryptoPrim.sha256IV CryptoPrim.nist448Block0 = CryptoPrim.nist448Mid0 :=
+  CryptoPrim.nist448_block0_compress_exact
+
+example :
+    CryptoPrim.compressBlock
+      (CryptoPrim.compressBlock CryptoPrim.sha256IV CryptoPrim.nist448Block0)
+      CryptoPrim.nist448Block1 = CryptoPrim.nist448BitDigest :=
+  CryptoPrim.nist448_two_block_chain_exact
+
+example :
+    CryptoPrim.nist448States0.head? =
+      some (CryptoPrim.compressRound
+        (CryptoPrim.listGet0 CryptoPrim.sha256K 0)
+        (CryptoPrim.listGet0 CryptoPrim.nist448Block0 0)
+        CryptoPrim.sha256IV) ∧
+    (match CryptoPrim.nist448States0 with
+     | s :: _ =>
+         s.h1 = CryptoPrim.sha256IV.h0 ∧ s.h2 = CryptoPrim.sha256IV.h1 ∧ s.h3 = CryptoPrim.sha256IV.h2 ∧
+         s.h5 = CryptoPrim.sha256IV.h4 ∧ s.h6 = CryptoPrim.sha256IV.h5 ∧ s.h7 = CryptoPrim.sha256IV.h6
+     | [] => False) :=
+  CryptoPrim.nist448States0_head_eq_init
+
+example :
+    CryptoPrim.nist448States0.length = 64 ∧ CryptoPrim.nist448States1.length = 64 :=
+  CryptoPrim.nist448States0_len_exact
+
+example : CryptoPrim.compressBlock CryptoPrim.sha256IV CryptoPrim.nistEmptyBlock0 = CryptoPrim.nistEmptyDigest :=
+  CryptoPrim.nist256_empty_block_compress_exact
+
+example : CryptoPrim.compressBlock CryptoPrim.sha256IV CryptoPrim.nistAbcBlock0 = CryptoPrim.nistAbcDigest :=
+  CryptoPrim.nist256_abc_block_compress_exact
+
+example :
+    CryptoPrim.nist448Msg.length = 56 ∧
+    CryptoPrim.nist448Block0.length = 16 ∧
+    CryptoPrim.nist448Block1.length = 16 ∧
+    CryptoPrim.nist448States0.length = 64 ∧
+    CryptoPrim.nist448States1.length = 64 ∧
+    CryptoPrim.checkScheduleTrace 48 CryptoPrim.nist448Block0.reverse CryptoPrim.nist448WExt0 = true ∧
+    CryptoPrim.checkRoundTrace CryptoPrim.sha256K
+      (CryptoPrim.appendRev CryptoPrim.nist448WExt0 CryptoPrim.nist448Block0.reverse)
+      CryptoPrim.sha256IV CryptoPrim.nist448States0 = true ∧
+    CryptoPrim.checkScheduleTrace 48 CryptoPrim.nist448Block1.reverse CryptoPrim.nist448WExt1 = true ∧
+    CryptoPrim.checkRoundTrace CryptoPrim.sha256K
+      (CryptoPrim.appendRev CryptoPrim.nist448WExt1 CryptoPrim.nist448Block1.reverse)
+      CryptoPrim.nist448Mid0 CryptoPrim.nist448States1 = true ∧
+    CryptoPrim.digestEq (CryptoPrim.compressBlock CryptoPrim.sha256IV CryptoPrim.nist448Block0)
+      CryptoPrim.nist448Mid0 = true ∧
+    CryptoPrim.digestEq
+      (CryptoPrim.compressBlock
+        (CryptoPrim.compressBlock CryptoPrim.sha256IV CryptoPrim.nist448Block0)
+        CryptoPrim.nist448Block1)
+      CryptoPrim.nist448BitDigest = true ∧
+    CryptoPrim.digestEq CryptoPrim.nist448Mid0 CryptoPrim.sha256IV = false ∧
+    CryptoPrim.digestEq CryptoPrim.nist448BitDigest CryptoPrim.nist448Mid0 = false :=
+  CryptoPrim.nist448_golden_state_witness
+
+/-- info: 'ConstellationCore.CryptoPrim.nist448_block0_compress_exact' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CryptoPrim.nist448_block0_compress_exact
+
+/-- info: 'ConstellationCore.CryptoPrim.nist448_two_block_chain_exact' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CryptoPrim.nist448_two_block_chain_exact
+
+/-- info: 'ConstellationCore.CryptoPrim.nist448States0_head_eq_init' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CryptoPrim.nist448States0_head_eq_init
+
+/-- info: 'ConstellationCore.CryptoPrim.nist448States0_len_exact' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CryptoPrim.nist448States0_len_exact
+
+/-- info: 'ConstellationCore.CryptoPrim.nist256_empty_block_compress_exact' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CryptoPrim.nist256_empty_block_compress_exact
+
+/-- info: 'ConstellationCore.CryptoPrim.nist256_abc_block_compress_exact' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CryptoPrim.nist256_abc_block_compress_exact
+
+/-- info: 'ConstellationCore.CryptoPrim.nist448_golden_state_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CryptoPrim.nist448_golden_state_witness
 
 end ConstellationCore.Challenge

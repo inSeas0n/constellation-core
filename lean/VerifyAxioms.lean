@@ -1,6 +1,6 @@
 /-
   ConstellationCore — Exhaustive `#print axioms` Audit Gate (100% of Public Theorems).
-  Verifies all 647 public theorems across all 18 core modules depend STRICTLY on
+  Verifies all 654 public theorems across all 18 core modules depend STRICTLY on
   axioms <= {propext} (subset of {propext, Quot.sound}; ZERO Classical.choice, ZERO Quot.sound,
   ZERO sorryAx, ZERO Lean.ofReduceBool, ZERO Lean.trustCompiler, ZERO Mathlib).
 -/
@@ -176,7 +176,7 @@ import ConstellationCore
 #print axioms ConstellationCore.Protocol.chiSqTerm_nonneg
 #print axioms ConstellationCore.Protocol.chiSqFin_nonneg
 
--- Pillar 5: ConstellationCore.CryptoPrim (14 public theorems)
+-- Pillar 5: ConstellationCore.CryptoPrim (21 public theorems)
 #print axioms ConstellationCore.CryptoPrim.addNoOverflowU32_sound
 #print axioms ConstellationCore.CryptoPrim.addNoOverflowU64_sound
 #print axioms ConstellationCore.CryptoPrim.limbVal2_add
@@ -191,6 +191,13 @@ import ConstellationCore
 #print axioms ConstellationCore.CryptoPrim.padSha256_eq_sha256Pad
 #print axioms ConstellationCore.CryptoPrim.padSha256_nonempty
 #print axioms ConstellationCore.CryptoPrim.padSha256_len_mod_64
+#print axioms ConstellationCore.CryptoPrim.nist448_block0_compress_exact
+#print axioms ConstellationCore.CryptoPrim.nist448_two_block_chain_exact
+#print axioms ConstellationCore.CryptoPrim.nist448States0_head_eq_init
+#print axioms ConstellationCore.CryptoPrim.nist448States0_len_exact
+#print axioms ConstellationCore.CryptoPrim.nist256_empty_block_compress_exact
+#print axioms ConstellationCore.CryptoPrim.nist256_abc_block_compress_exact
+#print axioms ConstellationCore.CryptoPrim.nist448_golden_state_witness
 
 -- Pillar 6: ConstellationCore.ByteSec (29 public theorems)
 #print axioms ConstellationCore.ByteSec.sliceInBounds_sound
