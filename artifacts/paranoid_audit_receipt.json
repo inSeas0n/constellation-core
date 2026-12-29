@@ -4,6 +4,7 @@
   "paranoid": true,
   "palomar_ready": true,
   "kernel67": true,
+  "check_git_hygiene": true,
   "check_ux": true,
   "kernels_passed": [
     "con-leche",
@@ -18,11 +19,9 @@
     "lean4lean:incompatible_olean_header_v4.37.0",
     "lean4lean:incompatible_olean_header_v4.37.1"
   ],
-  "repos_root": "..",
   "site_root": "",
   "include_staging": false,
   "online": false,
-  "duration_ms": 149110,
   "total_repos": 1,
   "failed_repos": 0,
   "repos": [
@@ -33,19 +32,21 @@
       "doi_synced": true,
       "sha256_policy": "full",
       "sha256_verified": true,
-      "sha256_count": 266,
+      "sha256_count": 273,
+      "git_hygiene_checked": true,
+      "git_hygiene_clean": true,
       "ux_checked": true,
       "ux_clean": true,
-      "readme_bytes": 9057,
+      "readme_bytes": 9398,
       "readme_badges": 2,
       "readme_max_para_words": 17,
-      "llms_txt_bytes": 2188,
+      "llms_txt_bytes": 2117,
       "lean_lexical_clean": true,
-      "lean_total_files": 230,
-      "lean_pos_files": 94,
-      "lean_neg_files": 136,
-      "lean_pos_theorems": 5418,
-      "comparator_hash": "547c4e3dc150d906abe7000c9ac7551ab56b8bac52eb89175fbcb636f3b0ef0d",
+      "lean_total_files": 237,
+      "lean_pos_files": 95,
+      "lean_neg_files": 142,
+      "lean_pos_theorems": 5536,
+      "comparator_hash": "d074bed57dc8c70ade4a532f8a2a99128080cc63ffb8504b09688c02e558ad37",
       "kernels_passed": [
         "con-leche",
         "con-ron",
@@ -60,11 +61,11 @@
         "lean4lean:incompatible_olean_header_v4.37.1"
       ],
       "paranoid_checked_files": 2,
-      "paranoid_theorems_checked": 2253,
+      "paranoid_theorems_checked": 2308,
       "palomar_ready": true,
       "kernel6_trusted_closure": {
         "status": "PASS_TRUSTED_CLOSURE",
-        "checked_targets": 443,
+        "checked_targets": 455,
         "smuggled_count": 0,
         "zero_writes": true
       },
@@ -74,9 +75,9 @@
         "advisor_non_interference": true,
         "phase1_pre_import_passed": true,
         "phase2_compiled_scanned": true,
-        "modules_scanned": 92,
-        "decls_scanned": 11131,
-        "theorems_scanned": 3363
+        "modules_scanned": 98,
+        "decls_scanned": 11557,
+        "theorems_scanned": 3519
       },
       "palomar_7kernel_passed": true,
       "trust_profile": {
@@ -86,7 +87,7 @@
       },
       "tex_files": 0,
       "tex_thm_envs": 0,
-      "version": "4.0.0",
+      "version": "4.1.0",
       "version_doi": "10.5281/zenodo.25448872",
       "violations": []
     }
