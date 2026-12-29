@@ -2837,4 +2837,2405 @@ example (st : ProofChainRSI.ProofChainState) (h : ProofChainRSI.proofChainAdmit 
 #guard_msgs (whitespace := lax) in
 #print axioms ConstellationCore.ProofChainRSI.proofchain_rsi_six_pillar_soundness
 
+
+
+/-! ## Pillar 29: `ConstellationCore.Wave87Canon` (8 Flagship Theorems) -/
+
+example (prog : Wave87Canon.BpfProg) (hsafe : Wave87Canon.archSafe prog = true) :
+    Wave87Canon.verifenceAccepts prog = true :=
+  Wave87Canon.archSafe_implies_verifenceAccepts prog hsafe
+
+example (prog : Wave87Canon.BpfProg) :
+    Wave87Canon.countVeriFence prog ≤ Wave87Canon.countNaiveFence prog :=
+  Wave87Canon.verifence_dominates_naive prog
+
+example (pid : Nat) (lam : Int) (A : Wave87Canon.MatZ) (c : Int) (q b1 : Nat)
+    (s r : Wave87Canon.VecZ) (hlen : s.length = r.length)
+    (hShort : Wave87Canon.vecL1Norm (Wave87Canon.vecAdd (Wave87Canon.vecScale c s) r) ≤ b1)
+    (hWeight : Wave87Canon.weightInvertibleModQ lam q = true) :
+    Wave87Canon.blameParty A c q b1 (Wave87Canon.mkHonestPartial pid lam A c s r) = false :=
+  Wave87Canon.niia_zero_false_blame pid lam A c q b1 s r hlen hShort hWeight
+
+example (pk1 pk2 msg1 msg2 b1 b2 : Wave87Canon.ByteSeq)
+    (hpk1 : pk1.length < Wave87Canon.u32Limit) (hpk2 : pk2.length < Wave87Canon.u32Limit)
+    (hm1 : msg1.length < Wave87Canon.u32Limit) (hm2 : msg2.length < Wave87Canon.u32Limit)
+    (hb1 : b1.length < Wave87Canon.u32Limit) (hb2 : b2.length < Wave87Canon.u32Limit)
+    (heq : Wave87Canon.frost2BindingTranscript pk1 msg1 b1 =
+           Wave87Canon.frost2BindingTranscript pk2 msg2 b2) :
+    pk1 = pk2 ∧ msg1 = msg2 ∧ b1 = b2 :=
+  Wave87Canon.frost2_transcript_injective pk1 pk2 msg1 msg2 b1 b2 hpk1 hpk2 hm1 hm2 hb1 hb2 heq
+
+example (st : Wave87Canon.SbdState) (rating : Nat) (age surprise w4 w5 : Wave87Canon.PedQ)
+    (hvalid : Wave87Canon.sbdStepValid st rating age surprise w4 w5 = true) :
+    (rating = 1 →
+      Wave87Canon.PedQ.lt Wave87Canon.PedQ.zero (Wave87Canon.sbdStep st rating age surprise w4 w5).s ∧
+      Wave87Canon.PedQ.lt (Wave87Canon.sbdStep st rating age surprise w4 w5).s st.s ∧
+      Wave87Canon.PedQ.lt st.d (Wave87Canon.sbdStep st rating age surprise w4 w5).d) ∧
+    (rating ≥ 2 →
+      Wave87Canon.PedQ.lt st.s (Wave87Canon.sbdStep st rating age surprise w4 w5).s ∧
+      Wave87Canon.PedQ.le st.d (Wave87Canon.sbdStep st rating age surprise w4 w5).d) :=
+  Wave87Canon.sbd_step_soundness st rating age surprise w4 w5 hvalid
+
+example (ipsMean rad incumbent : Wave87Canon.PedQ)
+    (hadmit : Wave87Canon.crmAdmitPolicy ipsMean rad incumbent = true) :
+    Wave87Canon.PedQ.le Wave87Canon.PedQ.zero rad ∧
+    Wave87Canon.PedQ.lt incumbent (Wave87Canon.crmLcb ipsMean rad) ∧
+    Wave87Canon.PedQ.le (Wave87Canon.crmLcb ipsMean rad) ipsMean ∧
+    Wave87Canon.PedQ.lt incumbent ipsMean :=
+  Wave87Canon.crm_admit_certifies_margin ipsMean rad incumbent hadmit
+
+example (sys : Wave87Canon.SemidirectSystem)
+    (st : Wave87Canon.SemidirectState sys.toSemidirectOps)
+    (traceA traceB : List (Wave87Canon.TaggedOp sys.Op1 sys.Op2))
+    (hConc : Wave87Canon.AllPairwiseConcurrent traceA traceB) :
+    Wave87Canon.SemidirectEquiv sys.toSemidirectOps
+      (Wave87Canon.deliverAll sys st (traceA ++ traceB))
+      (Wave87Canon.deliverAll sys st (traceB ++ traceA)) :=
+  Wave87Canon.semidirect_two_replica_sec sys st traceA traceB hConc
+
+example :
+    let vfFig2 := Wave87Canon.evalVeriFenceCase Wave87Canon.fig2Prog true
+    let vfMixed := Wave87Canon.evalVeriFenceCase Wave87Canon.mixedPhtStlProg true
+    let vfUnfenced := Wave87Canon.evalVeriFenceCase [.stackStore .scalar .ptr] false
+    let latOk := Wave87Canon.evaluateLatsecSession Wave87Canon.witnessHonestSession
+    let sbdSt : Wave87Canon.SbdState :=
+      { s := Wave87Canon.PedQ.ofNat 5, b := Wave87Canon.PedQ.fromFrac 1 4, d := Wave87Canon.PedQ.ofNat 3 }
+    let crmSamples : List Wave87Canon.CrmSample :=
+      [ { piNew := Wave87Canon.PedQ.fromFrac 3 4, piLog := Wave87Canon.PedQ.fromFrac 1 2, reward := Wave87Canon.PedQ.fromFrac 4 5 }
+      , { piNew := Wave87Canon.PedQ.fromFrac 9 10, piLog := Wave87Canon.PedQ.fromFrac 1 5, reward := Wave87Canon.PedQ.fromFrac 7 10 } ]
+    let crmIps := Wave87Canon.crmIpsMean (Wave87Canon.PedQ.ofNat 2) crmSamples
+    let crdt17A := (Wave87Canon.deliverAllOps Wave87Canon.addMultOps Wave87Canon.paperCycleInit
+      (Wave87Canon.paperCycleTraceA ++ Wave87Canon.paperCycleTraceB)).state
+    let crdt17B := (Wave87Canon.deliverAllOps Wave87Canon.addMultOps Wave87Canon.paperCycleInit
+      (Wave87Canon.paperCycleTraceB ++ Wave87Canon.paperCycleTraceA)).state
+    let slackA := Wave87Canon.deliverAllOps Wave87Canon.higherOrderMapOps Wave87Canon.slackInitState
+      [Wave87Canon.slackOpA, Wave87Canon.slackOpB]
+    let slackB := Wave87Canon.deliverAllOps Wave87Canon.higherOrderMapOps Wave87Canon.slackInitState
+      [Wave87Canon.slackOpB, Wave87Canon.slackOpA]
+    let awA := Wave87Canon.deliverAllOps Wave87Canon.addWinsOps
+      (Wave87Canon.initSemidirectState Wave87Canon.addWinsOps Wave87Canon.tokEmpty 2)
+      [.op1 (Wave87Canon.mkRemOp 7) [0, 1], .op2 { elem := 7, tag := 1 } [1, 0]]
+    let awB := Wave87Canon.deliverAllOps Wave87Canon.addWinsOps
+      (Wave87Canon.initSemidirectState Wave87Canon.addWinsOps Wave87Canon.tokEmpty 2)
+      [.op2 { elem := 7, tag := 1 } [1, 0], .op1 (Wave87Canon.mkRemOp 7) [0, 1]]
+    vfFig2.accept = true ∧
+    Wave87Canon.upstreamAccepts Wave87Canon.fig2Prog = false ∧
+    vfMixed.accept = true ∧
+    vfUnfenced.accept = false ∧
+    latOk.accept = true ∧
+    latOk.cheaters = [] ∧
+    Wave87Canon.blameParty [[3, 1], [2, 5]] 2 97 20 Wave87Canon.witnessForgedPartial = true ∧
+    Wave87Canon.frost2PkBoundOk Wave87Canon.witnessPk1 Wave87Canon.witnessMsg Wave87Canon.witnessB
+      (Wave87Canon.mutatedOmitPkTranscript Wave87Canon.witnessMsg Wave87Canon.witnessB) = false ∧
+    Wave87Canon.sbdStepValid sbdSt 3 (Wave87Canon.PedQ.fromFrac 3 2) (Wave87Canon.PedQ.fromFrac 2 5)
+      (Wave87Canon.PedQ.fromFrac 9 25) (Wave87Canon.PedQ.ofNat 4) = true ∧
+    Wave87Canon.leitnerAdmit (Wave87Canon.PedQ.fromFrac 1 5) (Wave87Canon.PedQ.fromFrac 1 2) = true ∧
+    Wave87Canon.leitnerAdmit (Wave87Canon.PedQ.fromFrac 3 2) Wave87Canon.PedQ.one = false ∧
+    Wave87Canon.crmAdmitPolicy crmIps (Wave87Canon.PedQ.fromFrac 1 10) Wave87Canon.PedQ.one = true ∧
+    Wave87Canon.crmAdmitPolicy (Wave87Canon.PedQ.fromFrac 4 5) (Wave87Canon.PedQ.fromFrac 1 5)
+      (Wave87Canon.PedQ.fromFrac 7 10) = false ∧
+    crdt17A = 17 ∧
+    crdt17B = 17 ∧
+    Wave87Canon.homapHasUser Wave87Canon.chMemes Wave87Canon.uDave slackA.state = true ∧
+    Wave87Canon.homapHasUser Wave87Canon.chMemes Wave87Canon.uDave slackB.state = true ∧
+    Wave87Canon.addWinsContains 7 awA.state = true ∧
+    Wave87Canon.addWinsContains 7 awB.state = true ∧
+    Wave87Canon.wave87BundleAdmit vfFig2.accept latOk.accept
+      (Wave87Canon.crmAdmitPolicy crmIps (Wave87Canon.PedQ.fromFrac 1 10) Wave87Canon.PedQ.one)
+      (Wave87Canon.intEqB crdt17A crdt17B) = true :=
+  Wave87Canon.wave87_concrete_witness
+
+/-- info: 'ConstellationCore.Wave87Canon.archSafe_implies_verifenceAccepts' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.Wave87Canon.archSafe_implies_verifenceAccepts
+
+/-- info: 'ConstellationCore.Wave87Canon.verifence_dominates_naive' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.Wave87Canon.verifence_dominates_naive
+
+/-- info: 'ConstellationCore.Wave87Canon.niia_zero_false_blame' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.Wave87Canon.niia_zero_false_blame
+
+/-- info: 'ConstellationCore.Wave87Canon.frost2_transcript_injective' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.Wave87Canon.frost2_transcript_injective
+
+/-- info: 'ConstellationCore.Wave87Canon.sbd_step_soundness' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.Wave87Canon.sbd_step_soundness
+
+/-- info: 'ConstellationCore.Wave87Canon.crm_admit_certifies_margin' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.Wave87Canon.crm_admit_certifies_margin
+
+/-- info: 'ConstellationCore.Wave87Canon.semidirect_two_replica_sec' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.Wave87Canon.semidirect_two_replica_sec
+
+/-- info: 'ConstellationCore.Wave87Canon.wave87_concrete_witness' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.Wave87Canon.wave87_concrete_witness
+
+/-! ## Pillar 30: `ConstellationCore.VeriEpoch` (6 Flagship Theorems) -/
+
+example (r : VeriEpoch.RealmWasiState) (h : VeriEpoch.realmWasiAdmit r = true) :
+    r.rimMatches = true ∧
+    r.remChainValid = true ∧
+    r.debugDisabled = true ∧
+    r.hostAliasCount = 0 ∧
+    r.wasiGranted = VeriEpoch.wasiCapAttenuate r.wasiParent r.wasiRequested ∧
+    r.ambientFdCount = 0 :=
+  VeriEpoch.realmWasi_admit_implies_isolation r h
+
+example (m : VeriEpoch.MlsEpochState) (h : VeriEpoch.mlsEpochAdmit m = true)
+    (hComp : 0 < m.compromisedBefore) :
+    m.rootSecretRotated = true ∧ m.compromisedAfter = 0 :=
+  VeriEpoch.mls_admit_pcs_clears_compromise m h hComp
+
+example (n f t w1 w2 u : Nat)
+    (hQuorum : n + f < 2 * t) (hw1 : t ≤ w1) (hw2 : t ≤ w2) (hu : u ≤ n) :
+    f < VeriEpoch.quorumOverlap w1 w2 u :=
+  VeriEpoch.c2sp_quorum_intersection_honest_witness n f t w1 w2 u hQuorum hw1 hw2 hu
+
+example (l : VeriEpoch.RlvrEProcessState)
+    (hW : l.wealthPrev ≤ l.scale) (hE : l.rawEValue ≤ l.scale) :
+    VeriEpoch.rlvrEProcessAdmit l = false :=
+  VeriEpoch.rlvr_null_supermartingale_never_promotes l hW hE
+
+example (b : VeriEpoch.VeriEpochBundle) (h : VeriEpoch.veriEpochAdmit b = true) :
+    (b.os.debugDisabled = true ∧ b.os.hostAliasCount = 0 ∧
+     b.os.wasiGranted = VeriEpoch.wasiCapAttenuate b.os.wasiParent b.os.wasiRequested) ∧
+    (b.crypto.prevEpoch < b.crypto.msgEpoch ∧ b.crypto.oldKeysZeroized = true) ∧
+    (b.decentralized.witnessCount + b.decentralized.byzantineBound < 2 * b.decentralized.quorumThreshold ∧
+     b.decentralized.leafPrefix = 0 ∧ b.decentralized.nodePrefix = 1 ∧ 16 ≤ b.decentralized.dasSamples) ∧
+    (b.openSource.tlogIncluded = true ∧ b.openSource.smuggledOutsideTier1 = 0 ∧
+     b.openSource.tier1Loc * 20 ≤ b.openSource.projectTotalLoc) ∧
+    (b.learning.mutantKilled = true ∧ b.learning.scale * b.learning.invAlpha ≤ VeriEpoch.rlvrWealthNext b.learning) ∧
+    (VeriEpoch.missingPrereqMask b.teaching = 0 ∧ b.teaching.mutantRepaired = true ∧ b.teaching.answerNotLeaked = true) :=
+  VeriEpoch.veriEpoch_six_pillar_master_soundness b h
+
+example :
+    let validOs : VeriEpoch.RealmWasiState :=
+      { rimMatches := true
+        remChainValid := true
+        debugDisabled := true
+        hostAliasCount := 0
+        wasiParent := 0x00FF
+        wasiRequested := 0x000F
+        wasiGranted := 0x000F
+        ambientFdCount := 0 }
+    let validCrypto : VeriEpoch.MlsEpochState :=
+      { groupLeaves := 8
+        senderLeaf := 1
+        prevEpoch := 4
+        nextEpoch := 5
+        msgEpoch := 5
+        treeHashBound := true
+        pqHybridKdf := true
+        oldKeysZeroized := true
+        compromisedBefore := 0
+        healedLeaves := 0
+        compromisedAfter := 0
+        rootSecretRotated := true }
+    let healedCrypto : VeriEpoch.MlsEpochState :=
+      { validCrypto with
+        compromisedBefore := 6
+        healedLeaves := 6
+        compromisedAfter := 0
+        rootSecretRotated := true }
+    let validDec : VeriEpoch.C2spPeerDasState :=
+      { witnessCount := 7
+        byzantineBound := 2
+        quorumThreshold := 5
+        cosigCount := 5
+        leafPrefix := 0
+        nodePrefix := 1
+        prevTreeSize := 10
+        nextTreeSize := 12
+        consistencyValid := true
+        dasDataCols := 64
+        dasWithheldCols := 16
+        dasSamples := 16
+        dasMinSamples := 16 }
+    let validK6 : TrustedClosure.QedLeafInputs :=
+      ⟨52, 52, 0, 0, 0, 0, 0, 120, 4000, 1, 20⟩
+    let validOss : VeriEpoch.SlsaKernel6State :=
+      VeriEpoch.slsaStateOfQedLeaf true true true validK6
+    let validLearn : VeriEpoch.RlvrEProcessState :=
+      { verifierBacked := true
+        mutantKilled := true
+        kernel6Clean := true
+        scale := 1000000
+        invAlpha := 20
+        wealthPrev := 10000000
+        rawEValue := 5000000 }
+    let validTeach : VeriEpoch.TeachingZpdState :=
+      { dagAcyclic := true
+        prereqMask := 7
+        masteredMask := 7
+        learnerTheta := 500
+        itemDifficulty := 510
+        zpdHalfWidth := 50
+        mutantRepaired := true
+        answerNotLeaked := true }
+    let bundle : VeriEpoch.VeriEpochBundle :=
+      { os := validOs
+        crypto := validCrypto
+        decentralized := validDec
+        openSource := validOss
+        learning := validLearn
+        teaching := validTeach }
+    VeriEpoch.veriEpochAdmit bundle = true ∧
+    VeriEpoch.veriEpochAdmit { bundle with crypto := healedCrypto, decentralized := { validDec with dasSamples := 32 } } = true ∧
+    TrustedClosure.evalQedLeafGate validK6 = true ∧
+    VeriEpoch.peerDasEscapeBounded 1 65536 16 = true ∧
+    VeriEpoch.veriEpochAdmit { bundle with os := { validOs with debugDisabled := false } } = false ∧
+    VeriEpoch.veriEpochAdmit { bundle with os := { validOs with wasiGranted := 0x00FF } } = false ∧
+    VeriEpoch.veriEpochAdmit { bundle with crypto := { validCrypto with msgEpoch := 4 } } = false ∧
+    VeriEpoch.veriEpochAdmit { bundle with crypto := { healedCrypto with rootSecretRotated := false } } = false ∧
+    VeriEpoch.veriEpochAdmit { bundle with decentralized := { validDec with nodePrefix := 0 } } = false ∧
+    VeriEpoch.veriEpochAdmit { bundle with decentralized := { validDec with witnessCount := 4, byzantineBound := 1, quorumThreshold := 2, cosigCount := 2 } } = false ∧
+    VeriEpoch.veriEpochAdmit { bundle with openSource := { validOss with smuggledOutsideTier1 := 1 } } = false ∧
+    VeriEpoch.veriEpochAdmit { bundle with learning := { validLearn with mutantKilled := false } } = false ∧
+    VeriEpoch.veriEpochAdmit { bundle with learning := { validLearn with wealthPrev := 1000000, rawEValue := 1000000 } } = false ∧
+    VeriEpoch.veriEpochAdmit { bundle with teaching := { validTeach with masteredMask := 3 } } = false :=
+  VeriEpoch.veriEpoch_concrete_witness
+
+/-- info: 'ConstellationCore.VeriEpoch.realmWasi_admit_implies_isolation' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriEpoch.realmWasi_admit_implies_isolation
+
+/-- info: 'ConstellationCore.VeriEpoch.mls_admit_pcs_clears_compromise' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriEpoch.mls_admit_pcs_clears_compromise
+
+/-- info: 'ConstellationCore.VeriEpoch.c2sp_quorum_intersection_honest_witness' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriEpoch.c2sp_quorum_intersection_honest_witness
+
+/-- info: 'ConstellationCore.VeriEpoch.rlvr_null_supermartingale_never_promotes' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriEpoch.rlvr_null_supermartingale_never_promotes
+
+/-- info: 'ConstellationCore.VeriEpoch.veriEpoch_six_pillar_master_soundness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriEpoch.veriEpoch_six_pillar_master_soundness
+
+/-- info: 'ConstellationCore.VeriEpoch.veriEpoch_concrete_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriEpoch.veriEpoch_concrete_witness
+
+/-! ## Pillar 31: `ConstellationCore.VeriStack` (8 Flagship Theorems) -/
+
+example (s : VeriStack.VeriFenceState) (h : VeriStack.verifenceAdmit s = true) :
+    s.indexMask < s.arrayBound ∧
+    s.maskedIdx = VeriStack.maskIndex s.untrustedIdx s.indexMask ∧
+    s.maskedIdx < s.arrayBound ∧
+    s.phtFenceInserted = true ∧
+    (s.stlStoreBypassed = false ∨ s.stlFenceInserted = true) ∧
+    s.secretTaintLeaked = false :=
+  VeriStack.verifenceAdmit_sound s h
+
+example (s : VeriStack.LaTsecShare)
+    (hq : 0 < s.modulus)
+    (hmod : s.lhsMod % s.modulus = s.rhsMod % s.modulus)
+    (hnorm : VeriStack.vecL1Norm s.zVec ≤ s.shareL1Bound) :
+    VeriStack.latsecBlame s = false :=
+  VeriStack.latsec_zero_false_blame s hq hmod hnorm
+
+example (s : VeriStack.SpqrState) (f : VeriStack.SpqrFrame)
+    (hbad : f.frameMacValid = false ∨ f.frameSeqValid = false) :
+    VeriStack.spqrStep s f = s :=
+  VeriStack.spqrStep_malformed_frame_invariant s f hbad
+
+example (j : VeriStack.JoltAtlasProof) (h : VeriStack.joltAtlasAdmit j = true) :
+    1 < j.primeP ∧
+    (2 * j.c0 + j.c1 + j.c2) % j.primeP = j.claimedSum % j.primeP ∧
+    j.lookupOut = VeriStack.qRelu j.qMax j.qInput ∧
+    j.lookupOut ≤ j.qMax ∧
+    VeriStack.streamingSpace j.tableChunk j.numVars ≤ j.memBudget ∧
+    VeriStack.streamingSpace j.tableChunk j.numVars ≤ j.chunks * j.tableChunk :=
+  VeriStack.joltAtlasAdmit_sound j h
+
+example (u : VeriStack.CertifiedCrdtUpdate) (h : VeriStack.semidirectCrdtAdmit u = true) :
+    u.prevEpoch < u.causalEpoch ∧
+    u.mergedState = VeriStack.mergeAddMultReg u.localState u.remoteDelta ∧
+    u.latsec.threshold ≤ u.latsec.shares.length ∧
+    (∀ s, s ∈ u.latsec.shares → VeriStack.latsecBlame s = false) ∧
+    VeriStack.vecL1Norm (VeriStack.aggVecInt (u.latsec.shares.map (·.zVec))) ≤ u.latsec.aggL1Bound :=
+  VeriStack.semidirectCrdtAdmit_sound u h
+
+example (s : VeriStack.SbdAlfSession) (h : VeriStack.teachingSbdAlfAdmit s = true) :
+    s.gammaAlpha * s.gammaBeta < s.gammaAlpha * VeriStack.sbdPassBeta s.gammaBeta s.elapsedDt ∧
+    s.gammaAlpha * s.gammaBeta < VeriStack.sbdLapseAlpha s.gammaAlpha s.lapseWeight * s.gammaBeta ∧
+    s.commitRound < s.revealRound ∧
+    s.peekCount = 0 ∧
+    s.independentSolve = true ∧
+    0 < VeriStack.alfMasteryCredit s ∧
+    VeriStack.alfMasteryCredit s ≤ s.maxGain :=
+  VeriStack.teachingSbdAlfAdmit_sound s h
+
+example (b : VeriStack.VeriStackBundle) (h : VeriStack.veristackAdmit b = true) :
+    b.verifence.maskedIdx < b.verifence.arrayBound ∧
+    b.verifence.phtFenceInserted = true ∧
+    (b.verifence.stlStoreBypassed = false ∨ b.verifence.stlFenceInserted = true) ∧
+    b.latsec.threshold ≤ b.latsec.shares.length ∧
+    (∀ s, s ∈ b.latsec.shares → VeriStack.latsecBlame s = false) ∧
+    VeriStack.vecL1Norm (VeriStack.aggVecInt (b.latsec.shares.map (·.zVec))) ≤ b.latsec.aggL1Bound ∧
+    b.spqr.prevKeyVal = 0 ∧
+    b.spqr.compromised = false ∧
+    (2 * b.jolt.c0 + b.jolt.c1 + b.jolt.c2) % b.jolt.primeP = b.jolt.claimedSum % b.jolt.primeP ∧
+    b.jolt.lookupOut = VeriStack.qRelu b.jolt.qMax b.jolt.qInput ∧
+    VeriStack.streamingSpace b.jolt.tableChunk b.jolt.numVars ≤ b.jolt.memBudget ∧
+    b.crdt.mergedState = VeriStack.mergeAddMultReg b.crdt.localState b.crdt.remoteDelta ∧
+    b.teaching.gammaAlpha * b.teaching.gammaBeta <
+      b.teaching.gammaAlpha * VeriStack.sbdPassBeta b.teaching.gammaBeta b.teaching.elapsedDt ∧
+    0 < VeriStack.alfMasteryCredit b.teaching ∧
+    VeriStack.alfMasteryCredit b.teaching ≤ b.teaching.maxGain ∧
+    b.release.forbiddenAxioms = 0 ∧
+    b.release.smuggledDefs = 0 ∧
+    b.release.specDriftCount = 0 ∧
+    b.release.uncaughtMutants = 0 ∧
+    b.release.tcbBps ≤ 500 ∧
+    b.release.kernel6.smuggledCount = 0 :=
+  VeriStack.veristackAdmit_sound b h
+
+example :
+    let vfOk : VeriStack.VeriFenceState :=
+      { untrustedIdx := 1029
+        indexMask := 255
+        arrayBound := 256
+        maskedIdx := 5
+        phtFenceInserted := true
+        stlStoreBypassed := true
+        stlFenceInserted := true
+        secretTaintLeaked := false }
+    let sh1 : VeriStack.LaTsecShare :=
+      { signerId := 1, lhsMod := 37, rhsMod := 20, modulus := 17, zVec := [3, -2, 1], shareL1Bound := 8 }
+    let sh2 : VeriStack.LaTsecShare :=
+      { signerId := 2, lhsMod := 41, rhsMod := 7, modulus := 17, zVec := [-1, 4, -2], shareL1Bound := 8 }
+    let laOk : VeriStack.LaTsecSession :=
+      { threshold := 2, modulus := 17, shareL1Bound := 8, aggL1Bound := 12, shares := [sh1, sh2] }
+    let spComp : VeriStack.SpqrState :=
+      { pqxdhBound := true, epoch := 4, chainKeyId := 10, prevKeyVal := 99,
+        compromised := true, lastHealEpoch := 0, pqChunkCount := 2, pqChunkTarget := 4 }
+    let spHealed := VeriStack.spqrStep spComp ⟨true, true, true, 11⟩
+    let joltOk : VeriStack.JoltAtlasProof :=
+      { primeP := 17, claimedSum := 14, c0 := 4, c1 := 3, c2 := 3,
+        qMax := 15, qInput := 9, lookupOut := 9,
+        tableChunk := 64, numVars := 16, chunks := 4, memBudget := 80 }
+    let regA : VeriStack.AddMultReg := ⟨5, 3⟩
+    let regB : VeriStack.AddMultReg := ⟨2, 4⟩
+    let crdtOk : VeriStack.CertifiedCrdtUpdate :=
+      { localState := regA, remoteDelta := regB, mergedState := ⟨7, 12⟩,
+        prevEpoch := 3, causalEpoch := 4, latsec := laOk }
+    let teachOk : VeriStack.SbdAlfSession :=
+      { gammaAlpha := 2, gammaBeta := 5, elapsedDt := 3, lapseWeight := 1,
+        commitRound := 1, revealRound := 2, peekCount := 0,
+        independentSolve := true, rawGain := 18, maxGain := 25 }
+    let relOk : VeriStack.QedLeafRelease :=
+      { forbiddenAxioms := 0, smuggledDefs := 0, specDriftCount := 0,
+        uncaughtMutants := 0, tcbBps := 420,
+        kernel6 := ⟨34, 34, 0, 0, 0, 0, 0, 12, 100, 1, 1⟩ }
+    let bundle : VeriStack.VeriStackBundle :=
+      { verifence := vfOk, latsec := laOk, spqr := spHealed,
+        jolt := joltOk, crdt := crdtOk, teaching := teachOk, release := relOk }
+    VeriStack.veristackAdmit bundle = true ∧
+    VeriStack.latsecBlame sh1 = false ∧
+    VeriStack.spqrStep spHealed ⟨false, true, false, 999⟩ = spHealed ∧
+    VeriStack.addMultRegEq (VeriStack.mergeAddMultReg regA regB) (VeriStack.mergeAddMultReg regB regA) = true ∧
+    VeriStack.qRelu 15 (-7) = 0 ∧
+    VeriStack.veristackAdmit { bundle with verifence := { vfOk with stlFenceInserted := false } } = false ∧
+    VeriStack.veristackAdmit { bundle with latsec := { laOk with shares := [{ sh1 with zVec := [10, 0, 0] }, sh2] } } = false ∧
+    VeriStack.veristackAdmit { bundle with spqr := spComp } = false ∧
+    VeriStack.veristackAdmit { bundle with jolt := { joltOk with claimedSum := 13 } } = false ∧
+    VeriStack.veristackAdmit { bundle with crdt := { crdtOk with mergedState := ⟨8, 12⟩ } } = false ∧
+    VeriStack.veristackAdmit { bundle with teaching := { teachOk with peekCount := 1 } } = false ∧
+    VeriStack.veristackAdmit { bundle with release := { relOk with tcbBps := 501 } } = false :=
+  VeriStack.veristack_concrete_witness
+
+/-- info: 'ConstellationCore.VeriStack.verifenceAdmit_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriStack.verifenceAdmit_sound
+
+/-- info: 'ConstellationCore.VeriStack.latsec_zero_false_blame' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriStack.latsec_zero_false_blame
+
+/-- info: 'ConstellationCore.VeriStack.spqrStep_malformed_frame_invariant' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriStack.spqrStep_malformed_frame_invariant
+
+/-- info: 'ConstellationCore.VeriStack.joltAtlasAdmit_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriStack.joltAtlasAdmit_sound
+
+/-- info: 'ConstellationCore.VeriStack.semidirectCrdtAdmit_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriStack.semidirectCrdtAdmit_sound
+
+/-- info: 'ConstellationCore.VeriStack.teachingSbdAlfAdmit_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriStack.teachingSbdAlfAdmit_sound
+
+/-- info: 'ConstellationCore.VeriStack.veristackAdmit_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriStack.veristackAdmit_sound
+
+/-- info: 'ConstellationCore.VeriStack.veristack_concrete_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriStack.veristack_concrete_witness
+
+/-! ## Pillar 32: `ConstellationCore.ProofLedger` (6 Flagship Theorems) -/
+
+example (c : ProofLedger.QedLeafReleaseCase)
+    (h : 0 < c.execLedger.unpermittedImplementedBy ∨
+         0 < c.execLedger.unpermittedExtern ∨
+         0 < c.execLedger.unpermittedUnsafe ∨
+         0 < c.execLedger.unpermittedPartial ∨
+         0 < c.execLedger.unpermittedInitialize) :
+    ProofLedger.evalReleaseGate c ≠ .passed :=
+  ProofLedger.decideGate_exec_boundary_blocks_passed c h
+
+example (s : ProofLedger.SpqrRatchetState)
+    (hreq : 1 ≤ s.chunksRequired)
+    (hver : s.chunksRequired ≤ s.chunksVerified)
+    (htr : s.transcriptBound = true)
+    (hkdf : s.freshKdfMixed = true)
+    (hepoch : s.stateStolenAtEpoch ≤ s.epoch)
+    (nextKey : Nat)
+    (hkey : nextKey ≠ s.stolenRootKeyId)
+    (dhLeak : Bool) :
+    ProofLedger.spqrPqPcsAdmit
+      (ProofLedger.spqrStepHeal { s with classicalDhLeaked := dhLeak } nextKey) = true :=
+  ProofLedger.spqr_complete_unintercepted_kem_heals_under_quantum_dh_leak
+    s hreq hver htr hkdf hepoch nextKey hkey dhLeak
+
+example (w : ProofLedger.JoltAtlasWitness) (h : ProofLedger.joltAtlasAdmit w = true) :
+    w.tableVal = w.f1 * w.g1 + w.f2 * w.g2 ∧
+    2 * w.chunkK < w.chunkK * w.chunkK ∧
+    w.sumcheckG0 + w.sumcheckG1 = w.sumcheckClaim ∧
+    w.writeTs < w.readTs ∧
+    w.noInterveningWrite = true ∧
+    w.readVal = w.writtenVal ∧
+    w.blindFoldMaskApplied = true ∧
+    w.rawWitnessExposedBytes = 0 :=
+  ProofLedger.joltAtlasAdmit_sound w h
+
+example (r : ProofLedger.ProtectedSandboxReceipt) (h : ProofLedger.osSandboxAdmit r = true) :
+    0 < r.preSpecDigest ∧
+    r.preSpecDigest = r.postSpecDigest ∧
+    r.noNewPrivs = true ∧
+    r.landlockConfined = true ∧
+    r.netBlocked = true ∧
+    r.envSanitized = true :=
+  ProofLedger.os_gate_requires_nnp_landlock_and_net_block r h
+
+example (n k b qA qB : Nat)
+    (hb : b + 1 + n ≤ 2 * k) (hA : k ≤ qA) (hB : k ≤ qB) :
+    b < qA + qB - n ∧
+    1 ≤ (qA + qB - n) - b :=
+  ProofLedger.witness_quorum_overlap_blocks_split_view n k b qA qB hb hA hB
+
+example (b : ProofLedger.ProofLedgerBundle) (h : ProofLedger.proofLedgerAdmit b = true) :
+    ProofLedger.evalReleaseGate b.release = .passed ∧
+    b.release.execLedger.unpermittedImplementedBy = 0 ∧
+    b.release.execLedger.unpermittedExtern = 0 ∧
+    b.release.execLedger.unpermittedUnsafe = 0 ∧
+    b.release.execLedger.unpermittedPartial = 0 ∧
+    b.release.execLedger.unpermittedInitialize = 0 ∧
+    b.sigstore.rawPiiBytes = 0 ∧
+    b.sigstore.externalMuUsed = false ∧
+    b.spqr.stateStolenAtEpoch < b.spqr.epoch ∧
+    b.spqr.activeRootKeyId ≠ b.spqr.stolenRootKeyId ∧
+    b.jolt.tableVal = b.jolt.f1 * b.jolt.g1 + b.jolt.f2 * b.jolt.g2 ∧
+    2 * b.jolt.chunkK < b.jolt.chunkK * b.jolt.chunkK ∧
+    b.jolt.sumcheckG0 + b.jolt.sumcheckG1 = b.jolt.sumcheckClaim ∧
+    b.jolt.rawWitnessExposedBytes = 0 ∧
+    b.sandbox.preSpecDigest = b.sandbox.postSpecDigest ∧
+    b.sandbox.noNewPrivs = true ∧
+    b.sandbox.landlockConfined = true ∧
+    b.sandbox.netBlocked = true ∧
+    b.merkle.prevTreeSize ≤ b.merkle.currTreeSize ∧
+    b.merkle.witnessTotalN < 2 * b.merkle.quorumK ∧
+    b.drill.commitRound < b.drill.revealRound ∧
+    0 < ProofLedger.specAuditMasteryGain b.drill ∧
+    ProofLedger.specAuditMasteryGain b.drill ≤ b.drill.maxGain ∧
+    b.kernel6.smuggledCount = 0 ∧
+    b.kernel6.forbiddenAxioms = 0 ∧
+    b.kernel6.axiomStubs = 0 :=
+  ProofLedger.proofLedgerAdmit_sound b h
+
+/-- info: 'ConstellationCore.ProofLedger.decideGate_exec_boundary_blocks_passed' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofLedger.decideGate_exec_boundary_blocks_passed
+
+/-- info: 'ConstellationCore.ProofLedger.spqr_complete_unintercepted_kem_heals_under_quantum_dh_leak' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofLedger.spqr_complete_unintercepted_kem_heals_under_quantum_dh_leak
+
+/-- info: 'ConstellationCore.ProofLedger.joltAtlasAdmit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofLedger.joltAtlasAdmit_sound
+
+/-- info: 'ConstellationCore.ProofLedger.os_gate_requires_nnp_landlock_and_net_block' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofLedger.os_gate_requires_nnp_landlock_and_net_block
+
+/-- info: 'ConstellationCore.ProofLedger.witness_quorum_overlap_blocks_split_view' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofLedger.witness_quorum_overlap_blocks_split_view
+
+/-- info: 'ConstellationCore.ProofLedger.proofLedgerAdmit_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofLedger.proofLedgerAdmit_sound
+
+/-! ## Pillar 33: `ConstellationCore.CertiTreeOS` (8 Flagship Theorems) -/
+
+example (d x y : Nat) (a b : CertiTreeOS.Tnum)
+    (hva : CertiTreeOS.tnumValid d a = true) (hvb : CertiTreeOS.tnumValid d b = true)
+    (hx : CertiTreeOS.tnumIn d x a = true) (hy : CertiTreeOS.tnumIn d y b = true) :
+    CertiTreeOS.tnumIn d (x + y) (CertiTreeOS.tnumAdd d a b) = true :=
+  CertiTreeOS.tnum_add_sound d x y a b hva hvb hx hy
+
+example (c : CertiTreeOS.TreeKemCommit) (h : CertiTreeOS.treeKemAdmit c = true) :
+    2 ≤ c.nLeaves ∧
+    c.treeNodes = 2 * c.nLeaves - 1 ∧
+    c.epochNext = c.epoch + 1 ∧
+    1 ≤ c.depth ∧
+    c.refreshedNodes = c.depth + 1 ∧
+    c.newSecret ≠ c.oldSecret ∧
+    c.oldKeyErased = true ∧
+    c.regrownZombies = 0 ∧
+    (c.msgRejected = true → c.genAfter = c.genBefore) ∧
+    c.dhHighBitZero = true ∧
+    c.dhNonZero = true :=
+  CertiTreeOS.treeKemAdmit_sound c h
+
+example (b : CertiTreeOS.AccountableBftCheck) (h : CertiTreeOS.accountableBftAdmit b = true) :
+    b.n = 3 * b.f + 1 ∧
+    2 * b.f + 1 ≤ b.q1 ∧
+    2 * b.f + 1 ≤ b.q2 ∧
+    b.unionSz ≤ b.n ∧
+    b.interSz + b.unionSz = b.q1 + b.q2 ∧
+    b.f + 1 ≤ b.interSz :=
+  CertiTreeOS.accountableBftAdmit_pigeonhole_slashing b h
+
+example (W lam p0 mu : RatQ)
+    (hW : RatQ.le RatQ.zero W) (hlam : RatQ.le RatQ.zero lam) (hmu : RatQ.le mu p0) :
+    RatQ.le (CertiTreeOS.eBetExpected W lam p0 mu) W :=
+  CertiTreeOS.eBetExpected_supermartingale W lam p0 mu hW hlam hmu
+
+example :
+    CertiTreeOS.cltTransfer100 0 0 < CertiTreeOS.cltTransfer100 0 10 ∧
+    CertiTreeOS.cltTransfer100 10 10 < CertiTreeOS.cltTransfer100 10 0 :=
+  CertiTreeOS.clt_expertise_reversal_canonical
+
+example (g : CertiTreeOS.TufSlsaGate) (h : CertiTreeOS.tufSlsaAdmit g = true) :
+    2 ≤ g.threshold ∧
+    g.threshold ≤ g.tufSigs ∧
+    2 ≤ g.tufSigs ∧
+    g.prevVersion < g.newVersion ∧
+    g.nowTs < g.expiresTs ∧
+    g.slsaDigestMatch = true ∧
+    g.smuggled = 0 ∧
+    g.forbiddenAxioms = 0 ∧
+    0 < g.tier1Loc ∧
+    g.tier1Loc * 20 ≤ g.totalExVendorLoc :=
+  CertiTreeOS.tufSlsaAdmit_sound g h
+
+example (b : CertiTreeOS.CertiTreeOSBundle) (h : CertiTreeOS.certiTreeOSAdmit b = true) :
+    CertiTreeOS.tnumValid b.tnumWidth (CertiTreeOS.tnumAdd b.tnumWidth b.tnumA b.tnumB) = true ∧
+    (∀ x y, CertiTreeOS.tnumIn b.tnumWidth x b.tnumA = true →
+      CertiTreeOS.tnumIn b.tnumWidth y b.tnumB = true →
+      CertiTreeOS.tnumIn b.tnumWidth (x + y) (CertiTreeOS.tnumAdd b.tnumWidth b.tnumA b.tnumB) = true) ∧
+    (b.tensorRace.sharedTile = true → b.tensorRace.writeEpoch < b.tensorRace.readEpoch) ∧
+    b.treeKem.epochNext = b.treeKem.epoch + 1 ∧
+    b.treeKem.newSecret ≠ b.treeKem.oldSecret ∧
+    b.treeKem.regrownZombies = 0 ∧
+    (b.treeKem.msgRejected = true → b.treeKem.genAfter = b.treeKem.genBefore) ∧
+    b.treeKem.dhHighBitZero = true ∧
+    b.treeKem.dhNonZero = true ∧
+    b.bft.f + 1 ≤ b.bft.interSz ∧
+    b.da.total < 4 * b.da.withheld ∧
+    b.eproc.kernelReceiptOk = true ∧
+    RatQ.lt RatQ.zero (CertiTreeOS.eBetStep b.eproc.wealth b.eproc.lam b.eproc.p0 RatQ.zero) ∧
+    RatQ.le b.eproc.thresholdInvAlpha (CertiTreeOS.eProcessCredit b.eproc) ∧
+    b.fading.expertS10 < b.fading.noviceS10 ∧
+    CertiTreeOS.cltTransfer1000 b.fading.noviceE10 0 <
+      CertiTreeOS.cltTransfer1000 b.fading.noviceE10 b.fading.noviceS10 ∧
+    CertiTreeOS.cltTransfer1000 b.fading.expertE10 10 <
+      CertiTreeOS.cltTransfer1000 b.fading.expertE10 b.fading.expertS10 ∧
+    b.tufSlsa.prevVersion < b.tufSlsa.newVersion ∧
+    b.tufSlsa.nowTs < b.tufSlsa.expiresTs ∧
+    b.tufSlsa.tier1Loc * 20 ≤ b.tufSlsa.totalExVendorLoc ∧
+    b.kernel6.smuggledCount = 0 ∧
+    b.kernel6.forbiddenAxioms = 0 ∧
+    b.kernel6.axiomStubs = 0 :=
+  CertiTreeOS.certiTreeOS_end_to_end_verified_sound b h
+
+example :
+    let validA : CertiTreeOS.Tnum := ⟨4, 1⟩
+    let validB : CertiTreeOS.Tnum := ⟨2, 0⟩
+    let validRace : CertiTreeOS.TensorAccess :=
+      { writeEpoch := 1, barrierEpoch := 2, readEpoch := 3,
+        sharedTile := true, hasBarrierBetween := true, syncScopeMatches := true }
+    let validKem : CertiTreeOS.TreeKemCommit :=
+      { nLeaves := 4, treeNodes := 7, epoch := 10, epochNext := 11,
+        depth := 2, refreshedNodes := 3, oldSecret := 1001, newSecret := 2002,
+        oldKeyErased := true, regrownZombies := 0, msgRejected := true,
+        genBefore := 5, genAfter := 5, dhHighBitZero := true, dhNonZero := true }
+    let validBft : CertiTreeOS.AccountableBftCheck :=
+      { f := 1, n := 4, q1 := 3, q2 := 3, unionSz := 4, interSz := 2 }
+    let validDa : CertiTreeOS.DaSamplingCheck :=
+      { k := 4, total := 64, withheld := 25 }
+    let validEp : CertiTreeOS.EProcessStep :=
+      { wealth := RatQ.mkQ 10 1, lam := RatQ.mkQ 1 2, p0 := RatQ.mkQ 1 2,
+        passOutcome := true, kernelReceiptOk := true, thresholdInvAlpha := RatQ.mkQ 12 1 }
+    let validFade : CertiTreeOS.AdaptiveFadingCheck :=
+      { noviceE10 := 0, expertE10 := 10, noviceS10 := 10, expertS10 := 0 }
+    let validTuf : CertiTreeOS.TufSlsaGate :=
+      { tufSigs := 3, threshold := 2, prevVersion := 280, newVersion := 290,
+        nowTs := 1700000000, expiresTs := 1700086400, slsaDigestMatch := true,
+        smuggled := 0, forbiddenAxioms := 0, tier1Loc := 10, totalExVendorLoc := 400 }
+    let validK6 : TrustedClosure.QedLeafInputs :=
+      ⟨39, 39, 0, 0, 0, 0, 0, 12, 100, 1, 1⟩
+    let bundle : CertiTreeOS.CertiTreeOSBundle :=
+      { tnumWidth := 8, tnumA := validA, tnumB := validB,
+        tensorRace := validRace, treeKem := validKem, bft := validBft,
+        da := validDa, eproc := validEp, fading := validFade,
+        tufSlsa := validTuf, kernel6 := validK6 }
+    CertiTreeOS.certiTreeOSAdmit bundle = true ∧
+    CertiTreeOS.tnumAdd 8 validA validB = ⟨6, 1⟩ ∧
+    CertiTreeOS.tnumIn 8 7 (CertiTreeOS.tnumAdd 8 validA validB) = true ∧
+    CertiTreeOS.certiTreeOSAdmit { bundle with tnumA := ⟨3, 1⟩ } = false ∧
+    CertiTreeOS.certiTreeOSAdmit { bundle with tensorRace := { validRace with hasBarrierBetween := false } } = false ∧
+    CertiTreeOS.certiTreeOSAdmit { bundle with treeKem := { validKem with regrownZombies := 1 } } = false ∧
+    CertiTreeOS.certiTreeOSAdmit { bundle with treeKem := { validKem with genAfter := 6 } } = false ∧
+    CertiTreeOS.certiTreeOSAdmit { bundle with treeKem := { validKem with dhHighBitZero := false } } = false ∧
+    CertiTreeOS.certiTreeOSAdmit { bundle with bft := { validBft with q1 := 2 } } = false ∧
+    CertiTreeOS.certiTreeOSAdmit { bundle with da := { validDa with withheld := 24 } } = false ∧
+    CertiTreeOS.certiTreeOSAdmit { bundle with eproc := { validEp with kernelReceiptOk := false } } = false ∧
+    CertiTreeOS.certiTreeOSAdmit { bundle with fading := { validFade with expertS10 := 10 } } = false ∧
+    CertiTreeOS.certiTreeOSAdmit { bundle with tufSlsa := { validTuf with newVersion := 280 } } = false ∧
+    CertiTreeOS.certiTreeOSAdmit { bundle with tufSlsa := { validTuf with totalExVendorLoc := 199 } } = false :=
+  CertiTreeOS.certiTreeOS_concrete_witness
+
+/-- info: 'ConstellationCore.CertiTreeOS.tnum_add_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertiTreeOS.tnum_add_sound
+
+/-- info: 'ConstellationCore.CertiTreeOS.treeKemAdmit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertiTreeOS.treeKemAdmit_sound
+
+/-- info: 'ConstellationCore.CertiTreeOS.accountableBftAdmit_pigeonhole_slashing' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertiTreeOS.accountableBftAdmit_pigeonhole_slashing
+
+/-- info: 'ConstellationCore.CertiTreeOS.eBetExpected_supermartingale' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertiTreeOS.eBetExpected_supermartingale
+
+/-- info: 'ConstellationCore.CertiTreeOS.clt_expertise_reversal_canonical' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertiTreeOS.clt_expertise_reversal_canonical
+
+/-- info: 'ConstellationCore.CertiTreeOS.tufSlsaAdmit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertiTreeOS.tufSlsaAdmit_sound
+
+/-- info: 'ConstellationCore.CertiTreeOS.certiTreeOS_end_to_end_verified_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertiTreeOS.certiTreeOS_end_to_end_verified_sound
+
+/-- info: 'ConstellationCore.CertiTreeOS.certiTreeOS_concrete_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertiTreeOS.certiTreeOS_concrete_witness
+
+/-! ## Pillar 34: `ConstellationCore.CoopProof` (7 Flagship Theorems) -/
+
+example (outer : CoopProof.SandboxEnvelope) (reqMem reqCpu : Nat)
+    (hOuter : CoopProof.sandboxAdmit outer = true) (hMem : 0 < reqMem) (hCpu : 0 < reqCpu) :
+    CoopProof.sandboxAdmit (CoopProof.stackEnvelope outer reqMem reqCpu) = true :=
+  CoopProof.stackEnvelope_preserves_admit outer reqMem reqCpu hOuter hMem hCpu
+
+example (a : CoopProof.VrfAuditReceipt) (h : CoopProof.vrfAuditAdmit a = true) :
+    CoopProof.cheaterScaledPayoff a ≤ CoopProof.honestScaledPayoff a ∧
+    0 ≤ CoopProof.honestScaledPayoff a ∧
+    a.commitRound < a.revealRound ∧
+    a.digestBound = true :=
+  CoopProof.vrfAuditAdmit_sound a h
+
+example (p : CoopProof.PoolSchedule) (hN : 2 ≤ p.nEff) :
+    CoopProof.fasterThanSolo p = true ↔ CoopProof.poolScaled p < CoopProof.soloScaled p :=
+  CoopProof.fasterThanSolo_iff_strict_speedup p hN
+
+example (p : CoopProof.PoolSchedule)
+    (hN : 2 ≤ p.nEff) (hKill : (p.nEff - 1) * p.tPar ≤ p.nEff * p.tOverhead) :
+    CoopProof.soloScaled p ≤ CoopProof.poolScaled p ∧ CoopProof.fasterThanSolo p = false :=
+  CoopProof.kill_regime_forces_solo_dominance p hN hKill
+
+example (p : CoopProof.PoolSchedule) :
+    CoopProof.sybilNetSplit p ≤ CoopProof.sybilNetSingle p :=
+  CoopProof.sybil_split_non_amplifying p
+
+example (s : CoopProof.SandboxEnvelope) (a : CoopProof.VrfAuditReceipt)
+    (p : CoopProof.PoolSchedule) (h : CoopProof.HandoffSocratic)
+    (hAll : CoopProof.coopProofAdmit s a p h = true) :
+    s.hostWrites = 0 ∧
+    CoopProof.cheaterScaledPayoff a ≤ CoopProof.honestScaledPayoff a ∧
+    CoopProof.poolScaled p < CoopProof.soloScaled p ∧
+    p.earned1 + p.earned2 ≤ p.work1 + p.work2 ∧
+    h.verifiedBefore ≤ h.verifiedAfter ∧
+    CoopProof.socraticMasteryGain h ≤ h.maxGain :=
+  CoopProof.coopProofAdmit_sound s a p h hAll
+
+example :
+    let baseOs : CoopProof.SandboxEnvelope :=
+      { memOuterMiB := 4096, memInnerMiB := 2048, cpuOuterSec := 120, cpuInnerSec := 60,
+        landlockRo := true, nnpEnabled := true, seccompBlockSocket := true,
+        seccompBlockPtraceMount := true, hostWrites := 0 }
+    let baseVrf : CoopProof.VrfAuditReceipt :=
+      { pNum := 1, pDen := 8, reward := 10, workCost := 6, slashStake := 54,
+        domainTag := CoopProof.tagReceipt, commitRound := 2, revealRound := 5, digestBound := true }
+    let basePool : CoopProof.PoolSchedule :=
+      { nEff := 25, tSerial := 3000, tPar := 600000, tOverhead := 15000,
+        work1 := 600, work2 := 400, earned1 := 600, earned2 := 400, stakeFee := 5,
+        isoWork := 1000, cacheHits := 250, taintedEntries := 0 }
+    let baseLearn : CoopProof.HandoffSocratic :=
+      { verifiedBefore := 10, verifiedAfter := 14, capTier1 := 10, capTier2 := 25,
+        routedCap := 25, isHardSubgoal := true, deadFailures := 8, recycledCount := 7,
+        leachedCount := 1, toxicAdmitted := 0, learnerCommitRound := 1, revealRound := 4,
+        mutantCaught := true, rawGain := 6, maxGain := 10 }
+    CoopProof.coopProofAdmit baseOs baseVrf basePool baseLearn = true ∧
+    CoopProof.coopProofAdmit (CoopProof.stackEnvelope baseOs 1024 30) { baseVrf with domainTag := CoopProof.tagAudit } basePool baseLearn = true ∧
+    CoopProof.coopProofAdmit { baseOs with cpuInnerSec := 0 } baseVrf basePool baseLearn = false ∧
+    CoopProof.coopProofAdmit { baseOs with seccompBlockSocket := false } baseVrf basePool baseLearn = false ∧
+    CoopProof.coopProofAdmit baseOs { baseVrf with pNum := 1, pDen := 20 } basePool baseLearn = false ∧
+    CoopProof.coopProofAdmit baseOs { baseVrf with commitRound := 5, revealRound := 5 } basePool baseLearn = false ∧
+    CoopProof.coopProofAdmit baseOs baseVrf { basePool with earned1 := 601 } baseLearn = false ∧
+    CoopProof.coopProofAdmit baseOs baseVrf { basePool with nEff := 10, tSerial := 200, tPar := 2000, tOverhead := 6500 } baseLearn = false ∧
+    CoopProof.coopProofAdmit baseOs baseVrf basePool { baseLearn with verifiedAfter := 9 } = false ∧
+    CoopProof.coopProofAdmit baseOs baseVrf basePool { baseLearn with learnerCommitRound := 4, revealRound := 4 } = false :=
+  CoopProof.coopProof_concrete_witness
+
+/-- info: 'ConstellationCore.CoopProof.stackEnvelope_preserves_admit' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CoopProof.stackEnvelope_preserves_admit
+
+/-- info: 'ConstellationCore.CoopProof.vrfAuditAdmit_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CoopProof.vrfAuditAdmit_sound
+
+/-- info: 'ConstellationCore.CoopProof.fasterThanSolo_iff_strict_speedup' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CoopProof.fasterThanSolo_iff_strict_speedup
+
+/-- info: 'ConstellationCore.CoopProof.kill_regime_forces_solo_dominance' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CoopProof.kill_regime_forces_solo_dominance
+
+/-- info: 'ConstellationCore.CoopProof.sybil_split_non_amplifying' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CoopProof.sybil_split_non_amplifying
+
+/-- info: 'ConstellationCore.CoopProof.coopProofAdmit_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CoopProof.coopProofAdmit_sound
+
+/-- info: 'ConstellationCore.CoopProof.coopProof_concrete_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CoopProof.coopProof_concrete_witness
+
+/-! ## Pillar 35: `ConstellationCore.KeyTileFabric` (6 Flagship Theorems) -/
+
+example (s : KeyTileFabric.OsKeyTileState) (h : KeyTileFabric.osKeyTileAdmit s = true) :
+    0 < s.ctBitWidth ∧
+    s.ctBranchless = true ∧
+    s.ctNoSecretMemIndex = true ∧
+    s.ctOutX = (KeyTileFabric.ctCswap s.ctBitWidth s.ctSwapBit s.ctInX s.ctInY).1 ∧
+    s.ctOutY = (KeyTileFabric.ctCswap s.ctBitWidth s.ctSwapBit s.ctInX s.ctInY).2 ∧
+    s.writeDataTs < s.readDataTs ∧
+    ¬ (s.readDataTs ≤ s.writeDataTs) ∧
+    s.amoExclusiveLock = true ∧
+    s.amoInterveningWrites = 0 :=
+  KeyTileFabric.osKeyTileAdmit_sound s h
+
+example (n k t : Nat) (c1 c2 w : List Nat)
+    (hkn : k ≤ n)
+    (hl1 : c1.length = w.length) (hl2 : w.length = c2.length)
+    (ht : 2 * t < n - k + 1) :
+    k + (n - k + 1) = n + 1 ∧
+    ¬ (KeyTileFabric.hammingDist c1 w ≤ t ∧
+      KeyTileFabric.hammingDist w c2 ≤ t ∧
+      n - k + 1 ≤ KeyTileFabric.hammingDist c1 c2) :=
+  KeyTileFabric.rs_mds_unique_decoding_contradiction n k t c1 c2 w hkn hl1 hl2 ht
+
+example (r1 r2 : List Nat) (edges : List (Nat × Nat)) (fuel p : Nat) :
+    KeyTileFabric.isRevokedTrans (r1 ++ r2) edges fuel p =
+    KeyTileFabric.isRevokedTrans (r2 ++ r1) edges fuel p :=
+  KeyTileFabric.isRevokedTrans_merge_comm r1 r2 edges fuel p
+
+example (r : KeyTileFabric.RekorTileCheckpoint) (h : KeyTileFabric.rekorTileAdmit r = true) :
+    r.leafDomainTag = 0 ∧
+    r.nodeDomainTag = 1 ∧
+    r.leafIdx < r.treeSize ∧
+    r.oldTreeSize ≤ r.treeSize ∧
+    0 < r.tileWidth ∧
+    r.tileIndex = r.leafIdx / r.tileWidth ∧
+    (r.checkpointSizeA = r.checkpointSizeB → r.checkpointRootA = r.checkpointRootB) ∧
+    0 < r.witnessQuorum ∧
+    r.witnessQuorum ≤ r.witnessSigs ∧
+    r.slsaV11HashedRekordValid = true ∧
+    r.artifactDigestMatch = true :=
+  KeyTileFabric.rekorTileAdmit_sound r h
+
+example (p q l d : Nat) (hp : p ≤ q) (hl : l ≤ d) :
+    p * (q * d + l * (q - p)) + (q - p) * (q * d - l * p) = q * (q * d) :=
+  KeyTileFabric.eprocess_null_guessing_exact_conservation p q l d hp hl
+
+example (b : KeyTileFabric.KeyTileFabricBundle) (h : KeyTileFabric.keyTileFabricAdmit b = true) :
+    b.os.ctBranchless = true ∧
+    b.os.writeDataTs < b.os.readDataTs ∧
+    b.os.amoInterveningWrites = 0 ∧
+    b.crypto.rsK + b.crypto.rsD = b.crypto.rsN + 1 ∧
+    2 * b.crypto.rsRadius < b.crypto.rsD ∧
+    b.crypto.sdvcUndisclosedLeaked = 0 ∧
+    b.crypto.sdvcPresentedHolderKey = b.crypto.sdvcBoundHolderKey ∧
+    KeyTileFabric.isRevokedTrans b.decent.revokedPeers b.decent.delegationEdges
+      b.decent.revClosureFuel b.decent.peerId = false ∧
+    b.decent.grantedCap = KeyTileFabric.capMeet b.decent.parentCap b.decent.attenuationCap ∧
+    b.decent.prevEpoch < b.decent.currEpoch ∧
+    b.decent.oldEpochKeyZeroized = true ∧
+    b.decent.retainedOldKeys = 0 ∧
+    b.oss.leafDomainTag = 0 ∧
+    b.oss.nodeDomainTag = 1 ∧
+    b.oss.leafIdx < b.oss.treeSize ∧
+    b.oss.oldTreeSize ≤ b.oss.treeSize ∧
+    (b.oss.checkpointSizeA = b.oss.checkpointSizeB →
+      b.oss.checkpointRootA = b.oss.checkpointRootB) ∧
+    b.oss.slsaV11HashedRekordValid = true ∧
+    b.learn.villeInvAlpha * b.learn.eValueDen ≤ b.learn.eValueNum ∧
+    b.learn.bugInjectionMutantKilled = true ∧
+    b.learn.groupAMasteryBps ≤ b.learn.groupBMasteryBps + b.learn.maxEquityGapBps ∧
+    b.kernel6.smuggledCount = 0 ∧
+    b.kernel6.forbiddenAxioms = 0 ∧
+    b.kernel6.axiomStubs = 0 :=
+  KeyTileFabric.keyTileFabric_end_to_end_certified_sound b h
+
+/-- info: 'ConstellationCore.KeyTileFabric.osKeyTileAdmit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.KeyTileFabric.osKeyTileAdmit_sound
+
+/-- info: 'ConstellationCore.KeyTileFabric.rs_mds_unique_decoding_contradiction' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.KeyTileFabric.rs_mds_unique_decoding_contradiction
+
+/-- info: 'ConstellationCore.KeyTileFabric.isRevokedTrans_merge_comm' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.KeyTileFabric.isRevokedTrans_merge_comm
+
+/-- info: 'ConstellationCore.KeyTileFabric.rekorTileAdmit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.KeyTileFabric.rekorTileAdmit_sound
+
+/-- info: 'ConstellationCore.KeyTileFabric.eprocess_null_guessing_exact_conservation' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.KeyTileFabric.eprocess_null_guessing_exact_conservation
+
+/-- info: 'ConstellationCore.KeyTileFabric.keyTileFabric_end_to_end_certified_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.KeyTileFabric.keyTileFabric_end_to_end_certified_sound
+
+/-! ## Pillar 36: `ConstellationCore.FoldWasmProof` (8 Flagship Theorems) -/
+
+example (s : FoldWasmProof.WasmSandboxState) (h : FoldWasmProof.wasmSandboxAdmit s = true) :
+    s.base + s.off + s.width ≤ s.pages * 65536 ∧
+    0 < s.width ∧
+    s.preopenRootValid = true ∧
+    FoldWasmProof.wasiPathConfined s.path = true ∧
+    0 < s.cost ∧
+    s.cost ≤ s.fuel ∧
+    s.fuel - s.cost < s.fuel :=
+  FoldWasmProof.wasmSandboxAdmit_sound s h
+
+example (a1 b1 c1 u1 e1 a2 b2 c2 u2 e2 r : Int)
+    (h1 : FoldWasmProof.relaxedR1csHolds a1 b1 c1 u1 e1)
+    (h2 : FoldWasmProof.relaxedR1csHolds a2 b2 c2 u2 e2) :
+    FoldWasmProof.relaxedR1csHolds
+      (FoldWasmProof.foldScalar a1 a2 r) (FoldWasmProof.foldScalar b1 b2 r)
+      (FoldWasmProof.foldScalar c1 c2 r) (FoldWasmProof.foldScalar u1 u2 r)
+      (FoldWasmProof.foldError e1 e2 (FoldWasmProof.novaCrossTerm a1 b1 c1 u1 a2 b2 c2 u2) r) :=
+  FoldWasmProof.nova_scalar_folding_exact a1 b1 c1 u1 e1 a2 b2 c2 u2 e2 r h1 h2
+
+example (a1 b1 c1 u1 e1 a2 b2 c2 u2 e2 T' r : Int)
+    (h1 : FoldWasmProof.relaxedR1csHolds a1 b1 c1 u1 e1)
+    (h2 : FoldWasmProof.relaxedR1csHolds a2 b2 c2 u2 e2)
+    (hr : r ≠ 0)
+    (hfold : FoldWasmProof.relaxedR1csHolds
+      (FoldWasmProof.foldScalar a1 a2 r) (FoldWasmProof.foldScalar b1 b2 r)
+      (FoldWasmProof.foldScalar c1 c2 r) (FoldWasmProof.foldScalar u1 u2 r)
+      (FoldWasmProof.foldError e1 e2 T' r)) :
+    T' = FoldWasmProof.novaCrossTerm a1 b1 c1 u1 a2 b2 c2 u2 :=
+  FoldWasmProof.nova_crossterm_necessity a1 b1 c1 u1 e1 a2 b2 c2 u2 e2 T' r h1 h2 hr hfold
+
+example (f n byz finVotes nulVotes finHonest nulHonest : Nat)
+    (hn : n = 3 * f + 1) (hbyz : byz ≤ f)
+    (hfin : 2 * f + 1 ≤ finVotes)
+    (hfinSplit : finVotes ≤ finHonest + byz)
+    (hnulSplit : nulVotes ≤ nulHonest + byz)
+    (hHonestDisjoint : finHonest + nulHonest ≤ n - byz) :
+    nulVotes < 2 * f + 1 :=
+  FoldWasmProof.simplex_finalization_blocks_nullification
+    f n byz finVotes nulVotes finHonest nulHonest hn hbyz hfin hfinSplit hnulSplit hHonestDisjoint
+
+example (nCal alphaNum alphaDen : Nat) (hd : 0 < alphaDen) :
+    (nCal + 1) * (alphaDen - alphaNum) ≤
+      FoldWasmProof.splitConformalRank nCal alphaNum alphaDen * alphaDen :=
+  FoldWasmProof.splitConformalRank_coverage_lb nCal alphaNum alphaDen hd
+
+example (p : FoldWasmProof.SlsaL3Provenance) (h : FoldWasmProof.slsaL3Admit p = true) :
+    p.builderId = p.pinnedBuilderId ∧
+    p.internalParamsIsolated = true ∧
+    p.unverifiedDeps = 0 ∧
+    p.subjectDigest = p.expectedSubjectDigest ∧
+    p.provenanceSigned = true ∧
+    p.hermeticNetworkOff = true :=
+  FoldWasmProof.slsaL3Admit_sound p h
+
+example (b : FoldWasmProof.FoldWasmBundle) (h : FoldWasmProof.foldWasmBundleAdmit b = true) :
+    b.wasm.base + b.wasm.off + b.wasm.width ≤ b.wasm.pages * 65536 ∧
+    FoldWasmProof.wasiPathConfined b.wasm.path = true ∧
+    b.wasm.fuel - b.wasm.cost < b.wasm.fuel ∧
+    b.nova.crossTerm = FoldWasmProof.novaCrossTerm b.nova.a1 b.nova.b1 b.nova.c1 b.nova.u1
+      b.nova.a2 b.nova.b2 b.nova.c2 b.nova.u2 ∧
+    FoldWasmProof.relaxedR1csHolds
+      (FoldWasmProof.foldScalar b.nova.a1 b.nova.a2 b.nova.r)
+      (FoldWasmProof.foldScalar b.nova.b1 b.nova.b2 b.nova.r)
+      (FoldWasmProof.foldScalar b.nova.c1 b.nova.c2 b.nova.r)
+      (FoldWasmProof.foldScalar b.nova.u1 b.nova.u2 b.nova.r)
+      (FoldWasmProof.foldError b.nova.e1 b.nova.e2 b.nova.crossTerm b.nova.r) ∧
+    b.nova.transcriptDigest = b.nova.expectedTranscriptDigest ∧
+    b.simplex.n = 3 * b.simplex.f + 1 ∧
+    b.simplex.byz ≤ b.simplex.f ∧
+    b.simplex.view < b.simplex.nextView ∧
+    (b.zpd.nCal + 1) * (b.zpd.alphaDen - b.zpd.alphaNum) ≤ b.zpd.chosenRank * b.zpd.alphaDen ∧
+    0 < FoldWasmProof.zpdMasteryGain b.zpd ∧
+    b.slsa.builderId = b.slsa.pinnedBuilderId ∧
+    b.slsa.internalParamsIsolated = true ∧
+    b.slsa.unverifiedDeps = 0 ∧
+    b.slsa.subjectDigest = b.slsa.expectedSubjectDigest ∧
+    b.kernel6.smuggledCount = 0 ∧
+    b.kernel6.forbiddenAxioms = 0 ∧
+    b.kernel6.axiomStubs = 0 :=
+  FoldWasmProof.foldWasmBundleAdmit_sound b h
+
+example :
+    let validWasm : FoldWasmProof.WasmSandboxState :=
+      { base := 4096, off := 1024, width := 256, pages := 2, guardBytes := 65536,
+        path := [.normal 1, .dot, .normal 2], preopenRootValid := true,
+        fuel := 1000, cost := 25 }
+    let validNova : FoldWasmProof.NovaFoldReceipt :=
+      { a1 := 3, b1 := 5, c1 := 7, u1 := 2, e1 := 1,
+        a2 := 4, b2 := 6, c2 := 5, u2 := 4, e2 := 4,
+        crossTerm := 0, r := 7, modulus := 97,
+        transcriptDigest := 4242, expectedTranscriptDigest := 4242,
+        fsDerivedChallenge := 7, domainTag := FoldWasmProof.novaDomainTag }
+    let validNovaNonzeroT : FoldWasmProof.NovaFoldReceipt :=
+      { a1 := 3, b1 := 5, c1 := 7, u1 := 2, e1 := 1,
+        a2 := 2, b2 := 9, c2 := 4, u2 := 4, e2 := 2,
+        crossTerm := 1, r := 5, modulus := 97,
+        transcriptDigest := 5151, expectedTranscriptDigest := 5151,
+        fsDerivedChallenge := 5, domainTag := FoldWasmProof.novaDomainTag }
+    let validSimplex : FoldWasmProof.SimplexView :=
+      { f := 1, n := 4, byz := 1, notarizeVotes := 3, finalizeVotes := 3, nullifyVotes := 1,
+        view := 10, nextView := 11, proposalMatchesHash := true }
+    let validZpd : FoldWasmProof.ConformalZpdSession :=
+      { nCal := 19, alphaNum := 1, alphaDen := 10, chosenRank := 18,
+        errCount := 16, trials := 100, loNum := 10, loDen := 100, hiNum := 22, hiDen := 100,
+        commitRound := 1, revealRound := 2, preCommitPeek := 0,
+        mutantCaught := true, rawGain := 14, maxGain := 20 }
+    let validSlsa : FoldWasmProof.SlsaL3Provenance :=
+      { builderId := 3001, pinnedBuilderId := 3001, internalParamsIsolated := true,
+        unverifiedDeps := 0, subjectDigest := 998877, expectedSubjectDigest := 998877,
+        provenanceSigned := true, hermeticNetworkOff := true }
+    let validK6 : TrustedClosure.QedLeafInputs :=
+      ⟨40, 40, 0, 0, 0, 0, 0, 0, 100, 1, 1⟩
+    let bundle : FoldWasmProof.FoldWasmBundle :=
+      { wasm := validWasm, nova := validNovaNonzeroT, simplex := validSimplex,
+        zpd := validZpd, slsa := validSlsa, kernel6 := validK6 }
+    FoldWasmProof.foldWasmBundleAdmit bundle = true ∧
+    FoldWasmProof.novaVerifyFold validNova = true ∧
+    FoldWasmProof.wasmGuardTrap 131072 0 16 2 65536 = true ∧
+    FoldWasmProof.foldWasmBundleAdmit { bundle with wasm := { validWasm with base := 131072 } } = false ∧
+    FoldWasmProof.foldWasmBundleAdmit { bundle with wasm := { validWasm with path := [.normal 1, .dotDot] } } = false ∧
+    FoldWasmProof.foldWasmBundleAdmit { bundle with nova := { validNovaNonzeroT with crossTerm := 0 } } = false ∧
+    FoldWasmProof.foldWasmBundleAdmit { bundle with nova := { validNovaNonzeroT with transcriptDigest := 9999 } } = false ∧
+    FoldWasmProof.foldWasmBundleAdmit { bundle with simplex := { validSimplex with finalizeVotes := 2 } } = false ∧
+    FoldWasmProof.foldWasmBundleAdmit { bundle with zpd := { validZpd with preCommitPeek := 1 } } = false ∧
+    FoldWasmProof.foldWasmBundleAdmit { bundle with slsa := { validSlsa with unverifiedDeps := 1 } } = false :=
+  FoldWasmProof.foldWasmProof_concrete_witness
+
+/-- info: 'ConstellationCore.FoldWasmProof.wasmSandboxAdmit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.FoldWasmProof.wasmSandboxAdmit_sound
+
+/-- info: 'ConstellationCore.FoldWasmProof.nova_scalar_folding_exact' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.FoldWasmProof.nova_scalar_folding_exact
+
+/-- info: 'ConstellationCore.FoldWasmProof.nova_crossterm_necessity' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.FoldWasmProof.nova_crossterm_necessity
+
+/-- info: 'ConstellationCore.FoldWasmProof.simplex_finalization_blocks_nullification' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.FoldWasmProof.simplex_finalization_blocks_nullification
+
+/-- info: 'ConstellationCore.FoldWasmProof.splitConformalRank_coverage_lb' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.FoldWasmProof.splitConformalRank_coverage_lb
+
+/-- info: 'ConstellationCore.FoldWasmProof.slsaL3Admit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.FoldWasmProof.slsaL3Admit_sound
+
+/-- info: 'ConstellationCore.FoldWasmProof.foldWasmBundleAdmit_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.FoldWasmProof.foldWasmBundleAdmit_sound
+
+/-- info: 'ConstellationCore.FoldWasmProof.foldWasmProof_concrete_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.FoldWasmProof.foldWasmProof_concrete_witness
+
+/-! ## Pillar 37: `ConstellationCore.PeerLeadV2` -/
+
+-- Pillar 29: PeerLeadV2 (v2.11.0 Dynamic Peer Leadership Six-Pillar Canon)
+example (h : PeerLeadV2.DynamicHandoffChain) (ha : PeerLeadV2.peerV2OsAdmit h = true) :
+    h.rankC < h.rankA ∧ h.expiryC ≤ h.expiryA ∧ h.oldTombstoneEpoch < h.newActiveEpoch ∧
+    h.activeLeaders ≤ 1 ∧ h.nnpEnabled = true ∧ h.seccompArchOk = true ∧ h.hostWrites = 0 :=
+  PeerLeadV2.peerV2OsAdmit_sound h ha
+
+example (d : PeerLeadV2.DpssReshare) (h : PeerLeadV2.peerV2DpssAdmit d = true) :
+    d.dealerPresent = false ∧ d.t1 ≥ 2 ∧ d.t2 ≥ 2 ∧ d.qualOld ≥ d.t1 ∧ d.honestNew ≥ d.t2 ∧
+    d.n2 - d.honestNew < d.t2 ∧ d.validD0Bindings = d.qualOld ∧ d.honestBlamed = 0 ∧
+    d.oldSharesErased = true ∧ d.newSecret = d.oldSecret % d.qMod :=
+  PeerLeadV2.peerV2DpssAdmit_sound d h
+
+example (s : PeerLeadV2.LiquidIConfluenceState) (h : PeerLeadV2.peerV2DecenAdmit s = true) :
+    s.delegateRank < s.voterRank ∧ s.totalPeers ≥ 3 ∧
+    2 * s.effectiveWeight < s.totalPeers ∧ (s.directActed = true → s.proxyWeight = 0) :=
+  PeerLeadV2.peerV2DecenAdmit_sound s h
+
+example (r : PeerLeadV2.PeerV2LearnRound) (h : PeerLeadV2.peerV2LearnAdmit r = true) :
+    PeerLeadV2.ca3Surplus r.c00 r.c01 r.c02 r.c10 r.c11 r.c12 r.c20 r.c21 r.c22 > 0 ∧
+    r.truthfulReward - r.reviewCost > r.lazyReward :=
+  PeerLeadV2.peerV2LearnAdmit_sound r h
+
+example (p : PeerLeadV2.DynamicStewardTransition) (h : PeerLeadV2.peerV2OssAdmit p = true) :
+    p.approvalsOld ≥ p.m1 ∧ p.candidateInApprovers = false ∧ p.m2 ≥ 2 ∧ p.n2 ≥ p.m2 ∧
+    p.maxEffectiveWeight < p.m2 ∧ p.epochRootLinked = true ∧ p.rebuildersK ≥ 2 ∧ p.matchingDigests = true :=
+  PeerLeadV2.peerV2OssAdmit_sound p h
+
+example (s : PeerLeadV2.PeerLeadV2State) (h : PeerLeadV2.peerLeadV2Admit s = true) :
+    s.osChain.rankC < s.osChain.rankA ∧ s.dpss.oldSharesErased = true ∧
+    2 * s.decen.effectiveWeight < s.decen.totalPeers ∧
+    PeerLeadV2.ca3Surplus s.learn.c00 s.learn.c01 s.learn.c02 s.learn.c10 s.learn.c11 s.learn.c12
+      s.learn.c20 s.learn.c21 s.learn.c22 > 0 ∧
+    s.teach.tComm < s.teach.wCollective - s.teach.wSolo ∧ s.oss.maxEffectiveWeight < s.oss.m2 :=
+  PeerLeadV2.peerLeadV2_six_pillar_soundness s h
+
+/-- info: 'ConstellationCore.PeerLeadV2.peerV2OsAdmit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PeerLeadV2.peerV2OsAdmit_sound
+
+/-- info: 'ConstellationCore.PeerLeadV2.peerV2DpssAdmit_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PeerLeadV2.peerV2DpssAdmit_sound
+
+/-- info: 'ConstellationCore.PeerLeadV2.peerV2DecenAdmit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PeerLeadV2.peerV2DecenAdmit_sound
+
+/-- info: 'ConstellationCore.PeerLeadV2.peerV2LearnAdmit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PeerLeadV2.peerV2LearnAdmit_sound
+
+/-- info: 'ConstellationCore.PeerLeadV2.peerV2OssAdmit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PeerLeadV2.peerV2OssAdmit_sound
+
+/-- info: 'ConstellationCore.PeerLeadV2.peerLeadV2_six_pillar_soundness' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PeerLeadV2.peerLeadV2_six_pillar_soundness
+
+/-! ## Pillar 38: `ConstellationCore.PeerLeadFabric` (`v3.0.0`, 5 Flagship Theorems) -/
+
+example (c00 c01 c10 c11 : Int) :
+    PeerLeadFabric.caSurplusRaw c00 c01 c10 c11 = PeerLeadFabric.caSurplusDet c00 c01 c10 c11 :=
+  PeerLeadFabric.caSurplus_eq_two_det c00 c01 c10 c11
+
+example (c10 c11 : Int) :
+    PeerLeadFabric.caSurplusRaw 0 0 c10 c11 = 0 :=
+  PeerLeadFabric.caSurplus_const_echo_zero c10 c11
+
+example (q1 q2 n f : Nat)
+    (hn : n = 3 * f + 1) (hq1 : q1 ≥ 2 * f + 1) (hq2 : q2 ≥ 2 * f + 1) :
+    PeerLeadFabric.honestQuorumOverlap q1 q2 n f ≥ 1 :=
+  PeerLeadFabric.honestQuorumOverlap_ge_one q1 q2 n f hn hq1 hq2
+
+example (b : PeerLeadFabric.PeerLeadBundle) (h : PeerLeadFabric.peerLeadFabricAdmit b = true) :
+    b.effectiveCap = PeerLeadFabric.attenuateCap b.parentCap b.policyCap ∧
+    b.effectiveCap.writeHost = false ∧
+    b.effectiveCap.privEsc = false ∧
+    (0 : Int) < PeerLeadFabric.caSurplusDet b.c00 b.c01 b.c10 b.c11 ∧
+    1 ≤ PeerLeadFabric.honestQuorumOverlap b.q1 b.q2 b.nNodes b.fByz ∧
+    1 < b.qMod ∧
+    0 < b.delta0 % b.qMod :=
+  PeerLeadFabric.peerLeadFabricAdmit_sound b h
+
+example :
+    let parent : PeerLeadFabric.PeerCap :=
+      { readSpec := true, execVerify := true, proposeClaim := true,
+        delegateCap := true, writeHost := true, privEsc := false }
+    let eff := PeerLeadFabric.attenuateCap parent PeerLeadFabric.safePeerPolicy
+    let valid : PeerLeadFabric.PeerLeadBundle :=
+      { parentCap := parent, policyCap := PeerLeadFabric.safePeerPolicy, effectiveCap := eff,
+        c00 := 8, c01 := 2, c10 := 1, c11 := 9,
+        nNodes := 7, fByz := 2, q1 := 5, q2 := 5,
+        oldSecret := 42, delta0 := 19, qMod := 97 }
+    PeerLeadFabric.peerLeadFabricAdmit valid = true ∧
+    PeerLeadFabric.caSurplusRaw 8 2 1 9 = 140 ∧
+    PeerLeadFabric.honestQuorumOverlap 5 5 7 2 = 1 ∧
+    PeerLeadFabric.refreshSecretMod 42 19 97 = 61 ∧
+    PeerLeadFabric.peerLeadFabricAdmit { valid with effectiveCap := { eff with writeHost := true } } = false ∧
+    PeerLeadFabric.peerLeadFabricAdmit { valid with c00 := 0, c01 := 0 } = false ∧
+    PeerLeadFabric.peerLeadFabricAdmit { valid with q1 := 4 } = false ∧
+    PeerLeadFabric.peerLeadFabricAdmit { valid with delta0 := 97 } = false :=
+  PeerLeadFabric.peerLeadFabric_concrete_witness
+
+/-- info: 'ConstellationCore.PeerLeadFabric.caSurplus_eq_two_det' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PeerLeadFabric.caSurplus_eq_two_det
+
+/-- info: 'ConstellationCore.PeerLeadFabric.caSurplus_const_echo_zero' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PeerLeadFabric.caSurplus_const_echo_zero
+
+/-- info: 'ConstellationCore.PeerLeadFabric.honestQuorumOverlap_ge_one' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PeerLeadFabric.honestQuorumOverlap_ge_one
+
+/-- info: 'ConstellationCore.PeerLeadFabric.peerLeadFabricAdmit_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PeerLeadFabric.peerLeadFabricAdmit_sound
+
+/-- info: 'ConstellationCore.PeerLeadFabric.peerLeadFabric_concrete_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.PeerLeadFabric.peerLeadFabric_concrete_witness
+
+/-! ## Pillar 39: `ConstellationCore.GrandUnification` (`v3.0.0`, 8 Flagship Theorems) -/
+
+example (s : GrandUnification.GrandOSState) (h : GrandUnification.grandOSAdmit s = true) :
+    s.effectiveCap = PeerLeadFabric.attenuateCap s.parentCap s.policyCap ∧
+    s.effectiveCap.writeHost = false ∧
+    s.effectiveCap.privEsc = false ∧
+    CertiTreeOS.tnumValid s.tnumWidth (CertiTreeOS.tnumAdd s.tnumWidth s.tnumA s.tnumB) = true ∧
+    VeriStepFabric.andBits s.ebpf.width s.ebpf.tnumV s.ebpf.tnumM = 0 ∧
+    s.tidesand.activeLoad + s.tidesand.reqLoad ≤ s.tidesand.hostCap ∧
+    s.tidesand.restoredDigest = s.tidesand.offloadedDigest ∧
+    s.tidesand.activeLoad - s.tidesand.evictedLoad < s.tidesand.activeLoad :=
+  GrandUnification.grand_os_safety s h
+
+example (c : GrandUnification.GrandCryptoState) (h : GrandUnification.grandCryptoAdmit c = true) :
+    c.treeKem.epochNext = c.treeKem.epoch + 1 ∧
+    c.treeKem.regrownZombies = 0 ∧
+    c.treeKem.oldKeyErased = true ∧
+    c.treeKem.newSecret ≠ c.treeKem.oldSecret ∧
+    KeyTileFabric.isRevokedTrans c.keyhive.revokedPeers c.keyhive.delegationEdges
+      c.keyhive.revClosureFuel c.keyhive.peerId = false ∧
+    c.keyhive.oldEpochKeyZeroized = true ∧
+    c.keyhive.retainedOldKeys = 0 ∧
+    c.gkr.chainCheck = true ∧
+    (c.gkr.sOut + c.gkr.layerWireBudget) * c.gkr.securityFactor < ProofChainRSI.koalaBearExt4 ∧
+    1 < c.qMod ∧
+    0 < c.refreshDelta % c.qMod ∧
+    c.refreshedSecret = PeerLeadFabric.refreshSecretMod c.oldSecret c.refreshDelta c.qMod :=
+  GrandUnification.grand_crypto_pcs_safety c h
+
+example (d : GrandUnification.GrandDecentralizedState)
+    (h : GrandUnification.grandDecentralizedAdmit d = true) :
+    1 ≤ PeerLeadFabric.honestQuorumOverlap d.q1 d.q2 d.nNodes d.fByz ∧
+    (0 : Int) < PeerLeadFabric.caSurplusDet d.c00 d.c01 d.c10 d.c11 ∧
+    d.merkle.prevTreeSize ≤ d.merkle.currTreeSize ∧
+    ProofLedger.evalReleaseGate d.ledgerGate = .passed :=
+  GrandUnification.grand_decentralized_bft_anti_echo_safety d h
+
+example (l : GrandUnification.GrandLearningState)
+    (h : GrandUnification.grandLearningAdmit l = true) :
+    l.eproc.kernelReceiptOk = true ∧
+    RatQ.le l.eproc.thresholdInvAlpha (CertiTreeOS.eProcessCredit l.eproc) ∧
+    ProofChainRSI.saffronNextWealth l.pesco + l.pesco.alphaSpend =
+      l.pesco.wealthCur + l.pesco.rejectGain ∧
+    l.pesco.baseCompAccBp ≤ l.pesco.compAccBp ∧
+    l.pesco.truncBp ≤ l.pesco.maxTruncBp ∧
+    l.rlvr.mutantKilled = true ∧
+    l.rlvr.kernel6Clean = true ∧
+    l.rlvr.scale * l.rlvr.invAlpha ≤ VeriEpoch.rlvrWealthNext l.rlvr :=
+  GrandUnification.grand_learning_eprocess_pesco_safety l h
+
+example (t : GrandUnification.GrandTeachingState)
+    (h : GrandUnification.grandTeachingAdmit t = true) :
+    t.fading.expertS10 < t.fading.noviceS10 ∧
+    CertiTreeOS.cltTransfer1000 t.fading.noviceE10 0 <
+      CertiTreeOS.cltTransfer1000 t.fading.noviceE10 t.fading.noviceS10 ∧
+    CertiTreeOS.cltTransfer1000 t.fading.expertE10 10 <
+      CertiTreeOS.cltTransfer1000 t.fading.expertE10 t.fading.expertS10 ∧
+    t.audit.commitRound < t.audit.revealRound ∧
+    t.audit.mutantCaught = true ∧
+    t.audit.smuggledCount = 0 ∧
+    ProofChainRSI.specAuditMasteryGain t.audit ≤ t.audit.maxGain ∧
+    VeriEpoch.missingPrereqMask t.zpd = 0 ∧
+    t.zpd.mutantRepaired = true ∧
+    t.zpd.answerNotLeaked = true ∧
+    (0 : Int) < PeerLeadFabric.caSurplusDet t.c00 t.c01 t.c10 t.c11 :=
+  GrandUnification.grand_teaching_sweller_pltl_safety t h
+
+example (o : GrandUnification.GrandOpenSourceState)
+    (h : GrandUnification.grandOpenSourceAdmit o = true) :
+    o.tufSlsa.prevVersion < o.tufSlsa.newVersion ∧
+    o.tufSlsa.nowTs < o.tufSlsa.expiresTs ∧
+    o.tufSlsa.tier1Loc * 20 ≤ o.tufSlsa.totalExVendorLoc ∧
+    o.slsa.tier1Loc * 20 ≤ o.slsa.projLoc ∧
+    o.kernel6.smuggledCount = 0 ∧
+    o.kernel6.forbiddenAxioms = 0 ∧
+    o.kernel6.axiomStubs = 0 ∧
+    o.execLedger.unpermittedImplementedBy = 0 ∧
+    o.execLedger.unpermittedExtern = 0 ∧
+    o.execLedger.unpermittedUnsafe = 0 ∧
+    o.execLedger.unpermittedPartial = 0 ∧
+    o.execLedger.unpermittedInitialize = 0 :=
+  GrandUnification.grand_opensource_tuf_kernel6_safety o h
+
+example (b : GrandUnification.GrandSixPillarBundle)
+    (h : GrandUnification.grandSixPillarAdmit b = true) :
+    (b.os.effectiveCap.writeHost = false ∧ b.os.effectiveCap.privEsc = false ∧
+     CertiTreeOS.tnumValid b.os.tnumWidth
+       (CertiTreeOS.tnumAdd b.os.tnumWidth b.os.tnumA b.os.tnumB) = true ∧
+     b.os.tidesand.activeLoad + b.os.tidesand.reqLoad ≤ b.os.tidesand.hostCap) ∧
+    (b.crypto.treeKem.regrownZombies = 0 ∧
+     KeyTileFabric.isRevokedTrans b.crypto.keyhive.revokedPeers b.crypto.keyhive.delegationEdges
+       b.crypto.keyhive.revClosureFuel b.crypto.keyhive.peerId = false ∧
+     (b.crypto.gkr.sOut + b.crypto.gkr.layerWireBudget) * b.crypto.gkr.securityFactor <
+       ProofChainRSI.koalaBearExt4 ∧
+     b.crypto.refreshedSecret =
+       PeerLeadFabric.refreshSecretMod b.crypto.oldSecret b.crypto.refreshDelta b.crypto.qMod) ∧
+    (1 ≤ PeerLeadFabric.honestQuorumOverlap b.decentralized.q1 b.decentralized.q2
+       b.decentralized.nNodes b.decentralized.fByz ∧
+     (0 : Int) < PeerLeadFabric.caSurplusDet b.decentralized.c00 b.decentralized.c01
+       b.decentralized.c10 b.decentralized.c11 ∧
+     ProofLedger.evalReleaseGate b.decentralized.ledgerGate = .passed) ∧
+    (b.learning.eproc.kernelReceiptOk = true ∧
+     ProofChainRSI.saffronNextWealth b.learning.pesco + b.learning.pesco.alphaSpend =
+       b.learning.pesco.wealthCur + b.learning.pesco.rejectGain ∧
+     b.learning.rlvr.mutantKilled = true) ∧
+    (b.teaching.fading.expertS10 < b.teaching.fading.noviceS10 ∧
+     b.teaching.audit.commitRound < b.teaching.audit.revealRound ∧
+     b.teaching.zpd.answerNotLeaked = true ∧
+     (0 : Int) < PeerLeadFabric.caSurplusDet b.teaching.c00 b.teaching.c01
+       b.teaching.c10 b.teaching.c11) ∧
+    (b.openSource.tufSlsa.prevVersion < b.openSource.tufSlsa.newVersion ∧
+     b.openSource.tufSlsa.tier1Loc * 20 ≤ b.openSource.tufSlsa.totalExVendorLoc ∧
+     b.openSource.kernel6.smuggledCount = 0 ∧
+     b.openSource.kernel6.forbiddenAxioms = 0 ∧
+     b.openSource.execLedger.unpermittedImplementedBy = 0) :=
+  GrandUnification.grand_six_pillar_unified_admission_sound b h
+
+example :
+    GrandUnification.grandSixPillarAdmit GrandUnification.canonicalGrandBundle = true ∧
+    GrandUnification.grandSixPillarAdmit { GrandUnification.canonicalGrandBundle with
+      os := { GrandUnification.canonicalGrandOS with
+        effectiveCap := { GrandUnification.canonicalGrandOS.effectiveCap with writeHost := true } } } = false ∧
+    GrandUnification.grandSixPillarAdmit { GrandUnification.canonicalGrandBundle with
+      crypto := { GrandUnification.canonicalGrandCrypto with
+        treeKem := { GrandUnification.canonicalGrandCrypto.treeKem with regrownZombies := 1 } } } = false ∧
+    GrandUnification.grandSixPillarAdmit { GrandUnification.canonicalGrandBundle with
+      decentralized := { GrandUnification.canonicalGrandDecentralized with c00 := 0, c01 := 0 } } = false ∧
+    GrandUnification.grandSixPillarAdmit { GrandUnification.canonicalGrandBundle with
+      learning := { GrandUnification.canonicalGrandLearning with
+        rlvr := { GrandUnification.canonicalGrandLearning.rlvr with mutantKilled := false } } } = false ∧
+    GrandUnification.grandSixPillarAdmit { GrandUnification.canonicalGrandBundle with
+      teaching := { GrandUnification.canonicalGrandTeaching with
+        fading := { GrandUnification.canonicalGrandTeaching.fading with expertS10 := 10 } } } = false ∧
+    GrandUnification.grandSixPillarAdmit { GrandUnification.canonicalGrandBundle with
+      openSource := { GrandUnification.canonicalGrandOpenSource with
+        kernel6 := ⟨300, 300, 0, 0, 0, 0, 1, 12, 100, 1, 1⟩ } } = false :=
+  GrandUnification.grand_unification_concrete_witness
+
+/-- info: 'ConstellationCore.GrandUnification.grand_os_safety' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.GrandUnification.grand_os_safety
+
+/-- info: 'ConstellationCore.GrandUnification.grand_crypto_pcs_safety' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.GrandUnification.grand_crypto_pcs_safety
+
+/-- info: 'ConstellationCore.GrandUnification.grand_decentralized_bft_anti_echo_safety' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.GrandUnification.grand_decentralized_bft_anti_echo_safety
+
+/-- info: 'ConstellationCore.GrandUnification.grand_learning_eprocess_pesco_safety' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.GrandUnification.grand_learning_eprocess_pesco_safety
+
+/-- info: 'ConstellationCore.GrandUnification.grand_teaching_sweller_pltl_safety' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.GrandUnification.grand_teaching_sweller_pltl_safety
+
+/-- info: 'ConstellationCore.GrandUnification.grand_opensource_tuf_kernel6_safety' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.GrandUnification.grand_opensource_tuf_kernel6_safety
+
+/-- info: 'ConstellationCore.GrandUnification.grand_six_pillar_unified_admission_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.GrandUnification.grand_six_pillar_unified_admission_sound
+
+/-- info: 'ConstellationCore.GrandUnification.grand_unification_concrete_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.GrandUnification.grand_unification_concrete_witness
+
+/-! ## Pillar 40: `ConstellationCore.WasmQuorumCert` (`v2.11.0`, 10 Flagship Theorems) -/
+
+example (s : WasmQuorumCert.WasiCapState) (h : WasmQuorumCert.wasmCapStepAdmit s = true) :
+    s.mem.base + s.mem.offset + s.mem.width ≤ s.mem.memLimit ∧
+    s.handleAlive = true ∧
+    (s.opDrop = true → s.activeBorrows = 0) ∧
+    s.callSig = s.expectedSig ∧
+    1 ≤ s.stepCost ∧
+    s.stepCost ≤ s.fuel ∧
+    s.fuel - s.stepCost < s.fuel :=
+  WasmQuorumCert.wasmCapStepAdmit_sound s h
+
+example {w : Nat} {m m' : List Nat} (h : WasmQuorumCert.WotsDigitsStrictInc w m m') :
+    WasmQuorumCert.wotsChecksum w m' < WasmQuorumCert.wotsChecksum w m :=
+  WasmQuorumCert.wotsChecksum_strict_decrease h
+
+example (s : WasmQuorumCert.SlhDsaVerifyState) (h : WasmQuorumCert.slhDsaAdmit s = true) :
+    2 ≤ s.w ∧
+    1 ≤ s.msgDigits.length ∧
+    s.claimedChecksum = WasmQuorumCert.wotsChecksum s.w s.msgDigits ∧
+    s.adrsType = s.expectedAdrsType ∧
+    1 ≤ s.forsTrees ∧
+    s.forsVerifiedTrees = s.forsTrees ∧
+    s.forsLeafIndex < 2 ^ s.forsTreeHeight ∧
+    1 ≤ s.htLayers ∧
+    s.htVerifiedLayers = s.htLayers ∧
+    s.recomputedRootDigest = s.pkRootDigest :=
+  WasmQuorumCert.slhDsaAdmit_sound s h
+
+example (n t f qA qB overlap : Nat)
+    (ht : 2 * n < 3 * t) (hf : 3 * f < n)
+    (hqA : t ≤ qA) (hqB : t ≤ qB) (hov : qA + qB ≤ n + overlap) :
+    f < overlap :=
+  WasmQuorumCert.syncCommittee_honest_overlap n t f qA qB overlap ht hf hqA hqB hov
+
+example (g : WasmQuorumCert.SlashingGuardState) (h : WasmQuorumCert.slashingGuardAdmit g = true) :
+    g.sNew < g.tNew ∧
+    ¬ (g.tNew = g.tOld ∧ g.rootNew ≠ g.rootOld) ∧
+    ¬ ((g.sNew < g.sOld ∧ g.tOld < g.tNew) ∨ (g.sOld < g.sNew ∧ g.tNew < g.tOld)) :=
+  WasmQuorumCert.slashingGuardAdmit_sound g h
+
+example (a b c : Option WasmQuorumCert.OssLicense) :
+    WasmQuorumCert.licenseBoundLe (WasmQuorumCert.licenseBoundJoin a b) c =
+      (WasmQuorumCert.licenseBoundLe a c && WasmQuorumCert.licenseBoundLe b c) :=
+  WasmQuorumCert.licenseBoundJoin_lub_iff a b c
+
+example (b : WasmQuorumCert.SbomBundleState) (h : WasmQuorumCert.sbomBundleAdmit b = true) :
+    1 ≤ b.depCount ∧
+    b.pinnedDeps = b.depCount ∧
+    b.depCount - b.pinnedDeps = 0 ∧
+    b.unpatchedCves = 0 ∧
+    b.cycleCount = 0 ∧
+    WasmQuorumCert.licenseCompat b.depLicense b.targetLicense = true ∧
+    b.topoDepthOk = true :=
+  WasmQuorumCert.sbomBundleAdmit_sound b h
+
+example (k : WasmQuorumCert.KstTransitionState) (h : WasmQuorumCert.kstAdmit k = true) :
+    k.stateValid = true ∧
+    k.itemNotMastered = true ∧
+    k.allPrereqsInState = true ∧
+    k.commitRound < k.revealRound ∧
+    k.mutantCaught = true ∧
+    k.piiLeaked = 0 :=
+  WasmQuorumCert.kstAdmit_sound k h
+
+example (k : WasmQuorumCert.KstTransitionState) :
+    WasmQuorumCert.clampedKstCredit k ≤ k.maxCredit :=
+  WasmQuorumCert.clampedKstCredit_le_max k
+
+example (st : WasmQuorumCert.WasmQuorumCertState)
+    (h : WasmQuorumCert.wasmQuorumCertAdmit st = true) :
+    (st.os.mem.base + st.os.mem.offset + st.os.mem.width ≤ st.os.mem.memLimit ∧
+     (st.os.opDrop = true → st.os.activeBorrows = 0) ∧
+     st.os.fuel - st.os.stepCost < st.os.fuel) ∧
+    (st.slh.claimedChecksum = WasmQuorumCert.wotsChecksum st.slh.w st.slh.msgDigits ∧
+     st.slh.adrsType = st.slh.expectedAdrsType ∧
+     st.slh.forsLeafIndex < 2 ^ st.slh.forsTreeHeight ∧
+     st.slh.recomputedRootDigest = st.slh.pkRootDigest) ∧
+    (2 * st.sync.committeeSize < 3 * st.sync.threshold ∧
+     3 * st.sync.byzantineBound < st.sync.committeeSize ∧
+     st.sync.threshold ≤ st.sync.signedCount ∧
+     st.sync.slotOld < st.sync.slotNew) ∧
+    (st.slash.sNew < st.slash.tNew ∧
+     ¬ (st.slash.tNew = st.slash.tOld ∧ st.slash.rootNew ≠ st.slash.rootOld) ∧
+     ¬ ((st.slash.sNew < st.slash.sOld ∧ st.slash.tOld < st.slash.tNew) ∨
+        (st.slash.sOld < st.slash.sNew ∧ st.slash.tNew < st.slash.tOld))) ∧
+    (st.sbom.depCount - st.sbom.pinnedDeps = 0 ∧
+     st.sbom.unpatchedCves = 0 ∧
+     st.sbom.cycleCount = 0 ∧
+     WasmQuorumCert.licenseCompat st.sbom.depLicense st.sbom.targetLicense = true) ∧
+    (st.kst.stateValid = true ∧
+     st.kst.allPrereqsInState = true ∧
+     st.kst.commitRound < st.kst.revealRound ∧
+     st.kst.piiLeaked = 0 ∧
+     WasmQuorumCert.clampedKstCredit st.kst ≤ st.kst.maxCredit) ∧
+    (st.kernel6.smuggledCount = 0 ∧ st.kernel6.forbiddenAxioms = 0) :=
+  WasmQuorumCert.wasmQuorumCert_end_to_end_sound st h
+
+/-- info: 'ConstellationCore.WasmQuorumCert.wasmCapStepAdmit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WasmQuorumCert.wasmCapStepAdmit_sound
+
+/-- info: 'ConstellationCore.WasmQuorumCert.wotsChecksum_strict_decrease' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WasmQuorumCert.wotsChecksum_strict_decrease
+
+/-- info: 'ConstellationCore.WasmQuorumCert.slhDsaAdmit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WasmQuorumCert.slhDsaAdmit_sound
+
+/-- info: 'ConstellationCore.WasmQuorumCert.syncCommittee_honest_overlap' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WasmQuorumCert.syncCommittee_honest_overlap
+
+/-- info: 'ConstellationCore.WasmQuorumCert.slashingGuardAdmit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WasmQuorumCert.slashingGuardAdmit_sound
+
+/-- info: 'ConstellationCore.WasmQuorumCert.licenseBoundJoin_lub_iff' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WasmQuorumCert.licenseBoundJoin_lub_iff
+
+/-- info: 'ConstellationCore.WasmQuorumCert.sbomBundleAdmit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WasmQuorumCert.sbomBundleAdmit_sound
+
+/-- info: 'ConstellationCore.WasmQuorumCert.kstAdmit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WasmQuorumCert.kstAdmit_sound
+
+/-- info: 'ConstellationCore.WasmQuorumCert.clampedKstCredit_le_max' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WasmQuorumCert.clampedKstCredit_le_max
+
+/-- info: 'ConstellationCore.WasmQuorumCert.wasmQuorumCert_end_to_end_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.WasmQuorumCert.wasmQuorumCert_end_to_end_sound
+
+/-! ## Pillar 41: `ConstellationCore.DecompVault` (6 Flagship Theorems — Grand Unification v3.0.0) -/
+
+example (f : DecompVault.AbiLayoutFrame) (h : DecompVault.abiLayoutAdmit f = true) :
+    0 < f.align ∧
+    f.frameOffset % f.align = 0 ∧
+    f.frameSize % f.align = 0 ∧
+    (f.frameOffset + f.frameSize) % f.align = 0 ∧
+    0 < f.frameSize ∧
+    f.frameOffset + f.frameSize ≤ f.bufCap ∧
+    f.spPre % 16 = 0 ∧
+    f.spPre = f.spPost ∧
+    f.calleeSavedPre = f.calleeSavedPost ∧
+    f.lifterObsPre = f.lifterObsPost ∧
+    f.checkedBoundsPass = true :=
+  DecompVault.abiLayoutAdmit_sound f h
+
+example (o : DecompVault.PathOramAccess) (h : DecompVault.pathOramAdmit o = true) :
+    0 < o.numLeaves ∧
+    0 < o.bucketCapZ ∧
+    o.oldLeaf < o.numLeaves ∧
+    o.fetchedLeaf = o.oldLeaf ∧
+    o.newLeaf < o.numLeaves ∧
+    o.newLeaf ≠ o.oldLeaf ∧
+    o.stashCount ≤ o.stashCap ∧
+    o.maxBucketFill ≤ o.bucketCapZ ∧
+    o.posMapUpdated = true ∧
+    o.freshRemapEntropy = true :=
+  DecompVault.pathOramAdmit_sound o h
+
+example (lo hi : Nat) (agreeAtMid : Bool) (hSpan : lo + 1 < hi) :
+    let next := DecompVault.bisectNextSpan lo hi agreeAtMid
+    next.1 < next.2 ∧
+    next.2 - next.1 < hi - lo ∧
+    2 * (next.2 - next.1) ≤ (hi - lo) + 1 :=
+  DecompVault.bisect_strictly_halves_span lo hi agreeAtMid hSpan
+
+example (t : DecompVault.TufFourRoleBundle) (h : DecompVault.tufFourRoleAdmit t = true) :
+    0 < t.rootThresh ∧ t.rootThresh ≤ t.rootSigs ∧
+    0 < t.tsThresh ∧ t.tsThresh ≤ t.tsSigs ∧
+    0 < t.snapThresh ∧ t.snapThresh ≤ t.snapSigs ∧
+    0 < t.tgtThresh ∧ t.tgtThresh ≤ t.tgtSigs ∧
+    t.nowEpoch < t.tsExpiry ∧ t.nowEpoch < t.snapExpiry ∧ t.nowEpoch < t.tgtExpiry ∧
+    t.prevTsVer ≤ t.currTsVer ∧ t.prevSnapVer ≤ t.currSnapVer ∧ t.prevTgtVer ≤ t.currTgtVer ∧
+    t.tsPinnedSnapHash = t.actualSnapHash ∧
+    t.snapPinnedTgtHash = t.actualTgtHash ∧
+    t.downloadedBytes = t.tgtPinnedArtifactLen ∧
+    t.metadataBytes ≤ t.maxMetadataBytes :=
+  DecompVault.tufFourRoleAdmit_sound t h
+
+example (mastered : List Nat) (prereqsOf : Nat → List Nat) (item : Nat)
+    (hClosed : DecompVault.kstDownwardClosed mastered prereqsOf)
+    (hFringe : DecompVault.kstInOuterFringe mastered item (prereqsOf item) = true) :
+    DecompVault.kstDownwardClosed (item :: mastered) prereqsOf :=
+  DecompVault.kst_outer_fringe_preserves_downward_closure mastered prereqsOf item hClosed hFringe
+
+example (g : DecompVault.V300GrandUnificationBundle)
+    (h : DecompVault.v300GrandUnificationAdmit g = true) :
+    g.veritap.sel4.cnodeUserMapped = false ∧
+    g.veritap.tap.sopCompliant = true ∧
+    g.veritap.kem.concatOrder = VeriTapFabric.expectedConcatOrder g.veritap.kem.suite ∧
+    g.veritap.dag.n = 3 * g.veritap.dag.f + 1 ∧
+    g.veritap.repro.undeclaredHostInputs = 0 ∧
+    g.keytile.os.ctBranchless = true ∧
+    g.keytile.crypto.rsK + g.keytile.crypto.rsD = g.keytile.crypto.rsN + 1 ∧
+    g.keytile.oss.leafDomainTag = 0 ∧
+    g.keytile.oss.nodeDomainTag = 1 ∧
+    g.keytile.learn.bugInjectionMutantKilled = true ∧
+    ProofLedger.evalReleaseGate g.proofledger.release = .passed ∧
+    g.proofledger.release.execLedger.unpermittedImplementedBy = 0 ∧
+    g.proofledger.release.execLedger.unpermittedExtern = 0 ∧
+    g.proofledger.release.execLedger.unpermittedUnsafe = 0 ∧
+    g.proofledger.release.execLedger.unpermittedPartial = 0 ∧
+    g.proofledger.release.execLedger.unpermittedInitialize = 0 ∧
+    g.proofledger.sigstore.rawPiiBytes = 0 ∧
+    g.proofledger.spqr.stateStolenAtEpoch < g.proofledger.spqr.epoch ∧
+    g.kernel6.smuggledCount = 0 ∧
+    g.kernel6.forbiddenAxioms = 0 ∧
+    g.kernel6.axiomStubs = 0 ∧
+    g.kernel6.incompleteCount = 0 ∧
+    g.decompvault.abi.frameOffset + g.decompvault.abi.frameSize ≤ g.decompvault.abi.bufCap ∧
+    g.decompvault.abi.calleeSavedPre = g.decompvault.abi.calleeSavedPost ∧
+    g.decompvault.oram.fetchedLeaf = g.decompvault.oram.oldLeaf ∧
+    g.decompvault.oram.newLeaf ≠ g.decompvault.oram.oldLeaf ∧
+    g.decompvault.dispute.hi = g.decompvault.dispute.lo + 1 ∧
+    g.decompvault.dispute.slashedAmount = g.decompvault.dispute.dishonestBond ∧
+    g.decompvault.tuf.tsPinnedSnapHash = g.decompvault.tuf.actualSnapHash ∧
+    g.decompvault.tuf.snapPinnedTgtHash = g.decompvault.tuf.actualTgtHash ∧
+    g.decompvault.learning.pollack.parseRoundtripExact = true ∧
+    DecompVault.kstMem g.decompvault.learning.targetItem g.decompvault.learning.mastered = false ∧
+    DecompVault.kstAllMastered g.decompvault.learning.mastered g.decompvault.learning.targetPrereqs = true :=
+  DecompVault.v300_grand_six_pillar_composition_sound g h
+
+/-- info: 'ConstellationCore.DecompVault.abiLayoutAdmit_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.DecompVault.abiLayoutAdmit_sound
+
+/-- info: 'ConstellationCore.DecompVault.pathOramAdmit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.DecompVault.pathOramAdmit_sound
+
+/-- info: 'ConstellationCore.DecompVault.bisect_strictly_halves_span' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.DecompVault.bisect_strictly_halves_span
+
+/-- info: 'ConstellationCore.DecompVault.tufFourRoleAdmit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.DecompVault.tufFourRoleAdmit_sound
+
+/-- info: 'ConstellationCore.DecompVault.kst_outer_fringe_preserves_downward_closure' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.DecompVault.kst_outer_fringe_preserves_downward_closure
+
+/-- info: 'ConstellationCore.DecompVault.v300_grand_six_pillar_composition_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.DecompVault.v300_grand_six_pillar_composition_sound
+
+/-! ## Pillar 42: `ConstellationCore.ResiliCompress` (8 Flagship Theorems) -/
+
+example (c : ResiliCompress.NttAbftCase) (h : ResiliCompress.nttAbftAdmit c = true) :
+    c.cIn % c.qMod = c.cOut % c.qMod :=
+  ResiliCompress.ntt_abft_checksum_congruence c h
+
+example (c : ResiliCompress.VcmmFreeXorCase) (h : ResiliCompress.vcmmFreeXorAdmit c = true) :
+    (c.c0 * c.muPlus + c.c1 * c.muMinus) % c.qMod = (c.y0 + c.y1 + c.y2 + c.y3) % c.qMod :=
+  ResiliCompress.vcmm_abft_linear_checksum_exact c h
+
+example (c : ResiliCompress.CompressionDebtCase)
+    (hsw : c.sw = c.swRef) (hpu : c.pu = c.puRef)
+    (hsw1 : c.sw ≥ 1) (hpu1 : c.pu ≥ 1) (hpw1 : c.pwNew ≥ 1)
+    (hlt : c.pwNew < c.pwRef) :
+    ResiliCompress.compressionDebtAdmit c = true :=
+  ResiliCompress.compression_debt_matched_refactor_admits c hsw hpu hsw1 hpu1 hpw1 hlt
+
+example (c : ResiliCompress.SCodeSkillCase) (h : ResiliCompress.scodeSkillAdmit c = true) :
+    c.eval1Id ≠ c.pubId ∧ c.eval2Id ≠ c.pubId ∧ c.eval1Id ≠ c.eval2Id ∧
+    c.eval1Pass = true ∧ c.eval2Pass = true :=
+  ResiliCompress.scode_requires_two_distinct_nonpub_evaluators c h
+
+example (c : ResiliCompress.OsMprotectCase) (h : ResiliCompress.osMprotectAdmit c = true) :
+    c.protRead = true ∧ c.protWrite = false ∧ c.nnpEnabled = true ∧ c.seccompArchOk = true ∧
+    c.rlimitOk = true ∧ c.envSanitized = true ∧ c.sigsegvCaught = true ∧ c.abftClean = true :=
+  ResiliCompress.os_mprotect_requires_full_hardening c h
+
+example (c : ResiliCompress.TfheQuorumCase) (h : ResiliCompress.tfheQuorumAdmit c = true) :
+    c.tAgree > c.fByz ∧ c.nWorkers ≥ 3 * c.fByz + 1 :=
+  ResiliCompress.tfhe_quorum_guarantees_honest_worker c h
+
+example (b : ResiliCompress.ResiliCompressBundle)
+    (h : ResiliCompress.resiliCompressBundleAdmit b = true) :
+    b.ntt.cIn % b.ntt.qMod = b.ntt.cOut % b.ntt.qMod ∧
+    b.vcmm.sigmaA + b.vcmm.sigmaB ≤ b.vcmm.sigmaMax ∧
+    b.debt.pwNew * b.debt.pwNew * b.debt.swRef * b.debt.puRef <
+      b.debt.pwRef * b.debt.pwRef * b.debt.sw * b.debt.pu ∧
+    b.scode.eval1Id ≠ b.scode.pubId ∧
+    b.scode.eval2Id ≠ b.scode.pubId ∧
+    b.scode.eval1Id ≠ b.scode.eval2Id ∧
+    b.os.protWrite = false ∧
+    b.os.sigsegvCaught = true ∧
+    b.quorum.tAgree > b.quorum.fByz ∧
+    b.pedagogy.commitRound < b.pedagogy.revealRound :=
+  ResiliCompress.resiliCompressBundleAdmit_sound b h
+
+example :
+    ResiliCompress.resiliCompressBundleAdmit ResiliCompress.wCleanBundle = true ∧
+    ResiliCompress.evalGoldenVector (.bundle ResiliCompress.wCleanBundle) = true ∧
+    ResiliCompress.resiliCompressBundleAdmit { ResiliCompress.wCleanBundle with ntt := ResiliCompress.wM01 } = false ∧
+    ResiliCompress.resiliCompressBundleAdmit { ResiliCompress.wCleanBundle with vcmm := ResiliCompress.wM02 } = false ∧
+    ResiliCompress.resiliCompressBundleAdmit { ResiliCompress.wCleanBundle with debt := ResiliCompress.wM03 } = false ∧
+    ResiliCompress.resiliCompressBundleAdmit { ResiliCompress.wCleanBundle with scode := ResiliCompress.wM05 } = false ∧
+    ResiliCompress.resiliCompressBundleAdmit { ResiliCompress.wCleanBundle with os := ResiliCompress.wM06 } = false ∧
+    ResiliCompress.resiliCompressBundleAdmit { ResiliCompress.wCleanBundle with quorum := ResiliCompress.wM07 } = false ∧
+    ResiliCompress.resiliCompressBundleAdmit { ResiliCompress.wCleanBundle with pedagogy := ResiliCompress.wM08 } = false :=
+  ResiliCompress.resiliCompress_concrete_witness
+
+/-- info: 'ConstellationCore.ResiliCompress.ntt_abft_checksum_congruence' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ResiliCompress.ntt_abft_checksum_congruence
+
+/-- info: 'ConstellationCore.ResiliCompress.vcmm_abft_linear_checksum_exact' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ResiliCompress.vcmm_abft_linear_checksum_exact
+
+/-- info: 'ConstellationCore.ResiliCompress.compression_debt_matched_refactor_admits' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ResiliCompress.compression_debt_matched_refactor_admits
+
+/-- info: 'ConstellationCore.ResiliCompress.scode_requires_two_distinct_nonpub_evaluators' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ResiliCompress.scode_requires_two_distinct_nonpub_evaluators
+
+/-- info: 'ConstellationCore.ResiliCompress.os_mprotect_requires_full_hardening' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ResiliCompress.os_mprotect_requires_full_hardening
+
+/-- info: 'ConstellationCore.ResiliCompress.tfhe_quorum_guarantees_honest_worker' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ResiliCompress.tfhe_quorum_guarantees_honest_worker
+
+/-- info: 'ConstellationCore.ResiliCompress.resiliCompressBundleAdmit_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ResiliCompress.resiliCompressBundleAdmit_sound
+
+/-- info: 'ConstellationCore.ResiliCompress.resiliCompress_concrete_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ResiliCompress.resiliCompress_concrete_witness
+
+/-! ## Pillar 43: `ConstellationCore.VeriRefine` (`v3.0.0`, 4 Flagship Theorems) -/
+
+example (x : Int) :
+    VeriRefine.refinesBool (VeriRefine.evalAddNswGtSrc x) (.val true) :=
+  VeriRefine.alive2_nsw_refines_true x
+
+example (s : VeriRefine.CheriStepState) (h : VeriRefine.cheriStepAdmit s = true) :
+    s.parent.tag = true ∧ s.child.tag = true ∧
+    s.parent.base ≤ s.addr ∧ s.addr < s.parent.top ∧
+    VeriRefine.andBits s.parent.permWidth s.child.perms
+      (VeriRefine.notBits s.parent.permWidth s.parent.perms) = 0 :=
+  VeriRefine.cheriStepAdmit_sound s h
+
+example (b : VeriRefine.VeriRefineBundle) (h : VeriRefine.verirefineAdmit b = true) :
+    (b.alive2.x ≠ VeriRefine.int8Max ∧ b.alive2.x < b.alive2.sumVal) ∧
+    (b.cheri.child.tag = true ∧ b.cheri.parent.base ≤ b.cheri.addr ∧
+      b.cheri.addr < b.cheri.parent.top ∧
+      VeriRefine.andBits b.cheri.parent.permWidth b.cheri.child.perms
+        (VeriRefine.notBits b.cheri.parent.permWidth b.cheri.parent.perms) = 0) ∧
+    (-b.mldsa.gamma1 < b.mldsa.y ∧ b.mldsa.y < b.mldsa.gamma1 ∧
+      b.mldsa.hintWt ≤ b.mldsa.omega) ∧
+    VeriRefine.packAdrs b.slh.layer1 b.slh.type1 b.slh.kp1 ≠
+      VeriRefine.packAdrs b.slh.layer2 b.slh.type2 b.slh.kp2 ∧
+    (1 ≤ b.hotstuff.overlap - b.hotstuff.byz ∧
+      b.hotstuff.lockView ≤ b.hotstuff.qcHighView ∧
+      b.hotstuff.f0 ≤ b.hotstuff.safeProp) ∧
+    (b.opensource.forbidUnsafe = true ∧ b.opensource.unsafeBlocks = 0 ∧
+      b.opensource.extCrates = 0 ∧ b.opensource.crBytes = 0) ∧
+    (b.learning.ctxAfter = b.learning.ctxBefore ∧ b.learning.holeCount = 0 ∧
+      b.learning.forbiddenAx = 0 ∧
+      b.learning.localPrem + b.learning.globalPrem ≤ b.learning.premBudget) ∧
+    (b.teaching.commitRound < b.teaching.revealRound ∧ b.teaching.mutantKilled = true ∧
+      0 < VeriRefine.teachingMasteryGain b.teaching ∧
+      VeriRefine.teachingMasteryGain b.teaching ≤ b.teaching.maxGain) ∧
+    (b.kernel6.smuggledCount = 0 ∧ b.kernel6.forbiddenAxioms = 0) :=
+  VeriRefine.verirefine_end_to_end_sound b h
+
+example :
+    let validAlive2 : VeriRefine.Alive2NswState :=
+      { x := 42, sumVal := 43, tgtNonPoison := true, tgtVal := true }
+    let parentCap : VeriRefine.CheriCap :=
+      { tag := true, base := 1024, top := 4096, perms := 15, permWidth := 8 }
+    let childCap : VeriRefine.CheriCap := VeriRefine.deriveCap parentCap 1536 3072 5
+    let validCheri : VeriRefine.CheriStepState :=
+      { parent := parentCap, child := childCap, addr := 2048 }
+    let validMldsa : VeriRefine.MlDsaRejectState :=
+      { y := 1000, cs1 := 50, z := 1050, gamma1 := 131072, beta := 78,
+        r0 := 1200, gamma2 := 95232, ct0 := 4000, hintWt := 12, omega := 80 }
+    let validSlh : VeriRefine.SlhAdrsPair :=
+      { layer1 := 2, type1 := VeriRefine.adrsWotsHash, kp1 := 7,
+        layer2 := 2, type2 := VeriRefine.adrsForsTree, kp2 := 7 }
+    let validHotstuff : VeriRefine.HotStuffPdrState :=
+      { f := 1, n := 4, byz := 1, q1 := 3, q2 := 3, overlap := 2,
+        qcHighView := 9, lockView := 7, f0 := 1, f1 := 3, f2 := 5, safeProp := 10 }
+    let validOs : VeriRefine.OpenSourceManifestState :=
+      { forbidUnsafe := true, unsafeBlocks := 0, extCrates := 0,
+        crBytes := 0, manifestVerified := true }
+    let validLearn : VeriRefine.LearningOracleState :=
+      { ctxBefore := 4096, ctxAfter := 4096, attempts := 12, pabCap := 64,
+        kernelRc := 0, holeCount := 0, forbiddenAx := 0,
+        localPrem := 8, globalPrem := 16, premBudget := 32 }
+    let validTeach : VeriRefine.TeachingRepairState :=
+      { commitRound := 1, revealRound := 2, mutantKilled := true,
+        rawGain := 18, maxGain := 25 }
+    let validK6 : TrustedClosure.QedLeafInputs :=
+      ⟨39, 39, 0, 0, 0, 0, 0, 12, 100, 1, 1⟩
+    let bundle : VeriRefine.VeriRefineBundle :=
+      { alive2 := validAlive2, cheri := validCheri, mldsa := validMldsa,
+        slh := validSlh, hotstuff := validHotstuff, opensource := validOs,
+        learning := validLearn, teaching := validTeach, kernel6 := validK6 }
+    VeriRefine.verirefineAdmit bundle = true ∧
+    VeriRefine.verirefineAdmit { bundle with alive2 := { validAlive2 with x := 127, sumVal := -128 } } = false ∧
+    VeriRefine.verirefineAdmit { bundle with cheri := { validCheri with child := { childCap with perms := 31 } } } = false ∧
+    VeriRefine.verirefineAdmit { bundle with mldsa := { validMldsa with z := 130994 } } = false ∧
+    VeriRefine.verirefineAdmit { bundle with slh := { validSlh with type2 := VeriRefine.adrsWotsHash } } = false ∧
+    VeriRefine.verirefineAdmit { bundle with hotstuff := { validHotstuff with qcHighView := 6 } } = false ∧
+    VeriRefine.verirefineAdmit { bundle with opensource := { validOs with unsafeBlocks := 1 } } = false ∧
+    VeriRefine.verirefineAdmit { bundle with learning := { validLearn with holeCount := 1 } } = false ∧
+    VeriRefine.verirefineAdmit { bundle with teaching := { validTeach with revealRound := 1 } } = false :=
+  VeriRefine.verirefine_concrete_witness
+
+/-- info: 'ConstellationCore.VeriRefine.alive2_nsw_refines_true' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriRefine.alive2_nsw_refines_true
+
+/-- info: 'ConstellationCore.VeriRefine.cheriStepAdmit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriRefine.cheriStepAdmit_sound
+
+/-- info: 'ConstellationCore.VeriRefine.verirefine_end_to_end_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriRefine.verirefine_end_to_end_sound
+
+/-- info: 'ConstellationCore.VeriRefine.verirefine_concrete_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriRefine.verirefine_concrete_witness
+
+/-! ## Pillar 44: `ConstellationCore.VeriContinuum` (6 Flagship Theorems) -/
+
+example (s : VeriContinuum.NapiPollState) (h : VeriContinuum.napiPollAdmit s = true) :
+    1 ≤ s.budget ∧ s.budget ≤ 64 ∧ s.workDone ≤ s.budget ∧
+    (s.completeDone = false ∨ s.workDone < s.budget) ∧
+    (s.schedArmed = false ∨ s.irqEnabled = false) :=
+  VeriContinuum.napi_poll_admit_sound s h
+
+example (c : VeriContinuum.GaloisRsClaim) (h : VeriContinuum.galoisFoldedRsAdmit c = true) :
+    c.elemModP2 % VeriContinuum.galoisRingPrime ≠ 0 ∧ 2 ≤ c.foldParamS ∧ c.dimK < c.blockLenN ∧
+    (c.foldParamS + 1) * c.errorsT * c.blockLenN < c.foldParamS * (c.blockLenN - c.dimK) :=
+  VeriContinuum.galois_folded_rs_admit_sound c h
+
+example (r : VeriContinuum.R1csShardState) (h : VeriContinuum.r1csShardAdmit r = true) :
+    r.epochPre < r.epochPost :=
+  VeriContinuum.r1cs_shard_epoch_strict_increase r h
+
+example (m : VeriContinuum.ContinualMctsState) (h : VeriContinuum.continualMctsAdmit m = true) :
+    m.minPlastBp ≤ m.plastBp ∧ m.interfBp ≤ m.maxInterfBp ∧ m.forgetBp ≤ m.maxForgetBp ∧
+    m.workflowCollision = false ∧ m.kernelAxiomAuditOk = true ∧ m.sorryAxCount = 0 ∧
+    1 ≤ m.pabUsed ∧ m.pabUsed ≤ m.pabCap :=
+  VeriContinuum.continual_mcts_admit_sound m h
+
+example (f : VeriContinuum.FadingPedagogyState) (h : VeriContinuum.fadingStepAdmit f = true) :
+    VeriContinuum.fadingNextScaffold f < f.scaffoldCur ∧
+    VeriContinuum.fadingNextScaffold f + 1 = f.scaffoldCur :=
+  VeriContinuum.fading_next_scaffold_strict_step_down f h
+
+example (st : VeriContinuum.VeriContinuumState) (h : VeriContinuum.vericontinuumAdmit st = true) :
+    (1 ≤ st.os.budget ∧ st.os.budget ≤ 64 ∧ st.os.workDone ≤ st.os.budget ∧
+      (st.os.schedArmed = false ∨ st.os.irqEnabled = false)) ∧
+    (st.grs.elemModP2 % VeriContinuum.galoisRingPrime ≠ 0 ∧ 2 ≤ st.grs.foldParamS ∧ st.grs.dimK < st.grs.blockLenN ∧
+      (st.grs.foldParamS + 1) * st.grs.errorsT * st.grs.blockLenN < st.grs.foldParamS * (st.grs.blockLenN - st.grs.dimK)) ∧
+    (st.noise.authLevel = 2 ∧ st.noise.transcriptBound = true ∧ st.noise.nonce < VeriContinuum.noiseU64Max ∧
+      st.noise.rekeyRequired = false) ∧
+    (st.r1csShard.unconstrainedWires = 0 ∧ st.r1csShard.cycleCount = 0 ∧
+      st.r1csShard.epochPre < st.r1csShard.epochPost ∧ st.r1csShard.duplicateNullifiers = 0) ∧
+    (st.learning.minPlastBp ≤ st.learning.plastBp ∧ st.learning.forgetBp ≤ st.learning.maxForgetBp ∧
+      st.learning.workflowCollision = false ∧ st.learning.sorryAxCount = 0 ∧ st.learning.pabUsed ≤ st.learning.pabCap) ∧
+    (VeriContinuum.fadingNextScaffold st.fading < st.fading.scaffoldCur ∧ st.fading.sorryAxCount = 0 ∧
+      st.fading.forgetBp ≤ st.fading.maxForgetBp) ∧
+    (st.oss.smuggledCount = 0 ∧ st.oss.forbiddenAxioms = 0 ∧ st.oss.tier1Loc * 20 ≤ st.oss.projLoc ∧
+      st.oss.maxChunkBytes ≤ VeriContinuum.maxLeanExportChunkBytes) :=
+  VeriContinuum.vericontinuum_six_pillar_soundness st h
+
+/-- info: 'ConstellationCore.VeriContinuum.napi_poll_admit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriContinuum.napi_poll_admit_sound
+
+/-- info: 'ConstellationCore.VeriContinuum.galois_folded_rs_admit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriContinuum.galois_folded_rs_admit_sound
+
+/-- info: 'ConstellationCore.VeriContinuum.r1cs_shard_epoch_strict_increase' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriContinuum.r1cs_shard_epoch_strict_increase
+
+/-- info: 'ConstellationCore.VeriContinuum.continual_mcts_admit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriContinuum.continual_mcts_admit_sound
+
+/-- info: 'ConstellationCore.VeriContinuum.fading_next_scaffold_strict_step_down' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriContinuum.fading_next_scaffold_strict_step_down
+
+/-- info: 'ConstellationCore.VeriContinuum.vericontinuum_six_pillar_soundness' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.VeriContinuum.vericontinuum_six_pillar_soundness
+
+/-! ## Pillar 45: `ConstellationCore.CrossPillarFibration` (`v3.0.0`, 6 Flagship Theorems) -/
+
+example (f1 f2 : CrossPillarFibration.SixPillarFiber)
+    (h1 : CrossPillarFibration.fiberAdmit f1 = true)
+    (h2 : CrossPillarFibration.fiberAdmit f2 = true) :
+    CrossPillarFibration.fiberAdmit (CrossPillarFibration.composeFiber f1 f2) = true :=
+  CrossPillarFibration.sixPillarFiber_compose_preserves_safety f1 f2 h1 h2
+
+example (f : CrossPillarFibration.SixPillarFiber)
+    (h : CrossPillarFibration.fiberAdmit f = true) :
+    f.osSandbox.hostWrites = 0 :=
+  CrossPillarFibration.sixPillarFiber_zero_host_write f h
+
+example (env : List TrustedClosure.DeclNode) (inBugInj : Bool) (xs ys : List Nat)
+    (hx : TrustedClosure.countSmuggled env inBugInj xs = 0)
+    (hy : TrustedClosure.countSmuggled env inBugInj ys = 0) :
+    TrustedClosure.countSmuggled env inBugInj (TrustedClosure.unionUnique xs ys) = 0 :=
+  CrossPillarFibration.trustedClosure_compose_zero_smuggle env inBugInj xs ys hx hy
+
+example (mutants : List Nat) (k1 k2 : Nat → Bool) :
+    CrossPillarFibration.killCount mutants k1 ≤
+      CrossPillarFibration.killCount mutants (CrossPillarFibration.killedUnion k1 k2) ∧
+    CrossPillarFibration.killCount mutants k2 ≤
+      CrossPillarFibration.killCount mutants (CrossPillarFibration.killedUnion k1 k2) :=
+  CrossPillarFibration.bugCert_union_monotone_kill mutants k1 k2
+
+example (cd : CrossPillarFibration.CounterexampleDetritus)
+    (h : VeriTapFabric.socraticRepairAdmit (CrossPillarFibration.liftCounterexampleToDrill cd) = true) :
+    BugCert.clausePassed cd.clause = false ∧
+    BiomeCalculus.admitNutrient cd.detritus = true ∧
+    cd.detritus.recycled + cd.detritus.leached = cd.detritus.deadBiomass ∧
+    cd.detritus.recycled ≤ cd.detritus.deadBiomass ∧
+    cd.commitRound < cd.revealRound ∧
+    cd.preCommitPeek = 0 ∧
+    0 < VeriTapFabric.socraticMasteryGain (CrossPillarFibration.liftCounterexampleToDrill cd) ∧
+    VeriTapFabric.socraticMasteryGain (CrossPillarFibration.liftCounterexampleToDrill cd) ≤ cd.maxGain :=
+  CrossPillarFibration.detritivore_counterexample_transport_sound cd h
+
+example :
+    let sb1 : CoopProof.SandboxEnvelope :=
+      { memOuterMiB := 4096, memInnerMiB := 2048, cpuOuterSec := 120, cpuInnerSec := 60,
+        landlockRo := true, nnpEnabled := true, seccompBlockSocket := true,
+        seccompBlockPtraceMount := true, hostWrites := 0 }
+    let sb2 : CoopProof.SandboxEnvelope :=
+      { memOuterMiB := 2048, memInnerMiB := 1024, cpuOuterSec := 90, cpuInnerSec := 45,
+        landlockRo := true, nnpEnabled := true, seccompBlockSocket := true,
+        seccompBlockPtraceMount := true, hostWrites := 0 }
+    let s4a : VeriTapFabric.SeL4CapState :=
+      { capParent := 15, capMask := 7, capChild := 7, cnodeUserMapped := false,
+        ipcGrant := false, badge := 11, expectedBadge := 11, cspaceRootValid := true }
+    let s4b : VeriTapFabric.SeL4CapState :=
+      { capParent := 13, capMask := 5, capChild := 5, cnodeUserMapped := false,
+        ipcGrant := false, badge := 29, expectedBadge := 29, cspaceRootValid := true }
+    let kemA : VeriTapFabric.HybridKemTranscript :=
+      { suite := .x25519MLKEM768, concatOrder := .pqFirst, pqShareBytes := 32,
+        clShareBytes := 32, outputBytes := 64, clAllZero := false,
+        transcriptBoundHkdf := true, pqUnbroken := true, clUnbroken := true }
+    let poolA : CoopProof.PoolSchedule :=
+      { nEff := 8, tSerial := 100, tPar := 10000, tOverhead := 500,
+        work1 := 300, work2 := 200, earned1 := 300, earned2 := 200, stakeFee := 5,
+        isoWork := 400, cacheHits := 120, taintedEntries := 0 }
+    let poolB : CoopProof.PoolSchedule :=
+      { nEff := 16, tSerial := 200, tPar := 20000, tOverhead := 800,
+        work1 := 500, work2 := 400, earned1 := 450, earned2 := 400, stakeFee := 5,
+        isoWork := 600, cacheHits := 180, taintedEntries := 0 }
+    let detA : BiomeCalculus.DetritusRecord := ⟨100, 30, 70, true, false⟩
+    let detB : BiomeCalculus.DetritusRecord := ⟨80, 25, 55, true, false⟩
+    let socA : VeriTapFabric.SocraticRepairSession :=
+      { commitRound := 1, revealRound := 2, preCommitPeek := 0, mutantCaught := true,
+        rawGain := 12, maxGain := 20, failedAttempts := 3, recycledNegControls := 3 }
+    let socB : VeriTapFabric.SocraticRepairSession :=
+      { commitRound := 2, revealRound := 4, preCommitPeek := 0, mutantCaught := true,
+        rawGain := 15, maxGain := 25, failedAttempts := 4, recycledNegControls := 4 }
+    let k6A : TrustedClosure.QedLeafInputs := ⟨120, 120, 0, 0, 0, 0, 0, 18, 100, 1, 2⟩
+    let k6B : TrustedClosure.QedLeafInputs := ⟨180, 180, 0, 0, 0, 0, 0, 22, 100, 1, 2⟩
+    let tcbA : BugCert.AntiGoodhartDualTcbSpec := ⟨true, true, false, true, true⟩
+    let f1 : CrossPillarFibration.SixPillarFiber :=
+      { osSandbox := sb1, landlockBase := [true, true, false],
+        landlockLayers := [[true, false, true]], landlockReq := [true, false, false],
+        landlockRoot := [47, 97], landlockPath := [47, 97, 47, 98],
+        sel4 := s4a,
+        pqShares := [⟨1, [3, -2], CryptoPrim.sha256IV⟩],
+        pqCommits := [CryptoPrim.sha256IV], pqThreshold := 1, pqShareBound := 5, pqAggBound := 5,
+        kem := kemA, crdtCounter := [2, 5, 1], pool := poolA, detritus := detA,
+        cltIntrinsic := RatQ.ofInt 3, cltExtraneous := RatQ.ofInt 1,
+        cltGermane := RatQ.ofInt 2, cltCap := RatQ.ofInt 7,
+        socratic := socA, kernel6 := k6A, dualTcb := tcbA }
+    let f2 : CrossPillarFibration.SixPillarFiber :=
+      { osSandbox := sb2, landlockBase := [true, true, true],
+        landlockLayers := [[true, true, false]], landlockReq := [true, false, false],
+        landlockRoot := [47, 97], landlockPath := [47, 97, 47, 98],
+        sel4 := s4b,
+        pqShares := [⟨2, [-1, 4], CryptoPrim.sha256IV⟩],
+        pqCommits := [CryptoPrim.sha256IV], pqThreshold := 1, pqShareBound := 5, pqAggBound := 5,
+        kem := kemA, crdtCounter := [3, 4, 2], pool := poolB, detritus := detB,
+        cltIntrinsic := RatQ.ofInt 2, cltExtraneous := RatQ.ofInt 1,
+        cltGermane := RatQ.ofInt 3, cltCap := RatQ.ofInt 8,
+        socratic := socB, kernel6 := k6B, dualTcb := tcbA }
+    let cdGood : CrossPillarFibration.CounterexampleDetritus :=
+      { clause := .fail 404, detritus := detA, commitRound := 1, revealRound := 3,
+        preCommitPeek := 0, rawGain := 14, maxGain := 20 }
+    let cdToxic : CrossPillarFibration.CounterexampleDetritus :=
+      { cdGood with detritus := { detA with toxicFlag := true } }
+    let cdPeek : CrossPillarFibration.CounterexampleDetritus :=
+      { cdGood with revealRound := 1 }
+    CrossPillarFibration.fiberAdmit f1 = true ∧
+    CrossPillarFibration.fiberAdmit f2 = true ∧
+    CrossPillarFibration.fiberAdmit (CrossPillarFibration.composeFiber f1 f2) = true ∧
+    (CrossPillarFibration.composeFiber f1 f2).crdtCounter = [3, 5, 2] ∧
+    CrossPillarFibration.fiberAdmit (CrossPillarFibration.composeFiber f1 { f2 with osSandbox := { sb2 with hostWrites := 1 } }) = false ∧
+    CrossPillarFibration.fiberAdmit (CrossPillarFibration.composeFiber f1 { f2 with kernel6 := { k6B with smuggledCount := 1 } }) = false ∧
+    VeriTapFabric.socraticRepairAdmit (CrossPillarFibration.liftCounterexampleToDrill cdGood) = true ∧
+    VeriTapFabric.socraticRepairAdmit (CrossPillarFibration.liftCounterexampleToDrill cdToxic) = false ∧
+    VeriTapFabric.socraticRepairAdmit (CrossPillarFibration.liftCounterexampleToDrill cdPeek) = false :=
+  CrossPillarFibration.v3_mega_canon_concrete_witness
+
+/-- info: 'ConstellationCore.CrossPillarFibration.sixPillarFiber_compose_preserves_safety' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CrossPillarFibration.sixPillarFiber_compose_preserves_safety
+
+/-- info: 'ConstellationCore.CrossPillarFibration.sixPillarFiber_zero_host_write' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CrossPillarFibration.sixPillarFiber_zero_host_write
+
+/-- info: 'ConstellationCore.CrossPillarFibration.trustedClosure_compose_zero_smuggle' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CrossPillarFibration.trustedClosure_compose_zero_smuggle
+
+/-- info: 'ConstellationCore.CrossPillarFibration.bugCert_union_monotone_kill' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CrossPillarFibration.bugCert_union_monotone_kill
+
+/-- info: 'ConstellationCore.CrossPillarFibration.detritivore_counterexample_transport_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CrossPillarFibration.detritivore_counterexample_transport_sound
+
+/-- info: 'ConstellationCore.CrossPillarFibration.v3_mega_canon_concrete_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CrossPillarFibration.v3_mega_canon_concrete_witness
+
+/-! ## Pillar 46: `ConstellationCore.GrandSynthesis` (`v3.0.0`, 8 Flagship Theorems) -/
+
+example (u v : GrandSynthesis.MissionVerdict) :
+    GrandSynthesis.meetVerdict u v = GrandSynthesis.meetVerdict v u :=
+  GrandSynthesis.meetVerdict_comm u v
+
+example (u v : GrandSynthesis.MissionVerdict) :
+    GrandSynthesis.allAdmit (GrandSynthesis.meetVerdict u v) = true ↔
+      GrandSynthesis.allAdmit u = true ∧ GrandSynthesis.allAdmit v = true :=
+  GrandSynthesis.allAdmit_meet_iff u v
+
+example (v : GrandSynthesis.MissionVerdict) :
+    GrandSynthesis.allAdmit v = true ↔ GrandSynthesis.admittedCount v = 6 :=
+  GrandSynthesis.allAdmit_iff_count_six v
+
+example (u v : GrandSynthesis.MissionVerdict)
+    (hle : GrandSynthesis.verdictLe u v = true) (hu : GrandSynthesis.allAdmit u = true) :
+    GrandSynthesis.allAdmit v = true :=
+  GrandSynthesis.verdictLe_allAdmit_mono u v hle hu
+
+example (u v : GrandSynthesis.MissionVerdict)
+    (hle : GrandSynthesis.verdictLe u v = true) :
+    GrandSynthesis.admittedCount u ≤ GrandSynthesis.admittedCount v :=
+  GrandSynthesis.verdictLe_admittedCount_mono u v hle
+
+example (b : GrandSynthesis.GrandSynthesisBundle)
+    (r' : VeriEpoch.RealmWasiState) (t' : ProofChainRSI.TideSandState) (f' : VeriStack.VeriFenceState) :
+    let b' := { b with osRealm := r', osTide := t', osFence := f' }
+    GrandSynthesis.learningMissionAdmit b' = GrandSynthesis.learningMissionAdmit b ∧
+    GrandSynthesis.teachingMissionAdmit b' = GrandSynthesis.teachingMissionAdmit b ∧
+    GrandSynthesis.cryptoMissionAdmit b' = GrandSynthesis.cryptoMissionAdmit b ∧
+    GrandSynthesis.decentralizedMissionAdmit b' = GrandSynthesis.decentralizedMissionAdmit b ∧
+    GrandSynthesis.openSourceMissionAdmit b' = GrandSynthesis.openSourceMissionAdmit b :=
+  GrandSynthesis.zero_interference_os_frame b r' t' f'
+
+example (b : GrandSynthesis.GrandSynthesisBundle)
+    (h : GrandSynthesis.grandSynthesisAdmit b = true) :
+    (VeriEpoch.realmWasiAdmit b.osRealm = true ∧
+     ProofChainRSI.tidesandAdmit b.osTide = true ∧
+     VeriStack.verifenceAdmit b.osFence = true) ∧
+    (VeriEpoch.rlvrEProcessAdmit b.learnRlvr = true ∧
+     ProofChainRSI.pescoAdmit b.learnPesco = true) ∧
+    (VeriEpoch.teachingZpdAdmit b.teachZpd = true ∧
+     ProofChainRSI.specAuditAdmit b.teachAudit = true) ∧
+    (ProofLedger.spqrPqPcsAdmit b.cryptoSpqr = true ∧
+     VeriStepFabric.latsecAdmit b.cryptoLatsec = true) ∧
+    (VeriEpoch.c2spPeerDasAdmit b.decentC2sp = true ∧
+     KeyTileFabric.rekorTileAdmit b.decentRekor = true) ∧
+    (TrustedClosure.evalQedLeafGate b.ossKernel6 = true ∧
+     ProofChainRSI.slsaProofAdmit b.ossSlsa = true ∧
+     CertiTreeOS.tufSlsaAdmit b.ossTuf = true) :=
+  GrandSynthesis.grandSynthesisAdmit_sound b h
+
+example :
+    let b := GrandSynthesis.canonicalGrandBundle
+    let badOs := { b with osFence := { b.osFence with stlFenceInserted := false } }
+    let badLearn := { b with learnPesco := { b.learnPesco with ring0DigestPost := 1234 } }
+    let badTeach := { b with teachAudit := { b.teachAudit with revealRound := 1 } }
+    let badCrypto := { b with cryptoSpqr := { b.cryptoSpqr with chunksVerified := 3 } }
+    let badDecent := { b with decentRekor := { b.decentRekor with checkpointRootB := 888 } }
+    let badOss := { b with ossKernel6 := { b.ossKernel6 with smuggledCount := 1 } }
+    GrandSynthesis.grandSynthesisAdmit b = true ∧
+    GrandSynthesis.admittedCount (GrandSynthesis.evalMissionVerdict b) = 6 ∧
+    GrandSynthesis.grandSynthesisAdmit badOs = false ∧
+    GrandSynthesis.admittedCount (GrandSynthesis.evalMissionVerdict badOs) = 5 ∧
+    GrandSynthesis.grandSynthesisAdmit badLearn = false ∧
+    GrandSynthesis.admittedCount (GrandSynthesis.evalMissionVerdict badLearn) = 5 ∧
+    GrandSynthesis.grandSynthesisAdmit badTeach = false ∧
+    GrandSynthesis.admittedCount (GrandSynthesis.evalMissionVerdict badTeach) = 5 ∧
+    GrandSynthesis.grandSynthesisAdmit badCrypto = false ∧
+    GrandSynthesis.admittedCount (GrandSynthesis.evalMissionVerdict badCrypto) = 5 ∧
+    GrandSynthesis.grandSynthesisAdmit badDecent = false ∧
+    GrandSynthesis.admittedCount (GrandSynthesis.evalMissionVerdict badDecent) = 5 ∧
+    GrandSynthesis.grandSynthesisAdmit badOss = false ∧
+    GrandSynthesis.admittedCount (GrandSynthesis.evalMissionVerdict badOss) = 5 :=
+  GrandSynthesis.grand_synthesis_non_vacuous
+
+/-- info: 'ConstellationCore.GrandSynthesis.meetVerdict_comm' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.GrandSynthesis.meetVerdict_comm
+
+/-- info: 'ConstellationCore.GrandSynthesis.allAdmit_meet_iff' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.GrandSynthesis.allAdmit_meet_iff
+
+/-- info: 'ConstellationCore.GrandSynthesis.allAdmit_iff_count_six' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.GrandSynthesis.allAdmit_iff_count_six
+
+/-- info: 'ConstellationCore.GrandSynthesis.verdictLe_allAdmit_mono' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.GrandSynthesis.verdictLe_allAdmit_mono
+
+/-- info: 'ConstellationCore.GrandSynthesis.verdictLe_admittedCount_mono' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.GrandSynthesis.verdictLe_admittedCount_mono
+
+/-- info: 'ConstellationCore.GrandSynthesis.zero_interference_os_frame' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.GrandSynthesis.zero_interference_os_frame
+
+/-- info: 'ConstellationCore.GrandSynthesis.grandSynthesisAdmit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.GrandSynthesis.grandSynthesisAdmit_sound
+
+/-- info: 'ConstellationCore.GrandSynthesis.grand_synthesis_non_vacuous' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.GrandSynthesis.grand_synthesis_non_vacuous
+
+/-! ## Pillar 47: `ConstellationCore.ByteProofVM` (`v3.0.0`, 8 Flagship Theorems) -/
+
+example (cfg : ByteProofVM.VmConfig) (code : List ByteProofVM.Instr)
+    (hval : ByteProofVM.validateCode cfg code = true) :
+    let stFinal := ByteProofVM.execFuel cfg code cfg.fuel (ByteProofVM.initVmState cfg)
+    stFinal.trapped = false ∧
+    (∀ c, c ∈ stFinal.capLog → ByteProofVM.capSubset c cfg.grantedCaps = true) ∧
+    stFinal.memWords.length = cfg.memBytes / 4 :=
+  ByteProofVM.byteProofVM_validated_exec_safe cfg code hval
+
+example (cfg : ByteProofVM.VmConfig) (code : List ByteProofVM.Instr) (fuel : Nat)
+    (hval : ByteProofVM.validateCode cfg code = true) (hf : code.length < fuel) :
+    (ByteProofVM.execFuel cfg code fuel (ByteProofVM.initVmState cfg)).halted = true :=
+  ByteProofVM.execFuel_halts_within_code_len cfg code fuel hval hf
+
+example (w1 w2 : ByteProofVM.FoAeadWitness)
+    (h1 : ByteProofVM.foAeadAdmit w1 = true) (h2 : ByteProofVM.foAeadAdmit w2 = true) :
+    w1.obsStatusCode = w2.obsStatusCode :=
+  ByteProofVM.foAeadAdmit_zero_cca2_oracle w1 w2 h1 h2
+
+example (r : ByteProofVM.BisectRound)
+    (h : ByteProofVM.bisectAdmit r = true) (hgt : 1 < r.hiStep - r.loStep) :
+    r.nextLo < r.nextHi ∧
+    r.nextHi - r.nextLo < r.hiStep - r.loStep ∧
+    r.nextHi - r.nextLo ≤ (r.hiStep - r.loStep + 1) / 2 ∧
+    ByteProofVM.bisectNextLoAgree r = true ∧
+    ByteProofVM.bisectNextHiAgree r = false :=
+  ByteProofVM.bisectAdmit_strict_shrink_and_invariant r h hgt
+
+example (sys : List ByteProofVM.LinearIneq) (dualY : List Nat) (nVars : Nat)
+    (hcert : ByteProofVM.checkFarkasCert sys dualY nVars = true) :
+    ∀ x : List Int, x.length = nVars → ByteProofVM.allIneqsHold sys x → False :=
+  ByteProofVM.checkFarkasCert_unsat_sound sys dualY nVars hcert
+
+example (m : ByteProofVM.MasteryGateState)
+    (hf : m.farkasCertOk = false) (hm : m.mutantCaught = false) :
+    ByteProofVM.masteryAward m = 0 :=
+  ByteProofVM.masteryAward_zero_without_cert_or_mutant m hf hm
+
+example (b : ByteProofVM.ByteProofBundle) (h : ByteProofVM.byteProofBundleAdmit b = true) :
+    let stFinal := ByteProofVM.execFuel b.cfg b.code b.cfg.fuel (ByteProofVM.initVmState b.cfg)
+    (stFinal.trapped = false ∧
+      (∀ c, c ∈ stFinal.capLog → ByteProofVM.capSubset c b.cfg.grantedCaps = true) ∧
+      stFinal.memWords.length = b.cfg.memBytes / 4) ∧
+    (b.foAead.obsStatusCode = 0 ∧
+      b.foAead.selectedKey = ByteProofVM.foSelectKey b.foAead.reencMatch b.foAead.kGood b.foAead.kBar ∧
+      b.foAead.nonceDistinct = true ∧ b.foAead.aadBound = true ∧ b.foAead.poly1305TagOk = true) ∧
+    (b.bisect.loStep < b.bisect.hiStep ∧ b.bisect.loAgree = true ∧ b.bisect.hiAgree = false) ∧
+    (∀ x : List Int, x.length = b.nVars → ByteProofVM.allIneqsHold b.sys x → False) ∧
+    ((b.mastery.farkasCertOk = true ∨ b.mastery.mutantCaught = true) ∧
+      0 < ByteProofVM.masteryAward b.mastery ∧ ByteProofVM.masteryAward b.mastery ≤ b.mastery.maxCredit) ∧
+    (b.kernel6.smuggledCount = 0 ∧ b.kernel6.forbiddenAxioms = 0 ∧ b.kernel6.axiomStubs = 0) :=
+  ByteProofVM.byteProofVM_end_to_end_verified_sound b h
+
+example :
+    let cfg : ByteProofVM.VmConfig := { memBytes := 64, grantedCaps := 7, fuel := 16 }
+    let prog : List ByteProofVM.Instr :=
+      [.push 10, .push 32, .add, .store32 0, .load32 0, .capCall 5, .halt]
+    let foValid : ByteProofVM.FoAeadWitness :=
+      { reencMatch := true, kGood := 9001, kBar := 4004, selectedKey := 9001,
+        obsStatusCode := 0, nonceDistinct := true, aadBound := true, poly1305TagOk := true }
+    let bis : ByteProofVM.BisectRound :=
+      { loStep := 0, hiStep := 16, midStep := 8, loAgree := true, hiAgree := false,
+        midAgree := true, nextLo := 8, nextHi := 16, singleStepOk := false }
+    let sys : List ByteProofVM.LinearIneq :=
+      [{ coeffs := [1, 1], rhs := 3 }, { coeffs := [-1, -1], rhs := -4 }]
+    let mas : ByteProofVM.MasteryGateState :=
+      { farkasCertOk := true, mutantCaught := true, proposedCredit := 15, maxCredit := 20 }
+    let k6 : TrustedClosure.QedLeafInputs :=
+      ⟨37, 37, 0, 0, 0, 0, 0, 12, 100, 1, 1⟩
+    let bundle : ByteProofVM.ByteProofBundle :=
+      { cfg := cfg, code := prog, foAead := foValid, bisect := bis,
+        sys := sys, dualY := [1, 1], nVars := 2, mastery := mas, kernel6 := k6 }
+    let stFinal := ByteProofVM.execFuel cfg prog cfg.fuel (ByteProofVM.initVmState cfg)
+    ByteProofVM.byteProofBundleAdmit bundle = true ∧
+    stFinal.halted = true ∧
+    stFinal.trapped = false ∧
+    stFinal.stack = [42] ∧
+    stFinal.capLog = [5] ∧
+    ByteProofVM.byteProofBundleAdmit { bundle with code := [.push 7, .store32 64, .halt] } = false ∧
+    ByteProofVM.byteProofBundleAdmit { bundle with code := [.capCall 8, .halt] } = false ∧
+    ByteProofVM.byteProofBundleAdmit { bundle with foAead := { foValid with obsStatusCode := 1 } } = false ∧
+    ByteProofVM.byteProofBundleAdmit { bundle with foAead := { foValid with poly1305TagOk := false } } = false ∧
+    ByteProofVM.byteProofBundleAdmit { bundle with dualY := [0, 0] } = false ∧
+    ByteProofVM.byteProofBundleAdmit { bundle with mastery := { mas with farkasCertOk := false, mutantCaught := false } } = false :=
+  ByteProofVM.byteProofVM_concrete_witness
+
+/-- info: 'ConstellationCore.ByteProofVM.byteProofVM_validated_exec_safe' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ByteProofVM.byteProofVM_validated_exec_safe
+
+/-- info: 'ConstellationCore.ByteProofVM.execFuel_halts_within_code_len' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ByteProofVM.execFuel_halts_within_code_len
+
+/-- info: 'ConstellationCore.ByteProofVM.foAeadAdmit_zero_cca2_oracle' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ByteProofVM.foAeadAdmit_zero_cca2_oracle
+
+/-- info: 'ConstellationCore.ByteProofVM.bisectAdmit_strict_shrink_and_invariant' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ByteProofVM.bisectAdmit_strict_shrink_and_invariant
+
+/-- info: 'ConstellationCore.ByteProofVM.checkFarkasCert_unsat_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ByteProofVM.checkFarkasCert_unsat_sound
+
+/-- info: 'ConstellationCore.ByteProofVM.masteryAward_zero_without_cert_or_mutant' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ByteProofVM.masteryAward_zero_without_cert_or_mutant
+
+/-- info: 'ConstellationCore.ByteProofVM.byteProofVM_end_to_end_verified_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ByteProofVM.byteProofVM_end_to_end_verified_sound
+
+/-- info: 'ConstellationCore.ByteProofVM.byteProofVM_concrete_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ByteProofVM.byteProofVM_concrete_witness
+
+/-! ## Pillar 48: `ConstellationCore.CertKernelMPC` (`v3.2.0`, 15 Flagship Theorems) -/
+
+example (a b : Nat) : CertKernelMPC.andBits a b = CertKernelMPC.andBits b a :=
+  CertKernelMPC.andBits_comm a b
+
+example (mfdAllowSealing : Bool) (sealMask payloadLen maxLen : Nat)
+    (h : CertKernelMPC.memfdCodePageAdmit mfdAllowSealing sealMask payloadLen maxLen = true) :
+    CertKernelMPC.memfdWritePermitted sealMask = false ∧
+    CertKernelMPC.memfdResizePermitted sealMask = false ∧
+    CertKernelMPC.memfdResealPermitted sealMask = false :=
+  CertKernelMPC.memfdCodePageAdmit_implies_immutable mfdAllowSealing sealMask payloadLen maxLen h
+
+example (nodes : List CertKernelMPC.CdtNode) (targetId : Nat) :
+    CertKernelMPC.cdtNoDanglingAliases (CertKernelMPC.cdtRevoke nodes targetId) targetId = true :=
+  CertKernelMPC.cdtRevoke_zero_dangling nodes targetId
+
+example (parent a b : CertKernelMPC.FrameRange)
+    (hvalid : CertKernelMPC.retypeSplitValid parent a b = true) :
+    a.size + b.size ≤ parent.size :=
+  CertKernelMPC.retypeSplitValid_frame_conservation parent a b hvalid
+
+example : CertKernelMPC.powMod CertKernelMPC.M61_LUCAS_ROOT (CertKernelMPC.M61 - 1) CertKernelMPC.M61 = 1 ∧
+    CertKernelMPC.M61_TOTIENT_PRIMES.all
+      (fun q => CertKernelMPC.powMod CertKernelMPC.M61_LUCAS_ROOT ((CertKernelMPC.M61 - 1) / q) CertKernelMPC.M61 != 1) = true :=
+  CertKernelMPC.m61_lucas_witness_valid
+
+example (secret partialSum : Nat) (hsec : secret < CertKernelMPC.M61) :
+    CertKernelMPC.modAdd CertKernelMPC.M61 (partialSum % CertKernelMPC.M61)
+      (CertKernelMPC.closingShare CertKernelMPC.M61 secret partialSum) = secret :=
+  CertKernelMPC.spdz_privacy_bijection_m61 secret partialSum hsec
+
+example (a b c x y : Nat) (hc : c % CertKernelMPC.M61 = (a * b) % CertKernelMPC.M61) :
+    CertKernelMPC.beaverEvalMod CertKernelMPC.M61 a b c x y = (x * y) % CertKernelMPC.M61 :=
+  CertKernelMPC.beaver_triple_m61_sound a b c x y hc
+
+example (p alpha alphaInv x delta : Nat)
+    (hp : 1 < p) (hunit : (alpha * alphaInv) % p = 1)
+    (hdelta_pos : 0 < delta) (hdelta_lt : delta < p) :
+    (alpha * ((x + delta) % p)) % p ≠ (alpha * x) % p :=
+  CertKernelMPC.spdz_mac_forgery_detected p alpha alphaInv x delta hp hunit hdelta_pos hdelta_lt
+
+example (trueVal altBid wOtherOut wOtherIn : Nat) (hle : wOtherIn ≤ wOtherOut) :
+    CertKernelMPC.vcgUtilityInt trueVal altBid wOtherOut wOtherIn ≤
+    CertKernelMPC.vcgUtilityInt trueVal trueVal wOtherOut wOtherIn :=
+  CertKernelMPC.vcg_clarke_pivot_dsic trueVal altBid wOtherOut wOtherIn hle
+
+example (bond bribe pNum pDen : Nat) (hsafe : CertKernelMPC.escrowBondSafe bond bribe pNum pDen = true) :
+    CertKernelMPC.escrowDishonestNetScaled bond bribe pNum pDen < 0 :=
+  CertKernelMPC.escrow_unique_honest_equilibrium bond bribe pNum pDen hsafe
+
+example (goalsFinal : Nat) (kernelVerified : Bool)
+    (h : CertKernelMPC.worldModelAdmitProof goalsFinal kernelVerified = true) :
+    kernelVerified = true ∧ goalsFinal = 0 :=
+  CertKernelMPC.worldModelAdmitProof_kernel_barrier goalsFinal kernelVerified h
+
+example (eNum eDen alphaNum alphaDen : Nat)
+    (h : CertKernelMPC.villeRejectAdmit eNum eDen alphaNum alphaDen = true) :
+    eDen ≤ eNum :=
+  CertKernelMPC.ville_evalue_optional_stopping_sound eNum eDen alphaNum alphaDen h
+
+example (m : CertKernelMPC.MasteryClaim) (h : CertKernelMPC.theoremGraphMasteryAdmit m = true) :
+    CertKernelMPC.dagEdgesAcyclic m.edges = true ∧
+    m.prereqsDone = m.prereqsTotal ∧
+    m.cexMutantCaught = true ∧
+    m.proofKernelVerified = true :=
+  CertKernelMPC.theoremGraphMastery_requires_prereqs_and_dag m h
+
+example (inp : CertKernelMPC.QedLeafInput) :
+    CertKernelMPC.qedLeafDecide { inp with advisorPassed := true } =
+    CertKernelMPC.qedLeafDecide { inp with advisorPassed := false } :=
+  CertKernelMPC.qedLeaf_advisor_non_interference inp
+
+example (b : CertKernelMPC.SixPillarBundle) (h : CertKernelMPC.sixPillarGate b = true) :
+    CertKernelMPC.memfdWritePermitted b.os.sealMask = false ∧
+    CertKernelMPC.memfdResizePermitted b.os.sealMask = false ∧
+    CertKernelMPC.memfdResealPermitted b.os.sealMask = false ∧
+    b.os.childFrameA.size + b.os.childFrameB.size ≤ b.os.parentFrame.size ∧
+    CertKernelMPC.cdtNoDanglingAliases (CertKernelMPC.cdtRevoke b.os.cdtNodes b.os.revokeTarget) b.os.revokeTarget = true ∧
+    CertKernelMPC.m61LucasCertOk = true ∧
+    b.crypto.pqValid = true ∧
+    b.crypto.classicalValid = true ∧
+    b.crypto.pqTranscriptHash = b.crypto.classicalTranscriptHash ∧
+    0 ≤ CertKernelMPC.vcgUtilityInt b.decent.trueVal b.decent.trueVal b.decent.wOtherOut b.decent.wOtherIn ∧
+    CertKernelMPC.escrowDishonestNetScaled b.decent.bond b.decent.bribe b.decent.pNum b.decent.pDen < 0 ∧
+    b.learning.goalsAfter < b.learning.goalsBefore ∧
+    b.learning.proofKernelVerified = true ∧
+    b.learning.goalsFinal = 0 ∧
+    b.learning.eDen ≤ b.learning.eNum ∧
+    b.teaching.cexMutantCaught = true ∧
+    b.teaching.prereqsDone = b.teaching.prereqsTotal ∧
+    CertKernelMPC.qedLeafDecide { b.qedLeaf with advisorPassed := true } = CertKernelMPC.GateOutcome.passed ∧
+    CertKernelMPC.qedLeafDecide { b.qedLeaf with advisorPassed := false } = CertKernelMPC.GateOutcome.passed :=
+  CertKernelMPC.certkernel_mpc_six_pillar_sound b h
+
+/-- info: 'ConstellationCore.CertKernelMPC.andBits_comm' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertKernelMPC.andBits_comm
+
+/-- info: 'ConstellationCore.CertKernelMPC.memfdCodePageAdmit_implies_immutable' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertKernelMPC.memfdCodePageAdmit_implies_immutable
+
+/-- info: 'ConstellationCore.CertKernelMPC.cdtRevoke_zero_dangling' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertKernelMPC.cdtRevoke_zero_dangling
+
+/-- info: 'ConstellationCore.CertKernelMPC.retypeSplitValid_frame_conservation' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertKernelMPC.retypeSplitValid_frame_conservation
+
+/-- info: 'ConstellationCore.CertKernelMPC.m61_lucas_witness_valid' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertKernelMPC.m61_lucas_witness_valid
+
+/-- info: 'ConstellationCore.CertKernelMPC.spdz_privacy_bijection_m61' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertKernelMPC.spdz_privacy_bijection_m61
+
+/-- info: 'ConstellationCore.CertKernelMPC.beaver_triple_m61_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertKernelMPC.beaver_triple_m61_sound
+
+/-- info: 'ConstellationCore.CertKernelMPC.spdz_mac_forgery_detected' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertKernelMPC.spdz_mac_forgery_detected
+
+/-- info: 'ConstellationCore.CertKernelMPC.vcg_clarke_pivot_dsic' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertKernelMPC.vcg_clarke_pivot_dsic
+
+/-- info: 'ConstellationCore.CertKernelMPC.escrow_unique_honest_equilibrium' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertKernelMPC.escrow_unique_honest_equilibrium
+
+/-- info: 'ConstellationCore.CertKernelMPC.worldModelAdmitProof_kernel_barrier' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertKernelMPC.worldModelAdmitProof_kernel_barrier
+
+/-- info: 'ConstellationCore.CertKernelMPC.ville_evalue_optional_stopping_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertKernelMPC.ville_evalue_optional_stopping_sound
+
+/-- info: 'ConstellationCore.CertKernelMPC.theoremGraphMastery_requires_prereqs_and_dag' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertKernelMPC.theoremGraphMastery_requires_prereqs_and_dag
+
+/-- info: 'ConstellationCore.CertKernelMPC.qedLeaf_advisor_non_interference' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertKernelMPC.qedLeaf_advisor_non_interference
+
+/-- info: 'ConstellationCore.CertKernelMPC.certkernel_mpc_six_pillar_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertKernelMPC.certkernel_mpc_six_pillar_sound
+
 end ConstellationCore.Challenge

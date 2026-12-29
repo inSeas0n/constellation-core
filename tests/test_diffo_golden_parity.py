@@ -29,9 +29,9 @@ LEAN_DIR = REPO_ROOT / "lean"
 ARTIFACTS_DIR = REPO_ROOT / "artifacts"
 _LEAN_BLOCK_COMMENT_RE = re.compile(r"/-.*?-/", re.DOTALL)
 _LEAN_LINE_COMMENT_RE = re.compile(r"--[^\n]*")
-_EXPECTED_TOTAL_VECTORS = 179
-_EXPECTED_PUBLIC_THEOREMS = 895
-_EXPECTED_ZERO_AXIOM_THEOREMS = 472
+_EXPECTED_TOTAL_VECTORS = 411
+_EXPECTED_PUBLIC_THEOREMS = 1664
+_EXPECTED_ZERO_AXIOM_THEOREMS = 960
 
 
 def _lf_sha256(path: Path) -> str:
@@ -289,6 +289,48 @@ def _extract_polarity_pairs(lean_doc: dict[str, Any]) -> list[tuple[str, bool, b
         pairs.append((f"proofchain:{c['name']}:audit", bool(c["audit_ok"]), exp_audit))
         pairs.append((f"proofchain:{c['name']}:bundle", bool(c["bundle_ok"]), exp_bundle))
 
+    # Pillars 29-48 (Wave 87-92 Total Super-Unification): accept & reject polarity coverage
+    for fam, key in (
+        ("wave87_v29_cases", "admit"),
+        ("veriepoch_v29_cases", "bundle_ok"),
+        ("veristack_v29_cases", "bundle_ok"),
+        ("proofledger_v29_cases", "admit"),
+        ("certitree_v29_cases", "bundle_ok"),
+        ("coopproof_v29_cases", "bundle_ok"),
+        ("keytile_v29_cases", "bundle_ok"),
+        ("foldwasm_v300_cases", "bundle_ok"),
+        ("peerlead_v211_cases", "bundle_ok"),
+        ("peerlead_v30_cases", "bundle_ok"),
+        ("grand_unification_v30_cases", "bundle_ok"),
+        ("wasmquorum_v211_cases", "bundle_ok"),
+        ("decompvault_v30_cases", "bundle_ok"),
+        ("resilicompress_v30_cases", "admit"),
+        ("verirefine_v30_cases", "bundle_ok"),
+        ("vericontinuum_cases", "bundle_ok"),
+        ("cross_pillar_v30_cases", "bundle_ok"),
+        ("grand_synthesis_v300_cases", "bundle_ok"),
+        ("byteproofvm_v30_cases", "bundle_ok"),
+    ):
+        for c in lean_doc.get(fam, []):
+            if key in c:
+                nm = str(c["name"])
+                exp_ok = ("_accept_" in nm) or nm.startswith("accept_")
+                pairs.append((f"{fam}:{nm}:{key}", bool(c[key]), exp_ok))
+
+    # Pillar 48 (CertKernelMPC): full 6-pillar + advisor non-interference polarity coverage
+    for c in lean_doc.get("certkernel_mpc_v320_cases", []):
+        nm = str(c["name"])
+        exp_bun = nm.startswith("ck_accept_")
+        pairs.append((f"certkernel_mpc:{nm}:os", bool(c["os_ok"]), nm != "ck_reject_m01_unsealed_memfd"))
+        pairs.append((f"certkernel_mpc:{nm}:m61_lucas", bool(c["m61_lucas_ok"]), True))
+        pairs.append((f"certkernel_mpc:{nm}:crypto", bool(c["crypto_ok"]), nm != "ck_reject_m03_spdz_mac_forgery"))
+        pairs.append((f"certkernel_mpc:{nm}:decent", bool(c["decent_ok"]), nm != "ck_reject_m07_escrow_underfunded"))
+        pairs.append((f"certkernel_mpc:{nm}:learning", bool(c["learning_ok"]), nm != "ck_reject_m08_worldmodel_skip_kernel"))
+        pairs.append((f"certkernel_mpc:{nm}:teaching", bool(c["teaching_ok"]), nm != "ck_reject_m10_theoremgraph_skip_cex"))
+        pairs.append((f"certkernel_mpc:{nm}:qedleaf", bool(c["qedleaf_ok"]), nm != "ck_reject_qedleaf_exec_violation"))
+        pairs.append((f"certkernel_mpc:{nm}:advisor_inv", bool(c["advisor_invariant"]), True))
+        pairs.append((f"certkernel_mpc:{nm}:bundle", bool(c["bundle_ok"]), exp_bun))
+
     return pairs
 
 
@@ -383,7 +425,7 @@ def test_diffo_live_lean_emission_and_18_pillar_golden_parity(tmp_path: Path) ->
 
     # 3. Verify VerifyAxioms.lean lexically AND live under Lean 4.37.0 kernel (0 sorry/native_decide/Choice).
     axioms_code = _strip_lean_comments(verify_axioms_path.read_text(encoding="utf-8"))
-    assert "sorry" not in axioms_code and "native_decide" not in axioms_code
+    assert not re.search(r"\b(?:sorry|sorryAx|native_decide)\b", axioms_code)
     ax_proc = subprocess.run(
         ["lake", "env", "lean", "-D", "warningAsError=true", "-D", "warn.sorry=true", "VerifyAxioms.lean"],
         cwd=str(LEAN_DIR),

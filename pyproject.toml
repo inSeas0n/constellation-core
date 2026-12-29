@@ -1,7 +1,7 @@
 [project]
 name = "constellation-core"
-version = "2.10.0"
-description = "ConstellationCore: 28-pillar Pure-Init Lean 4.37.0 shared proof canon (incl. ProofChainRSI 2026 Six-Pillar Constitutional Synthesis, VeriStepFabric, VeriTapFabric, ProofMesh, TrustedClosure Kernel #6, BiomeCalculus, PedagogyDSR, OSKernel, DecentralizedCRDT & PQThreshold, plus FenchelDual, WireJson.Golden, CryptoPrim NIST-448, CapFlow, PinnedRegistry, GaloisControl, ByteSec, FinSum, RatQ, AbstractEqSat, MemLayout, Consensus, PairwiseWitness, BugCert & RatInterval), offline amalgamation, C3/A Diffo differential verifier, SQLite FTS5 proof graph, and binder-modulo proof hypergraph."
+version = "3.2.0"
+description = "ConstellationCore v3.2.0: 48-pillar Pure-Init Lean 4.37.0 Total Super-Unification shared proof canon (28 main pillars + 18 Wave 87-91 stranded pillars + ByteProofVM + Pillar 48 CertKernelMPC), 48-module offline amalgamation, C3/A Diffo differential verifier (411 vectors), SQLite FTS5 proof graph, and binder-modulo proof hypergraph."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [

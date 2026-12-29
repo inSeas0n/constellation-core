@@ -186,7 +186,7 @@ def test_hn5_amalgamation_drift_rejection(tmp_path: Path) -> None:
     tmp_dist.mkdir(parents=True)
     shutil.copy2(REPO_ROOT / "dist" / "ConstellationCoreSingle.lean", tmp_dist / "ConstellationCoreSingle.lean")
 
-    assert len(build_amalgamation.TOPO_MODULES) == 28
+    assert len(build_amalgamation.TOPO_MODULES) == 48
     assert build_amalgamation.main(["--root", str(tmp_path), "--check"]) == 0
 
     for mod_name in build_amalgamation.TOPO_MODULES:
@@ -231,8 +231,28 @@ def test_hn6_golden_vector_corruption_rejection(tmp_path: Path) -> None:
     assert counts["veritap_v28_cases"] == 8
     assert counts["veristep_v29_cases"] == 8
     assert counts["proofchain_v210_cases"] == 8
+    assert counts["wave87_v29_cases"] == 16
+    assert counts["veriepoch_v29_cases"] == 12
+    assert counts["veristack_v29_cases"] == 9
+    assert counts["proofledger_v29_cases"] == 32
+    assert counts["certitree_v29_cases"] == 12
+    assert counts["coopproof_v29_cases"] == 8
+    assert counts["keytile_v29_cases"] == 8
+    assert counts["foldwasm_v300_cases"] == 16
+    assert counts["peerlead_v211_cases"] == 8
+    assert counts["peerlead_v30_cases"] == 6
+    assert counts["grand_unification_v30_cases"] == 8
+    assert counts["wasmquorum_v211_cases"] == 10
+    assert counts["decompvault_v30_cases"] == 8
+    assert counts["resilicompress_v30_cases"] == 32
+    assert counts["verirefine_v30_cases"] == 8
+    assert counts["vericontinuum_cases"] == 8
+    assert counts["cross_pillar_v30_cases"] == 8
+    assert counts["grand_synthesis_v300_cases"] == 7
+    assert counts["byteproofvm_v30_cases"] == 8
+    assert counts["certkernel_mpc_v320_cases"] == 8
     assert counts["certcomb_checks"] == 6
-    assert sum(counts.values()) == 179
+    assert sum(counts.values()) == 411
     assert verify_golden_vectors.main(["--input", str(golden_src)]) == 0
 
     # Case A: flip 1 hex digit in NIST SHA-256 "abc"
@@ -768,7 +788,7 @@ def test_tc12_layout_toolchain_amalgamation_and_axioms() -> None:
     assert (LEAN_DIR / "lean-toolchain").read_text("utf-8").strip() == "leanprover/lean4:v4.37.0"
 
     single_text = (REPO_ROOT / "dist" / "ConstellationCoreSingle.lean").read_text("utf-8")
-    assert "Version: 2.10.0" in single_text
+    assert "Version: 3.2.0" in single_text
     assert "BEGIN AMALGAMATED MODULE: ConstellationCore.FinSum" in single_text
     assert "BEGIN AMALGAMATED MODULE: ConstellationCore.ByteSec" in single_text
     assert "BEGIN AMALGAMATED MODULE: ConstellationCore.AbstractEqSat" in single_text
@@ -792,6 +812,26 @@ def test_tc12_layout_toolchain_amalgamation_and_axioms() -> None:
     assert "BEGIN AMALGAMATED MODULE: ConstellationCore.VeriTapFabric" in single_text
     assert "BEGIN AMALGAMATED MODULE: ConstellationCore.VeriStepFabric" in single_text
     assert "BEGIN AMALGAMATED MODULE: ConstellationCore.ProofChainRSI" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.Wave87Canon" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.VeriEpoch" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.VeriStack" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.ProofLedger" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.CertiTreeOS" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.CoopProof" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.KeyTileFabric" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.FoldWasmProof" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.PeerLeadV2" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.PeerLeadFabric" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.GrandUnification" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.WasmQuorumCert" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.DecompVault" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.ResiliCompress" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.VeriRefine" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.VeriContinuum" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.CrossPillarFibration" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.GrandSynthesis" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.ByteProofVM" in single_text
+    assert "BEGIN AMALGAMATED MODULE: ConstellationCore.CertKernelMPC" in single_text
     assert build_amalgamation.main(["--root", str(REPO_ROOT), "--check", "--verify-compile"]) == 0
 
     verify_text = (LEAN_DIR / "VerifyAxioms.lean").read_text("utf-8")
@@ -807,12 +847,14 @@ def test_tc12_layout_toolchain_amalgamation_and_axioms() -> None:
             thm_name = m.group(1)
             fqn = f"ConstellationCore.{stem}.{thm_name}"
             fqn_golden = f"ConstellationCore.{stem}.Golden.{thm_name}"
+            fqn_pedq = f"ConstellationCore.{stem}.PedQ.{thm_name}"
             assert (
                 f"#print axioms {fqn}" in verify_text
                 or f"#print axioms {fqn_golden}" in verify_text
+                or f"#print axioms {fqn_pedq}" in verify_text
             ), f"Missing from VerifyAxioms.lean: {fqn}"
             core_theorems += 1
-    assert core_theorems == 895
+    assert core_theorems == 1664
 
 
 def test_miner_stop_file_fail_closed_rc3(tmp_path: Path) -> None:
@@ -850,7 +892,7 @@ def test_lean_verify_axioms_zero_classical_choice() -> None:
     assert proc.returncode == 0, f"VerifyAxioms failed:\n{proc.stdout}\n{proc.stderr}"
     norm = re.sub(r"\r?\n\s+", " ", proc.stdout)
     lines = [ln for ln in norm.splitlines() if "ConstellationCore." in ln]
-    assert len(lines) == 895
+    assert len(lines) == 1664
     ratq_lines = [ln for ln in lines if "ConstellationCore.RatQ." in ln]
     linalg_lines = [ln for ln in lines if "ConstellationCore.LinAlg." in ln]
     finsum_lines = [ln for ln in lines if "ConstellationCore.FinSum." in ln]
@@ -905,7 +947,27 @@ def test_lean_verify_axioms_zero_classical_choice() -> None:
     assert len(vt_lines) == 30
     assert len(vs_lines) == 36
     assert len(pc_lines) == 38
-    assert len(lines) == 895
+    assert len([ln for ln in lines if "ConstellationCore.Wave87Canon." in ln]) == 46
+    assert len([ln for ln in lines if "ConstellationCore.VeriEpoch." in ln]) == 52
+    assert len([ln for ln in lines if "ConstellationCore.VeriStack." in ln]) == 34
+    assert len([ln for ln in lines if "ConstellationCore.ProofLedger." in ln]) == 38
+    assert len([ln for ln in lines if "ConstellationCore.CertiTreeOS." in ln]) == 39
+    assert len([ln for ln in lines if "ConstellationCore.CoopProof." in ln]) == 39
+    assert len([ln for ln in lines if "ConstellationCore.KeyTileFabric." in ln]) == 34
+    assert len([ln for ln in lines if "ConstellationCore.FoldWasmProof." in ln]) == 40
+    assert len([ln for ln in lines if "ConstellationCore.PeerLeadV2." in ln]) == 35
+    assert len([ln for ln in lines if "ConstellationCore.PeerLeadFabric." in ln]) == 17
+    assert len([ln for ln in lines if "ConstellationCore.GrandUnification." in ln]) == 21
+    assert len([ln for ln in lines if "ConstellationCore.WasmQuorumCert." in ln]) == 50
+    assert len([ln for ln in lines if "ConstellationCore.DecompVault." in ln]) == 36
+    assert len([ln for ln in lines if "ConstellationCore.ResiliCompress." in ln]) == 42
+    assert len([ln for ln in lines if "ConstellationCore.VeriRefine." in ln]) == 40
+    assert len([ln for ln in lines if "ConstellationCore.VeriContinuum." in ln]) == 38
+    assert len([ln for ln in lines if "ConstellationCore.CrossPillarFibration." in ln]) == 34
+    assert len([ln for ln in lines if "ConstellationCore.GrandSynthesis." in ln]) == 21
+    assert len([ln for ln in lines if "ConstellationCore.ByteProofVM." in ln]) == 47
+    assert len([ln for ln in lines if "ConstellationCore.CertKernelMPC." in ln]) == 66
+    assert len(lines) == 1664
     for ln in lines:
         assert "Classical.choice" not in ln, f"Forbidden Classical.choice leak: {ln}"
         assert "Quot.sound" not in ln, f"Forbidden Quot.sound leak: {ln}"
@@ -921,13 +983,13 @@ def test_lean_verify_axioms_zero_classical_choice() -> None:
     cf_zero = [ln for ln in capflow_lines if "does not depend on any axioms" in ln]
     assert len(cf_zero) == 30
     all_zero = [ln for ln in lines if "does not depend on any axioms" in ln]
-    assert len(all_zero) == 472
+    assert len(all_zero) == 960
 
 
 def test_lean_neg_controls_genuine_kernel_refutations(tmp_path: Path) -> None:
     """All 79 lean/neg/neg_01..79_*.lean + dynamic tmp_path sorry probe must exit rc=1 on genuine kernel refutation."""
     neg_files = sorted((LEAN_DIR / "neg").glob("neg_*.lean"))
-    assert len(neg_files) == 79
+    assert len(neg_files) == 124
     for neg_path in neg_files:
         proc = subprocess.run(
             ["lake", "env", "lean", "-D", "warningAsError=true", "-D", "warn.sorry=true", str(neg_path)],
@@ -1350,7 +1412,7 @@ def test_tc19_bugcert_and_sha256hex_exports_parity_and_classification(tmp_path: 
     # Version parity across pyproject.toml, uv.lock, AGENTS.md, and hero SVGs ([H1]/[M3] regression lock)
     for rel in ("pyproject.toml", "uv.lock", "AGENTS.md", "assets/hero-light.svg", "assets/hero-dark.svg"):
         txt = (REPO_ROOT / rel).read_text("utf-8")
-        assert "2.10.0" in txt, f"Version 2.10.0 missing from {rel}"
+        assert "3.2.0" in txt, f"Version 3.2.0 missing from {rel}"
 
     repos_dir = tmp_path / "repos"
     for rname in ("codecert-alpha", "codecert-beta"):
@@ -1864,13 +1926,13 @@ def test_tc24_v21_capflow_pinnedregistry_galoiscontrol_and_ascii_lower() -> None
         r'- declaration: "([^"]+)"\n\s+file: "([^"]+)"\n\s+sorry_count: 0\n\s+axioms: \[([^\]]*)\]',
         fy_text,
     )
-    assert len(fy_entries) == 252, f"Expected 252 formalization.yaml main_results, got {len(fy_entries)}"
+    assert len(fy_entries) == 399, f"Expected 399 formalization.yaml main_results, got {len(fy_entries)}"
     ch_text = (LEAN_DIR / "Challenge.lean").read_text("utf-8")
     ch_guards = re.findall(
         r"/-- info: '([^']+)' (does not depend on any axioms|depends on axioms: \[[^\]]+\]) -/",
         ch_text,
     )
-    assert len(ch_guards) == 252, f"Expected 252 Challenge.lean #guard_msgs, got {len(ch_guards)}"
+    assert len(ch_guards) == 399, f"Expected 399 Challenge.lean #guard_msgs, got {len(ch_guards)}"
     zero_count = 0
     for (fy_decl, _fy_file, fy_ax_raw), (ch_decl, ch_ax_msg) in zip(fy_entries, ch_guards, strict=True):
         assert fy_decl == ch_decl, f"Order mismatch: {fy_decl} != {ch_decl}"
@@ -1882,7 +1944,7 @@ def test_tc24_v21_capflow_pinnedregistry_galoiscontrol_and_ascii_lower() -> None
             assert ch_ax_msg == f"depends on axioms: [{', '.join(fy_ax)}]", (
                 f"Axiom mismatch on {fy_decl}: yaml={fy_ax} vs challenge={ch_ax_msg}"
             )
-    assert zero_count == 107, f"Expected 107 zero-axiom flagship theorems, got {zero_count}"
+    assert zero_count == 179, f"Expected 179 zero-axiom flagship theorems, got {zero_count}"
 
     # 5-repo TempDir downstream drop-in compatibility receipt check
     compat = json.loads((ARTIFACTS_DIR / "downstream_compat_receipt.json").read_text("utf-8"))
