@@ -29,9 +29,9 @@ LEAN_DIR = REPO_ROOT / "lean"
 ARTIFACTS_DIR = REPO_ROOT / "artifacts"
 _LEAN_BLOCK_COMMENT_RE = re.compile(r"/-.*?-/", re.DOTALL)
 _LEAN_LINE_COMMENT_RE = re.compile(r"--[^\n]*")
-_EXPECTED_TOTAL_VECTORS = 179
-_EXPECTED_PUBLIC_THEOREMS = 895
-_EXPECTED_ZERO_AXIOM_THEOREMS = 472
+_EXPECTED_TOTAL_VECTORS = 405
+_EXPECTED_PUBLIC_THEOREMS = 1600
+_EXPECTED_ZERO_AXIOM_THEOREMS = 944
 
 
 def _lf_sha256(path: Path) -> str:
@@ -255,6 +255,21 @@ def _extract_polarity_pairs(lean_doc: dict[str, Any]) -> list[tuple[str, bool, b
         pairs.append((f"veritap:{c['name']}:dag", bool(c["dag_ok"]), exp_dag))
         pairs.append((f"veritap:{c['name']}:bundle", bool(c["bundle_ok"]), exp_bundle))
 
+    # Pillar 27 (v2.9.0 KeyTileFabric 2026 Six-Pillar Synthesis): accept & reject polarity coverage
+    for c in lean_doc.get("keytile_v29_cases", []):
+        exp_bundle = c["name"].startswith("kt_accept_")
+        exp_os = c["name"] != "kt_reject_os_missing_ppo_barrier"
+        exp_crypto = c["name"] != "kt_reject_crypto_rs_err_above_radius"
+        exp_decent = c["name"] != "kt_reject_keyhive_transitive_revoked"
+        exp_oss = c["name"] != "kt_reject_rekor_split_view_equivocation"
+        exp_learn = c["name"] != "kt_reject_learning_equity_breach"
+        pairs.append((f"keytile:{c['name']}:os", bool(c["os_ok"]), exp_os))
+        pairs.append((f"keytile:{c['name']}:crypto", bool(c["crypto_ok"]), exp_crypto))
+        pairs.append((f"keytile:{c['name']}:decent", bool(c["decent_ok"]), exp_decent))
+        pairs.append((f"keytile:{c['name']}:oss", bool(c["oss_ok"]), exp_oss))
+        pairs.append((f"keytile:{c['name']}:learn", bool(c["learn_ok"]), exp_learn))
+        pairs.append((f"keytile:{c['name']}:bundle", bool(c["bundle_ok"]), exp_bundle))
+
     # Pillar 27 (v2.9.0 VeriStepFabric 2026 Six-Pillar Synthesis): accept & reject polarity coverage
     for c in lean_doc.get("veristep_v29_cases", []):
         exp_bundle = c["name"].startswith("vs_accept_")
@@ -272,6 +287,154 @@ def _extract_polarity_pairs(lean_doc: dict[str, Any]) -> list[tuple[str, bool, b
         pairs.append((f"veristep:{c['name']}:merlean", bool(c["merlean_ok"]), exp_merlean))
         pairs.append((f"veristep:{c['name']}:bundle", bool(c["bundle_ok"]), exp_bundle))
 
+    # Pillar 27 (v2.9.0 CoopProof Six-Pillar Cooperative Proof-Market Canon): accept & reject polarity coverage
+    for c in lean_doc.get("coopproof_v29_cases", []):
+        exp_bundle = c["name"].startswith("cp_accept_")
+        exp_os = c["name"] != "cp_reject_os_socket_exfil"
+        exp_vrf = c["name"] != "cp_reject_vrf_under_audit"
+        exp_fast = c["name"] != "cp_reject_pool_kill_regime"
+        exp_soc = c["name"] != "cp_reject_socratic_precommit_peek"
+        pairs.append((f"coopproof:{c['name']}:os", bool(c["os_ok"]), exp_os))
+        pairs.append((f"coopproof:{c['name']}:vrf", bool(c["vrf_ok"]), exp_vrf))
+        pairs.append((f"coopproof:{c['name']}:faster", bool(c["faster_ok"]), exp_fast))
+        pairs.append((f"coopproof:{c['name']}:socratic", bool(c["socratic_ok"]), exp_soc))
+        pairs.append((f"coopproof:{c['name']}:bundle", bool(c["bundle_ok"]), exp_bundle))
+
+    # Pillar 27 (v2.9.0 CertiTreeOS Six-Pillar Synthesis): accept & reject polarity coverage
+    for c in lean_doc.get("certitree_v29_cases", []):
+        name = str(c["name"])
+        exp_bundle = name.startswith("ct_accept_")
+        pairs.append((f"certitree:{name}:os", bool(c["os_ok"]), name != "ct_reject_os_tnum_overlap"))
+        pairs.append((f"certitree:{name}:kem", bool(c["kem_ok"]), name != "ct_reject_crypto_zombie_regrowth"))
+        pairs.append((f"certitree:{name}:bft", bool(c["bft_ok"]), name != "ct_reject_decent_bft_underquorum"))
+        pairs.append((f"certitree:{name}:eproc", bool(c["eproc_ok"]), name != "ct_reject_learning_unverified_receipt"))
+        pairs.append((f"certitree:{name}:fading", bool(c["fading_ok"]), name != "ct_reject_teaching_static_policy"))
+        pairs.append((f"certitree:{name}:tuf", bool(c["tuf_ok"]), name != "ct_reject_oss_tuf_rollback"))
+        pairs.append((f"certitree:{name}:bundle", bool(c["bundle_ok"]), exp_bundle))
+
+    # Pillar 27 (v2.9.0 ProofLedger Six-Pillar Verifiable Proof-Carrying Ledger): 32 accept/reject vectors
+    for c in lean_doc.get("proofledger_v29_cases", []):
+        exec_v = [int(x) for x in c["exec_violations"]]
+        ledgers_ok = bool(c["logical_axioms_ok"]) and all(x == 0 for x in exec_v)
+        exp_qed = bool(c["env_ok"]) and bool(c["all_req_acc"]) and ledgers_ok and not bool(c["disagree"])
+        exp_scoped = (int(c["axiom_owner_id"]) == int(c["target_id"])) and bool(c["permitted_suffix"])
+        api_mode, alg = str(c["api_mode"]), str(c["alg"])
+        exp_sig = (
+            ((api_mode == "classicalOnly" and alg == "ecdsaP256")
+             or (api_mode == "pqcOnly" and alg in ("mlDsa65", "slhDsaShake128s")))
+            and int(c["hash_digest_bytes"]) == 32
+            and int(c["raw_pii_bytes"]) == 0
+            and not bool(c["external_mu_used"])
+        )
+        exp_spqr = (
+            int(c["spqr_chunks_req"]) >= 1
+            and int(c["spqr_chunks_ver"]) >= int(c["spqr_chunks_req"])
+            and bool(c["spqr_transcript_bound"])
+            and bool(c["spqr_fresh_kdf"])
+            and int(c["spqr_stolen_epoch"]) < int(c["spqr_epoch"])
+            and int(c["spqr_active_key"]) != int(c["spqr_stolen_key"])
+        )
+        f1, g1, f2, g2 = [int(x) for x in c["jolt_factors"]]
+        sc_g0, sc_g1, sc_claim = [int(x) for x in c["jolt_sumcheck"]]
+        w_ts, r_ts = [int(x) for x in c["jolt_ts"]]
+        w_val, r_val = [int(x) for x in c["jolt_vals"]]
+        exp_jolt = (
+            int(c["jolt_table_val"]) == f1 * g1 + f2 * g2
+            and int(c["jolt_chunk_k"]) >= 4
+            and (sc_g0 + sc_g1 == sc_claim)
+            and (w_ts < r_ts)
+            and bool(c["jolt_no_intervening"])
+            and (r_val == w_val)
+            and bool(c["jolt_blindfold_mask"])
+            and int(c["jolt_exposed_bytes"]) == 0
+        )
+        exp_os = (
+            int(c["os_pre_digest"]) > 0
+            and int(c["os_pre_digest"]) == int(c["os_post_digest"])
+            and all(bool(x) for x in c["os_flags"])
+        )
+        prev_sz, curr_sz = [int(x) for x in c["merkle_sizes"]]
+        w_n, q_k, b_byz, sigs_a = [int(x) for x in c["merkle_quorum"]]
+        exp_merkle = (
+            prev_sz <= curr_sz
+            and bool(c["merkle_prefix_valid"])
+            and w_n < 2 * q_k
+            and q_k <= w_n
+            and (b_byz + 1 + w_n) <= 2 * q_k
+            and q_k <= sigs_a
+        )
+        c_r, rev_r = [int(x) for x in c["drill_rounds"]]
+        raw_g, max_g = [int(x) for x in c["drill_gains"]]
+        exp_teach = (c_r < rev_r) and bool(c["drill_mutant_killed"]) and raw_g > 0 and max_g > 0
+        exp_bundle = (
+            exp_qed and exp_sig and exp_spqr and exp_jolt and exp_os and exp_merkle and exp_teach
+            and bool(c["kernel6_ok"])
+        )
+        pairs.append((f"proofledger:{c['name']}:qedleaf", bool(c["qedleaf_passed"]), exp_qed))
+        pairs.append((f"proofledger:{c['name']}:scoped", bool(c["scoped_match"]), exp_scoped))
+        pairs.append((f"proofledger:{c['name']}:sigstore", bool(c["sigstore_ok"]), exp_sig))
+        pairs.append((f"proofledger:{c['name']}:spqr", bool(c["spqr_ok"]), exp_spqr))
+        pairs.append((f"proofledger:{c['name']}:jolt", bool(c["jolt_ok"]), exp_jolt))
+        pairs.append((f"proofledger:{c['name']}:os", bool(c["os_ok"]), exp_os))
+        pairs.append((f"proofledger:{c['name']}:merkle", bool(c["merkle_ok"]), exp_merkle))
+        pairs.append((f"proofledger:{c['name']}:teaching", bool(c["teaching_ok"]), exp_teach))
+        pairs.append((f"proofledger:{c['name']}:bundle", bool(c["bundle_ok"]), exp_bundle))
+
+    # Pillar 27 (v2.9.0 VeriStack 2026 Six-Pillar Synthesis): accept & reject polarity coverage
+    for c in lean_doc.get("veristack_v29_cases", []):
+        exp_bundle = c["name"].startswith("vs_accept_")
+        exp_vf = c["name"] != "vs_reject_verifence_skip_stl"
+        exp_la = c["name"] != "vs_reject_latsec_l1_exceeded"
+        exp_sp = c["name"] != "vs_reject_spqr_unhealed_compromise"
+        exp_jo = c["name"] != "vs_reject_jolt_sumcheck_mismatch"
+        exp_cr = c["name"] != "vs_reject_crdt_state_tamper"
+        exp_te = c["name"] != "vs_reject_teaching_peek_credit_zero"
+        exp_re = c["name"] != "vs_reject_qedleaf_tcb_over_500bps"
+        pairs.append((f"veristack:{c['name']}:verifence", bool(c["verifence_ok"]), exp_vf))
+        pairs.append((f"veristack:{c['name']}:latsec", bool(c["latsec_ok"]), exp_la))
+        pairs.append((f"veristack:{c['name']}:spqr", bool(c["spqr_ok"]), exp_sp))
+        pairs.append((f"veristack:{c['name']}:jolt", bool(c["jolt_ok"]), exp_jo))
+        pairs.append((f"veristack:{c['name']}:crdt", bool(c["crdt_ok"]), exp_cr))
+        pairs.append((f"veristack:{c['name']}:teaching", bool(c["teaching_ok"]), exp_te))
+        pairs.append((f"veristack:{c['name']}:release", bool(c["release_ok"]), exp_re))
+        pairs.append((f"veristack:{c['name']}:bundle", bool(c["bundle_ok"]), exp_bundle))
+
+    # Pillar 27 (v2.9.0 VeriEpoch 2026 Six-Pillar Synthesis): accept & reject polarity coverage
+    for c in lean_doc.get("veriepoch_v29_cases", []):
+        cname = str(c["name"])
+        exp_bundle = cname.startswith("ve_accept_")
+        exp_os = cname not in ("ve_reject_m01_realm_debug_enabled", "ve_reject_m02_wasi_cap_amplify")
+        exp_crypto = cname not in ("ve_reject_m04_mls_stale_epoch", "ve_reject_m05_mls_unrotated_pcs")
+        exp_dec = cname not in (
+            "ve_reject_m06_rfc6962_prefix_collision",
+            "ve_reject_m07_c2sp_underquorum",
+            "ve_reject_m08_peerdas_undersampled",
+        )
+        exp_oss = cname != "ve_reject_m09_slsa_smuggled_k6"
+        exp_learn = cname != "ve_reject_m03_rlvr_unkilled_mutant"
+        exp_teach = cname != "ve_reject_m10_teaching_missing_prereq"
+        pairs.append((f"veriepoch:{cname}:os", bool(c["os_ok"]), exp_os))
+        pairs.append((f"veriepoch:{cname}:crypto", bool(c["crypto_ok"]), exp_crypto))
+        pairs.append((f"veriepoch:{cname}:dec", bool(c["dec_ok"]), exp_dec))
+        pairs.append((f"veriepoch:{cname}:oss", bool(c["oss_ok"]), exp_oss))
+        pairs.append((f"veriepoch:{cname}:learn", bool(c["learn_ok"]), exp_learn))
+        pairs.append((f"veriepoch:{cname}:teach", bool(c["teach_ok"]), exp_teach))
+        pairs.append((f"veriepoch:{cname}:bundle", bool(c["bundle_ok"]), exp_bundle))
+
+    # Pillar 27 (v2.9.0 Wave87Canon Four-Pillar Synthesis): accept & reject polarity coverage
+    for c in lean_doc.get("wave87_v29_cases", []):
+        name = str(c["name"])
+        exp_bundle = "_accept_" in name
+        exp_os = not name.startswith("w87_os_reject_")
+        exp_crypto = not name.startswith("w87_crypto_reject_")
+        exp_learn = not name.startswith("w87_learn_reject_")
+        exp_crdt = not name.startswith("w87_crdt_reject_")
+        pairs.append((f"wave87:{name}:os", bool(c["os_ok"]), exp_os))
+        pairs.append((f"wave87:{name}:crypto", bool(c["crypto_ok"]), exp_crypto))
+        pairs.append((f"wave87:{name}:learning", bool(c["learning_ok"]), exp_learn))
+        pairs.append((f"wave87:{name}:crdt", bool(c["crdt_ok"]), exp_crdt))
+        pairs.append((f"wave87:{name}:bundle", bool(c["bundle_ok"]), exp_bundle))
+
     # Pillar 28 (v2.10.0 ProofChainRSI Six-Pillar Constitutional Synthesis): accept & reject polarity coverage
     for c in lean_doc.get("proofchain_v210_cases", []):
         exp_bundle = c["name"].startswith("pc_accept_")
@@ -288,6 +451,241 @@ def _extract_polarity_pairs(lean_doc: dict[str, Any]) -> list[tuple[str, bool, b
         pairs.append((f"proofchain:{c['name']}:pesco", bool(c["pesco_ok"]), exp_pesco))
         pairs.append((f"proofchain:{c['name']}:audit", bool(c["audit_ok"]), exp_audit))
         pairs.append((f"proofchain:{c['name']}:bundle", bool(c["bundle_ok"]), exp_bundle))
+
+    # Pillar 36 (v3.0.0 DecompVault Grand Unification Six-Pillar Canon): accept & reject polarity coverage
+    for c in lean_doc.get("decompvault_v30_cases", []):
+        cname = str(c["name"])
+        exp_bundle = cname.startswith("dv_accept_")
+        pairs.append((f"decompvault:{cname}:abi", bool(c["abi_ok"]), cname != "dv_reject_abi_oob"))
+        pairs.append((f"decompvault:{cname}:oram", bool(c["oram_ok"]), cname != "dv_reject_oram_stale_leaf"))
+        pairs.append((f"decompvault:{cname}:tuf", bool(c["tuf_ok"]), cname != "dv_reject_tuf_mix_and_match"))
+        pairs.append((f"decompvault:{cname}:learning", bool(c["learning_ok"]), cname != "dv_reject_kst_fringe_skip"))
+        pairs.append((f"decompvault:{cname}:bundle", bool(c["bundle_ok"]), exp_bundle))
+
+
+    # Pillar 36 (PeerLeadFabric)
+    for c in lean_doc.get("peerlead_v30_cases", []):
+        cname = str(c["name"])
+        c00, c01, c10, c11 = int(c["c00"]), int(c["c01"]), int(c["c10"]), int(c["c11"])
+        exp_det = 2 * (c00 * c11 - c01 * c10)
+        exp_cap = (not bool(c["write_host"])) and (not bool(c["priv_esc"]))
+        exp_adm = (
+            exp_cap
+            and exp_det > 0
+            and int(c["n_nodes"]) == 3 * int(c["f_byz"]) + 1
+            and int(c["q1"]) >= 2 * int(c["f_byz"]) + 1
+            and int(c["q2"]) >= 2 * int(c["f_byz"]) + 1
+            and int(c["q_mod"]) > 1
+            and (int(c["delta0"]) % int(c["q_mod"])) > 0
+        )
+        pairs.append((f"peerlead:{cname}:cap_safe", bool(c["cap_safe"]), exp_cap))
+        pairs.append((f"peerlead:{cname}:admit", bool(c["admit_ok"]), exp_adm))
+
+    # Pillar 37 (GrandUnification)
+    for c in lean_doc.get("grand_unification_v30_cases", []):
+        cname = str(c["name"])
+        pairs.append((f"grand:{cname}:os", bool(c["os_ok"]), cname != "gu_reject_os_host_write_escape"))
+        pairs.append((f"grand:{cname}:crypto", bool(c["crypto_ok"]), cname != "gu_reject_crypto_zombie_regrowth"))
+        pairs.append((f"grand:{cname}:decentralized", bool(c["decentralized_ok"]), cname != "gu_reject_decentralized_const_echo"))
+        pairs.append((f"grand:{cname}:learning", bool(c["learning_ok"]), cname != "gu_reject_learning_rlvr_unkilled_mutant"))
+        pairs.append((f"grand:{cname}:teaching", bool(c["teaching_ok"]), cname != "gu_reject_teaching_static_policy"))
+        pairs.append((f"grand:{cname}:opensource", bool(c["opensource_ok"]), cname != "gu_reject_opensource_kernel6_smuggle"))
+        pairs.append((f"grand:{cname}:grand", bool(c["grand_ok"]), cname.startswith("gu_accept_")))
+    # Pillar 29 (v2.11.0 PeerLeadV2 Dynamic Peer Leadership Six-Pillar Canon)
+    for c in lean_doc.get("peerlead_v211_cases", []):
+        exp_bundle = c["name"].startswith("pl_accept_")
+        pairs.append((f"peerlead:{c['name']}:os", bool(c["os_ok"]), c["name"] != "pl_reject_os_rank_cycle"))
+        pairs.append((f"peerlead:{c['name']}:dpss", bool(c["dpss_ok"]), c["name"] != "pl_reject_dpss_d0_mismatch"))
+        pairs.append((f"peerlead:{c['name']}:decen", bool(c["decen_ok"]), c["name"] != "pl_reject_liquid_superdelegate"))
+        pairs.append((f"peerlead:{c['name']}:learn", bool(c["learn_ok"]), c["name"] != "pl_reject_ca3_echo_zero"))
+        pairs.append((f"peerlead:{c['name']}:teach", bool(c["teach_ok"]), c["name"] != "pl_reject_cclt_expertise_reversal"))
+        pairs.append((f"peerlead:{c['name']}:oss", bool(c["oss_ok"]), c["name"] != "pl_reject_oss_shadow_bdfl"))
+        pairs.append((f"peerlead:{c['name']}:bundle", bool(c["bundle_ok"]), exp_bundle))
+    # Pillar 29 (v2.11.0 WasmQuorumCert Six-Pillar Synthesis): accept & reject polarity coverage
+    for c in lean_doc.get("wasmquorum_v211_cases", []):
+        exp_bundle = c["name"].startswith("wq_accept_")
+        exp_os = c["name"] not in ("wq_reject_wasm_mem_wrap", "wq_reject_wasi_dangling_borrow")
+        exp_slh = c["name"] != "wq_reject_slhdsa_adrs_confusion"
+        exp_sync = c["name"] != "wq_reject_sync_underquorum"
+        exp_slash = c["name"] != "wq_reject_eip3076_surround_vote"
+        exp_sbom = c["name"] != "wq_reject_spdx_gpl2_apache2"
+        exp_kst = c["name"] not in ("wq_reject_kst_out_of_fringe", "wq_reject_kst_peek_cheat")
+        pairs.append((f"wasmquorum:{c['name']}:os", bool(c["os_ok"]), exp_os))
+        pairs.append((f"wasmquorum:{c['name']}:slh", bool(c["slh_ok"]), exp_slh))
+        pairs.append((f"wasmquorum:{c['name']}:sync", bool(c["sync_ok"]), exp_sync))
+        pairs.append((f"wasmquorum:{c['name']}:slash", bool(c["slash_ok"]), exp_slash))
+        pairs.append((f"wasmquorum:{c['name']}:sbom", bool(c["sbom_ok"]), exp_sbom))
+        pairs.append((f"wasmquorum:{c['name']}:kst", bool(c["kst_ok"]), exp_kst))
+        pairs.append((f"wasmquorum:{c['name']}:bundle", bool(c["bundle_ok"]), exp_bundle))
+    # Pillar 33 (v3.1.0 VeriContinuum Six-Pillar Grand Canon): accept & reject polarity coverage
+    for c in lean_doc.get("vericontinuum_cases", []):
+        cname = str(c["name"])
+        exp_bundle = cname.startswith("vc_accept_")
+        pairs.append((f"vericontinuum:{cname}:napi", bool(c["napi_ok"]), cname != "vc_reject_napi_exceed_budget"))
+        pairs.append((f"vericontinuum:{cname}:grs", bool(c["grs_ok"]), cname != "vc_reject_grs_zero_divisor"))
+        pairs.append((f"vericontinuum:{cname}:noise", bool(c["noise_ok"]), cname != "vc_reject_noise_max_nonce"))
+        pairs.append((f"vericontinuum:{cname}:r1cs_shard", bool(c["r1cs_shard_ok"]), cname != "vc_reject_r1cs_unconstrained"))
+        pairs.append((f"vericontinuum:{cname}:mcts", bool(c["mcts_ok"]), cname != "vc_reject_mcts_sorryax_exploit"))
+        pairs.append((f"vericontinuum:{cname}:fading", bool(c["fading_ok"]), cname != "vc_reject_fading_forget_and_oss_chunk"))
+        pairs.append((f"vericontinuum:{cname}:oss", bool(c["oss_ok"]), cname != "vc_reject_fading_forget_and_oss_chunk"))
+        pairs.append((f"vericontinuum:{cname}:bundle", bool(c["bundle_ok"]), exp_bundle))
+    # Pillar 36 (v3.0.0 VeriRefine Six-Pillar Wave 91 Synthesis): accept & reject polarity coverage
+    for c in lean_doc.get("verirefine_v30_cases", []):
+        exp_bundle = c["name"].startswith("vr_accept_")
+        exp_a2 = c["name"] != "vr_reject_alive2_int_max_wrap"
+        exp_ch = c["name"] != "vr_reject_cheri_perm_amplify"
+        exp_md = c["name"] != "vr_reject_mldsa_z_exceeds_bound"
+        exp_hs = c["name"] != "vr_reject_hotstuff_lock_regression"
+        exp_lr = c["name"] != "vr_reject_learning_hole_ax"
+        exp_tc = c["name"] != "vr_reject_teaching_peek_attempt"
+        pairs.append((f"verirefine:{c['name']}:alive2", bool(c["alive2_ok"]), exp_a2))
+        pairs.append((f"verirefine:{c['name']}:cheri", bool(c["cheri_ok"]), exp_ch))
+        pairs.append((f"verirefine:{c['name']}:mldsa", bool(c["mldsa_ok"]), exp_md))
+        pairs.append((f"verirefine:{c['name']}:hotstuff", bool(c["hotstuff_ok"]), exp_hs))
+        pairs.append((f"verirefine:{c['name']}:learning", bool(c["learning_ok"]), exp_lr))
+        pairs.append((f"verirefine:{c['name']}:teaching", bool(c["teaching_ok"]), exp_tc))
+        pairs.append((f"verirefine:{c['name']}:bundle", bool(c["bundle_ok"]), exp_bundle))
+    # Pillar 36 (v3.0.0 FoldWasmProof 5-Domain + Kernel #6 Synthesis): accept & reject polarity coverage
+    for c in lean_doc.get("foldwasm_v300_cases", []):
+        nm = c["name"]
+        exp_bundle = nm.startswith("fw_accept_")
+        exp_wasm = nm not in ("fw_reject_wasm_oob_guard_trap", "fw_reject_wasi_dotdot_escape", "fw_reject_wasi_symlink_escape")
+        exp_nova = nm not in ("fw_reject_nova_dropped_crossterm", "fw_reject_nova_transcript_tamper")
+        exp_simp = nm != "fw_reject_simplex_underquorum"
+        exp_zpd = nm != "fw_reject_zpd_precommit_peek"
+        exp_slsa = nm != "fw_reject_slsa_unverified_dep"
+        pairs.append((f"foldwasm:{nm}:wasm", bool(c["wasm_ok"]), exp_wasm))
+        pairs.append((f"foldwasm:{nm}:nova", bool(c["nova_ok"]), exp_nova))
+        pairs.append((f"foldwasm:{nm}:simplex", bool(c["simplex_ok"]), exp_simp))
+        pairs.append((f"foldwasm:{nm}:zpd", bool(c["zpd_ok"]), exp_zpd))
+        pairs.append((f"foldwasm:{nm}:slsa", bool(c["slsa_ok"]), exp_slsa))
+        pairs.append((f"foldwasm:{nm}:bundle", bool(c["bundle_ok"]), exp_bundle))
+    # Pillar 36 (v3.0.0 ResiliCompress Six-Pillar Convergence): 32 accept/reject polarity cases
+    for c in lean_doc.get("resilicompress_v30_cases", []):
+        name = str(c["name"])
+        dom = str(c["domain"])
+        if dom == "ntt":
+            q = int(c["q_mod"])
+            exp_rc = (
+                q >= 2
+                and (int(c["c_in"]) % q == int(c["c_out"]) % q)
+                and int(c["j_idx"]) == int(c["j_shadow"])
+                and int(c["i_idx"]) == int(c["i_shadow"])
+                and int(c["fault_delta"]) == 0
+            )
+        elif dom == "vcmm":
+            q = int(c["q_mod"])
+            lhs = int(c["c0"]) * int(c["mu_plus"]) + int(c["c1"]) * int(c["mu_minus"])
+            rhs = int(c["y0"]) + int(c["y1"]) + int(c["y2"]) + int(c["y3"])
+            exp_rc = (
+                q >= 2
+                and (lhs % q == rhs % q)
+                and int(c["i_idx"]) == int(c["i_shadow"])
+                and (int(c["sigma_a"]) + int(c["sigma_b"]) <= int(c["sigma_max"]))
+            )
+        elif dom == "debt":
+            sw, pu, pw_new = int(c["sw"]), int(c["pu"]), int(c["pw_new"])
+            sw_ref, pu_ref, pw_ref = int(c["sw_ref"]), int(c["pu_ref"]), int(c["pw_ref"])
+            exp_rc = (
+                sw >= 1
+                and pu >= 1
+                and pw_new >= 1
+                and sw_ref >= 1
+                and pu_ref >= 1
+                and pw_ref >= 1
+                and (pw_new * pw_new * sw_ref * pu_ref < pw_ref * pw_ref * sw * pu)
+                and (pw_new < 2 * pw_ref)
+            )
+        elif dom == "scode":
+            exp_rc = (
+                bool(c["check_before_fail"])
+                and bool(c["edit_applied"])
+                and bool(c["check_after_pass"])
+                and int(c["acq_ts"]) > int(c["privacy_reset_rho"])
+                and int(c["age_days"]) <= 90
+                and int(c["perm_delta"]) == 0
+                and int(c["secrets_found"]) == 0
+                and int(c["eval1_id"]) != int(c["pub_id"])
+                and int(c["eval2_id"]) != int(c["pub_id"])
+                and int(c["eval1_id"]) != int(c["eval2_id"])
+                and bool(c["eval1_pass"])
+                and bool(c["eval2_pass"])
+            )
+        elif dom == "os":
+            exp_rc = (
+                bool(c["prot_read"])
+                and (not bool(c["prot_write"]))
+                and bool(c["nnp_enabled"])
+                and bool(c["seccomp_arch_ok"])
+                and bool(c["rlimit_ok"])
+                and bool(c["env_sanitized"])
+                and bool(c["sigsegv_caught"])
+                and bool(c["abft_clean"])
+            )
+        elif dom == "quorum":
+            f_byz = int(c["f_byz"])
+            exp_rc = (
+                int(c["n_workers"]) >= 3 * f_byz + 1
+                and int(c["t_agree"]) >= f_byz + 1
+                and int(c["abft_fail_count"]) == 0
+                and int(c["unhashed_deps"]) == 0
+                and bool(c["attestation_sig_ok"])
+            )
+        elif dom == "pedagogy":
+            exp_rc = (
+                bool(c["gate_passed"])
+                and int(c["commit_round"]) < int(c["reveal_round"])
+                and bool(c["mutant_caught"])
+                and int(c["claimed_gain"]) >= 1
+                and int(c["claimed_gain"]) <= int(c["max_gain"])
+            )
+        else:
+            exp_rc = (
+                bool(c["ntt_ok"])
+                and bool(c["vcmm_ok"])
+                and bool(c["debt_ok"])
+                and bool(c["scode_ok"])
+                and bool(c["os_ok"])
+                and bool(c["quorum_ok"])
+                and bool(c["pedagogy_ok"])
+            )
+        pairs.append((f"resilicompress:{name}", bool(c["expected"]), exp_rc))
+    # Pillar 36 (v3.0.0 CrossPillarFibration Compositional Meta-Canon): accept & reject polarity coverage
+    for c in lean_doc.get("cross_pillar_v30_cases", []):
+        exp_bundle = c["name"].startswith("cp36_accept_")
+        exp_fiber = c["name"] not in (
+            "cp36_reject_host_write_compose",
+            "cp36_reject_sel4_cap_breach",
+            "cp36_reject_kernel6_smuggle_compose",
+            "cp36_reject_pool_taint_compose",
+        )
+        exp_drill = c["name"] not in (
+            "cp36_reject_transport_toxic_detritus",
+            "cp36_reject_transport_precommit_peek",
+        )
+        pairs.append((f"cross_pillar:{c['name']}:fiber", bool(c["fiber_ok"]), exp_fiber))
+        pairs.append((f"cross_pillar:{c['name']}:drill", bool(c["drill_ok"]), exp_drill))
+        pairs.append((f"cross_pillar:{c['name']}:bundle", bool(c["bundle_ok"]), exp_bundle))
+    # Pillar 36 (v3.0.0 GrandSynthesis Six-Mission Grand Unification): accept & 6 per-pillar rejects
+    for c in lean_doc.get("grand_synthesis_v300_cases", []):
+        cname = str(c["name"])
+        exp_bundle = cname == "gs_accept_six_mission_bundle"
+        pairs.append((f"grandsynth:{cname}:os", bool(c["os_ok"]), cname != "gs_reject_os_verifence_stl"))
+        pairs.append((f"grandsynth:{cname}:learning", bool(c["learning_ok"]), cname != "gs_reject_learning_pesco_ring0"))
+        pairs.append((f"grandsynth:{cname}:teaching", bool(c["teaching_ok"]), cname != "gs_reject_teaching_audit_reveal"))
+        pairs.append((f"grandsynth:{cname}:crypto", bool(c["crypto_ok"]), cname != "gs_reject_crypto_spqr_partial"))
+        pairs.append((f"grandsynth:{cname}:decent", bool(c["decentralized_ok"]), cname != "gs_reject_decentralized_rekor_split"))
+        pairs.append((f"grandsynth:{cname}:oss", bool(c["open_source_ok"]), cname != "gs_reject_oss_kernel6_smuggle"))
+        pairs.append((f"grandsynth:{cname}:bundle", bool(c["bundle_ok"]), exp_bundle))
+
+    # Pillar 47 (v4.0.0 VeriWorldControl Six-Pillar + Kernel #6 Cross-Canon): accept & reject polarity coverage
+    for c in lean_doc.get("veriworld_v40_cases", []):
+        exp_joint = c["name"].startswith("vw_accept_")
+        exp_bundle = exp_joint or c["name"] == "vw_reject_trusted_closure_smuggle"
+        exp_qed = c["name"] != "vw_reject_trusted_closure_smuggle"
+        pairs.append((f"veriworld:{c['name']}:bundle", bool(c["bundle_ok"]), exp_bundle))
+        pairs.append((f"veriworld:{c['name']}:qed_leaf", bool(c["qed_leaf_ok"]), exp_qed))
+        pairs.append((f"veriworld:{c['name']}:joint", bool(c["joint_ok"]), exp_joint))
 
     return pairs
 
@@ -383,7 +781,7 @@ def test_diffo_live_lean_emission_and_18_pillar_golden_parity(tmp_path: Path) ->
 
     # 3. Verify VerifyAxioms.lean lexically AND live under Lean 4.37.0 kernel (0 sorry/native_decide/Choice).
     axioms_code = _strip_lean_comments(verify_axioms_path.read_text(encoding="utf-8"))
-    assert "sorry" not in axioms_code and "native_decide" not in axioms_code
+    assert re.search(r"\b(?:sorry|sorryAx|native_decide)\b", axioms_code) is None
     ax_proc = subprocess.run(
         ["lake", "env", "lean", "-D", "warningAsError=true", "-D", "warn.sorry=true", "VerifyAxioms.lean"],
         cwd=str(LEAN_DIR),

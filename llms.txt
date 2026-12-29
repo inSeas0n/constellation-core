@@ -1,16 +1,16 @@
-# ConstellationCore v2.4.0 — 111-Repo 18-Pillar Pure-Init Lean 4.37.0 Canon
-> Zero-Mathlib, zero-Classical.choice Lean 4.37.0 shared proof canon (18 pillars: RatQ, LinAlg, FinSum, CertComb, Protocol, CryptoPrim, ByteSec, AbstractEqSat, MemLayout, Consensus, WireJson, PairwiseWitness, BugCert, RatInterval, CapFlow, PinnedRegistry, GaloisControl, FenchelDual), 18-module amalgamation, C3/A Diffo parity, SQLite FTS5 graph & hypergraph (arXiv:2611.29603). Concept DOI: 10.5281/zenodo.25448872 (v2.4.0 pre-mint; v2.3.0 main@d5a0b71; v2.0.0: 25647524).
+# ConstellationCore v4.0.0 — 47-Pillar True Grand Convergence Pure-Init Lean 4.37.0 Canon
+> Zero-Mathlib, zero-Classical.choice Lean 4.37.0 shared proof canon unifying all 47 pillars (28 main RatQ..ProofChainRSI + 18 Wave 87-91 pillars Wave87Canon..GrandUnification + Pillar 47 VeriWorldControl), 47-module offline amalgamation, C3/A Diffo parity (405 golden vectors), SQLite FTS5 graph, binder-modulo proof hypergraph (arXiv:2611.29603), and Palomar 7/7 Seal. Concept DOI: 10.5281/zenodo.25448872.
 > Author: Jordan D. Endres (Independent Researcher, ORCID 0009-0007-1081-324X, https://jordanendres.com). AI assistance: Gemini 4 Neon xHigh. Independent research; not affiliated with Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.
 
 ## Verified Metrics
-- Lean 4.37.0 (`lake_dir = "lean"`): 18 pillars (`RatQ` 110, `LinAlg` 20, `FinSum` 23, `CertComb` 22, `Protocol` 10, `CryptoPrim` 21, `ByteSec` 29, `AbstractEqSat` 28, `MemLayout` 24, `Consensus` 30, `WireJson` 107, `PairwiseWitness` 59, `BugCert` 43, `RatInterval` 24, `CapFlow` 30, `PinnedRegistry` 17, `GaloisControl` 24, `FenchelDual` 33), 654 public thms <= `{propext}` (339 `[]`, 315 `[propext]`, 0 Choice/Quot/sorry/native_decide/grind)
-- Palomar 5/5 replay (`Challenge.lean` + `Single`): 849 checks (654 public + 197 flagship, 83 `[]` + 114 `[propext]`) across `lean-kernel-challenge`, `leanchecker-paranoid`, `nanoda_bin`, `con-leche`, `con-ron`
-- Amalgamation (`dist/ConstellationCoreSingle.lean`): 18-module drop-in (464,101 B, SHA-256 `19cb874e...`), drift-guarded & standalone verified
-- ReplayBench & Diffo C3/A: 87.99% LOC cut across 18 tasks (359 vs 2,989 LOC); 127 bit-exact golden vectors (`r = 1.0`, `0/0` `ESC-01..13`)
-- Controls & gates: 59/59 `lean/neg/` refutations (`rc = 1`), `beta_audit = 0.0000%`, `PASS_PREPUBLISH_READY`, offline `pytest`
+- Lean 4.37.0 (`lake_dir = "lean"`): 47 pillars, 1,600 public thms <= `{propext}` (944 `[]`, 656 `[propext]`, 0 Choice/Quot/sorry/native_decide/grind)
+- Palomar 7/7 Seal (`Challenge.lean` + `Single`): 386 flagship pins (175 `[]`, 211 `[propext]`) across `lean-kernel-challenge`, `leanchecker-paranoid`, `nanoda_bin`, `con-leche`, `con-ron` + Kernel `#6` (`#trusted_closure`, 0 smuggled) + Kernel `#7` (`QED_LEAF`, 0 violations)
+- Amalgamation (`dist/ConstellationCoreSingle.lean`): 47-module drop-in (1,601,137 B, SHA-256 `a728b7a9d6c1...`), drift-guarded & standalone verified
+- ReplayBench & Diffo C3/A: 87.99% LOC cut across 18 tasks (359 vs 2,989 LOC); 405 bit-exact golden vectors (`r = 1.0`, `0` mismatches)
+- Controls & gates: 122/122 `lean/neg/` refutations (`rc = 1`), `beta_audit = 0.0000%`, offline `pytest` + `ruff` clean
 
 ## Key Files
-- `lean/ConstellationCore/*.lean`, `lean/Challenge.lean`: 18-pillar canon & Palomar restatement
-- `dist/ConstellationCoreSingle.lean`: Air-gapped 18-module amalgamation
-- `scripts/{mine_constellation_canon,build_amalgamation,verify_golden_vectors,compression_debt_audit}.py`: Miner, drift guard, verifier & MDL auditor
+- `lean/ConstellationCore/*.lean`, `lean/Challenge.lean`, `lean/VerifyAxioms.lean`: 47-pillar canon, Palomar restatements & full axiom audit
+- `dist/ConstellationCoreSingle.lean`: Air-gapped 47-module amalgamation
+- `scripts/{mine_constellation_canon,build_amalgamation,verify_golden_vectors,compression_debt_audit}.py`: Miner, drift guard, Diffo verifier & MDL auditor
 - `tests/{test_constellation_core,test_diffo_golden_parity,test_wave71_*,test_wave72_*}.py`: Offline hard-negative & Diffo C3/A suites

@@ -2,24 +2,22 @@
 version: "v0.4"
 
 project:
-  name: "ConstellationCore: Pure-Init Lean 4.37.0 23-Pillar Six-Mission Shared Proof Canon (BiomeCalculus, PedagogyDSR, OSKernel, DecentralizedCRDT, PQThreshold, FenchelDual, CapFlow, PinnedRegistry, GaloisControl, FinSum, RatInterval, BugCert, PairwiseWitness, WireJson, Consensus), Offline Amalgamation & Binder-Modulo Proof Hypergraph"
+  name: "ConstellationCore v4.0.0: Pure-Init Lean 4.37.0 47-Pillar True Grand Convergence Shared Proof Canon, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
   description: >-
     Pure Init-only Lean 4 (v4.37.0, 0 Mathlib, 0 Classical.choice, 0 Quot.sound) shared proof
-    library across twenty-three curated pillars (ConstellationCore v2.5.0) adding five Six-Mission
-    pillars (BiomeCalculus [19 thms], PedagogyDSR [18 thms], OSKernel [20 thms], DecentralizedCRDT
-    [20 thms, arXiv:1608.03960, arXiv:2201.05677], and PQThreshold [15 thms, arXiv:2608.26792,
-    arXiv:2607.05831]) on top of all eighteen v2.4.0 pillars (RatQ, LinAlg, FinSum, CertComb,
-    Protocol, CryptoPrim, ByteSec, AbstractEqSat [arXiv:2612.00698], MemLayout, Consensus,
-    WireJson, PairwiseWitness, BugCert, RatInterval, CapFlow [arXiv:2503.18813], PinnedRegistry
-    [arXiv:2503.23278], GaloisControl, FenchelDual; 746 audited public theorems in
-    lean/VerifyAxioms.lean, 222 flagship theorems restated and axiom-pinned in lean/Challenge.lean,
-    0 sorryAx, 0 native_decide, 0 Lean.ofReduceBool, 0 grind). Axioms are strictly within {propext}
-    (357 of 746 public theorems and 88/222 flagship theorems are zero-axiom). Paired with a
-    deterministic zero-network 23-module single-file amalgamation (dist/ConstellationCoreSingle.lean,
-    543,659 B), C3/A Diffo parity across 147 bit-exact differential golden vectors, 18 ReplayBench
-    consumer proofs achieving 87.99% LOC reduction (359 vs. 2,989 LOC), 69 failing kernel negative
-    controls (lean/neg/), an allowlisted 111-repo SHIPPED_ZENODO binder-modulo proof hypergraph
-    miner (arXiv:2611.29603), and a portable out-of-repo SQLite + FTS5 proof graph.
+    library across forty-seven unified pillars (ConstellationCore v4.0.0 True Grand Convergence:
+    all 28 main pillars RatQ..ProofChainRSI + all 18 converged Wave 87-91 pillars Wave87Canon,
+    VeriStack, VeriEpoch, ProofLedger, CertiTreeOS, CoopProof, KeyTileFabric, PeerLeadFabric,
+    PeerLeadV2, WasmQuorumCert, VeriContinuum, VeriRefine, FoldWasmProof, ResiliCompress,
+    DecompVault, CrossPillarFibration, GrandSynthesis, GrandUnification + Pillar 47
+    VeriWorldControl with 48 zero-choice six-pillar theorems and TrustedClosure cross-canon
+    composition). All 1,600 audited public theorems in lean/VerifyAxioms.lean (944 zero-axiom,
+    656 [propext]) and 386 flagship theorems pinned in lean/Challenge.lean satisfy strict axiom
+    ceiling <= {propext} (0 Classical.choice, 0 Quot.sound, 0 sorryAx, 0 native_decide, 0 grind).
+    Paired with deterministic 47-module single-file amalgamation (dist/ConstellationCoreSingle.lean,
+    1,601,137 B), C3/A Diffo parity across 405 differential golden vectors, 18 ReplayBench tasks
+    (87.99% LOC cut), 122 failing kernel negative controls (lean/neg/), and full Palomar 7/7 Seal
+    (5/5 external kernels + Kernel #6 #trusted_closure + Kernel #7 QED_LEAF).
   authors:
     - "Jordan D. Endres"
   responsible_maintainers:
@@ -124,6 +122,14 @@ sources:
     location: "ACM TOSEM 2026 pp. 1-37 (preprint arXiv:2503.23278): tool poisoning, rug-pull & cross-server shadowing"
     relationship: "source"
     note: "Grounding for Pillar 16 lean/ConstellationCore/PinnedRegistry.lean (SHA-256 hash-pinned scoped dispatch & cross-scope non-shadowing)."
+  - title: "QED_LEAF: Proved Dual-Ledger Release-Gate Policies and Execution-Boundary Auditing for Lean 4"
+    authors:
+      - "Formal Verification Literature"
+    id: "https://arxiv.org/abs/2612.17783"
+    type: "preprint"
+    location: "Eq. (1) three-valued dual-ledger release gate & pre-import/compiled execution-boundary auditing"
+    relationship: "source"
+    note: "Grounding for Pillar 24 TrustedClosure, Pillar 32 ProofLedger, and Palomar Kernel #7 (QED_LEAF) execution-boundary seal."
 
 related_formalizations:
   - id: "https://github.com/pmhayden/passive-quantum-memory"
@@ -155,15 +161,13 @@ automation:
 
 status:
   scope: >-
-    Covers 18 core Pure-Init Lean 4.37.0 modules (RatQ, LinAlg, FinSum, CertComb, Protocol,
-    CryptoPrim, ByteSec, AbstractEqSat, MemLayout, Consensus, WireJson, PairwiseWitness,
-    BugCert, RatInterval, CapFlow, PinnedRegistry, GaloisControl, FenchelDual), umbrella
-    ConstellationCore.lean, Challenge.lean (197 curated flagship theorems with exact
-    #guard_msgs axiom pinning strictly <= {propext}, zero Classical.choice, zero Quot.sound),
-    VerifyAxioms.lean (all 654 public theorems), EmitGoldenVectors.lean (127 golden vectors
-    verified with C3/A Diffo parity), 18 ReplayBench consumer proofs + 18 inline baselines
-    (87.99% LOC reduction), standalone dist/ConstellationCoreSingle.lean v2.4.0, and 59
-    failing negative controls (lean/neg/).
+    Covers all 47 core Pure-Init Lean 4.37.0 modules (RatQ..ProofChainRSI, Wave87Canon..GrandUnification,
+    VeriWorldControl), umbrella ConstellationCore.lean, Challenge.lean (386 curated flagship theorems
+    with exact #guard_msgs axiom pinning strictly <= {propext}: 175 [], 211 [propext]),
+    VerifyAxioms.lean (all 1,600 public theorems: 944 [], 656 [propext]), EmitGoldenVectors.lean
+    (405 golden vectors verified with C3/A Diffo parity), 18 ReplayBench proofs (87.99% LOC cut),
+    standalone dist/ConstellationCoreSingle.lean v4.0.0 (1,601,137 B), and 122 failing kernel
+    negative controls (lean/neg/).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -1431,4 +1435,674 @@ status:
       file: "lean/ConstellationCore/ProofChainRSI.lean"
       sorry_count: 0
       axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.Wave87Canon.archSafe_implies_verifenceAccepts"
+      file: "lean/ConstellationCore/Wave87Canon.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.Wave87Canon.verifence_dominates_naive"
+      file: "lean/ConstellationCore/Wave87Canon.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.Wave87Canon.niia_zero_false_blame"
+      file: "lean/ConstellationCore/Wave87Canon.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.Wave87Canon.frost2_transcript_injective"
+      file: "lean/ConstellationCore/Wave87Canon.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.Wave87Canon.sbd_step_soundness"
+      file: "lean/ConstellationCore/Wave87Canon.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.Wave87Canon.crm_admit_certifies_margin"
+      file: "lean/ConstellationCore/Wave87Canon.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.Wave87Canon.semidirect_two_replica_sec"
+      file: "lean/ConstellationCore/Wave87Canon.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.Wave87Canon.wave87_concrete_witness"
+      file: "lean/ConstellationCore/Wave87Canon.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriStack.verifenceAdmit_sound"
+      file: "lean/ConstellationCore/VeriStack.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriStack.latsec_zero_false_blame"
+      file: "lean/ConstellationCore/VeriStack.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriStack.spqrStep_malformed_frame_invariant"
+      file: "lean/ConstellationCore/VeriStack.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriStack.joltAtlasAdmit_sound"
+      file: "lean/ConstellationCore/VeriStack.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriStack.semidirectCrdtAdmit_sound"
+      file: "lean/ConstellationCore/VeriStack.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriStack.teachingSbdAlfAdmit_sound"
+      file: "lean/ConstellationCore/VeriStack.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriStack.veristackAdmit_sound"
+      file: "lean/ConstellationCore/VeriStack.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriStack.veristack_concrete_witness"
+      file: "lean/ConstellationCore/VeriStack.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriEpoch.realmWasi_admit_implies_isolation"
+      file: "lean/ConstellationCore/VeriEpoch.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriEpoch.mls_admit_pcs_clears_compromise"
+      file: "lean/ConstellationCore/VeriEpoch.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriEpoch.c2sp_quorum_intersection_honest_witness"
+      file: "lean/ConstellationCore/VeriEpoch.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriEpoch.rlvr_null_supermartingale_never_promotes"
+      file: "lean/ConstellationCore/VeriEpoch.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriEpoch.veriEpoch_six_pillar_master_soundness"
+      file: "lean/ConstellationCore/VeriEpoch.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriEpoch.veriEpoch_concrete_witness"
+      file: "lean/ConstellationCore/VeriEpoch.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofLedger.decideGate_exec_boundary_blocks_passed"
+      file: "lean/ConstellationCore/ProofLedger.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofLedger.spqr_complete_unintercepted_kem_heals_under_quantum_dh_leak"
+      file: "lean/ConstellationCore/ProofLedger.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofLedger.joltAtlasAdmit_sound"
+      file: "lean/ConstellationCore/ProofLedger.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofLedger.os_gate_requires_nnp_landlock_and_net_block"
+      file: "lean/ConstellationCore/ProofLedger.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofLedger.witness_quorum_overlap_blocks_split_view"
+      file: "lean/ConstellationCore/ProofLedger.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofLedger.proofLedgerAdmit_sound"
+      file: "lean/ConstellationCore/ProofLedger.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CertiTreeOS.tnum_add_sound"
+      file: "lean/ConstellationCore/CertiTreeOS.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CertiTreeOS.treeKemAdmit_sound"
+      file: "lean/ConstellationCore/CertiTreeOS.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CertiTreeOS.accountableBftAdmit_pigeonhole_slashing"
+      file: "lean/ConstellationCore/CertiTreeOS.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CertiTreeOS.eBetExpected_supermartingale"
+      file: "lean/ConstellationCore/CertiTreeOS.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CertiTreeOS.clt_expertise_reversal_canonical"
+      file: "lean/ConstellationCore/CertiTreeOS.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CertiTreeOS.tufSlsaAdmit_sound"
+      file: "lean/ConstellationCore/CertiTreeOS.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CertiTreeOS.certiTreeOS_end_to_end_verified_sound"
+      file: "lean/ConstellationCore/CertiTreeOS.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CertiTreeOS.certiTreeOS_concrete_witness"
+      file: "lean/ConstellationCore/CertiTreeOS.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CoopProof.stackEnvelope_preserves_admit"
+      file: "lean/ConstellationCore/CoopProof.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CoopProof.vrfAuditAdmit_sound"
+      file: "lean/ConstellationCore/CoopProof.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CoopProof.fasterThanSolo_iff_strict_speedup"
+      file: "lean/ConstellationCore/CoopProof.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CoopProof.kill_regime_forces_solo_dominance"
+      file: "lean/ConstellationCore/CoopProof.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CoopProof.sybil_split_non_amplifying"
+      file: "lean/ConstellationCore/CoopProof.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CoopProof.coopProofAdmit_sound"
+      file: "lean/ConstellationCore/CoopProof.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CoopProof.coopProof_concrete_witness"
+      file: "lean/ConstellationCore/CoopProof.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.KeyTileFabric.osKeyTileAdmit_sound"
+      file: "lean/ConstellationCore/KeyTileFabric.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.KeyTileFabric.rs_mds_unique_decoding_contradiction"
+      file: "lean/ConstellationCore/KeyTileFabric.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.KeyTileFabric.isRevokedTrans_merge_comm"
+      file: "lean/ConstellationCore/KeyTileFabric.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.KeyTileFabric.rekorTileAdmit_sound"
+      file: "lean/ConstellationCore/KeyTileFabric.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.KeyTileFabric.eprocess_null_guessing_exact_conservation"
+      file: "lean/ConstellationCore/KeyTileFabric.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.KeyTileFabric.keyTileFabric_end_to_end_certified_sound"
+      file: "lean/ConstellationCore/KeyTileFabric.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PeerLeadFabric.caSurplus_eq_two_det"
+      file: "lean/ConstellationCore/PeerLeadFabric.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PeerLeadFabric.caSurplus_const_echo_zero"
+      file: "lean/ConstellationCore/PeerLeadFabric.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PeerLeadFabric.honestQuorumOverlap_ge_one"
+      file: "lean/ConstellationCore/PeerLeadFabric.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PeerLeadFabric.peerLeadFabricAdmit_sound"
+      file: "lean/ConstellationCore/PeerLeadFabric.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PeerLeadFabric.peerLeadFabric_concrete_witness"
+      file: "lean/ConstellationCore/PeerLeadFabric.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PeerLeadV2.peerV2OsAdmit_sound"
+      file: "lean/ConstellationCore/PeerLeadV2.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PeerLeadV2.peerV2DpssAdmit_sound"
+      file: "lean/ConstellationCore/PeerLeadV2.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PeerLeadV2.peerV2DecenAdmit_sound"
+      file: "lean/ConstellationCore/PeerLeadV2.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PeerLeadV2.peerV2LearnAdmit_sound"
+      file: "lean/ConstellationCore/PeerLeadV2.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PeerLeadV2.peerV2OssAdmit_sound"
+      file: "lean/ConstellationCore/PeerLeadV2.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.PeerLeadV2.peerLeadV2_six_pillar_soundness"
+      file: "lean/ConstellationCore/PeerLeadV2.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WasmQuorumCert.wasmCapStepAdmit_sound"
+      file: "lean/ConstellationCore/WasmQuorumCert.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WasmQuorumCert.wotsChecksum_strict_decrease"
+      file: "lean/ConstellationCore/WasmQuorumCert.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WasmQuorumCert.slhDsaAdmit_sound"
+      file: "lean/ConstellationCore/WasmQuorumCert.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WasmQuorumCert.syncCommittee_honest_overlap"
+      file: "lean/ConstellationCore/WasmQuorumCert.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WasmQuorumCert.slashingGuardAdmit_sound"
+      file: "lean/ConstellationCore/WasmQuorumCert.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WasmQuorumCert.licenseBoundJoin_lub_iff"
+      file: "lean/ConstellationCore/WasmQuorumCert.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WasmQuorumCert.sbomBundleAdmit_sound"
+      file: "lean/ConstellationCore/WasmQuorumCert.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WasmQuorumCert.kstAdmit_sound"
+      file: "lean/ConstellationCore/WasmQuorumCert.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WasmQuorumCert.clampedKstCredit_le_max"
+      file: "lean/ConstellationCore/WasmQuorumCert.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.WasmQuorumCert.wasmQuorumCert_end_to_end_sound"
+      file: "lean/ConstellationCore/WasmQuorumCert.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriContinuum.napi_poll_admit_sound"
+      file: "lean/ConstellationCore/VeriContinuum.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriContinuum.galois_folded_rs_admit_sound"
+      file: "lean/ConstellationCore/VeriContinuum.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriContinuum.r1cs_shard_epoch_strict_increase"
+      file: "lean/ConstellationCore/VeriContinuum.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriContinuum.continual_mcts_admit_sound"
+      file: "lean/ConstellationCore/VeriContinuum.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriContinuum.fading_next_scaffold_strict_step_down"
+      file: "lean/ConstellationCore/VeriContinuum.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriContinuum.vericontinuum_six_pillar_soundness"
+      file: "lean/ConstellationCore/VeriContinuum.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriRefine.alive2_nsw_refines_true"
+      file: "lean/ConstellationCore/VeriRefine.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriRefine.cheriStepAdmit_sound"
+      file: "lean/ConstellationCore/VeriRefine.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriRefine.verirefine_end_to_end_sound"
+      file: "lean/ConstellationCore/VeriRefine.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriRefine.verirefine_concrete_witness"
+      file: "lean/ConstellationCore/VeriRefine.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.FoldWasmProof.wasmSandboxAdmit_sound"
+      file: "lean/ConstellationCore/FoldWasmProof.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.FoldWasmProof.nova_scalar_folding_exact"
+      file: "lean/ConstellationCore/FoldWasmProof.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.FoldWasmProof.nova_crossterm_necessity"
+      file: "lean/ConstellationCore/FoldWasmProof.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.FoldWasmProof.simplex_finalization_blocks_nullification"
+      file: "lean/ConstellationCore/FoldWasmProof.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.FoldWasmProof.splitConformalRank_coverage_lb"
+      file: "lean/ConstellationCore/FoldWasmProof.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.FoldWasmProof.slsaL3Admit_sound"
+      file: "lean/ConstellationCore/FoldWasmProof.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.FoldWasmProof.foldWasmBundleAdmit_sound"
+      file: "lean/ConstellationCore/FoldWasmProof.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.FoldWasmProof.foldWasmProof_concrete_witness"
+      file: "lean/ConstellationCore/FoldWasmProof.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ResiliCompress.ntt_abft_checksum_congruence"
+      file: "lean/ConstellationCore/ResiliCompress.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ResiliCompress.vcmm_abft_linear_checksum_exact"
+      file: "lean/ConstellationCore/ResiliCompress.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ResiliCompress.compression_debt_matched_refactor_admits"
+      file: "lean/ConstellationCore/ResiliCompress.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ResiliCompress.scode_requires_two_distinct_nonpub_evaluators"
+      file: "lean/ConstellationCore/ResiliCompress.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ResiliCompress.os_mprotect_requires_full_hardening"
+      file: "lean/ConstellationCore/ResiliCompress.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ResiliCompress.tfhe_quorum_guarantees_honest_worker"
+      file: "lean/ConstellationCore/ResiliCompress.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ResiliCompress.resiliCompressBundleAdmit_sound"
+      file: "lean/ConstellationCore/ResiliCompress.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ResiliCompress.resiliCompress_concrete_witness"
+      file: "lean/ConstellationCore/ResiliCompress.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.DecompVault.abiLayoutAdmit_sound"
+      file: "lean/ConstellationCore/DecompVault.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.DecompVault.pathOramAdmit_sound"
+      file: "lean/ConstellationCore/DecompVault.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.DecompVault.bisect_strictly_halves_span"
+      file: "lean/ConstellationCore/DecompVault.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.DecompVault.tufFourRoleAdmit_sound"
+      file: "lean/ConstellationCore/DecompVault.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.DecompVault.kst_outer_fringe_preserves_downward_closure"
+      file: "lean/ConstellationCore/DecompVault.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.DecompVault.v300_grand_six_pillar_composition_sound"
+      file: "lean/ConstellationCore/DecompVault.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CrossPillarFibration.sixPillarFiber_compose_preserves_safety"
+      file: "lean/ConstellationCore/CrossPillarFibration.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CrossPillarFibration.sixPillarFiber_zero_host_write"
+      file: "lean/ConstellationCore/CrossPillarFibration.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CrossPillarFibration.trustedClosure_compose_zero_smuggle"
+      file: "lean/ConstellationCore/CrossPillarFibration.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CrossPillarFibration.bugCert_union_monotone_kill"
+      file: "lean/ConstellationCore/CrossPillarFibration.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CrossPillarFibration.detritivore_counterexample_transport_sound"
+      file: "lean/ConstellationCore/CrossPillarFibration.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.CrossPillarFibration.v3_mega_canon_concrete_witness"
+      file: "lean/ConstellationCore/CrossPillarFibration.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.GrandSynthesis.meetVerdict_comm"
+      file: "lean/ConstellationCore/GrandSynthesis.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.GrandSynthesis.allAdmit_meet_iff"
+      file: "lean/ConstellationCore/GrandSynthesis.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.GrandSynthesis.allAdmit_iff_count_six"
+      file: "lean/ConstellationCore/GrandSynthesis.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.GrandSynthesis.verdictLe_allAdmit_mono"
+      file: "lean/ConstellationCore/GrandSynthesis.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.GrandSynthesis.verdictLe_admittedCount_mono"
+      file: "lean/ConstellationCore/GrandSynthesis.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.GrandSynthesis.zero_interference_os_frame"
+      file: "lean/ConstellationCore/GrandSynthesis.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.GrandSynthesis.grandSynthesisAdmit_sound"
+      file: "lean/ConstellationCore/GrandSynthesis.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.GrandSynthesis.grand_synthesis_non_vacuous"
+      file: "lean/ConstellationCore/GrandSynthesis.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.GrandUnification.grand_os_safety"
+      file: "lean/ConstellationCore/GrandUnification.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.GrandUnification.grand_crypto_pcs_safety"
+      file: "lean/ConstellationCore/GrandUnification.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.GrandUnification.grand_decentralized_bft_anti_echo_safety"
+      file: "lean/ConstellationCore/GrandUnification.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.GrandUnification.grand_learning_eprocess_pesco_safety"
+      file: "lean/ConstellationCore/GrandUnification.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.GrandUnification.grand_teaching_sweller_pltl_safety"
+      file: "lean/ConstellationCore/GrandUnification.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.GrandUnification.grand_opensource_tuf_kernel6_safety"
+      file: "lean/ConstellationCore/GrandUnification.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.GrandUnification.grand_six_pillar_unified_admission_sound"
+      file: "lean/ConstellationCore/GrandUnification.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.GrandUnification.grand_unification_concrete_witness"
+      file: "lean/ConstellationCore/GrandUnification.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriWorldControl.os_cap_attenuation_no_bit_escalation"
+      file: "lean/ConstellationCore/VeriWorldControl.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriWorldControl.os_rewrite_exhaustion_blocks_side_effect"
+      file: "lean/ConstellationCore/VeriWorldControl.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriWorldControl.pq_pcs_heals_after_quantum_compromise"
+      file: "lean/ConstellationCore/VeriWorldControl.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriWorldControl.bft_witness_quorum_honest_intersection"
+      file: "lean/ConstellationCore/VeriWorldControl.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriWorldControl.pqc_tlog_two_quorums_share_honest_witness"
+      file: "lean/ConstellationCore/VeriWorldControl.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriWorldControl.cls_rsi_dual_admit_sound"
+      file: "lean/ConstellationCore/VeriWorldControl.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriWorldControl.world_model_tutor_strict_progress"
+      file: "lean/ConstellationCore/VeriWorldControl.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriWorldControl.oss_c3a_admit_sound"
+      file: "lean/ConstellationCore/VeriWorldControl.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriWorldControl.veriWorldControl_six_pillar_sound"
+      file: "lean/ConstellationCore/VeriWorldControl.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.VeriWorldControl.veriWorld_trustedClosure_composition_sound"
+      file: "lean/ConstellationCore/VeriWorldControl.lean"
+      sorry_count: 0
+      axioms: ["propext"]
       comparator_config: "comparator.json"

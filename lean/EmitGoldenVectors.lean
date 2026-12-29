@@ -394,6 +394,34 @@ private def jsonBugCertCase (name : String)
   "      \"count_parity_matches\": " ++ toString (countParityMatches rows) ++ "\n" ++
   "    }"
 
+
+private def mkVeriWorldRow (name : String) (b : VeriWorldControl.VeriWorldBundle)
+    (inp : TrustedClosure.QedLeafInputs) : String :=
+  let osOk := VeriWorldControl.osSafeAdmit b.os b.allowMask b.reqMask
+  let crOk := VeriWorldControl.pqPcsTransitionAdmit b.crypto b.msgEpoch
+  let crAfter := VeriWorldControl.advanceChunkedKemRatchet b.crypto b.msgEpoch
+  let dcOk := VeriWorldControl.pqcTLogAdmit b.decent
+  let lnOk := VeriWorldControl.clsRsiDualAdmit b.learning
+  let tcOk := VeriWorldControl.worldModelTutorAdmit b.teaching
+  let ossOk := VeriWorldControl.ossC3AAdmit b.oss
+  let bundleOk := VeriWorldControl.veriWorldControlAdmit b
+  let qedOk := TrustedClosure.evalQedLeafGate inp
+  let jointOk := VeriWorldControl.veriWorldTrustedClosureAdmit b inp
+  "    {" ++
+  "\"name\":" ++ jStr name ++ "," ++
+  "\"os_ok\":" ++ jBool osOk ++ "," ++
+  "\"crypto_ok\":" ++ jBool crOk ++ "," ++
+  "\"adv_knows_after\":" ++ jBool crAfter.advKnowsKey ++ "," ++
+  "\"decent_ok\":" ++ jBool dcOk ++ "," ++
+  "\"learning_ok\":" ++ jBool lnOk ++ "," ++
+  "\"teaching_ok\":" ++ jBool tcOk ++ "," ++
+  "\"oss_ok\":" ++ jBool ossOk ++ "," ++
+  "\"bundle_ok\":" ++ jBool bundleOk ++ "," ++
+  "\"qed_leaf_ok\":" ++ jBool qedOk ++ "," ++
+  "\"joint_ok\":" ++ jBool jointOk ++
+  "}"
+
+
 private def buildPayload : String :=
   let r1 : RatQ := ⟨3, 7, by decide⟩
   let r2 : RatQ := ⟨-5, 11, by decide⟩
@@ -1414,6 +1442,85 @@ private def buildPayload : String :=
     mkVeriTapV28Case "vt_reject_mysticeti_underquorum"
       { vtBase with dag := { vtDagDirect with certBlocks := 2 } }
   ]
+  let ktValidOs : KeyTileFabric.OsKeyTileState :=
+    { model := .armv8ReleaseAcquire, ctBitWidth := 16, ctSwapBit := true,
+      ctInX := 1234, ctInY := 5678, ctOutX := 5678, ctOutY := 1234,
+      ctBranchless := true, ctNoSecretMemIndex := true,
+      writeDataTs := 10, writeFlagTs := 12, readFlagTs := 12, readDataTs := 15,
+      producerPpoBarrier := true, consumerPpoBarrier := true, rfFlagSynchronized := true,
+      amoExclusiveLock := true, amoInterveningWrites := 0 }
+  let ktOsTsoNoSwap : KeyTileFabric.OsKeyTileState :=
+    { ktValidOs with model := .x86TsoFence, ctSwapBit := false, ctOutX := 1234, ctOutY := 5678 }
+  let ktOsRiscv : KeyTileFabric.OsKeyTileState :=
+    { ktValidOs with model := .riscvPpoAmo }
+  let ktValidCrypto : KeyTileFabric.CryptoKeyTileState :=
+    { rsN := 15, rsK := 7, rsD := 9, rsRadius := 4, rsObservedErr := 3,
+      sdvcTotalAttrs := 6, sdvcDisclosedAttrs := 2, sdvcUndisclosedLeaked := 0,
+      sdvcIssuerRoot := 9001, sdvcPresentedRoot := 9001,
+      sdvcBoundHolderKey := 4242, sdvcPresentedHolderKey := 4242,
+      sdvcValidEpoch := 17, sdvcPresentedEpoch := 17, sdvcExpiryEpoch := 24 }
+  let ktValidDecent : KeyTileFabric.KeyhiveCgkaState :=
+    { peerId := 3, revokedPeers := [7], delegationEdges := [(1, 2), (2, 3), (7, 8)],
+      revClosureFuel := 3, parentCap := .admin, attenuationCap := .edit,
+      grantedCap := .edit, requiredCap := .read, prevEpoch := 4, currEpoch := 5,
+      revokedMemberRemoved := true, freshEntropyInjected := true,
+      oldEpochKeyZeroized := true, retainedOldKeys := 0 }
+  let ktValidOss : KeyTileFabric.RekorTileCheckpoint :=
+    { leafDomainTag := 0, nodeDomainTag := 1, leafIdx := 515, oldTreeSize := 512,
+      treeSize := 768, tileWidth := 256, tileIndex := 2,
+      checkpointSizeA := 768, checkpointRootA := 887766,
+      checkpointSizeB := 768, checkpointRootB := 887766,
+      witnessSigs := 3, witnessQuorum := 2,
+      slsaV11HashedRekordValid := true, artifactDigestMatch := true }
+  let ktValidLearn : KeyTileFabric.AdaptiveMasterySession :=
+    { guessP := 1, guessQ := 4, stakeNum := 1, stakeDen := 2,
+      eValueNum := 25, eValueDen := 1, villeInvAlpha := 20,
+      masteryNum := 96, masteryDen := 100, thresholdNum := 95, thresholdDen := 100,
+      bugInjectionMutantKilled := true, groupAMasteryBps := 9620,
+      groupBMasteryBps := 9510, maxEquityGapBps := 200 }
+  let ktValidK6 : TrustedClosure.QedLeafInputs :=
+    ⟨34, 34, 0, 0, 0, 0, 0, 12, 100, 1, 1⟩
+  let ktBase : KeyTileFabric.KeyTileFabricBundle :=
+    { os := ktValidOs, crypto := ktValidCrypto, decent := ktValidDecent,
+      oss := ktValidOss, learn := ktValidLearn, kernel6 := ktValidK6 }
+  let mkKeyTileV29Case := fun (name : String) (b : KeyTileFabric.KeyTileFabricBundle) =>
+    let osOk := KeyTileFabric.osKeyTileAdmit b.os
+    let cryptoOk := KeyTileFabric.cryptoKeyTileAdmit b.crypto
+    let decentOk := KeyTileFabric.keyhiveCgkaAdmit b.decent
+    let ossOk := KeyTileFabric.rekorTileAdmit b.oss
+    let learnOk := KeyTileFabric.learningKeyTileAdmit b.learn
+    let eqGap := KeyTileFabric.natAbsDiff b.learn.groupAMasteryBps b.learn.groupBMasteryBps
+    let bundleOk := KeyTileFabric.keyTileFabricAdmit b
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"os_ok\": " ++ jsonBool osOk ++ ",\n" ++
+    "      \"crypto_ok\": " ++ jsonBool cryptoOk ++ ",\n" ++
+    "      \"decent_ok\": " ++ jsonBool decentOk ++ ",\n" ++
+    "      \"oss_ok\": " ++ jsonBool ossOk ++ ",\n" ++
+    "      \"learn_ok\": " ++ jsonBool learnOk ++ ",\n" ++
+    "      \"equity_gap_bps\": " ++ toString eqGap ++ ",\n" ++
+    "      \"bundle_ok\": " ++ jsonBool bundleOk ++ "\n" ++
+    "    }"
+  let keytileV29Cases := String.intercalate ",\n" [
+    mkKeyTileV29Case "kt_accept_armv8_cswap_true" ktBase,
+    mkKeyTileV29Case "kt_accept_tso_cswap_false" { ktBase with os := ktOsTsoNoSwap },
+    mkKeyTileV29Case "kt_accept_riscv_amo_exact_bound"
+      { ktBase with
+        os := ktOsRiscv,
+        crypto := { ktValidCrypto with rsObservedErr := 4 },
+        learn := { ktValidLearn with groupBMasteryBps := 9420 } },
+    mkKeyTileV29Case "kt_reject_os_missing_ppo_barrier"
+      { ktBase with os := { ktValidOs with producerPpoBarrier := false } },
+    mkKeyTileV29Case "kt_reject_crypto_rs_err_above_radius"
+      { ktBase with crypto := { ktValidCrypto with rsObservedErr := 5 } },
+    mkKeyTileV29Case "kt_reject_keyhive_transitive_revoked"
+      { ktBase with decent := { ktValidDecent with peerId := 8 } },
+    mkKeyTileV29Case "kt_reject_rekor_split_view_equivocation"
+      { ktBase with oss := { ktValidOss with checkpointRootB := 999999 } },
+    mkKeyTileV29Case "kt_reject_learning_equity_breach"
+      { ktBase with learn := { ktValidLearn with groupBMasteryBps := 9000 } }
+  ]
+
   let vsValidEbpf : VeriStepFabric.EbpfRegCheck :=
     { width := 8, tnumV := 9, tnumM := 130, lo := 130, hi := 138,
       i64Cnt := 2, subPerI64 := 3, i32Cnt := 2 }
@@ -1485,6 +1592,633 @@ private def buildPayload : String :=
     mkVeriStepV29Case "vs_reject_merlean_sorry_admit"
       { vsBase with merlean := { vsValidMerLean with sorryCount := 1 } }
   ]
+
+  let cpBaseOs : CoopProof.SandboxEnvelope :=
+    { memOuterMiB := 4096, memInnerMiB := 2048, cpuOuterSec := 120, cpuInnerSec := 60,
+      landlockRo := true, nnpEnabled := true, seccompBlockSocket := true,
+      seccompBlockPtraceMount := true, hostWrites := 0 }
+  let cpBaseVrf : CoopProof.VrfAuditReceipt :=
+    { pNum := 1, pDen := 8, reward := 10, workCost := 6, slashStake := 54,
+      domainTag := CoopProof.tagReceipt, commitRound := 2, revealRound := 5, digestBound := true }
+  let cpBasePool : CoopProof.PoolSchedule :=
+    { nEff := 25, tSerial := 3000, tPar := 600000, tOverhead := 15000,
+      work1 := 600, work2 := 400, earned1 := 600, earned2 := 400, stakeFee := 5,
+      isoWork := 1000, cacheHits := 250, taintedEntries := 0 }
+  let cpBaseLearn : CoopProof.HandoffSocratic :=
+    { verifiedBefore := 10, verifiedAfter := 14, capTier1 := 10, capTier2 := 25,
+      routedCap := 25, isHardSubgoal := true, deadFailures := 8, recycledCount := 7,
+      leachedCount := 1, toxicAdmitted := 0, learnerCommitRound := 1, revealRound := 4,
+      mutantCaught := true, rawGain := 6, maxGain := 10 }
+  let mkCoopProofV29Case := fun (name : String)
+      (s : CoopProof.SandboxEnvelope) (a : CoopProof.VrfAuditReceipt)
+      (p : CoopProof.PoolSchedule) (h : CoopProof.HandoffSocratic) =>
+    let osOk := CoopProof.sandboxAdmit s
+    let vrfOk := CoopProof.vrfAuditAdmit a
+    let fasterOk := CoopProof.fasterThanSolo p
+    let creditOk := CoopProof.creditConserved p
+    let fedOk := CoopProof.fedCacheAdmit p
+    let decentOk := CoopProof.decentralizedAdmit p
+    let handoffOk := CoopProof.handoffAdmit h
+    let socraticOk := CoopProof.socraticAdmit h
+    let gain := CoopProof.socraticMasteryGain h
+    let sybilSingle := CoopProof.sybilNetSingle p
+    let sybilSplit := CoopProof.sybilNetSplit p
+    let soloSc := CoopProof.soloScaled p
+    let poolSc := CoopProof.poolScaled p
+    let bundleOk := CoopProof.coopProofAdmit s a p h
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"os_ok\": " ++ jsonBool osOk ++ ",\n" ++
+    "      \"vrf_ok\": " ++ jsonBool vrfOk ++ ",\n" ++
+    "      \"faster_ok\": " ++ jsonBool fasterOk ++ ",\n" ++
+    "      \"credit_ok\": " ++ jsonBool creditOk ++ ",\n" ++
+    "      \"fed_ok\": " ++ jsonBool fedOk ++ ",\n" ++
+    "      \"decent_ok\": " ++ jsonBool decentOk ++ ",\n" ++
+    "      \"handoff_ok\": " ++ jsonBool handoffOk ++ ",\n" ++
+    "      \"socratic_ok\": " ++ jsonBool socraticOk ++ ",\n" ++
+    "      \"mastery_gain\": " ++ toString gain ++ ",\n" ++
+    "      \"sybil_single\": " ++ toString sybilSingle ++ ",\n" ++
+    "      \"sybil_split\": " ++ toString sybilSplit ++ ",\n" ++
+    "      \"solo_scaled\": " ++ toString soloSc ++ ",\n" ++
+    "      \"pool_scaled\": " ++ toString poolSc ++ ",\n" ++
+    "      \"bundle_ok\": " ++ jsonBool bundleOk ++ "\n" ++
+    "    }"
+  let coopProofV29Cases := String.intercalate ",\n" [
+    mkCoopProofV29Case "cp_accept_six_pillar_base" cpBaseOs cpBaseVrf cpBasePool cpBaseLearn,
+    mkCoopProofV29Case "cp_accept_stacked_audit_tag"
+      (CoopProof.stackEnvelope cpBaseOs 1024 30)
+      { cpBaseVrf with domainTag := CoopProof.tagAudit }
+      cpBasePool
+      { cpBaseLearn with isHardSubgoal := false, routedCap := 10, rawGain := 25, maxGain := 10 },
+    mkCoopProofV29Case "cp_accept_tight_vrf_n2_pool"
+      { cpBaseOs with memOuterMiB := 1, memInnerMiB := 1, cpuOuterSec := 1, cpuInnerSec := 1 }
+      { cpBaseVrf with pNum := 3, pDen := 32 }
+      { cpBasePool with nEff := 2, tSerial := 0, tPar := 100, tOverhead := 49, cacheHits := 0 }
+      { cpBaseLearn with deadFailures := 0, recycledCount := 0, leachedCount := 0 },
+    mkCoopProofV29Case "cp_accept_large_pool_zero_leach"
+      cpBaseOs
+      { cpBaseVrf with pNum := 1, pDen := 50, reward := 20, workCost := 10, slashStake := 500 }
+      { cpBasePool with nEff := 100, tOverhead := 45000, earned1 := 500, earned2 := 400, cacheHits := 1000 }
+      { cpBaseLearn with deadFailures := 8, recycledCount := 8, leachedCount := 0 },
+    mkCoopProofV29Case "cp_reject_os_socket_exfil"
+      { cpBaseOs with seccompBlockSocket := false } cpBaseVrf cpBasePool cpBaseLearn,
+    mkCoopProofV29Case "cp_reject_vrf_under_audit"
+      cpBaseOs { cpBaseVrf with pNum := 1, pDen := 20 } cpBasePool cpBaseLearn,
+    mkCoopProofV29Case "cp_reject_pool_kill_regime"
+      cpBaseOs cpBaseVrf
+      { cpBasePool with nEff := 10, tSerial := 200, tPar := 2000, tOverhead := 6500 }
+      cpBaseLearn,
+    mkCoopProofV29Case "cp_reject_socratic_precommit_peek"
+      cpBaseOs cpBaseVrf cpBasePool
+      { cpBaseLearn with learnerCommitRound := 4, revealRound := 4 }
+  ]
+
+  -- v2.9.0: Pillar 27 CertiTreeOS Six-Pillar Synthesis (12 cases: 6 accept + 6 reject)
+  let ctA0 : CertiTreeOS.Tnum := ⟨4, 1⟩
+  let ctB0 : CertiTreeOS.Tnum := ⟨2, 0⟩
+  let ctRace0 : CertiTreeOS.TensorAccess :=
+    { writeEpoch := 1, barrierEpoch := 2, readEpoch := 3,
+      sharedTile := true, hasBarrierBetween := true, syncScopeMatches := true }
+  let ctKem0 : CertiTreeOS.TreeKemCommit :=
+    { nLeaves := 4, treeNodes := 7, epoch := 10, epochNext := 11,
+      depth := 2, refreshedNodes := 3, oldSecret := 1001, newSecret := 2002,
+      oldKeyErased := true, regrownZombies := 0, msgRejected := true,
+      genBefore := 5, genAfter := 5, dhHighBitZero := true, dhNonZero := true }
+  let ctBft0 : CertiTreeOS.AccountableBftCheck :=
+    { f := 1, n := 4, q1 := 3, q2 := 3, unionSz := 4, interSz := 2 }
+  let ctDa0 : CertiTreeOS.DaSamplingCheck :=
+    { k := 4, total := 64, withheld := 25 }
+  let ctEp0 : CertiTreeOS.EProcessStep :=
+    { wealth := RatQ.mkQ 10 1, lam := RatQ.mkQ 1 2, p0 := RatQ.mkQ 1 2,
+      passOutcome := true, kernelReceiptOk := true, thresholdInvAlpha := RatQ.mkQ 12 1 }
+  let ctFade0 : CertiTreeOS.AdaptiveFadingCheck :=
+    { noviceE10 := 0, expertE10 := 10, noviceS10 := 10, expertS10 := 0 }
+  let ctTuf0 : CertiTreeOS.TufSlsaGate :=
+    { tufSigs := 3, threshold := 2, prevVersion := 280, newVersion := 290,
+      nowTs := 1700000000, expiresTs := 1700086400, slsaDigestMatch := true,
+      smuggled := 0, forbiddenAxioms := 0, tier1Loc := 10, totalExVendorLoc := 400 }
+  let ctK60 : TrustedClosure.QedLeafInputs :=
+    ⟨39, 39, 0, 0, 0, 0, 0, 12, 100, 1, 1⟩
+  let ctBase : CertiTreeOS.CertiTreeOSBundle :=
+    { tnumWidth := 8, tnumA := ctA0, tnumB := ctB0,
+      tensorRace := ctRace0, treeKem := ctKem0, bft := ctBft0,
+      da := ctDa0, eproc := ctEp0, fading := ctFade0,
+      tufSlsa := ctTuf0, kernel6 := ctK60 }
+  let mkCertiTreeV29Case := fun (name : String) (b : CertiTreeOS.CertiTreeOSBundle) =>
+    let sumT := CertiTreeOS.tnumAdd b.tnumWidth b.tnumA b.tnumB
+    let osOk := CertiTreeOS.tnumValid b.tnumWidth b.tnumA &&
+      CertiTreeOS.tnumValid b.tnumWidth b.tnumB &&
+      CertiTreeOS.tensorRaceAdmit b.tensorRace
+    let kemOk := CertiTreeOS.treeKemAdmit b.treeKem
+    let bftOk := CertiTreeOS.accountableBftAdmit b.bft
+    let daOk := CertiTreeOS.daSamplingAdmit b.da
+    let epOk := CertiTreeOS.eProcessAdmit b.eproc
+    let credit := CertiTreeOS.eProcessCredit b.eproc
+    let fadeOk := CertiTreeOS.adaptiveFadingAdmit b.fading
+    let tufOk := CertiTreeOS.tufSlsaAdmit b.tufSlsa
+    let bundleOk := CertiTreeOS.certiTreeOSAdmit b
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"tnum_width\": " ++ toString b.tnumWidth ++ ",\n" ++
+    "      \"tnum_a\": [" ++ toString b.tnumA.val ++ ", " ++ toString b.tnumA.mask ++ "],\n" ++
+    "      \"tnum_b\": [" ++ toString b.tnumB.val ++ ", " ++ toString b.tnumB.mask ++ "],\n" ++
+    "      \"tnum_sum\": [" ++ toString sumT.val ++ ", " ++ toString sumT.mask ++ "],\n" ++
+    "      \"os_ok\": " ++ jsonBool osOk ++ ",\n" ++
+    "      \"kem_ok\": " ++ jsonBool kemOk ++ ",\n" ++
+    "      \"bft_ok\": " ++ jsonBool bftOk ++ ",\n" ++
+    "      \"da_ok\": " ++ jsonBool daOk ++ ",\n" ++
+    "      \"eproc_ok\": " ++ jsonBool epOk ++ ",\n" ++
+    "      \"eproc_credit\": " ++ jsonRat credit ++ ",\n" ++
+    "      \"fading_ok\": " ++ jsonBool fadeOk ++ ",\n" ++
+    "      \"tuf_ok\": " ++ jsonBool tufOk ++ ",\n" ++
+    "      \"bundle_ok\": " ++ jsonBool bundleOk ++ "\n" ++
+    "    }"
+  let certitreeV29Cases := String.intercalate ",\n" [
+    mkCertiTreeV29Case "ct_accept_baseline_8bit" ctBase,
+    mkCertiTreeV29Case "ct_accept_tnum_carry_16bit"
+      { ctBase with tnumWidth := 16, tnumA := ⟨12, 3⟩, tnumB := ⟨5, 2⟩ },
+    mkCertiTreeV29Case "ct_accept_unshared_tensor_tile"
+      { ctBase with tensorRace := { ctRace0 with sharedTile := false, hasBarrierBetween := false } },
+    mkCertiTreeV29Case "ct_accept_mls_accepted_msg_ratchet"
+      { ctBase with treeKem := { ctKem0 with msgRejected := false, genBefore := 5, genAfter := 6 } },
+    mkCertiTreeV29Case "ct_accept_bft_f2_da_k8"
+      { ctBase with
+          bft := { f := 2, n := 7, q1 := 5, q2 := 5, unionSz := 7, interSz := 3 },
+          da := { k := 8, total := 256, withheld := 81 } },
+    mkCertiTreeV29Case "ct_accept_eproc_fail_survives_ville"
+      { ctBase with eproc := { ctEp0 with wealth := RatQ.mkQ 20 1, passOutcome := false } },
+    mkCertiTreeV29Case "ct_reject_os_tnum_overlap"
+      { ctBase with tnumA := ⟨3, 1⟩ },
+    mkCertiTreeV29Case "ct_reject_crypto_zombie_regrowth"
+      { ctBase with treeKem := { ctKem0 with regrownZombies := 1 } },
+    mkCertiTreeV29Case "ct_reject_decent_bft_underquorum"
+      { ctBase with bft := { ctBft0 with q1 := 2 } },
+    mkCertiTreeV29Case "ct_reject_learning_unverified_receipt"
+      { ctBase with eproc := { ctEp0 with kernelReceiptOk := false } },
+    mkCertiTreeV29Case "ct_reject_teaching_static_policy"
+      { ctBase with fading := { ctFade0 with expertS10 := 10 } },
+    mkCertiTreeV29Case "ct_reject_oss_tuf_rollback"
+      { ctBase with tufSlsa := { ctTuf0 with newVersion := 280 } }
+  ]
+
+  let plGateStr : ProofLedger.GateOutcome → String
+    | .passed => "passed"
+    | .failed => "failed"
+    | .inconclusive => "inconclusive"
+  let plModeStr : ProofLedger.VerifyApiMode → String
+    | .classicalOnly => "classicalOnly"
+    | .pqcOnly => "pqcOnly"
+  let plAlgStr : ProofLedger.SigstoreAlg → String
+    | .ecdsaP256 => "ecdsaP256"
+    | .mlDsa65 => "mlDsa65"
+    | .slhDsaShake128s => "slhDsaShake128s"
+    | .hashMlDsaExternalMu => "hashMlDsaExternalMu"
+  let plExecClean : ProofLedger.ExecBoundaryLedger :=
+    { unpermittedImplementedBy := 0, unpermittedExtern := 0, unpermittedUnsafe := 0,
+      unpermittedPartial := 0, unpermittedInitialize := 0 }
+  let plRelBase : ProofLedger.QedLeafReleaseCase :=
+    { envOk := true, allReqAcc := true, logicalAxiomsOk := true, execLedger := plExecClean,
+      attrReject := false, disagree := false, advisorPassed := false }
+  let plSigBase : ProofLedger.SigstorePqcLeaf :=
+    { apiMode := .pqcOnly, alg := .mlDsa65, hashDigestBytes := 32, rawPiiBytes := 0,
+      externalMuUsed := false }
+  let plSpqrBase : ProofLedger.SpqrRatchetState :=
+    { epoch := 5, chunksRequired := 4, chunksVerified := 4, transcriptBound := true,
+      freshKdfMixed := true, classicalDhLeaked := true, stateStolenAtEpoch := 4,
+      stolenRootKeyId := 101, activeRootKeyId := 202 }
+  let plJoltBase : ProofLedger.JoltAtlasWitness :=
+    { tableVal := 47, f1 := 5, g1 := 7, f2 := 3, g2 := 4, chunkK := 16,
+      sumcheckG0 := 19, sumcheckG1 := 28, sumcheckClaim := 47,
+      writeTs := 3, readTs := 7, noInterveningWrite := true, writtenVal := 47, readVal := 47,
+      blindFoldMaskApplied := true, rawWitnessExposedBytes := 0 }
+  let plOsBase : ProofLedger.ProtectedSandboxReceipt :=
+    { preSpecDigest := 8801, postSpecDigest := 8801, noNewPrivs := true,
+      landlockConfined := true, netBlocked := true, envSanitized := true }
+  let plMerkBase : ProofLedger.MerkleCheckpointWitness :=
+    { prevTreeSize := 64, currTreeSize := 96, witnessTotalN := 5, quorumK := 4,
+      byzantineB := 1, sigsViewA := 4, sigsViewB := 4, prefixProofValid := true }
+  let plDrillBase : ProofLedger.SpecAuditDrill :=
+    { commitRound := 1, revealRound := 2, mutantKilled := true, rawGain := 15, maxGain := 20,
+      advisorHintPass := false }
+  let plK6Base : TrustedClosure.QedLeafInputs :=
+    ⟨38, 38, 0, 0, 0, 0, 0, 12, 100, 1, 1⟩
+  let plBase : ProofLedger.ProofLedgerBundle :=
+    { release := plRelBase, sigstore := plSigBase, spqr := plSpqrBase, jolt := plJoltBase,
+      sandbox := plOsBase, merkle := plMerkBase, drill := plDrillBase, kernel6 := plK6Base }
+  let plSpqrStepped := ProofLedger.spqrStepHeal
+    { plSpqrBase with epoch := 4, activeRootKeyId := 101 } 303
+  let mkProofLedgerV29Case := fun (name : String) (b : ProofLedger.ProofLedgerBundle)
+      (targetId axiomOwnerId : Nat) (permittedSuffix : Bool) =>
+    let r := ProofLedger.proofLedgerEvalCase b
+    let scopedOk := ProofLedger.scopedAxiomPatternMatches targetId axiomOwnerId permittedSuffix
+    let el := b.release.execLedger
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"env_ok\": " ++ jsonBool b.release.envOk ++ ",\n" ++
+    "      \"all_req_acc\": " ++ jsonBool b.release.allReqAcc ++ ",\n" ++
+    "      \"logical_axioms_ok\": " ++ jsonBool b.release.logicalAxiomsOk ++ ",\n" ++
+    "      \"exec_violations\": [" ++ toString el.unpermittedImplementedBy ++ ", " ++
+      toString el.unpermittedExtern ++ ", " ++ toString el.unpermittedUnsafe ++ ", " ++
+      toString el.unpermittedPartial ++ ", " ++ toString el.unpermittedInitialize ++ "],\n" ++
+    "      \"attr_reject\": " ++ jsonBool b.release.attrReject ++ ",\n" ++
+    "      \"disagree\": " ++ jsonBool b.release.disagree ++ ",\n" ++
+    "      \"advisor_passed\": " ++ jsonBool b.release.advisorPassed ++ ",\n" ++
+    "      \"target_id\": " ++ toString targetId ++ ",\n" ++
+    "      \"axiom_owner_id\": " ++ toString axiomOwnerId ++ ",\n" ++
+    "      \"permitted_suffix\": " ++ jsonBool permittedSuffix ++ ",\n" ++
+    "      \"api_mode\": \"" ++ plModeStr b.sigstore.apiMode ++ "\",\n" ++
+    "      \"alg\": \"" ++ plAlgStr b.sigstore.alg ++ "\",\n" ++
+    "      \"hash_digest_bytes\": " ++ toString b.sigstore.hashDigestBytes ++ ",\n" ++
+    "      \"raw_pii_bytes\": " ++ toString b.sigstore.rawPiiBytes ++ ",\n" ++
+    "      \"external_mu_used\": " ++ jsonBool b.sigstore.externalMuUsed ++ ",\n" ++
+    "      \"spqr_epoch\": " ++ toString b.spqr.epoch ++ ",\n" ++
+    "      \"spqr_stolen_epoch\": " ++ toString b.spqr.stateStolenAtEpoch ++ ",\n" ++
+    "      \"spqr_chunks_req\": " ++ toString b.spqr.chunksRequired ++ ",\n" ++
+    "      \"spqr_chunks_ver\": " ++ toString b.spqr.chunksVerified ++ ",\n" ++
+    "      \"spqr_transcript_bound\": " ++ jsonBool b.spqr.transcriptBound ++ ",\n" ++
+    "      \"spqr_fresh_kdf\": " ++ jsonBool b.spqr.freshKdfMixed ++ ",\n" ++
+    "      \"spqr_dh_leaked\": " ++ jsonBool b.spqr.classicalDhLeaked ++ ",\n" ++
+    "      \"spqr_stolen_key\": " ++ toString b.spqr.stolenRootKeyId ++ ",\n" ++
+    "      \"spqr_active_key\": " ++ toString b.spqr.activeRootKeyId ++ ",\n" ++
+    "      \"jolt_table_val\": " ++ toString b.jolt.tableVal ++ ",\n" ++
+    "      \"jolt_factors\": [" ++ toString b.jolt.f1 ++ ", " ++ toString b.jolt.g1 ++ ", " ++
+      toString b.jolt.f2 ++ ", " ++ toString b.jolt.g2 ++ "],\n" ++
+    "      \"jolt_chunk_k\": " ++ toString b.jolt.chunkK ++ ",\n" ++
+    "      \"jolt_sumcheck\": [" ++ toString b.jolt.sumcheckG0 ++ ", " ++
+      toString b.jolt.sumcheckG1 ++ ", " ++ toString b.jolt.sumcheckClaim ++ "],\n" ++
+    "      \"jolt_ts\": [" ++ toString b.jolt.writeTs ++ ", " ++ toString b.jolt.readTs ++ "],\n" ++
+    "      \"jolt_no_intervening\": " ++ jsonBool b.jolt.noInterveningWrite ++ ",\n" ++
+    "      \"jolt_vals\": [" ++ toString b.jolt.writtenVal ++ ", " ++ toString b.jolt.readVal ++ "],\n" ++
+    "      \"jolt_blindfold_mask\": " ++ jsonBool b.jolt.blindFoldMaskApplied ++ ",\n" ++
+    "      \"jolt_exposed_bytes\": " ++ toString b.jolt.rawWitnessExposedBytes ++ ",\n" ++
+    "      \"os_pre_digest\": " ++ toString b.sandbox.preSpecDigest ++ ",\n" ++
+    "      \"os_post_digest\": " ++ toString b.sandbox.postSpecDigest ++ ",\n" ++
+    "      \"os_flags\": [" ++ jsonBool b.sandbox.noNewPrivs ++ ", " ++
+      jsonBool b.sandbox.landlockConfined ++ ", " ++ jsonBool b.sandbox.netBlocked ++ ", " ++
+      jsonBool b.sandbox.envSanitized ++ "],\n" ++
+    "      \"merkle_sizes\": [" ++ toString b.merkle.prevTreeSize ++ ", " ++
+      toString b.merkle.currTreeSize ++ "],\n" ++
+    "      \"merkle_quorum\": [" ++ toString b.merkle.witnessTotalN ++ ", " ++
+      toString b.merkle.quorumK ++ ", " ++ toString b.merkle.byzantineB ++ ", " ++
+      toString b.merkle.sigsViewA ++ "],\n" ++
+    "      \"merkle_prefix_valid\": " ++ jsonBool b.merkle.prefixProofValid ++ ",\n" ++
+    "      \"drill_rounds\": [" ++ toString b.drill.commitRound ++ ", " ++
+      toString b.drill.revealRound ++ "],\n" ++
+    "      \"drill_mutant_killed\": " ++ jsonBool b.drill.mutantKilled ++ ",\n" ++
+    "      \"drill_gains\": [" ++ toString b.drill.rawGain ++ ", " ++
+      toString b.drill.maxGain ++ "],\n" ++
+    "      \"k6_inputs\": [" ++ toString b.kernel6.targetThms ++ ", " ++
+      toString b.kernel6.checkedThms ++ ", " ++ toString b.kernel6.missingThms ++ ", " ++
+      toString b.kernel6.axiomStubs ++ ", " ++ toString b.kernel6.incompleteCount ++ ", " ++
+      toString b.kernel6.forbiddenAxioms ++ ", " ++ toString b.kernel6.smuggledCount ++ ", " ++
+      toString b.kernel6.betaKernelNum ++ ", " ++ toString b.kernel6.betaKernelDen ++ ", " ++
+      toString b.kernel6.betaCapNum ++ ", " ++ toString b.kernel6.betaCapDen ++ "],\n" ++
+    "      \"gate_outcome\": \"" ++ plGateStr r.gateOutcome ++ "\",\n" ++
+    "      \"qedleaf_passed\": " ++ jsonBool r.qedleafPassed ++ ",\n" ++
+    "      \"scoped_match\": " ++ jsonBool scopedOk ++ ",\n" ++
+    "      \"sigstore_ok\": " ++ jsonBool r.sigstoreOk ++ ",\n" ++
+    "      \"spqr_ok\": " ++ jsonBool r.spqrOk ++ ",\n" ++
+    "      \"jolt_ok\": " ++ jsonBool r.joltOk ++ ",\n" ++
+    "      \"os_ok\": " ++ jsonBool r.osOk ++ ",\n" ++
+    "      \"merkle_ok\": " ++ jsonBool r.merkleOk ++ ",\n" ++
+    "      \"teaching_ok\": " ++ jsonBool r.teachingOk ++ ",\n" ++
+    "      \"kernel6_ok\": " ++ jsonBool r.kernel6Ok ++ ",\n" ++
+    "      \"mastery_gain\": " ++ toString r.masteryGain ++ ",\n" ++
+    "      \"bundle_ok\": " ++ jsonBool r.bundleOk ++ "\n" ++
+    "    }"
+  let proofLedgerV29Cases := String.intercalate ",\n" [
+    mkProofLedgerV29Case "pl_accept_01_baseline_mldsa65" plBase 7 7 true,
+    mkProofLedgerV29Case "pl_accept_02_sigstore_slhdsa"
+      ({ plBase with sigstore := { plSigBase with alg := .slhDsaShake128s } }) 7 7 true,
+    mkProofLedgerV29Case "pl_accept_03_sigstore_classical_ecdsa"
+      ({ plBase with sigstore := { plSigBase with apiMode := .classicalOnly, alg := .ecdsaP256 } }) 9 9 true,
+    mkProofLedgerV29Case "pl_accept_04_advisor_true_still_passes"
+      ({ plBase with release := { plRelBase with advisorPassed := true }, drill := { plDrillBase with advisorHintPass := true } }) 3 3 true,
+    mkProofLedgerV29Case "pl_accept_05_spqr_quantum_dh_leaked"
+      ({ plBase with spqr := { plSpqrBase with epoch := 9, stateStolenAtEpoch := 8, chunksRequired := 8, chunksVerified := 8, classicalDhLeaked := true } }) 5 5 true,
+    mkProofLedgerV29Case "pl_accept_06_spqr_oververified_chunks"
+      ({ plBase with spqr := { plSpqrBase with classicalDhLeaked := false, chunksRequired := 4, chunksVerified := 6 } }) 5 5 true,
+    mkProofLedgerV29Case "pl_accept_07_spqr_step_heal_transition"
+      ({ plBase with spqr := plSpqrStepped }) 11 11 true,
+    mkProofLedgerV29Case "pl_accept_08_jolt_min_chunk_k4"
+      ({ plBase with jolt := { plJoltBase with chunkK := 4 } }) 12 12 true,
+    mkProofLedgerV29Case "pl_accept_09_jolt_negative_signed_decomp"
+      ({ plBase with jolt := { plJoltBase with tableVal := -57, f1 := -7, g1 := 6, f2 := 5, g2 := -3, sumcheckG0 := -80, sumcheckG1 := 23, sumcheckClaim := -57, writtenVal := -57, readVal := -57 } }) 13 13 true,
+    mkProofLedgerV29Case "pl_accept_10_jolt_zero_sumcheck"
+      ({ plBase with jolt := { plJoltBase with tableVal := 0, f1 := 0, g1 := 11, f2 := 0, g2 := -4, sumcheckG0 := -12, sumcheckG1 := 12, sumcheckClaim := 0, writtenVal := 0, readVal := 0 } }) 14 14 true,
+    mkProofLedgerV29Case "pl_accept_11_os_large_spec_digest"
+      ({ plBase with sandbox := { plOsBase with preSpecDigest := 999991, postSpecDigest := 999991 } }) 15 15 true,
+    mkProofLedgerV29Case "pl_accept_12_merkle_equal_tree_size"
+      ({ plBase with merkle := { plMerkBase with prevTreeSize := 64, currTreeSize := 64, witnessTotalN := 3, quorumK := 2, byzantineB := 0, sigsViewA := 2, sigsViewB := 2 } }) 16 16 true,
+    mkProofLedgerV29Case "pl_accept_13_merkle_large_quorum_7of10"
+      ({ plBase with merkle := { plMerkBase with prevTreeSize := 100, currTreeSize := 250, witnessTotalN := 10, quorumK := 7, byzantineB := 3, sigsViewA := 8, sigsViewB := 7 } }) 17 17 true,
+    mkProofLedgerV29Case "pl_accept_14_teaching_gain_clamped_to_max"
+      ({ plBase with drill := { plDrillBase with rawGain := 40, maxGain := 20 } }) 18 18 true,
+    mkProofLedgerV29Case "pl_accept_15_teaching_gain_boundary_one"
+      ({ plBase with drill := { plDrillBase with commitRound := 0, revealRound := 1, rawGain := 1, maxGain := 1 } }) 19 19 true,
+    mkProofLedgerV29Case "pl_accept_16_kernel6_tight_beta_cap"
+      ({ plBase with kernel6 := ⟨64, 64, 0, 0, 0, 0, 0, 5, 100, 1, 20⟩ }) 20 20 true,
+    mkProofLedgerV29Case "pl_reject_01_qedleaf_exec_implemented_by"
+      ({ plBase with release := { plRelBase with execLedger := { plExecClean with unpermittedImplementedBy := 1 }, attrReject := true, advisorPassed := true } }) 7 8 true,
+    mkProofLedgerV29Case "pl_reject_02_qedleaf_exec_extern_inconclusive"
+      ({ plBase with release := { plRelBase with execLedger := { plExecClean with unpermittedExtern := 1 }, attrReject := false } }) 7 7 false,
+    mkProofLedgerV29Case "pl_reject_03_qedleaf_exec_initialize"
+      ({ plBase with release := { plRelBase with execLedger := { plExecClean with unpermittedInitialize := 1 }, attrReject := true } }) 7 99 true,
+    mkProofLedgerV29Case "pl_reject_04_qedleaf_disagreement_blocks"
+      ({ plBase with release := { plRelBase with disagree := true, attrReject := false } }) 7 7 true,
+    mkProofLedgerV29Case "pl_reject_05_qedleaf_env_fail_inconclusive"
+      ({ plBase with release := { plRelBase with envOk := false, attrReject := true } }) 7 7 true,
+    mkProofLedgerV29Case "pl_reject_06_sigstore_pqc_classical_downgrade"
+      ({ plBase with sigstore := { plSigBase with apiMode := .pqcOnly, alg := .ecdsaP256 } }) 7 7 true,
+    mkProofLedgerV29Case "pl_reject_07_sigstore_hash_mldsa_external_mu"
+      ({ plBase with sigstore := { plSigBase with apiMode := .pqcOnly, alg := .hashMlDsaExternalMu, externalMuUsed := true } }) 7 7 true,
+    mkProofLedgerV29Case "pl_reject_08_sigstore_raw_pii_leak"
+      ({ plBase with sigstore := { plSigBase with rawPiiBytes := 12 } }) 7 7 true,
+    mkProofLedgerV29Case "pl_reject_09_spqr_partial_chunks"
+      ({ plBase with spqr := { plSpqrBase with chunksVerified := 3 } }) 7 7 true,
+    mkProofLedgerV29Case "pl_reject_10_spqr_stolen_root_reuse"
+      ({ plBase with spqr := { plSpqrBase with activeRootKeyId := 101 } }) 7 7 true,
+    mkProofLedgerV29Case "pl_reject_11_jolt_cheated_sumcheck"
+      ({ plBase with jolt := { plJoltBase with sumcheckG1 := 29 } }) 7 7 true,
+    mkProofLedgerV29Case "pl_reject_12_jolt_stale_tensor_read"
+      ({ plBase with jolt := { plJoltBase with writeTs := 7, readTs := 7 } }) 7 7 true,
+    mkProofLedgerV29Case "pl_reject_13_jolt_blindfold_witness_leak"
+      ({ plBase with jolt := { plJoltBase with rawWitnessExposedBytes := 8 } }) 7 7 true,
+    mkProofLedgerV29Case "pl_reject_14_os_spec_tamper"
+      ({ plBase with sandbox := { plOsBase with postSpecDigest := 8802 } }) 7 7 true,
+    mkProofLedgerV29Case "pl_reject_15_merkle_tree_rollback"
+      ({ plBase with merkle := { plMerkBase with currTreeSize := 63 } }) 7 7 true,
+    mkProofLedgerV29Case "pl_reject_16_teaching_reveal_before_commit"
+      ({ plBase with drill := { plDrillBase with commitRound := 2, revealRound := 2, advisorHintPass := true } }) 7 7 true
+  ]
+
+  let vsVfOk : VeriStack.VeriFenceState :=
+    { untrustedIdx := 1029, indexMask := 255, arrayBound := 256, maskedIdx := 5,
+      phtFenceInserted := true, stlStoreBypassed := true, stlFenceInserted := true,
+      secretTaintLeaked := false }
+  let vsSh1 : VeriStack.LaTsecShare :=
+    { signerId := 1, lhsMod := 37, rhsMod := 20, modulus := 17, zVec := [3, -2, 1], shareL1Bound := 8 }
+  let vsSh2 : VeriStack.LaTsecShare :=
+    { signerId := 2, lhsMod := 41, rhsMod := 7, modulus := 17, zVec := [-1, 4, -2], shareL1Bound := 8 }
+  let vsLaOk : VeriStack.LaTsecSession :=
+    { threshold := 2, modulus := 17, shareL1Bound := 8, aggL1Bound := 12, shares := [vsSh1, vsSh2] }
+  let vsSpComp : VeriStack.SpqrState :=
+    { pqxdhBound := true, epoch := 4, chainKeyId := 10, prevKeyVal := 99,
+      compromised := true, lastHealEpoch := 0, pqChunkCount := 2, pqChunkTarget := 4 }
+  let vsSpHealed := VeriStack.spqrStep vsSpComp ⟨true, true, true, 11⟩
+  let vsJoltOk : VeriStack.JoltAtlasProof :=
+    { primeP := 17, claimedSum := 14, c0 := 4, c1 := 3, c2 := 3,
+      qMax := 15, qInput := 9, lookupOut := 9,
+      tableChunk := 64, numVars := 16, chunks := 4, memBudget := 80 }
+  let vsCrdtOk : VeriStack.CertifiedCrdtUpdate :=
+    { localState := ⟨5, 3⟩, remoteDelta := ⟨2, 4⟩, mergedState := ⟨7, 12⟩,
+      prevEpoch := 3, causalEpoch := 4, latsec := vsLaOk }
+  let vsTeachOk : VeriStack.SbdAlfSession :=
+    { gammaAlpha := 2, gammaBeta := 5, elapsedDt := 3, lapseWeight := 1,
+      commitRound := 1, revealRound := 2, peekCount := 0,
+      independentSolve := true, rawGain := 18, maxGain := 25 }
+  let vsRelOk : VeriStack.QedLeafRelease :=
+    { forbiddenAxioms := 0, smuggledDefs := 0, specDriftCount := 0,
+      uncaughtMutants := 0, tcbBps := 420,
+      kernel6 := ⟨34, 34, 0, 0, 0, 0, 0, 12, 100, 1, 1⟩ }
+  let vsBase : VeriStack.VeriStackBundle :=
+    { verifence := vsVfOk, latsec := vsLaOk, spqr := vsSpHealed,
+      jolt := vsJoltOk, crdt := vsCrdtOk, teaching := vsTeachOk, release := vsRelOk }
+  let mkVeriStackV29Case := fun (name : String) (b : VeriStack.VeriStackBundle) =>
+    let vfOk := VeriStack.verifenceAdmit b.verifence
+    let laOk := VeriStack.latsecAdmit b.latsec
+    let spOk := VeriStack.spqrAdmit b.spqr
+    let joOk := VeriStack.joltAtlasAdmit b.jolt
+    let crOk := VeriStack.semidirectCrdtAdmit b.crdt
+    let teOk := VeriStack.teachingSbdAlfAdmit b.teaching
+    let reOk := VeriStack.qedLeafReleaseAdmit b.release
+    let credit := VeriStack.alfMasteryCredit b.teaching
+    let bundleOk := VeriStack.veristackAdmit b
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"verifence_ok\": " ++ jsonBool vfOk ++ ",\n" ++
+    "      \"latsec_ok\": " ++ jsonBool laOk ++ ",\n" ++
+    "      \"spqr_ok\": " ++ jsonBool spOk ++ ",\n" ++
+    "      \"jolt_ok\": " ++ jsonBool joOk ++ ",\n" ++
+    "      \"crdt_ok\": " ++ jsonBool crOk ++ ",\n" ++
+    "      \"teaching_ok\": " ++ jsonBool teOk ++ ",\n" ++
+    "      \"release_ok\": " ++ jsonBool reOk ++ ",\n" ++
+    "      \"alf_credit\": " ++ toString credit ++ ",\n" ++
+    "      \"bundle_ok\": " ++ jsonBool bundleOk ++ "\n" ++
+    "    }"
+  let veristackV29Cases := String.intercalate ",\n" [
+    mkVeriStackV29Case "vs_accept_full_bundle" vsBase,
+    mkVeriStackV29Case "vs_accept_stl_clean_relu_neg"
+      { vsBase with
+        verifence := { vsVfOk with stlStoreBypassed := false, stlFenceInserted := false },
+        jolt := { vsJoltOk with qInput := -7, lookupOut := 0 },
+        teaching := { vsTeachOk with rawGain := 30, maxGain := 25 },
+        release := { vsRelOk with tcbBps := 500 } },
+    mkVeriStackV29Case "vs_reject_verifence_skip_stl"
+      { vsBase with verifence := { vsVfOk with stlFenceInserted := false } },
+    mkVeriStackV29Case "vs_reject_latsec_l1_exceeded"
+      { vsBase with latsec := { vsLaOk with shares := [{ vsSh1 with zVec := [10, 0, 0] }, vsSh2] } },
+    mkVeriStackV29Case "vs_reject_spqr_unhealed_compromise"
+      { vsBase with spqr := vsSpComp },
+    mkVeriStackV29Case "vs_reject_jolt_sumcheck_mismatch"
+      { vsBase with jolt := { vsJoltOk with claimedSum := 13 } },
+    mkVeriStackV29Case "vs_reject_crdt_state_tamper"
+      { vsBase with crdt := { vsCrdtOk with mergedState := ⟨8, 12⟩ } },
+    mkVeriStackV29Case "vs_reject_teaching_peek_credit_zero"
+      { vsBase with teaching := { vsTeachOk with peekCount := 1 } },
+    mkVeriStackV29Case "vs_reject_qedleaf_tcb_over_500bps"
+      { vsBase with release := { vsRelOk with tcbBps := 501 } }
+  ]
+
+  let veValidOs : VeriEpoch.RealmWasiState :=
+    { rimMatches := true, remChainValid := true, debugDisabled := true, hostAliasCount := 0,
+      wasiParent := 0x00FF, wasiRequested := 0x000F, wasiGranted := 0x000F, ambientFdCount := 0 }
+  let veValidCrypto : VeriEpoch.MlsEpochState :=
+    { groupLeaves := 8, senderLeaf := 1, prevEpoch := 4, nextEpoch := 5, msgEpoch := 5,
+      treeHashBound := true, pqHybridKdf := true, oldKeysZeroized := true,
+      compromisedBefore := 0, healedLeaves := 0, compromisedAfter := 0, rootSecretRotated := true }
+  let veHealedCrypto : VeriEpoch.MlsEpochState :=
+    { veValidCrypto with compromisedBefore := 6, healedLeaves := 6, compromisedAfter := 0, rootSecretRotated := true }
+  let veValidDec : VeriEpoch.C2spPeerDasState :=
+    { witnessCount := 7, byzantineBound := 2, quorumThreshold := 5, cosigCount := 5,
+      leafPrefix := 0, nodePrefix := 1, prevTreeSize := 10, nextTreeSize := 12,
+      consistencyValid := true, dasDataCols := 64, dasWithheldCols := 16,
+      dasSamples := 16, dasMinSamples := 16 }
+  let veValidK6 : TrustedClosure.QedLeafInputs :=
+    ⟨52, 52, 0, 0, 0, 0, 0, 120, 4000, 1, 20⟩
+  let veValidOss : VeriEpoch.SlsaKernel6State :=
+    VeriEpoch.slsaStateOfQedLeaf true true true veValidK6
+  let veValidLearn : VeriEpoch.RlvrEProcessState :=
+    { verifierBacked := true, mutantKilled := true, kernel6Clean := true,
+      scale := 1000000, invAlpha := 20, wealthPrev := 10000000, rawEValue := 5000000 }
+  let veValidTeach : VeriEpoch.TeachingZpdState :=
+    { dagAcyclic := true, prereqMask := 7, masteredMask := 7,
+      learnerTheta := 500, itemDifficulty := 510, zpdHalfWidth := 50,
+      mutantRepaired := true, answerNotLeaked := true }
+  let veBase : VeriEpoch.VeriEpochBundle :=
+    { os := veValidOs, crypto := veValidCrypto, decentralized := veValidDec,
+      openSource := veValidOss, learning := veValidLearn, teaching := veValidTeach }
+  let mkVeriEpochV29Case := fun (name : String) (b : VeriEpoch.VeriEpochBundle) =>
+    let osOk := VeriEpoch.realmWasiAdmit b.os
+    let cryOk := VeriEpoch.mlsEpochAdmit b.crypto
+    let decOk := VeriEpoch.c2spPeerDasAdmit b.decentralized
+    let ossOk := VeriEpoch.slsaKernel6Admit b.openSource
+    let learnOk := VeriEpoch.rlvrEProcessAdmit b.learning
+    let teachOk := VeriEpoch.teachingZpdAdmit b.teaching
+    let wasiAtt := VeriEpoch.wasiCapAttenuate b.os.wasiParent b.os.wasiRequested
+    let qOv := VeriEpoch.quorumOverlap b.decentralized.cosigCount b.decentralized.cosigCount b.decentralized.witnessCount
+    let effE := VeriEpoch.effectiveEValue b.learning
+    let wNext := VeriEpoch.rlvrWealthNext b.learning
+    let missP := VeriEpoch.missingPrereqMask b.teaching
+    let bundleOk := VeriEpoch.veriEpochAdmit b
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"os_ok\": " ++ jsonBool osOk ++ ",\n" ++
+    "      \"crypto_ok\": " ++ jsonBool cryOk ++ ",\n" ++
+    "      \"dec_ok\": " ++ jsonBool decOk ++ ",\n" ++
+    "      \"oss_ok\": " ++ jsonBool ossOk ++ ",\n" ++
+    "      \"learn_ok\": " ++ jsonBool learnOk ++ ",\n" ++
+    "      \"teach_ok\": " ++ jsonBool teachOk ++ ",\n" ++
+    "      \"wasi_attenuated\": " ++ toString wasiAtt ++ ",\n" ++
+    "      \"quorum_overlap\": " ++ toString qOv ++ ",\n" ++
+    "      \"effective_e\": " ++ toString effE ++ ",\n" ++
+    "      \"wealth_next\": " ++ toString wNext ++ ",\n" ++
+    "      \"missing_prereq\": " ++ toString missP ++ ",\n" ++
+    "      \"bundle_ok\": " ++ jsonBool bundleOk ++ "\n" ++
+    "    }"
+  let veriEpochV29Cases := String.intercalate ",\n" [
+    mkVeriEpochV29Case "ve_accept_nominal_six_pillar" veBase,
+    mkVeriEpochV29Case "ve_accept_pcs_healed_and_32_das"
+      { veBase with crypto := veHealedCrypto, decentralized := { veValidDec with dasSamples := 32 } },
+    mkVeriEpochV29Case "ve_reject_m01_realm_debug_enabled"
+      { veBase with os := { veValidOs with debugDisabled := false } },
+    mkVeriEpochV29Case "ve_reject_m02_wasi_cap_amplify"
+      { veBase with os := { veValidOs with wasiParent := 0x000F, wasiRequested := 0x0003, wasiGranted := 0x000F } },
+    mkVeriEpochV29Case "ve_reject_m03_rlvr_unkilled_mutant"
+      { veBase with learning := { veValidLearn with mutantKilled := false } },
+    mkVeriEpochV29Case "ve_reject_m04_mls_stale_epoch"
+      { veBase with crypto := { veValidCrypto with msgEpoch := 4 } },
+    mkVeriEpochV29Case "ve_reject_m05_mls_unrotated_pcs"
+      { veBase with crypto := { veHealedCrypto with rootSecretRotated := false } },
+    mkVeriEpochV29Case "ve_reject_m06_rfc6962_prefix_collision"
+      { veBase with decentralized := { veValidDec with nodePrefix := 0 } },
+    mkVeriEpochV29Case "ve_reject_m07_c2sp_underquorum"
+      { veBase with decentralized := { veValidDec with witnessCount := 4, byzantineBound := 1, quorumThreshold := 2, cosigCount := 2 } },
+    mkVeriEpochV29Case "ve_reject_m08_peerdas_undersampled"
+      { veBase with decentralized := { veValidDec with dasSamples := 8 } },
+    mkVeriEpochV29Case "ve_reject_m09_slsa_smuggled_k6"
+      { veBase with openSource := { veValidOss with smuggledOutsideTier1 := 1 } },
+    mkVeriEpochV29Case "ve_reject_m10_teaching_missing_prereq"
+      { veBase with teaching := { veValidTeach with masteredMask := 3 } }
+  ]
+
+  -- Pillar 27: Wave87Canon (16 cases: 4 per Wave 87 pillar; 8 accept + 8 reject)
+  let w87VfFig2 := Wave87Canon.evalVeriFenceCase Wave87Canon.fig2Prog true
+  let w87VfMixed := Wave87Canon.evalVeriFenceCase Wave87Canon.mixedPhtStlProg true
+  let w87VfUninit := Wave87Canon.evalVeriFenceCase [.condBranch 1, .uninitRead] true
+  let w87VfUnfenced := Wave87Canon.evalVeriFenceCase [.stackStore .scalar .ptr] false
+  let w87Lat3 := Wave87Canon.evaluateLatsecSession Wave87Canon.witnessHonestSession
+  let w87MatA2 : Wave87Canon.MatZ := [[3, 1], [2, 5]]
+  let w87P1 := Wave87Canon.mkHonestPartial 1 1 w87MatA2 2 [1, 2] [3, -1]
+  let w87P2 := Wave87Canon.mkHonestPartial 2 (-1) w87MatA2 2 [2, -1] [-1, 2]
+  let w87Sess2 : Wave87Canon.LatsecSession :=
+    { q := 97, b1 := 20, dim := 2, c := 2, matA := w87MatA2,
+      pk := Wave87Canon.witnessPk1, altPk := Wave87Canon.witnessPk2,
+      msg := Wave87Canon.witnessMsg, commitList := Wave87Canon.witnessB,
+      claimedTranscript := Wave87Canon.frost2BindingTranscript
+        Wave87Canon.witnessPk1 Wave87Canon.witnessMsg Wave87Canon.witnessB,
+      partials := [w87P1, w87P2] }
+  let w87Lat2 := Wave87Canon.evaluateLatsecSession w87Sess2
+  let w87LatForged := Wave87Canon.evaluateLatsecSession
+    { w87Sess2 with partials := [Wave87Canon.witnessForgedPartial, w87P2] }
+  let w87LatOmitPk := Wave87Canon.evaluateLatsecSession
+    { Wave87Canon.witnessHonestSession with
+      claimedTranscript := Wave87Canon.mutatedOmitPkTranscript
+        Wave87Canon.witnessMsg Wave87Canon.witnessB }
+  let w87SbdSt : Wave87Canon.SbdState :=
+    { s := Wave87Canon.PedQ.ofNat 5, b := Wave87Canon.PedQ.fromFrac 1 4, d := Wave87Canon.PedQ.ofNat 3 }
+  let w87Age := Wave87Canon.PedQ.fromFrac 3 2
+  let w87Surp := Wave87Canon.PedQ.fromFrac 2 5
+  let w87W4 := Wave87Canon.PedQ.fromFrac 9 25
+  let w87W5 := Wave87Canon.PedQ.ofNat 4
+  let w87SbdPass := Wave87Canon.sbdStep w87SbdSt 3 w87Age w87Surp w87W4 w87W5
+  let w87SbdLapse := Wave87Canon.sbdStep w87SbdSt 1 w87Age w87Surp w87W4 w87W5
+  let w87LeitnerOk := Wave87Canon.leitnerAdmit (Wave87Canon.PedQ.fromFrac 1 5) (Wave87Canon.PedQ.fromFrac 1 2)
+  let w87LeitnerSuper := Wave87Canon.leitnerAdmit (Wave87Canon.PedQ.fromFrac 3 2) Wave87Canon.PedQ.one
+  let w87LeitnerSuperUtil := Wave87Canon.leitnerUtil (Wave87Canon.PedQ.fromFrac 3 2) Wave87Canon.PedQ.one
+  let w87CrmSamples : List Wave87Canon.CrmSample :=
+    [ { piNew := Wave87Canon.PedQ.fromFrac 3 4, piLog := Wave87Canon.PedQ.fromFrac 1 2, reward := Wave87Canon.PedQ.fromFrac 4 5 }
+    , { piNew := Wave87Canon.PedQ.fromFrac 9 10, piLog := Wave87Canon.PedQ.fromFrac 1 5, reward := Wave87Canon.PedQ.fromFrac 7 10 } ]
+  let w87CrmIps := Wave87Canon.crmIpsMean (Wave87Canon.PedQ.ofNat 2) w87CrmSamples
+  let w87CrmOk := Wave87Canon.crmAdmitPolicy w87CrmIps (Wave87Canon.PedQ.fromFrac 1 10) Wave87Canon.PedQ.one
+  let w87CrmLowOk := Wave87Canon.crmAdmitPolicy (Wave87Canon.PedQ.fromFrac 4 5) (Wave87Canon.PedQ.fromFrac 1 5) (Wave87Canon.PedQ.fromFrac 7 10)
+  let w87CrmLowLcb := Wave87Canon.crmLcb (Wave87Canon.PedQ.fromFrac 4 5) (Wave87Canon.PedQ.fromFrac 1 5)
+  let w87LearnPassOk :=
+    Wave87Canon.sbdStepValid w87SbdSt 3 w87Age w87Surp w87W4 w87W5 &&
+    Wave87Canon.PedQ.ltB w87SbdSt.s w87SbdPass.s && w87LeitnerOk && w87CrmOk
+  let w87LearnLapseOk :=
+    Wave87Canon.sbdStepValid w87SbdSt 1 w87Age w87Surp w87W4 w87W5 &&
+    Wave87Canon.PedQ.ltB w87SbdLapse.s w87SbdSt.s &&
+    Wave87Canon.PedQ.ltB w87SbdSt.d w87SbdLapse.d && w87LeitnerOk && w87CrmOk
+  let w87Crdt17A := (Wave87Canon.deliverAllOps Wave87Canon.addMultOps Wave87Canon.paperCycleInit
+    (Wave87Canon.paperCycleTraceA ++ Wave87Canon.paperCycleTraceB)).state
+  let w87Crdt17B := (Wave87Canon.deliverAllOps Wave87Canon.addMultOps Wave87Canon.paperCycleInit
+    (Wave87Canon.paperCycleTraceB ++ Wave87Canon.paperCycleTraceA)).state
+  let w87Crdt17Ok := Wave87Canon.intEqB w87Crdt17A w87Crdt17B
+  let w87SlackA := Wave87Canon.deliverAllOps Wave87Canon.higherOrderMapOps Wave87Canon.slackInitState
+    [Wave87Canon.slackOpA, Wave87Canon.slackOpB]
+  let w87SlackB := Wave87Canon.deliverAllOps Wave87Canon.higherOrderMapOps Wave87Canon.slackInitState
+    [Wave87Canon.slackOpB, Wave87Canon.slackOpA]
+  let w87AwA := Wave87Canon.deliverAllOps Wave87Canon.addWinsOps
+    (Wave87Canon.initSemidirectState Wave87Canon.addWinsOps Wave87Canon.tokEmpty 2)
+    [.op1 (Wave87Canon.mkRemOp 7) [0, 1], .op2 { elem := 7, tag := 1 } [1, 0]]
+  let w87AwB := Wave87Canon.deliverAllOps Wave87Canon.addWinsOps
+    (Wave87Canon.initSemidirectState Wave87Canon.addWinsOps Wave87Canon.tokEmpty 2)
+    [.op2 { elem := 7, tag := 1 } [1, 0], .op1 (Wave87Canon.mkRemOp 7) [0, 1]]
+  let w87SlackAwOk :=
+    Wave87Canon.homapHasUser Wave87Canon.chMemes Wave87Canon.uDave w87SlackA.state &&
+    Wave87Canon.homapHasUser Wave87Canon.chMemes Wave87Canon.uDave w87SlackB.state &&
+    Wave87Canon.addWinsContains 7 w87AwA.state &&
+    Wave87Canon.addWinsContains 7 w87AwB.state
+  let w87RawA := Wave87Canon.addMultOps.eff1 4 (Wave87Canon.addMultOps.eff2 3
+    (Wave87Canon.addMultOps.eff1 1 (Wave87Canon.addMultOps.eff2 2 1)))
+  let w87RawB := Wave87Canon.addMultOps.eff1 1 (Wave87Canon.addMultOps.eff2 2
+    (Wave87Canon.addMultOps.eff1 4 (Wave87Canon.addMultOps.eff2 3 1)))
+  let w87RawHomapOk :=
+    Wave87Canon.homapHasUser Wave87Canon.chMemes Wave87Canon.uDave
+      (Wave87Canon.higherOrderMapOps.eff1 (Wave87Canon.mkMapApplyOp Wave87Canon.chMemes Wave87Canon.uAlice)
+        (Wave87Canon.higherOrderMapOps.eff2 Wave87Canon.uDave Wave87Canon.slackInitMap))
+  let mkWave87V29Case := fun (name pillar : String) (osOk cryptoOk learnOk crdtOk : Bool) (metric : Int) =>
+    let bundleOk := Wave87Canon.wave87BundleAdmit osOk cryptoOk learnOk crdtOk
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"pillar\": \"" ++ pillar ++ "\",\n" ++
+    "      \"os_ok\": " ++ jsonBool osOk ++ ",\n" ++
+    "      \"crypto_ok\": " ++ jsonBool cryptoOk ++ ",\n" ++
+    "      \"learning_ok\": " ++ jsonBool learnOk ++ ",\n" ++
+    "      \"crdt_ok\": " ++ jsonBool crdtOk ++ ",\n" ++
+    "      \"metric\": " ++ toString metric ++ ",\n" ++
+    "      \"bundle_ok\": " ++ jsonBool bundleOk ++ "\n" ++
+    "    }"
+  let wave87V29Cases := String.intercalate ",\n" [
+    mkWave87V29Case "w87_os_accept_fig2" "os_verifence" w87VfFig2.accept w87Lat3.accept w87LearnPassOk w87Crdt17Ok (Int.ofNat w87VfFig2.verifenceFences),
+    mkWave87V29Case "w87_os_accept_mixed_pht_stl" "os_verifence" w87VfMixed.accept w87Lat3.accept w87LearnPassOk w87Crdt17Ok (Int.ofNat w87VfMixed.verifenceFences),
+    mkWave87V29Case "w87_os_reject_uninit_read" "os_verifence" w87VfUninit.accept w87Lat3.accept w87LearnPassOk w87Crdt17Ok (Int.ofNat w87VfUninit.verifenceFences),
+    mkWave87V29Case "w87_os_reject_unfenced_stl" "os_verifence" w87VfUnfenced.accept w87Lat3.accept w87LearnPassOk w87Crdt17Ok (Int.ofNat w87VfUnfenced.stlBypassCount),
+    mkWave87V29Case "w87_crypto_accept_honest_3party" "crypto_latsec_frost2" w87VfFig2.accept w87Lat3.accept w87LearnPassOk w87Crdt17Ok (Int.ofNat w87Lat3.cheaters.length),
+    mkWave87V29Case "w87_crypto_accept_two_party_sec" "crypto_latsec_frost2" w87VfFig2.accept w87Lat2.accept w87LearnPassOk w87Crdt17Ok (Int.ofNat w87Lat2.cheaters.length),
+    mkWave87V29Case "w87_crypto_reject_niia_forged_residual" "crypto_latsec_frost2" w87VfFig2.accept w87LatForged.accept w87LearnPassOk w87Crdt17Ok (Int.ofNat w87LatForged.cheaters.length),
+    mkWave87V29Case "w87_crypto_reject_frost2_omit_pk" "crypto_latsec_frost2" w87VfFig2.accept w87LatOmitPk.accept w87LearnPassOk w87Crdt17Ok (Int.ofNat w87LatOmitPk.cheaters.length),
+    mkWave87V29Case "w87_learn_accept_sbd_pass_crm" "learning_sbd_crm" w87VfFig2.accept w87Lat3.accept w87LearnPassOk w87Crdt17Ok w87SbdPass.s.num,
+    mkWave87V29Case "w87_learn_accept_sbd_lapse_contract" "learning_sbd_crm" w87VfFig2.accept w87Lat3.accept w87LearnLapseOk w87Crdt17Ok w87SbdLapse.d.num,
+    mkWave87V29Case "w87_learn_reject_leitner_supercritical" "learning_sbd_crm" w87VfFig2.accept w87Lat3.accept w87LeitnerSuper w87Crdt17Ok w87LeitnerSuperUtil.num,
+    mkWave87V29Case "w87_learn_reject_crm_low_lcb" "learning_sbd_crm" w87VfFig2.accept w87Lat3.accept w87CrmLowOk w87Crdt17Ok w87CrmLowLcb.num,
+    mkWave87V29Case "w87_crdt_accept_addmult_17" "decentralized_semidirect" w87VfFig2.accept w87Lat3.accept w87LearnPassOk w87Crdt17Ok w87Crdt17A,
+    mkWave87V29Case "w87_crdt_accept_slack_homap_addwins" "decentralized_semidirect" w87VfFig2.accept w87Lat3.accept w87LearnPassOk w87SlackAwOk (if w87SlackAwOk then 1 else 0),
+    mkWave87V29Case "w87_crdt_reject_unscaled_addmult" "decentralized_semidirect" w87VfFig2.accept w87Lat3.accept w87LearnPassOk (Wave87Canon.intEqB w87RawA w87RawB) w87RawA,
+    mkWave87V29Case "w87_crdt_reject_homap_missing_backfill" "decentralized_semidirect" w87VfFig2.accept w87Lat3.accept w87LearnPassOk w87RawHomapOk (if w87RawHomapOk then 1 else 0)
+  ]
+
   let pcValidOs : ProofChainRSI.TideSandState :=
     { activeLoad := 4, reqLoad := 3, hostCap := 8, allocLoad := 3,
       offloadedDigest := 42, restoredDigest := 42, evictedLoad := 1 }
@@ -1555,6 +2289,854 @@ private def buildPayload : String :=
     mkProofChainV210Case "pc_reject_audit_vacuous_spec"
       { pcBase with audit := { pcValidAudit with nonVacuityWitness := false } }
   ]
+
+  -- 34. Pillar 36 DecompVault (v3.0.0 Grand Unification Six-Pillar Canon)
+  let dvValidAbi : DecompVault.AbiLayoutFrame :=
+    { align := 16, frameOffset := 64, frameSize := 128, bufCap := 512,
+      spPre := 4096, spPost := 4096, calleeSavedPre := 7711, calleeSavedPost := 7711,
+      lifterObsPre := 3301, lifterObsPost := 3301, checkedBoundsPass := true }
+  let dvValidOram : DecompVault.PathOramAccess :=
+    { treeDepthL := 10, numLeaves := 1024, bucketCapZ := 4, blockId := 19,
+      oldLeaf := 317, fetchedLeaf := 317, newLeaf := 842, stashCount := 3,
+      stashCap := 32, maxBucketFill := 4, posMapUpdated := true,
+      freshRemapEntropy := true, blockPayloadDigest := 55123 }
+  let dvValidDispute : DecompVault.BisectionDisputeState :=
+    { lo := 1023, hi := 1024, agreeAtLo := true, agreeAtHi := false,
+      oneStepExecuted := true, challengerCorrect := true, dishonestBond := 5000,
+      slashedAmount := 5000, honestReward := 2500, roundsUsed := 10, maxLogRounds := 12 }
+  let dvValidTuf : DecompVault.TufFourRoleBundle :=
+    { rootSigs := 3, rootThresh := 2, tsSigs := 2, tsThresh := 2,
+      snapSigs := 2, snapThresh := 2, tgtSigs := 2, tgtThresh := 2,
+      nowEpoch := 100, tsExpiry := 120, snapExpiry := 150, tgtExpiry := 200,
+      prevTsVer := 14, currTsVer := 15, prevSnapVer := 9, currSnapVer := 10,
+      prevTgtVer := 4, currTgtVer := 5, tsPinnedSnapHash := 99011,
+      actualSnapHash := 99011, snapPinnedTgtHash := 88022, actualTgtHash := 88022,
+      tgtPinnedArtifactLen := 65536, downloadedBytes := 65536,
+      metadataBytes := 4096, maxMetadataBytes := 65536 }
+  let dvValidLearn : DecompVault.KstTeachingStep :=
+    { pollack :=
+        { parseRoundtripExact := true, kernelTypechecked := true,
+          vacuousTrivialityBlocked := true, backTranslationMatch := true,
+          sorryCount := 0, smuggledAxiomCount := 0, advisorConfidenceBps := 1000 }
+      mastered := [1, 2, 3], targetItem := 4, targetPrereqs := [1, 3] }
+  let dvValidK6 : TrustedClosure.QedLeafInputs :=
+    ⟨36, 36, 0, 0, 0, 0, 0, 10, 100, 1, 1⟩
+  let dvBase : DecompVault.DecompVaultBundle :=
+    { abi := dvValidAbi, oram := dvValidOram, dispute := dvValidDispute,
+      tuf := dvValidTuf, learning := dvValidLearn, kernel6 := dvValidK6 }
+  let dvRows : List (String × DecompVault.DecompVaultBundle) :=
+    [ ("dv_accept_full_bundle", dvBase)
+    , ("dv_accept_oram_payload_oblivious",
+        { dvBase with oram := { dvValidOram with blockPayloadDigest := 999999 } })
+    , ("dv_accept_pollack_low_confidence",
+        { dvBase with learning := { dvValidLearn with pollack := { dvValidLearn.pollack with advisorConfidenceBps := 0 } } })
+    , ("dv_accept_tuf_strict_fresh",
+        { dvBase with tuf := { dvValidTuf with currTsVer := 16, currSnapVer := 11, currTgtVer := 6 } })
+    , ("dv_reject_abi_oob",
+        { dvBase with abi := { dvValidAbi with bufCap := 191 } })
+    , ("dv_reject_oram_stale_leaf",
+        { dvBase with oram := { dvValidOram with newLeaf := 317 } })
+    , ("dv_reject_tuf_mix_and_match",
+        { dvBase with tuf := { dvValidTuf with actualSnapHash := 99012 } })
+    , ("dv_reject_kst_fringe_skip",
+        { dvBase with learning := { dvValidLearn with targetPrereqs := [1, 5] } })
+    ]
+  let decompVaultV30Cases := String.intercalate ",\n" (dvRows.map fun (nm, b) =>
+    "    {\"name\": \"" ++ nm ++ "\"" ++
+    ", \"abi_ok\": " ++ jsonBool (DecompVault.abiLayoutAdmit b.abi) ++
+    ", \"oram_ok\": " ++ jsonBool (DecompVault.pathOramAdmit b.oram) ++
+    ", \"observable_leaf\": " ++ toString (DecompVault.pathOramObservableLeaf b.oram) ++
+    ", \"path_capacity\": " ++ toString (DecompVault.pathOramPathCapacity b.oram) ++
+    ", \"dispute_ok\": " ++ jsonBool (DecompVault.bisectionTerminalSlashAdmit b.dispute) ++
+    ", \"bisect_mid_0_1024\": " ++ toString (DecompVault.bisectMid 0 1024) ++
+    ", \"tuf_ok\": " ++ jsonBool (DecompVault.tufFourRoleAdmit b.tuf) ++
+    ", \"learning_ok\": " ++ jsonBool (DecompVault.decompLearningAdmit b.learning) ++
+    ", \"kernel6_ok\": " ++ jsonBool (TrustedClosure.evalQedLeafGate b.kernel6) ++
+    ", \"bundle_ok\": " ++ jsonBool (DecompVault.decompVaultAdmit b) ++ "}")
+
+
+  -- Pillar 36: PeerLeadFabric (6 cases: 2 accept + 4 reject)
+  let plfParent : PeerLeadFabric.PeerCap :=
+    { readSpec := true, execVerify := true, proposeClaim := true,
+      delegateCap := true, writeHost := true, privEsc := false }
+  let plfEff := PeerLeadFabric.attenuateCap plfParent PeerLeadFabric.safePeerPolicy
+  let plfBase : PeerLeadFabric.PeerLeadBundle :=
+    { parentCap := plfParent, policyCap := PeerLeadFabric.safePeerPolicy, effectiveCap := plfEff,
+      c00 := 8, c01 := 2, c10 := 1, c11 := 9,
+      nNodes := 7, fByz := 2, q1 := 5, q2 := 5,
+      oldSecret := 42, delta0 := 19, qMod := 97 }
+  let mkPeerLeadV30Case := fun (name : String) (b : PeerLeadFabric.PeerLeadBundle) =>
+    let rawS := PeerLeadFabric.caSurplusRaw b.c00 b.c01 b.c10 b.c11
+    let detS := PeerLeadFabric.caSurplusDet b.c00 b.c01 b.c10 b.c11
+    let qOv := PeerLeadFabric.honestQuorumOverlap b.q1 b.q2 b.nNodes b.fByz
+    let refSec := PeerLeadFabric.refreshSecretMod b.oldSecret b.delta0 b.qMod
+    let capSafe := PeerLeadFabric.peerCapSafe b.effectiveCap
+    let admitOk := PeerLeadFabric.peerLeadFabricAdmit b
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"c00\": " ++ toString b.c00 ++ ",\n" ++
+    "      \"c01\": " ++ toString b.c01 ++ ",\n" ++
+    "      \"c10\": " ++ toString b.c10 ++ ",\n" ++
+    "      \"c11\": " ++ toString b.c11 ++ ",\n" ++
+    "      \"n_nodes\": " ++ toString b.nNodes ++ ",\n" ++
+    "      \"f_byz\": " ++ toString b.fByz ++ ",\n" ++
+    "      \"q1\": " ++ toString b.q1 ++ ",\n" ++
+    "      \"q2\": " ++ toString b.q2 ++ ",\n" ++
+    "      \"old_secret\": " ++ toString b.oldSecret ++ ",\n" ++
+    "      \"delta0\": " ++ toString b.delta0 ++ ",\n" ++
+    "      \"q_mod\": " ++ toString b.qMod ++ ",\n" ++
+    "      \"write_host\": " ++ jsonBool b.effectiveCap.writeHost ++ ",\n" ++
+    "      \"priv_esc\": " ++ jsonBool b.effectiveCap.privEsc ++ ",\n" ++
+    "      \"cap_safe\": " ++ jsonBool capSafe ++ ",\n" ++
+    "      \"surplus_raw\": " ++ toString rawS ++ ",\n" ++
+    "      \"surplus_det\": " ++ toString detS ++ ",\n" ++
+    "      \"quorum_overlap\": " ++ toString qOv ++ ",\n" ++
+    "      \"refreshed_secret\": " ++ toString refSec ++ ",\n" ++
+    "      \"admit_ok\": " ++ jsonBool admitOk ++ "\n" ++
+    "    }"
+  let peerLeadV30Cases := String.intercalate ",\n" [
+    mkPeerLeadV30Case "plf_accept_f2_quorum_positive_det" plfBase,
+    mkPeerLeadV30Case "plf_accept_f1_quorum_4nodes"
+      { plfBase with nNodes := 4, fByz := 1, q1 := 3, q2 := 3, c00 := 5, c01 := 1, c10 := 1, c11 := 4, oldSecret := 80, delta0 := 30, qMod := 97 },
+    mkPeerLeadV30Case "plf_reject_host_write_retained"
+      { plfBase with policyCap := { PeerLeadFabric.safePeerPolicy with writeHost := true }, effectiveCap := { plfEff with writeHost := true } },
+    mkPeerLeadV30Case "plf_reject_const_echo_zero_surplus"
+      { plfBase with c00 := 0, c01 := 0, c10 := 12, c11 := 18 },
+    mkPeerLeadV30Case "plf_reject_bft_underquorum"
+      { plfBase with q1 := 4 },
+    mkPeerLeadV30Case "plf_reject_zero_secret_refresh"
+      { plfBase with delta0 := 97 }
+  ]
+  -- Pillar 37: GrandUnification (8 cases: 2 accept + 6 single-pillar breach rejects)
+  let guBase := GrandUnification.canonicalGrandBundle
+  let mkGrandUnificationV30Case := fun (name : String) (b : GrandUnification.GrandSixPillarBundle) =>
+    let osOk := GrandUnification.grandOSAdmit b.os
+    let cryptoOk := GrandUnification.grandCryptoAdmit b.crypto
+    let decentOk := GrandUnification.grandDecentralizedAdmit b.decentralized
+    let learnOk := GrandUnification.grandLearningAdmit b.learning
+    let teachOk := GrandUnification.grandTeachingAdmit b.teaching
+    let ossOk := GrandUnification.grandOpenSourceAdmit b.openSource
+    let grandOk := GrandUnification.grandSixPillarAdmit b
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"os_ok\": " ++ jsonBool osOk ++ ",\n" ++
+    "      \"crypto_ok\": " ++ jsonBool cryptoOk ++ ",\n" ++
+    "      \"decentralized_ok\": " ++ jsonBool decentOk ++ ",\n" ++
+    "      \"learning_ok\": " ++ jsonBool learnOk ++ ",\n" ++
+    "      \"teaching_ok\": " ++ jsonBool teachOk ++ ",\n" ++
+    "      \"opensource_ok\": " ++ jsonBool ossOk ++ ",\n" ++
+    "      \"grand_ok\": " ++ jsonBool grandOk ++ "\n" ++
+    "    }"
+  let grandUnificationV30Cases := String.intercalate ",\n" [
+    mkGrandUnificationV30Case "gu_accept_canonical_six_pillar" guBase,
+    mkGrandUnificationV30Case "gu_accept_higher_bft_and_refresh"
+      { guBase with
+        crypto := { GrandUnification.canonicalGrandCrypto with oldSecret := 10, refreshDelta := 25, qMod := 97, refreshedSecret := 35 },
+        decentralized := { GrandUnification.canonicalGrandDecentralized with nNodes := 10, fByz := 3, q1 := 7, q2 := 7 } },
+    mkGrandUnificationV30Case "gu_reject_os_host_write_escape"
+      { guBase with os := { GrandUnification.canonicalGrandOS with effectiveCap := { GrandUnification.canonicalGrandOS.effectiveCap with writeHost := true } } },
+    mkGrandUnificationV30Case "gu_reject_crypto_zombie_regrowth"
+      { guBase with crypto := { GrandUnification.canonicalGrandCrypto with treeKem := { GrandUnification.canonicalGrandCrypto.treeKem with regrownZombies := 1 } } },
+    mkGrandUnificationV30Case "gu_reject_decentralized_const_echo"
+      { guBase with decentralized := { GrandUnification.canonicalGrandDecentralized with c00 := 0, c01 := 0 } },
+    mkGrandUnificationV30Case "gu_reject_learning_rlvr_unkilled_mutant"
+      { guBase with learning := { GrandUnification.canonicalGrandLearning with rlvr := { GrandUnification.canonicalGrandLearning.rlvr with mutantKilled := false } } },
+    mkGrandUnificationV30Case "gu_reject_teaching_static_policy"
+      { guBase with teaching := { GrandUnification.canonicalGrandTeaching with fading := { GrandUnification.canonicalGrandTeaching.fading with expertS10 := 10 } } },
+    mkGrandUnificationV30Case "gu_reject_opensource_kernel6_smuggle"
+      { guBase with openSource := { GrandUnification.canonicalGrandOpenSource with kernel6 := ⟨300, 300, 0, 0, 0, 0, 1, 12, 100, 1, 1⟩ } }
+  ]
+  let mkPeerLeadV211Case (name : String) (st : PeerLeadV2.PeerLeadV2State) : String :=
+    let ca3Val := PeerLeadV2.ca3Surplus st.learn.c00 st.learn.c01 st.learn.c02
+      st.learn.c10 st.learn.c11 st.learn.c12 st.learn.c20 st.learn.c21 st.learn.c22
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"os_ok\": " ++ jsonBool (PeerLeadV2.peerV2OsAdmit st.osChain) ++ ",\n" ++
+    "      \"dpss_ok\": " ++ jsonBool (PeerLeadV2.peerV2DpssAdmit st.dpss) ++ ",\n" ++
+    "      \"decen_ok\": " ++ jsonBool (PeerLeadV2.peerV2DecenAdmit st.decen) ++ ",\n" ++
+    "      \"learn_ok\": " ++ jsonBool (PeerLeadV2.peerV2LearnAdmit st.learn) ++ ",\n" ++
+    "      \"teach_ok\": " ++ jsonBool (PeerLeadV2.peerV2TeachAdmit st.teach) ++ ",\n" ++
+    "      \"oss_ok\": " ++ jsonBool (PeerLeadV2.peerV2OssAdmit st.oss) ++ ",\n" ++
+    "      \"ca3_surplus\": " ++ toString ca3Val ++ ",\n" ++
+    "      \"bundle_ok\": " ++ jsonBool (PeerLeadV2.peerLeadV2Admit st) ++ "\n" ++
+    "    }"
+  let plBase := PeerLeadV2.canonPeerLeadState
+  let peerleadV211Cases := String.intercalate ",\n" [
+    mkPeerLeadV211Case "pl_accept_ic_bundle" plBase,
+    mkPeerLeadV211Case "pl_accept_nonic_quorum_bundle"
+      { plBase with decen := { PeerLeadV2.canonDecen with isIConfluent := false, quorumAcks := 3, directActed := true, proxyWeight := 0 } },
+    mkPeerLeadV211Case "pl_reject_os_rank_cycle"
+      { plBase with osChain := { PeerLeadV2.canonOsChain with rankC := 12 } },
+    mkPeerLeadV211Case "pl_reject_dpss_d0_mismatch"
+      { plBase with dpss := { PeerLeadV2.canonDpss with validD0Bindings := 1 } },
+    mkPeerLeadV211Case "pl_reject_liquid_superdelegate"
+      { plBase with decen := { PeerLeadV2.canonDecen with effectiveWeight := 4 } },
+    mkPeerLeadV211Case "pl_reject_ca3_echo_zero"
+      { plBase with learn := { PeerLeadV2.canonLearn with c10 := 0, c11 := 0, c12 := 0, c20 := 0, c21 := 0, c22 := 0 } },
+    mkPeerLeadV211Case "pl_reject_cclt_expertise_reversal"
+      { plBase with teach := { PeerLeadV2.canonTeach with scaffoldLevel := 1 } },
+    mkPeerLeadV211Case "pl_reject_oss_shadow_bdfl"
+      { plBase with oss := { PeerLeadV2.canonOss with maxEffectiveWeight := 3 } }
+  ]
+  let wqValidOs : WasmQuorumCert.WasiCapState :=
+    { mem := { base := 4096, offset := 128, width := 64, memPages := 2 },
+      handleAlive := true, activeBorrows := 0, opDrop := true,
+      callSig := 7, expectedSig := 7, fuel := 1000, stepCost := 5 }
+  let wqValidSlh : WasmQuorumCert.SlhDsaVerifyState :=
+    { w := 16, msgDigits := [3, 12, 7, 14], claimedChecksum := 24,
+      adrsType := .wotsHash, expectedAdrsType := .wotsHash,
+      forsTrees := 14, forsVerifiedTrees := 14, forsTreeHeight := 6, forsLeafIndex := 41,
+      htLayers := 7, htVerifiedLayers := 7, pkRootDigest := 9001, recomputedRootDigest := 9001 }
+  let wqValidSync : WasmQuorumCert.SyncCommitteeState :=
+    { committeeSize := 512, threshold := 342, byzantineBound := 170,
+      signedCount := 380, slotOld := 8192, slotNew := 8224 }
+  let wqValidSlash : WasmQuorumCert.SlashingGuardState :=
+    { sOld := 10, tOld := 20, rootOld := 111,
+      sNew := 20, tNew := 30, rootNew := 222 }
+  let wqValidSbom : WasmQuorumCert.SbomBundleState :=
+    { depCount := 12, pinnedDeps := 12, unpatchedCves := 0, cycleCount := 0,
+      depLicense := .mit, targetLicense := .apache2, topoDepthOk := true }
+  let wqValidKst : WasmQuorumCert.KstTransitionState :=
+    { itemNotMastered := true, allPrereqsInState := true, stateValid := true,
+      commitRound := 1, revealRound := 2, mutantCaught := true, piiLeaked := 0,
+      rawCredit := 40, maxCredit := 100 }
+  let wqValidK6 : TrustedClosure.QedLeafInputs :=
+    ⟨50, 50, 0, 0, 0, 0, 0, 10, 250, 1, 1⟩
+  let wqBase : WasmQuorumCert.WasmQuorumCertState :=
+    { os := wqValidOs, slh := wqValidSlh, sync := wqValidSync, slash := wqValidSlash,
+      sbom := wqValidSbom, kst := wqValidKst, kernel6 := wqValidK6 }
+  let mkWasmQuorumV211Case := fun (name : String) (st : WasmQuorumCert.WasmQuorumCertState) =>
+    let osOk := WasmQuorumCert.wasmCapStepAdmit st.os
+    let slhOk := WasmQuorumCert.slhDsaAdmit st.slh
+    let syncOk := WasmQuorumCert.syncCommitteeAdmit st.sync
+    let slashOk := WasmQuorumCert.slashingGuardAdmit st.slash
+    let sbomOk := WasmQuorumCert.sbomBundleAdmit st.sbom
+    let kstOk := WasmQuorumCert.kstAdmit st.kst
+    let k6Ok := TrustedClosure.evalQedLeafGate st.kernel6
+    let wotsCsum := WasmQuorumCert.wotsChecksum st.slh.w st.slh.msgDigits
+    let kstCred := WasmQuorumCert.clampedKstCredit st.kst
+    let bundleOk := WasmQuorumCert.wasmQuorumCertAdmit st
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"os_ok\": " ++ jsonBool osOk ++ ",\n" ++
+    "      \"slh_ok\": " ++ jsonBool slhOk ++ ",\n" ++
+    "      \"sync_ok\": " ++ jsonBool syncOk ++ ",\n" ++
+    "      \"slash_ok\": " ++ jsonBool slashOk ++ ",\n" ++
+    "      \"sbom_ok\": " ++ jsonBool sbomOk ++ ",\n" ++
+    "      \"kst_ok\": " ++ jsonBool kstOk ++ ",\n" ++
+    "      \"kernel6_ok\": " ++ jsonBool k6Ok ++ ",\n" ++
+    "      \"wots_checksum\": " ++ toString wotsCsum ++ ",\n" ++
+    "      \"kst_credit\": " ++ toString kstCred ++ ",\n" ++
+    "      \"bundle_ok\": " ++ jsonBool bundleOk ++ "\n" ++
+    "    }"
+  let wasmquorumV211Cases := String.intercalate ",\n" [
+    mkWasmQuorumV211Case "wq_accept_six_pillar_bundle" wqBase,
+    mkWasmQuorumV211Case "wq_accept_clamped_kst_bundle"
+      { wqBase with
+          sbom := { wqValidSbom with depLicense := .apache2, targetLicense := .gpl3 },
+          kst := { wqValidKst with rawCredit := 180, maxCredit := 100 } },
+    mkWasmQuorumV211Case "wq_reject_wasm_mem_wrap"
+      { wqBase with os := { wqValidOs with mem := { base := 4294967200, offset := 200, width := 4, memPages := 1 } } },
+    mkWasmQuorumV211Case "wq_reject_wasi_dangling_borrow"
+      { wqBase with os := { wqValidOs with activeBorrows := 1 } },
+    mkWasmQuorumV211Case "wq_reject_slhdsa_adrs_confusion"
+      { wqBase with slh := { wqValidSlh with adrsType := .forsTree } },
+    mkWasmQuorumV211Case "wq_reject_sync_underquorum"
+      { wqBase with sync := { wqValidSync with signedCount := 341 } },
+    mkWasmQuorumV211Case "wq_reject_eip3076_surround_vote"
+      { wqBase with slash := { wqValidSlash with sNew := 9, tNew := 21 } },
+    mkWasmQuorumV211Case "wq_reject_spdx_gpl2_apache2"
+      { wqBase with sbom := { wqValidSbom with depLicense := .gpl2Only, targetLicense := .apache2 } },
+    mkWasmQuorumV211Case "wq_reject_kst_out_of_fringe"
+      { wqBase with kst := { wqValidKst with allPrereqsInState := false } },
+    mkWasmQuorumV211Case "wq_reject_kst_peek_cheat"
+      { wqBase with kst := { wqValidKst with commitRound := 5, revealRound := 5 } }
+  ]
+  -- v3.1.0: Pillar 33 VeriContinuum Six-Pillar Grand Canon (8 cases)
+  let vcBaseOs : VeriContinuum.NapiPollState :=
+    { budget := 64, workDone := 10, completeDone := true, schedArmed := false, irqEnabled := true }
+  let vcBaseGrs : VeriContinuum.GaloisRsClaim :=
+    { elemModP2 := 1, foldParamS := 4, dimK := 8, blockLenN := 32, errorsT := 0 }
+  let vcBaseNoise : VeriContinuum.NoiseSessionState :=
+    { authLevel := 2, transcriptBound := true, nonce := 1024, rekeyRequired := false }
+  let vcBaseR1cs : VeriContinuum.R1csShardState :=
+    { unconstrainedWires := 0, cycleCount := 0, canonicalOrderOk := true, constraintsCnt := 64,
+      epochPre := 10, epochPost := 11, duplicateNullifiers := 0, foldedProofOk := true }
+  let vcBaseLrn : VeriContinuum.ContinualMctsState :=
+    { plastBp := 8200, minPlastBp := 7000, interfBp := 120, maxInterfBp := 400,
+      forgetBp := 150, maxForgetBp := 300, workflowCollision := false,
+      kernelAxiomAuditOk := true, sorryAxCount := 0, pabUsed := 32, pabCap := 128 }
+  let vcBaseFade : VeriContinuum.FadingPedagogyState :=
+    { scaffoldCur := 3, kernelAuditOk := true, sorryAxCount := 0, forgetBp := 100, maxForgetBp := 300 }
+  let vcBaseOss : VeriContinuum.OssChunkGateState :=
+    { smuggledCount := 0, forbiddenAxioms := 0, tier1Loc := 10, projLoc := 400, maxChunkBytes := 16384 }
+  let vcBase : VeriContinuum.VeriContinuumState :=
+    { os := vcBaseOs, grs := vcBaseGrs, noise := vcBaseNoise, r1csShard := vcBaseR1cs,
+      learning := vcBaseLrn, fading := vcBaseFade, oss := vcBaseOss }
+  let mkVeriContinuumV31Case := fun (name : String) (st : VeriContinuum.VeriContinuumState) =>
+    let napiOk := VeriContinuum.napiPollAdmit st.os
+    let grsOk := VeriContinuum.galoisFoldedRsAdmit st.grs
+    let noiseOk := VeriContinuum.noiseSessionAdmit st.noise
+    let r1csOk := VeriContinuum.r1csShardAdmit st.r1csShard
+    let mctsOk := VeriContinuum.continualMctsAdmit st.learning
+    let fadingOk := VeriContinuum.fadingStepAdmit st.fading
+    let fadingNext := VeriContinuum.fadingNextScaffold st.fading
+    let ossOk := VeriContinuum.ossChunkGateAdmit st.oss
+    let bundleOk := VeriContinuum.vericontinuumAdmit st
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"napi_ok\": " ++ jsonBool napiOk ++ ",\n" ++
+    "      \"grs_ok\": " ++ jsonBool grsOk ++ ",\n" ++
+    "      \"noise_ok\": " ++ jsonBool noiseOk ++ ",\n" ++
+    "      \"r1cs_shard_ok\": " ++ jsonBool r1csOk ++ ",\n" ++
+    "      \"mcts_ok\": " ++ jsonBool mctsOk ++ ",\n" ++
+    "      \"fading_ok\": " ++ jsonBool fadingOk ++ ",\n" ++
+    "      \"fading_next\": " ++ toString fadingNext ++ ",\n" ++
+    "      \"oss_ok\": " ++ jsonBool ossOk ++ ",\n" ++
+    "      \"bundle_ok\": " ++ jsonBool bundleOk ++ "\n" ++
+    "    }"
+  let vericontinuumV31Cases := String.intercalate ",\n" [
+    mkVeriContinuumV31Case "vc_accept_six_pillar_base" vcBase,
+    mkVeriContinuumV31Case "vc_accept_u64_sub1_step1_cap22k"
+      { vcBase with
+        os := { budget := 32, workDone := 32, completeDone := false, schedArmed := true, irqEnabled := false }
+        grs := { elemModP2 := 4295098368, foldParamS := 8, dimK := 16, blockLenN := 128, errorsT := 0 }
+        noise := { authLevel := 2, transcriptBound := true, nonce := 18446744073709551614, rekeyRequired := false }
+        fading := { scaffoldCur := 1, kernelAuditOk := true, sorryAxCount := 0, forgetBp := 0, maxForgetBp := 200 }
+        oss := { smuggledCount := 0, forbiddenAxioms := 0, tier1Loc := 20, projLoc := 400, maxChunkBytes := 22000 } },
+    mkVeriContinuumV31Case "vc_reject_napi_exceed_budget"
+      { vcBase with os := { budget := 16, workDone := 17, completeDone := false, schedArmed := true, irqEnabled := false } },
+    mkVeriContinuumV31Case "vc_reject_grs_zero_divisor"
+      { vcBase with grs := { vcBaseGrs with elemModP2 := 65537 } },
+    mkVeriContinuumV31Case "vc_reject_noise_max_nonce"
+      { vcBase with noise := { vcBaseNoise with nonce := VeriContinuum.noiseU64Max } },
+    mkVeriContinuumV31Case "vc_reject_r1cs_unconstrained"
+      { vcBase with r1csShard := { vcBaseR1cs with unconstrainedWires := 1 } },
+    mkVeriContinuumV31Case "vc_reject_mcts_sorryax_exploit"
+      { vcBase with learning := { vcBaseLrn with sorryAxCount := 1 } },
+    mkVeriContinuumV31Case "vc_reject_fading_forget_and_oss_chunk"
+      { vcBase with
+        fading := { vcBaseFade with forgetBp := 800, maxForgetBp := 300 }
+        oss := { vcBaseOss with maxChunkBytes := 22001 } }
+  ]
+  let vrValidAlive2 : VeriRefine.Alive2NswState :=
+    { x := 42, sumVal := 43, tgtNonPoison := true, tgtVal := true }
+  let vrParentCap : VeriRefine.CheriCap :=
+    { tag := true, base := 1024, top := 4096, perms := 15, permWidth := 8 }
+  let vrChildCap : VeriRefine.CheriCap := VeriRefine.deriveCap vrParentCap 1536 3072 5
+  let vrValidCheri : VeriRefine.CheriStepState :=
+    { parent := vrParentCap, child := vrChildCap, addr := 2048 }
+  let vrValidMldsa : VeriRefine.MlDsaRejectState :=
+    { y := 1000, cs1 := 50, z := 1050, gamma1 := 131072, beta := 78,
+      r0 := 1200, gamma2 := 95232, ct0 := 4000, hintWt := 12, omega := 80 }
+  let vrValidSlh : VeriRefine.SlhAdrsPair :=
+    { layer1 := 2, type1 := VeriRefine.adrsWotsHash, kp1 := 7,
+      layer2 := 2, type2 := VeriRefine.adrsForsTree, kp2 := 7 }
+  let vrValidHotstuff : VeriRefine.HotStuffPdrState :=
+    { f := 1, n := 4, byz := 1, q1 := 3, q2 := 3, overlap := 2,
+      qcHighView := 9, lockView := 7, f0 := 1, f1 := 3, f2 := 5, safeProp := 10 }
+  let vrValidOs : VeriRefine.OpenSourceManifestState :=
+    { forbidUnsafe := true, unsafeBlocks := 0, extCrates := 0,
+      crBytes := 0, manifestVerified := true }
+  let vrValidLearn : VeriRefine.LearningOracleState :=
+    { ctxBefore := 4096, ctxAfter := 4096, attempts := 12, pabCap := 64,
+      kernelRc := 0, holeCount := 0, forbiddenAx := 0,
+      localPrem := 8, globalPrem := 16, premBudget := 32 }
+  let vrValidTeach : VeriRefine.TeachingRepairState :=
+    { commitRound := 1, revealRound := 2, mutantKilled := true,
+      rawGain := 18, maxGain := 25 }
+  let vrValidK6 : TrustedClosure.QedLeafInputs :=
+    ⟨40, 40, 0, 0, 0, 0, 0, 12, 100, 1, 1⟩
+  let vrBase : VeriRefine.VeriRefineBundle :=
+    { alive2 := vrValidAlive2, cheri := vrValidCheri, mldsa := vrValidMldsa,
+      slh := vrValidSlh, hotstuff := vrValidHotstuff, opensource := vrValidOs,
+      learning := vrValidLearn, teaching := vrValidTeach, kernel6 := vrValidK6 }
+  let mkVeriRefineV30Case := fun (name : String) (b : VeriRefine.VeriRefineBundle) =>
+    let alive2Ok := VeriRefine.alive2NswAdmit b.alive2
+    let cheriOk := VeriRefine.cheriStepAdmit b.cheri
+    let mldsaOk := VeriRefine.mldsaRejectAdmit b.mldsa
+    let slhOk := VeriRefine.slhAdrsAdmit b.slh
+    let hotstuffOk := VeriRefine.hotstuffPdrAdmit b.hotstuff
+    let osOk := VeriRefine.openSourceAdmit b.opensource
+    let learnOk := VeriRefine.learningOracleAdmit b.learning
+    let teachOk := VeriRefine.teachingRepairAdmit b.teaching
+    let gain := VeriRefine.teachingMasteryGain b.teaching
+    let adrs1 := VeriRefine.packAdrs b.slh.layer1 b.slh.type1 b.slh.kp1
+    let adrs2 := VeriRefine.packAdrs b.slh.layer2 b.slh.type2 b.slh.kp2
+    let bundleOk := VeriRefine.verirefineAdmit b
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"alive2_ok\": " ++ jsonBool alive2Ok ++ ",\n" ++
+    "      \"cheri_ok\": " ++ jsonBool cheriOk ++ ",\n" ++
+    "      \"mldsa_ok\": " ++ jsonBool mldsaOk ++ ",\n" ++
+    "      \"slh_ok\": " ++ jsonBool slhOk ++ ",\n" ++
+    "      \"hotstuff_ok\": " ++ jsonBool hotstuffOk ++ ",\n" ++
+    "      \"opensource_ok\": " ++ jsonBool osOk ++ ",\n" ++
+    "      \"learning_ok\": " ++ jsonBool learnOk ++ ",\n" ++
+    "      \"teaching_ok\": " ++ jsonBool teachOk ++ ",\n" ++
+    "      \"mastery_gain\": " ++ toString gain ++ ",\n" ++
+    "      \"adrs_pack1\": " ++ toString adrs1 ++ ",\n" ++
+    "      \"adrs_pack2\": " ++ toString adrs2 ++ ",\n" ++
+    "      \"bundle_ok\": " ++ jsonBool bundleOk ++ "\n" ++
+    "    }"
+  let verirefineV30Cases := String.intercalate ",\n" [
+    mkVeriRefineV30Case "vr_accept_six_pillar_bundle" vrBase,
+    mkVeriRefineV30Case "vr_accept_clamped_mastery_and_neg_x"
+      { vrBase with
+        alive2 := { vrValidAlive2 with x := -128, sumVal := -127 },
+        teaching := { vrValidTeach with rawGain := 40, maxGain := 25 } },
+    mkVeriRefineV30Case "vr_reject_alive2_int_max_wrap"
+      { vrBase with alive2 := { vrValidAlive2 with x := 127, sumVal := -128 } },
+    mkVeriRefineV30Case "vr_reject_cheri_perm_amplify"
+      { vrBase with cheri := { vrValidCheri with child := { vrChildCap with perms := 31 } } },
+    mkVeriRefineV30Case "vr_reject_mldsa_z_exceeds_bound"
+      { vrBase with mldsa := { vrValidMldsa with z := 130994 } },
+    mkVeriRefineV30Case "vr_reject_hotstuff_lock_regression"
+      { vrBase with hotstuff := { vrValidHotstuff with qcHighView := 6 } },
+    mkVeriRefineV30Case "vr_reject_learning_hole_ax"
+      { vrBase with learning := { vrValidLearn with holeCount := 1 } },
+    mkVeriRefineV30Case "vr_reject_teaching_peek_attempt"
+      { vrBase with teaching := { vrValidTeach with revealRound := 1 } }
+  ]
+  -- Pillar 36: FoldWasmProof (v3.0.0 Grand Canon 5-Domain + Kernel #6 Synthesis, 16 cases)
+  let fwWasmOk : FoldWasmProof.WasmSandboxState :=
+    { base := 4096, off := 1024, width := 256, pages := 2, guardBytes := 65536,
+      path := [.normal 1, .dot, .normal 2], preopenRootValid := true,
+      fuel := 1000, cost := 25 }
+  let fwNovaNonzero : FoldWasmProof.NovaFoldReceipt :=
+    { a1 := 3, b1 := 5, c1 := 7, u1 := 2, e1 := 1,
+      a2 := 2, b2 := 9, c2 := 4, u2 := 4, e2 := 2,
+      crossTerm := 1, r := 5, modulus := 97,
+      transcriptDigest := 5151, expectedTranscriptDigest := 5151,
+      fsDerivedChallenge := 5, domainTag := FoldWasmProof.novaDomainTag }
+  let fwNovaZeroT : FoldWasmProof.NovaFoldReceipt :=
+    { a1 := 3, b1 := 5, c1 := 7, u1 := 2, e1 := 1,
+      a2 := 4, b2 := 6, c2 := 5, u2 := 4, e2 := 4,
+      crossTerm := 0, r := 7, modulus := 97,
+      transcriptDigest := 4242, expectedTranscriptDigest := 4242,
+      fsDerivedChallenge := 7, domainTag := FoldWasmProof.novaDomainTag }
+  let fwSimplexFin : FoldWasmProof.SimplexView :=
+    { f := 1, n := 4, byz := 1, notarizeVotes := 3, finalizeVotes := 3, nullifyVotes := 1,
+      view := 10, nextView := 11, proposalMatchesHash := true }
+  let fwSimplexNul : FoldWasmProof.SimplexView :=
+    { f := 1, n := 4, byz := 1, notarizeVotes := 3, finalizeVotes := 1, nullifyVotes := 3,
+      view := 10, nextView := 11, proposalMatchesHash := true }
+  let fwZpdOk : FoldWasmProof.ConformalZpdSession :=
+    { nCal := 19, alphaNum := 1, alphaDen := 10, chosenRank := 18,
+      errCount := 16, trials := 100, loNum := 10, loDen := 100, hiNum := 22, hiDen := 100,
+      commitRound := 1, revealRound := 2, preCommitPeek := 0,
+      mutantCaught := true, rawGain := 14, maxGain := 20 }
+  let fwSlsaOk : FoldWasmProof.SlsaL3Provenance :=
+    { builderId := 3001, pinnedBuilderId := 3001, internalParamsIsolated := true,
+      unverifiedDeps := 0, subjectDigest := 998877, expectedSubjectDigest := 998877,
+      provenanceSigned := true, hermeticNetworkOff := true }
+  let fwK6Ok : TrustedClosure.QedLeafInputs :=
+    ⟨40, 40, 0, 0, 0, 0, 0, 0, 100, 1, 1⟩
+  let fwBase : FoldWasmProof.FoldWasmBundle :=
+    { wasm := fwWasmOk, nova := fwNovaNonzero, simplex := fwSimplexFin,
+      zpd := fwZpdOk, slsa := fwSlsaOk, kernel6 := fwK6Ok }
+  let mkFoldWasmV300Case := fun (name : String) (b : FoldWasmProof.FoldWasmBundle) =>
+    let wasmOk := FoldWasmProof.wasmSandboxAdmit b.wasm
+    let guardTrap := FoldWasmProof.wasmGuardTrap b.wasm.base b.wasm.off b.wasm.width b.wasm.pages b.wasm.guardBytes
+    let novaOk := FoldWasmProof.novaVerifyFold b.nova
+    let crossT := FoldWasmProof.novaCrossTerm b.nova.a1 b.nova.b1 b.nova.c1 b.nova.u1
+      b.nova.a2 b.nova.b2 b.nova.c2 b.nova.u2
+    let simpOk := FoldWasmProof.simplexAdmit b.simplex
+    let zpdOk := FoldWasmProof.conformalZpdAdmit b.zpd
+    let confRank := FoldWasmProof.splitConformalRank b.zpd.nCal b.zpd.alphaNum b.zpd.alphaDen
+    let gain := FoldWasmProof.zpdMasteryGain b.zpd
+    let slsaOk := FoldWasmProof.slsaL3Admit b.slsa
+    let bundleOk := FoldWasmProof.foldWasmBundleAdmit b
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"wasm_ok\": " ++ jsonBool wasmOk ++ ",\n" ++
+    "      \"wasm_guard_trap\": " ++ jsonBool guardTrap ++ ",\n" ++
+    "      \"nova_ok\": " ++ jsonBool novaOk ++ ",\n" ++
+    "      \"nova_crossterm\": " ++ toString crossT ++ ",\n" ++
+    "      \"simplex_ok\": " ++ jsonBool simpOk ++ ",\n" ++
+    "      \"zpd_ok\": " ++ jsonBool zpdOk ++ ",\n" ++
+    "      \"conformal_rank\": " ++ toString confRank ++ ",\n" ++
+    "      \"mastery_gain\": " ++ toString gain ++ ",\n" ++
+    "      \"slsa_ok\": " ++ jsonBool slsaOk ++ ",\n" ++
+    "      \"bundle_ok\": " ++ jsonBool bundleOk ++ "\n" ++
+    "    }"
+  let foldwasmV300Cases := String.intercalate ",\n" [
+    mkFoldWasmV300Case "fw_accept_baseline_nonzero_t" fwBase,
+    mkFoldWasmV300Case "fw_accept_zero_crossterm_and_nullify"
+      { fwBase with nova := fwNovaZeroT, simplex := fwSimplexNul },
+    mkFoldWasmV300Case "fw_accept_max_boundary_wasm_mem"
+      { fwBase with wasm := { fwWasmOk with base := 130816, off := 0, width := 256 } },
+    mkFoldWasmV300Case "fw_accept_tight_conformal_rank"
+      { fwBase with zpd := { fwZpdOk with nCal := 99, alphaNum := 5, alphaDen := 100, chosenRank := 95, errCount := 15 } },
+    mkFoldWasmV300Case "fw_accept_negative_challenge_nova"
+      { fwBase with nova := { fwNovaNonzero with r := (-3), fsDerivedChallenge := (-3) } },
+    mkFoldWasmV300Case "fw_accept_exact_fuel_exhaust"
+      { fwBase with wasm := { fwWasmOk with fuel := 25, cost := 25 } },
+    mkFoldWasmV300Case "fw_accept_wasi_dot_only_path"
+      { fwBase with wasm := { fwWasmOk with path := [.dot, .normal 7] } },
+    mkFoldWasmV300Case "fw_accept_simplex_f2_quorum5"
+      { fwBase with simplex := { f := 2, n := 7, byz := 2, notarizeVotes := 5, finalizeVotes := 5, nullifyVotes := 2, view := 20, nextView := 21, proposalMatchesHash := true } },
+    mkFoldWasmV300Case "fw_reject_wasm_oob_guard_trap"
+      { fwBase with wasm := { fwWasmOk with base := 131072, off := 0, width := 16 } },
+    mkFoldWasmV300Case "fw_reject_wasi_dotdot_escape"
+      { fwBase with wasm := { fwWasmOk with path := [.normal 1, .dotDot] } },
+    mkFoldWasmV300Case "fw_reject_wasi_symlink_escape"
+      { fwBase with wasm := { fwWasmOk with path := [.normal 1, .symlink] } },
+    mkFoldWasmV300Case "fw_reject_nova_dropped_crossterm"
+      { fwBase with nova := { fwNovaNonzero with crossTerm := 0 } },
+    mkFoldWasmV300Case "fw_reject_nova_transcript_tamper"
+      { fwBase with nova := { fwNovaNonzero with transcriptDigest := 9999 } },
+    mkFoldWasmV300Case "fw_reject_simplex_underquorum"
+      { fwBase with simplex := { fwSimplexFin with finalizeVotes := 2, nullifyVotes := 1 } },
+    mkFoldWasmV300Case "fw_reject_zpd_precommit_peek"
+      { fwBase with zpd := { fwZpdOk with preCommitPeek := 1 } },
+    mkFoldWasmV300Case "fw_reject_slsa_unverified_dep"
+      { fwBase with slsa := { fwSlsaOk with unverifiedDeps := 1 } }
+  ]
+  -- v3.0.0: Pillar 36 ResiliCompress (32 accept/reject golden vectors across 7 domains + unified bundle)
+  let mkRcNttCase (name : String) (c : ResiliCompress.NttAbftCase) : String :=
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"domain\": \"ntt\",\n" ++
+    "      \"expected\": " ++ jsonBool (ResiliCompress.evalGoldenVector (.ntt c)) ++ ",\n" ++
+    "      \"q_mod\": " ++ toString c.qMod ++ ",\n" ++
+    "      \"c_in\": " ++ toString c.cIn ++ ",\n" ++
+    "      \"c_out\": " ++ toString c.cOut ++ ",\n" ++
+    "      \"j_idx\": " ++ toString c.jIdx ++ ",\n" ++
+    "      \"j_shadow\": " ++ toString c.jShadow ++ ",\n" ++
+    "      \"i_idx\": " ++ toString c.iIdx ++ ",\n" ++
+    "      \"i_shadow\": " ++ toString c.iShadow ++ ",\n" ++
+    "      \"fault_delta\": " ++ toString c.faultDelta ++ "\n" ++
+    "    }"
+  let mkRcVcmmCase (name : String) (c : ResiliCompress.VcmmFreeXorCase) : String :=
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"domain\": \"vcmm\",\n" ++
+    "      \"expected\": " ++ jsonBool (ResiliCompress.evalGoldenVector (.vcmm c)) ++ ",\n" ++
+    "      \"q_mod\": " ++ toString c.qMod ++ ",\n" ++
+    "      \"c0\": " ++ toString c.c0 ++ ",\n" ++
+    "      \"c1\": " ++ toString c.c1 ++ ",\n" ++
+    "      \"mu_plus\": " ++ toString c.muPlus ++ ",\n" ++
+    "      \"mu_minus\": " ++ toString c.muMinus ++ ",\n" ++
+    "      \"y0\": " ++ toString c.y0 ++ ",\n" ++
+    "      \"y1\": " ++ toString c.y1 ++ ",\n" ++
+    "      \"y2\": " ++ toString c.y2 ++ ",\n" ++
+    "      \"y3\": " ++ toString c.y3 ++ ",\n" ++
+    "      \"i_idx\": " ++ toString c.iIdx ++ ",\n" ++
+    "      \"i_shadow\": " ++ toString c.iShadow ++ ",\n" ++
+    "      \"sigma_a\": " ++ toString c.sigmaA ++ ",\n" ++
+    "      \"sigma_b\": " ++ toString c.sigmaB ++ ",\n" ++
+    "      \"sigma_max\": " ++ toString c.sigmaMax ++ "\n" ++
+    "    }"
+  let mkRcDebtCase (name : String) (c : ResiliCompress.CompressionDebtCase) : String :=
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"domain\": \"debt\",\n" ++
+    "      \"expected\": " ++ jsonBool (ResiliCompress.evalGoldenVector (.debt c)) ++ ",\n" ++
+    "      \"sw\": " ++ toString c.sw ++ ",\n" ++
+    "      \"pu\": " ++ toString c.pu ++ ",\n" ++
+    "      \"pw_new\": " ++ toString c.pwNew ++ ",\n" ++
+    "      \"sw_ref\": " ++ toString c.swRef ++ ",\n" ++
+    "      \"pu_ref\": " ++ toString c.puRef ++ ",\n" ++
+    "      \"pw_ref\": " ++ toString c.pwRef ++ "\n" ++
+    "    }"
+  let mkRcScodeCase (name : String) (c : ResiliCompress.SCodeSkillCase) : String :=
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"domain\": \"scode\",\n" ++
+    "      \"expected\": " ++ jsonBool (ResiliCompress.evalGoldenVector (.scode c)) ++ ",\n" ++
+    "      \"check_before_fail\": " ++ jsonBool c.checkBeforeFail ++ ",\n" ++
+    "      \"edit_applied\": " ++ jsonBool c.editApplied ++ ",\n" ++
+    "      \"check_after_pass\": " ++ jsonBool c.checkAfterPass ++ ",\n" ++
+    "      \"acq_ts\": " ++ toString c.acqTs ++ ",\n" ++
+    "      \"privacy_reset_rho\": " ++ toString c.privacyResetRho ++ ",\n" ++
+    "      \"age_days\": " ++ toString c.ageDays ++ ",\n" ++
+    "      \"perm_delta\": " ++ toString c.permDelta ++ ",\n" ++
+    "      \"secrets_found\": " ++ toString c.secretsFound ++ ",\n" ++
+    "      \"pub_id\": " ++ toString c.pubId ++ ",\n" ++
+    "      \"eval1_id\": " ++ toString c.eval1Id ++ ",\n" ++
+    "      \"eval2_id\": " ++ toString c.eval2Id ++ ",\n" ++
+    "      \"eval1_pass\": " ++ jsonBool c.eval1Pass ++ ",\n" ++
+    "      \"eval2_pass\": " ++ jsonBool c.eval2Pass ++ "\n" ++
+    "    }"
+  let mkRcOsCase (name : String) (c : ResiliCompress.OsMprotectCase) : String :=
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"domain\": \"os\",\n" ++
+    "      \"expected\": " ++ jsonBool (ResiliCompress.evalGoldenVector (.os c)) ++ ",\n" ++
+    "      \"prot_read\": " ++ jsonBool c.protRead ++ ",\n" ++
+    "      \"prot_write\": " ++ jsonBool c.protWrite ++ ",\n" ++
+    "      \"nnp_enabled\": " ++ jsonBool c.nnpEnabled ++ ",\n" ++
+    "      \"seccomp_arch_ok\": " ++ jsonBool c.seccompArchOk ++ ",\n" ++
+    "      \"rlimit_ok\": " ++ jsonBool c.rlimitOk ++ ",\n" ++
+    "      \"env_sanitized\": " ++ jsonBool c.envSanitized ++ ",\n" ++
+    "      \"sigsegv_caught\": " ++ jsonBool c.sigsegvCaught ++ ",\n" ++
+    "      \"abft_clean\": " ++ jsonBool c.abftClean ++ "\n" ++
+    "    }"
+  let mkRcQuorumCase (name : String) (c : ResiliCompress.TfheQuorumCase) : String :=
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"domain\": \"quorum\",\n" ++
+    "      \"expected\": " ++ jsonBool (ResiliCompress.evalGoldenVector (.quorum c)) ++ ",\n" ++
+    "      \"n_workers\": " ++ toString c.nWorkers ++ ",\n" ++
+    "      \"f_byz\": " ++ toString c.fByz ++ ",\n" ++
+    "      \"t_agree\": " ++ toString c.tAgree ++ ",\n" ++
+    "      \"abft_fail_count\": " ++ toString c.abftFailCount ++ ",\n" ++
+    "      \"unhashed_deps\": " ++ toString c.unhashedDeps ++ ",\n" ++
+    "      \"attestation_sig_ok\": " ++ jsonBool c.attestationSigOk ++ "\n" ++
+    "    }"
+  let mkRcPedCase (name : String) (c : ResiliCompress.PedagogyDrillCase) : String :=
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"domain\": \"pedagogy\",\n" ++
+    "      \"expected\": " ++ jsonBool (ResiliCompress.evalGoldenVector (.pedagogy c)) ++ ",\n" ++
+    "      \"gate_passed\": " ++ jsonBool c.gatePassed ++ ",\n" ++
+    "      \"commit_round\": " ++ toString c.commitRound ++ ",\n" ++
+    "      \"reveal_round\": " ++ toString c.revealRound ++ ",\n" ++
+    "      \"mutant_caught\": " ++ jsonBool c.mutantCaught ++ ",\n" ++
+    "      \"claimed_gain\": " ++ toString c.claimedGain ++ ",\n" ++
+    "      \"max_gain\": " ++ toString c.maxGain ++ "\n" ++
+    "    }"
+  let mkRcBundleCase (name : String) (b : ResiliCompress.ResiliCompressBundle) : String :=
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"domain\": \"bundle\",\n" ++
+    "      \"expected\": " ++ jsonBool (ResiliCompress.evalGoldenVector (.bundle b)) ++ ",\n" ++
+    "      \"ntt_ok\": " ++ jsonBool (ResiliCompress.nttAbftAdmit b.ntt) ++ ",\n" ++
+    "      \"vcmm_ok\": " ++ jsonBool (ResiliCompress.vcmmFreeXorAdmit b.vcmm) ++ ",\n" ++
+    "      \"debt_ok\": " ++ jsonBool (ResiliCompress.compressionDebtAdmit b.debt) ++ ",\n" ++
+    "      \"scode_ok\": " ++ jsonBool (ResiliCompress.scodeSkillAdmit b.scode) ++ ",\n" ++
+    "      \"os_ok\": " ++ jsonBool (ResiliCompress.osMprotectAdmit b.os) ++ ",\n" ++
+    "      \"quorum_ok\": " ++ jsonBool (ResiliCompress.tfheQuorumAdmit b.quorum) ++ ",\n" ++
+    "      \"pedagogy_ok\": " ++ jsonBool (ResiliCompress.pedagogyDrillAdmit b.pedagogy) ++ "\n" ++
+    "    }"
+  let resiliCompressV30Cases := String.intercalate ",\n" [
+    mkRcNttCase "rc_ntt_accept_q12289"
+      { qMod := 12289, cIn := 4120, cOut := 4120, jIdx := 8, jShadow := 8, iIdx := 4, iShadow := 4, faultDelta := 0 },
+    mkRcNttCase "rc_ntt_accept_wrap_mod"
+      { qMod := 12289, cIn := 16409, cOut := 4120, jIdx := 16, jShadow := 16, iIdx := 3, iShadow := 3, faultDelta := 0 },
+    mkRcNttCase "rc_ntt_reject_wm01_checksum" ResiliCompress.wM01,
+    mkRcNttCase "rc_ntt_reject_dmr_glitch"
+      { qMod := 12289, cIn := 4120, cOut := 4120, jIdx := 8, jShadow := 7, iIdx := 4, iShadow := 4, faultDelta := 0 },
+    mkRcVcmmCase "rc_vcmm_accept_exact"
+      { qMod := 12289, c0 := 5, c1 := 7, muPlus := 10, muMinus := 20, y0 := 40, y1 := 50, y2 := 50, y3 := 50,
+        iIdx := 3, iShadow := 3, sigmaA := 12, sigmaB := 15, sigmaMax := 40 },
+    mkRcVcmmCase "rc_vcmm_accept_tight_noise"
+      { qMod := 12289, c0 := 100, c1 := 200, muPlus := 30, muMinus := 50, y0 := 1000, y1 := 2000, y2 := 5000, y3 := 5000,
+        iIdx := 0, iShadow := 0, sigmaA := 20, sigmaB := 20, sigmaMax := 40 },
+    mkRcVcmmCase "rc_vcmm_reject_wm02_dmr" ResiliCompress.wM02,
+    mkRcVcmmCase "rc_vcmm_reject_noise_overflow"
+      { qMod := 12289, c0 := 5, c1 := 7, muPlus := 10, muMinus := 20, y0 := 40, y1 := 50, y2 := 50, y3 := 50,
+        iIdx := 3, iShadow := 3, sigmaA := 25, sigmaB := 20, sigmaMax := 40 },
+    mkRcDebtCase "rc_debt_accept_mvt_table1" ResiliCompress.wMvtTable1Refactor,
+    mkRcDebtCase "rc_debt_accept_matched_cut"
+      { sw := 24, pu := 249127, pwNew := 200, swRef := 24, puRef := 249127, pwRef := 265 },
+    mkRcDebtCase "rc_debt_reject_wm03_monolith" ResiliCompress.wM03,
+    mkRcDebtCase "rc_debt_reject_wm04_regression" ResiliCompress.wM04,
+    mkRcScodeCase "rc_scode_accept_two_evals"
+      { checkBeforeFail := true, editApplied := true, checkAfterPass := true, acqTs := 200, privacyResetRho := 100,
+        ageDays := 15, permDelta := 0, secretsFound := 0, pubId := 10, eval1Id := 11, eval2Id := 12, eval1Pass := true, eval2Pass := true },
+    mkRcScodeCase "rc_scode_accept_day90_boundary"
+      { checkBeforeFail := true, editApplied := true, checkAfterPass := true, acqTs := 101, privacyResetRho := 100,
+        ageDays := 90, permDelta := 0, secretsFound := 0, pubId := 1, eval1Id := 2, eval2Id := 3, eval1Pass := true, eval2Pass := true },
+    mkRcScodeCase "rc_scode_reject_wm05_self_eval" ResiliCompress.wM05,
+    mkRcScodeCase "rc_scode_reject_expired_day91"
+      { checkBeforeFail := true, editApplied := true, checkAfterPass := true, acqTs := 200, privacyResetRho := 100,
+        ageDays := 91, permDelta := 0, secretsFound := 0, pubId := 10, eval1Id := 11, eval2Id := 12, eval1Pass := true, eval2Pass := true },
+    mkRcOsCase "rc_os_accept_mprotect_ro_1"
+      { protRead := true, protWrite := false, nnpEnabled := true, seccompArchOk := true,
+        rlimitOk := true, envSanitized := true, sigsegvCaught := true, abftClean := true },
+    mkRcOsCase "rc_os_accept_mprotect_ro_2"
+      { protRead := true, protWrite := false, nnpEnabled := true, seccompArchOk := true,
+        rlimitOk := true, envSanitized := true, sigsegvCaught := true, abftClean := true },
+    mkRcOsCase "rc_os_accept_mprotect_ro_3"
+      { protRead := true, protWrite := false, nnpEnabled := true, seccompArchOk := true,
+        rlimitOk := true, envSanitized := true, sigsegvCaught := true, abftClean := true },
+    mkRcOsCase "rc_os_reject_wm06_writable" ResiliCompress.wM06,
+    mkRcOsCase "rc_os_reject_sigsegv_uncaught"
+      { protRead := true, protWrite := false, nnpEnabled := true, seccompArchOk := true,
+        rlimitOk := true, envSanitized := true, sigsegvCaught := false, abftClean := true },
+    mkRcOsCase "rc_os_reject_abft_dirty"
+      { protRead := true, protWrite := false, nnpEnabled := true, seccompArchOk := true,
+        rlimitOk := true, envSanitized := true, sigsegvCaught := true, abftClean := false },
+    mkRcQuorumCase "rc_quorum_accept_7w_2f_3t"
+      { nWorkers := 7, fByz := 2, tAgree := 3, abftFailCount := 0, unhashedDeps := 0, attestationSigOk := true },
+    mkRcQuorumCase "rc_quorum_accept_4w_1f_2t"
+      { nWorkers := 4, fByz := 1, tAgree := 2, abftFailCount := 0, unhashedDeps := 0, attestationSigOk := true },
+    mkRcQuorumCase "rc_quorum_reject_wm07_byz" ResiliCompress.wM07,
+    mkRcQuorumCase "rc_quorum_reject_unhashed_slsa"
+      { nWorkers := 7, fByz := 2, tAgree := 3, abftFailCount := 0, unhashedDeps := 2, attestationSigOk := true },
+    mkRcPedCase "rc_ped_accept_commit_lt_reveal"
+      { gatePassed := true, commitRound := 1, revealRound := 2, mutantCaught := true, claimedGain := 10, maxGain := 10 },
+    mkRcPedCase "rc_ped_accept_mid_gain"
+      { gatePassed := true, commitRound := 2, revealRound := 5, mutantCaught := true, claimedGain := 5, maxGain := 10 },
+    mkRcPedCase "rc_ped_reject_wm08_precommit" ResiliCompress.wM08,
+    mkRcPedCase "rc_ped_reject_gain_exceeds_max"
+      { gatePassed := true, commitRound := 1, revealRound := 2, mutantCaught := true, claimedGain := 15, maxGain := 10 },
+    mkRcBundleCase "rc_bundle_accept_clean" ResiliCompress.wCleanBundle,
+    mkRcBundleCase "rc_bundle_reject_wm01_ntt" { ResiliCompress.wCleanBundle with ntt := ResiliCompress.wM01 }
+  ]
+  let cp36Sb1 : CoopProof.SandboxEnvelope :=
+    { memOuterMiB := 4096, memInnerMiB := 2048, cpuOuterSec := 120, cpuInnerSec := 60,
+      landlockRo := true, nnpEnabled := true, seccompBlockSocket := true,
+      seccompBlockPtraceMount := true, hostWrites := 0 }
+  let cp36Sb2 : CoopProof.SandboxEnvelope :=
+    { memOuterMiB := 2048, memInnerMiB := 1024, cpuOuterSec := 90, cpuInnerSec := 45,
+      landlockRo := true, nnpEnabled := true, seccompBlockSocket := true,
+      seccompBlockPtraceMount := true, hostWrites := 0 }
+  let cp36S4a : VeriTapFabric.SeL4CapState :=
+    { capParent := 15, capMask := 7, capChild := 7, cnodeUserMapped := false,
+      ipcGrant := false, badge := 11, expectedBadge := 11, cspaceRootValid := true }
+  let cp36S4b : VeriTapFabric.SeL4CapState :=
+    { capParent := 13, capMask := 5, capChild := 5, cnodeUserMapped := false,
+      ipcGrant := false, badge := 29, expectedBadge := 29, cspaceRootValid := true }
+  let cp36KemA : VeriTapFabric.HybridKemTranscript :=
+    { suite := .x25519MLKEM768, concatOrder := .pqFirst, pqShareBytes := 32,
+      clShareBytes := 32, outputBytes := 64, clAllZero := false,
+      transcriptBoundHkdf := true, pqUnbroken := true, clUnbroken := true }
+  let cp36PoolA : CoopProof.PoolSchedule :=
+    { nEff := 8, tSerial := 100, tPar := 10000, tOverhead := 500,
+      work1 := 300, work2 := 200, earned1 := 300, earned2 := 200, stakeFee := 5,
+      isoWork := 400, cacheHits := 120, taintedEntries := 0 }
+  let cp36PoolB : CoopProof.PoolSchedule :=
+    { nEff := 16, tSerial := 200, tPar := 20000, tOverhead := 800,
+      work1 := 500, work2 := 400, earned1 := 450, earned2 := 400, stakeFee := 5,
+      isoWork := 600, cacheHits := 180, taintedEntries := 0 }
+  let cp36DetA : BiomeCalculus.DetritusRecord := ⟨100, 30, 70, true, false⟩
+  let cp36DetB : BiomeCalculus.DetritusRecord := ⟨80, 25, 55, true, false⟩
+  let cp36SocA : VeriTapFabric.SocraticRepairSession :=
+    { commitRound := 1, revealRound := 2, preCommitPeek := 0, mutantCaught := true,
+      rawGain := 12, maxGain := 20, failedAttempts := 3, recycledNegControls := 3 }
+  let cp36SocB : VeriTapFabric.SocraticRepairSession :=
+    { commitRound := 2, revealRound := 4, preCommitPeek := 0, mutantCaught := true,
+      rawGain := 15, maxGain := 25, failedAttempts := 4, recycledNegControls := 4 }
+  let cp36K6A : TrustedClosure.QedLeafInputs := ⟨120, 120, 0, 0, 0, 0, 0, 18, 100, 1, 2⟩
+  let cp36K6B : TrustedClosure.QedLeafInputs := ⟨180, 180, 0, 0, 0, 0, 0, 22, 100, 1, 2⟩
+  let cp36TcbA : BugCert.AntiGoodhartDualTcbSpec := ⟨true, true, false, true, true⟩
+  let cp36F1 : CrossPillarFibration.SixPillarFiber :=
+    { osSandbox := cp36Sb1, landlockBase := [true, true, false],
+      landlockLayers := [[true, false, true]], landlockReq := [true, false, false],
+      landlockRoot := [47, 97], landlockPath := [47, 97, 47, 98],
+      sel4 := cp36S4a,
+      pqShares := [⟨1, [3, -2], CryptoPrim.sha256IV⟩],
+      pqCommits := [CryptoPrim.sha256IV], pqThreshold := 1, pqShareBound := 5, pqAggBound := 5,
+      kem := cp36KemA, crdtCounter := [2, 5, 1], pool := cp36PoolA, detritus := cp36DetA,
+      cltIntrinsic := RatQ.ofInt 3, cltExtraneous := RatQ.ofInt 1,
+      cltGermane := RatQ.ofInt 2, cltCap := RatQ.ofInt 7,
+      socratic := cp36SocA, kernel6 := cp36K6A, dualTcb := cp36TcbA }
+  let cp36F2 : CrossPillarFibration.SixPillarFiber :=
+    { osSandbox := cp36Sb2, landlockBase := [true, true, true],
+      landlockLayers := [[true, true, false]], landlockReq := [true, false, false],
+      landlockRoot := [47, 97], landlockPath := [47, 97, 47, 98],
+      sel4 := cp36S4b,
+      pqShares := [⟨2, [-1, 4], CryptoPrim.sha256IV⟩],
+      pqCommits := [CryptoPrim.sha256IV], pqThreshold := 1, pqShareBound := 5, pqAggBound := 5,
+      kem := cp36KemA, crdtCounter := [3, 4, 2], pool := cp36PoolB, detritus := cp36DetB,
+      cltIntrinsic := RatQ.ofInt 2, cltExtraneous := RatQ.ofInt 1,
+      cltGermane := RatQ.ofInt 3, cltCap := RatQ.ofInt 8,
+      socratic := cp36SocB, kernel6 := cp36K6B, dualTcb := cp36TcbA }
+  let cp36CdGood : CrossPillarFibration.CounterexampleDetritus :=
+    { clause := .fail 404, detritus := cp36DetA, commitRound := 1, revealRound := 3,
+      preCommitPeek := 0, rawGain := 14, maxGain := 20 }
+  let cp36Muts : List Nat := [1, 2, 3, 4]
+  let cp36K1 : Nat → Bool := fun m => Nat.beq m 1 || Nat.beq m 2
+  let cp36K2 : Nat → Bool := fun m => Nat.beq m 2 || Nat.beq m 3
+  let cp36KillUnion := CrossPillarFibration.killCount cp36Muts (CrossPillarFibration.killedUnion cp36K1 cp36K2)
+  let mkCrossPillarV30Case := fun (name : String)
+      (fa fb : CrossPillarFibration.SixPillarFiber)
+      (cd : CrossPillarFibration.CounterexampleDetritus) =>
+    let comp := CrossPillarFibration.composeFiber fa fb
+    let fiberOk := CrossPillarFibration.fiberAdmit comp
+    let hostZero := Nat.beq comp.osSandbox.hostWrites 0
+    let k6Ok := TrustedClosure.evalQedLeafGate comp.kernel6
+    let drill := CrossPillarFibration.liftCounterexampleToDrill cd
+    let drillOk := VeriTapFabric.socraticRepairAdmit drill
+    let drillGain := VeriTapFabric.socraticMasteryGain drill
+    let bundleOk := fiberOk && drillOk
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"fiber_ok\": " ++ jsonBool fiberOk ++ ",\n" ++
+    "      \"host_zero\": " ++ jsonBool hostZero ++ ",\n" ++
+    "      \"kernel6_ok\": " ++ jsonBool k6Ok ++ ",\n" ++
+    "      \"crdt_counter\": " ++ jsonNatList comp.crdtCounter ++ ",\n" ++
+    "      \"kill_union\": " ++ toString cp36KillUnion ++ ",\n" ++
+    "      \"drill_ok\": " ++ jsonBool drillOk ++ ",\n" ++
+    "      \"drill_gain\": " ++ toString drillGain ++ ",\n" ++
+    "      \"bundle_ok\": " ++ jsonBool bundleOk ++ "\n" ++
+    "    }"
+  let crossPillarV30Cases := String.intercalate ",\n" [
+    mkCrossPillarV30Case "cp36_accept_composed_fiber" cp36F1 cp36F2 cp36CdGood,
+    mkCrossPillarV30Case "cp36_accept_clamped_drill_gain" cp36F1 cp36F2
+      { cp36CdGood with rawGain := 30, maxGain := 20 },
+    mkCrossPillarV30Case "cp36_reject_host_write_compose" cp36F1
+      { cp36F2 with osSandbox := { cp36Sb2 with hostWrites := 1 } } cp36CdGood,
+    mkCrossPillarV30Case "cp36_reject_sel4_cap_breach" cp36F1
+      { cp36F2 with sel4 := { cp36S4b with ipcGrant := true } } cp36CdGood,
+    mkCrossPillarV30Case "cp36_reject_kernel6_smuggle_compose" cp36F1
+      { cp36F2 with kernel6 := { cp36K6B with smuggledCount := 1 } } cp36CdGood,
+    mkCrossPillarV30Case "cp36_reject_pool_taint_compose" cp36F1
+      { cp36F2 with pool := { cp36PoolB with taintedEntries := 1 } } cp36CdGood,
+    mkCrossPillarV30Case "cp36_reject_transport_toxic_detritus" cp36F1 cp36F2
+      { cp36CdGood with detritus := { cp36DetA with toxicFlag := true } },
+    mkCrossPillarV30Case "cp36_reject_transport_precommit_peek" cp36F1 cp36F2
+      { cp36CdGood with revealRound := 1 }
+  ]
+  let gsBase := GrandSynthesis.canonicalGrandBundle
+  let mkGrandSynthesisV300Case := fun (name : String) (b : GrandSynthesis.GrandSynthesisBundle) =>
+    let v := GrandSynthesis.evalMissionVerdict b
+    let cnt := GrandSynthesis.admittedCount v
+    let adm := GrandSynthesis.grandSynthesisAdmit b
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"os_ok\": " ++ jsonBool v.os ++ ",\n" ++
+    "      \"learning_ok\": " ++ jsonBool v.learning ++ ",\n" ++
+    "      \"teaching_ok\": " ++ jsonBool v.teaching ++ ",\n" ++
+    "      \"crypto_ok\": " ++ jsonBool v.crypto ++ ",\n" ++
+    "      \"decentralized_ok\": " ++ jsonBool v.decentralized ++ ",\n" ++
+    "      \"open_source_ok\": " ++ jsonBool v.openSource ++ ",\n" ++
+    "      \"admitted_count\": " ++ toString cnt ++ ",\n" ++
+    "      \"bundle_ok\": " ++ jsonBool adm ++ "\n" ++
+    "    }"
+  let grandSynthesisV300Cases := String.intercalate ",\n" [
+    mkGrandSynthesisV300Case "gs_accept_six_mission_bundle" gsBase,
+    mkGrandSynthesisV300Case "gs_reject_os_verifence_stl"
+      { gsBase with osFence := { gsBase.osFence with stlFenceInserted := false } },
+    mkGrandSynthesisV300Case "gs_reject_learning_pesco_ring0"
+      { gsBase with learnPesco := { gsBase.learnPesco with ring0DigestPost := 1234 } },
+    mkGrandSynthesisV300Case "gs_reject_teaching_audit_reveal"
+      { gsBase with teachAudit := { gsBase.teachAudit with revealRound := 1 } },
+    mkGrandSynthesisV300Case "gs_reject_crypto_spqr_partial"
+      { gsBase with cryptoSpqr := { gsBase.cryptoSpqr with chunksVerified := 3 } },
+    mkGrandSynthesisV300Case "gs_reject_decentralized_rekor_split"
+      { gsBase with decentRekor := { gsBase.decentRekor with checkpointRootB := 888 } },
+    mkGrandSynthesisV300Case "gs_reject_oss_kernel6_smuggle"
+      { gsBase with ossKernel6 := { gsBase.ossKernel6 with smuggledCount := 1 } }
+  ]
+
+  -- Pillar 47 (v4.0.0): VeriWorldControl Six-Pillar + Kernel #6 Cross-Canon
+  let vwCb := VeriWorldControl.canonicalBundle
+  let vwCleanInp : TrustedClosure.QedLeafInputs := ⟨49, 49, 0, 0, 0, 0, 0, 12, 100, 1, 1⟩
+  let vwSmugInp : TrustedClosure.QedLeafInputs := ⟨49, 49, 0, 0, 0, 0, 1, 12, 100, 1, 1⟩
+  let vwAltBundle : VeriWorldControl.VeriWorldBundle :=
+    { vwCb with
+      os := { vwCb.os with capMask := 255, maxRetries := 5, denials := 0 },
+      allowMask := 63,
+      reqMask := 42,
+      decent := { vwCb.decent with pqcSigBytes := 4627, validatorCount := 10, maxByzantine := 3, witnessCount := 7 },
+      oss := { vwCb.oss with buildHashA := 4000047, buildHashB := 4000047 } }
+  let veriWorldV40Cases := String.intercalate ",\n" [
+    mkVeriWorldRow "vw_accept_canonical_bundle" vwCb vwCleanInp,
+    mkVeriWorldRow "vw_accept_alt_high_quorum" vwAltBundle vwCleanInp,
+    mkVeriWorldRow "vw_reject_os_dirty_caps" { vwCb with os := { vwCb.os with dirtyCaps := 1 } } vwCleanInp,
+    mkVeriWorldRow "vw_reject_os_cap_escalation" { vwCb with os := { vwCb.os with capMask := 5 }, allowMask := 2, reqMask := 7 } vwCleanInp,
+    mkVeriWorldRow "vw_reject_crypto_incomplete_chunks" { vwCb with crypto := { vwCb.crypto with chunksReceived := 2 } } vwCleanInp,
+    mkVeriWorldRow "vw_reject_decent_dup_witness" { vwCb with decent := { vwCb.decent with duplicateWitnesses := 2 } } vwCleanInp,
+    mkVeriWorldRow "vw_reject_learning_anchor_reg" { vwCb with learning := { vwCb.learning with anchorAfter := 42 } } vwCleanInp,
+    mkVeriWorldRow "vw_reject_teaching_proof_leak" { vwCb with teaching := { vwCb.teaching with answerLeaked := true } } vwCleanInp,
+    mkVeriWorldRow "vw_reject_oss_sorry_nonzero" { vwCb with oss := { vwCb.oss with sorryCount := 1 } } vwCleanInp,
+    mkVeriWorldRow "vw_reject_trusted_closure_smuggle" vwCb vwSmugInp
+  ]
+
   "{\n" ++
   "  \"schema\": \"constellation_core.golden_vectors.v1\",\n" ++
   "  \"lean_toolchain\": \"leanprover/lean4:v4.37.0\",\n" ++
@@ -1605,8 +3187,27 @@ private def buildPayload : String :=
   "  \"trusted_closure_v26_cases\": [\n" ++ trustedClosureV26Cases ++ "\n  ],\n" ++
   "  \"proofmesh_v27_cases\": [\n" ++ proofMeshV27Cases ++ "\n  ],\n" ++
   "  \"veritap_v28_cases\": [\n" ++ veritapV28Cases ++ "\n  ],\n" ++
+  "  \"keytile_v29_cases\": [\n" ++ keytileV29Cases ++ "\n  ],\n" ++
   "  \"veristep_v29_cases\": [\n" ++ veristepV29Cases ++ "\n  ],\n" ++
-  "  \"proofchain_v210_cases\": [\n" ++ proofchainV210Cases ++ "\n  ]\n" ++
+  "  \"coopproof_v29_cases\": [\n" ++ coopProofV29Cases ++ "\n  ],\n" ++
+  "  \"certitree_v29_cases\": [\n" ++ certitreeV29Cases ++ "\n  ],\n" ++
+  "  \"proofledger_v29_cases\": [\n" ++ proofLedgerV29Cases ++ "\n  ],\n" ++
+  "  \"veristack_v29_cases\": [\n" ++ veristackV29Cases ++ "\n  ],\n" ++
+  "  \"veriepoch_v29_cases\": [\n" ++ veriEpochV29Cases ++ "\n  ],\n" ++
+  "  \"wave87_v29_cases\": [\n" ++ wave87V29Cases ++ "\n  ],\n" ++
+  "  \"proofchain_v210_cases\": [\n" ++ proofchainV210Cases ++ "\n  ],\n" ++
+  "  \"decompvault_v30_cases\": [\n" ++ decompVaultV30Cases ++ "\n  ],\n" ++
+  "  \"peerlead_v30_cases\": [\n" ++ peerLeadV30Cases ++ "\n  ],\n" ++
+  "  \"grand_unification_v30_cases\": [\n" ++ grandUnificationV30Cases ++ "\n  ],\n" ++
+  "  \"peerlead_v211_cases\": [\n" ++ peerleadV211Cases ++ "\n  ],\n" ++
+  "  \"wasmquorum_v211_cases\": [\n" ++ wasmquorumV211Cases ++ "\n  ],\n" ++
+  "  \"vericontinuum_cases\": [\n" ++ vericontinuumV31Cases ++ "\n  ],\n" ++
+  "  \"verirefine_v30_cases\": [\n" ++ verirefineV30Cases ++ "\n  ],\n" ++
+  "  \"foldwasm_v300_cases\": [\n" ++ foldwasmV300Cases ++ "\n  ],\n" ++
+  "  \"resilicompress_v30_cases\": [\n" ++ resiliCompressV30Cases ++ "\n  ],\n" ++
+  "  \"cross_pillar_v30_cases\": [\n" ++ crossPillarV30Cases ++ "\n  ],\n" ++
+  "  \"grand_synthesis_v300_cases\": [\n" ++ grandSynthesisV300Cases ++ "\n  ],\n" ++
+  "  \"veriworld_v40_cases\": [\n" ++ veriWorldV40Cases ++ "\n  ]\n" ++
   "}\n"
 
 def main (args : List String) : IO Unit := do

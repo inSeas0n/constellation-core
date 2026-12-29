@@ -1,17 +1,10 @@
 #!/usr/bin/env python3
-"""Deterministic zero-network single-file amalgamator for ConstellationCore v2.10.0.
+"""Deterministic zero-network single-file amalgamator for ConstellationCore v4.0.0.
 
-Topologically merges the 28 Pure-Init Lean 4.37.0 modules:
-  RatQ.lean -> LinAlg.lean -> FinSum.lean -> CertComb.lean -> Protocol.lean -> CryptoPrim.lean ->
-  ByteSec.lean -> AbstractEqSat.lean -> MemLayout.lean -> Consensus.lean -> WireJson.lean ->
-  PairwiseWitness.lean -> BugCert.lean -> RatInterval.lean -> CapFlow.lean ->
-  PinnedRegistry.lean -> GaloisControl.lean -> FenchelDual.lean -> BiomeCalculus.lean ->
-  PedagogyDSR.lean -> OSKernel.lean -> DecentralizedCRDT.lean -> PQThreshold.lean ->
-  TrustedClosure.lean -> ProofMesh.lean -> VeriTapFabric.lean -> VeriStepFabric.lean ->
-  ProofChainRSI.lean
-into `dist/ConstellationCoreSingle.lean` with a SHA-256 manifest header, drift
-checking (`--check`), standalone compilation check (`--verify-compile`), and
-ReplayBench LOC compression receipt emission (`--write-replay-receipt`).
+Topologically merges all 47 Pure-Init Lean 4.37.0 modules (28 main pillars + 18 converged
+Wave 87-91 pillars + Pillar 47 VeriWorldControl) into `dist/ConstellationCoreSingle.lean`
+with a SHA-256 manifest header, drift checking (`--check`), standalone compilation check
+(`--verify-compile`), and ReplayBench LOC compression receipt emission (`--write-replay-receipt`).
 """
 
 from __future__ import annotations
@@ -54,6 +47,25 @@ TOPO_MODULES: tuple[str, ...] = (
     "VeriTapFabric.lean",
     "VeriStepFabric.lean",
     "ProofChainRSI.lean",
+    "Wave87Canon.lean",
+    "VeriStack.lean",
+    "VeriEpoch.lean",
+    "ProofLedger.lean",
+    "CertiTreeOS.lean",
+    "CoopProof.lean",
+    "KeyTileFabric.lean",
+    "PeerLeadFabric.lean",
+    "PeerLeadV2.lean",
+    "WasmQuorumCert.lean",
+    "VeriContinuum.lean",
+    "VeriRefine.lean",
+    "FoldWasmProof.lean",
+    "ResiliCompress.lean",
+    "DecompVault.lean",
+    "CrossPillarFibration.lean",
+    "GrandSynthesis.lean",
+    "GrandUnification.lean",
+    "VeriWorldControl.lean",
 )
 
 REPLAY_PAIRS: tuple[tuple[str, str, str], ...] = (
@@ -111,7 +123,7 @@ def render_amalgamation(repo_root: Path) -> tuple[str, str, dict[str, str]]:
     header_lines = [
         "/-",
         "  ConstellationCoreSingle.lean — Deterministic Zero-Network Single-File Amalgamation",
-        "  Version: 2.10.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)",
+        "  Version: 4.0.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)",
         "  Axiom Ceiling: strictly <= {propext} (ZERO Classical.choice, ZERO Quot.sound, ZERO sorryAx)",
         "  Author: Jordan D. Endres (Independent Researcher, Madison, WI; ORCID 0009-0007-1081-324X)",
         "  License: MIT",

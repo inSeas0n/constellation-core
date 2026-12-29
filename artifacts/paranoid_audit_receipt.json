@@ -9,7 +9,9 @@
     "con-ron",
     "lean-kernel-challenge",
     "leanchecker-paranoid",
-    "nanoda_bin"
+    "nanoda_bin",
+    "qed-leaf",
+    "qed-leaf-exec-boundary"
   ],
   "kernels_skipped": [
     "lean4lean:incompatible_olean_header_v4.37.0",
@@ -19,7 +21,7 @@
   "site_root": "",
   "include_staging": false,
   "online": false,
-  "duration_ms": 70308,
+  "duration_ms": 217972,
   "total_repos": 1,
   "failed_repos": 0,
   "repos": [
@@ -30,36 +32,66 @@
       "doi_synced": true,
       "sha256_policy": "full",
       "sha256_verified": true,
-      "sha256_count": 155,
+      "sha256_count": 247,
       "ux_checked": true,
       "ux_clean": true,
-      "readme_bytes": 12049,
+      "readme_bytes": 8895,
       "readme_badges": 2,
       "readme_max_para_words": 26,
-      "llms_txt_bytes": 2375,
+      "llms_txt_bytes": 2142,
       "lean_lexical_clean": true,
-      "lean_total_files": 119,
-      "lean_pos_files": 60,
-      "lean_neg_files": 59,
-      "lean_pos_theorems": 1740,
-      "comparator_hash": "d4112f9183ed658fa134d5d88a5f99b2633d616e87e942491618bcf9894b2b95",
+      "lean_total_files": 211,
+      "lean_pos_files": 89,
+      "lean_neg_files": 122,
+      "lean_pos_theorems": 4846,
+      "comparator_hash": "547c4e3dc150d906abe7000c9ac7551ab56b8bac52eb89175fbcb636f3b0ef0d",
       "kernels_passed": [
         "con-leche",
         "con-ron",
         "lean-kernel-challenge",
         "leanchecker-paranoid",
-        "nanoda_bin"
+        "nanoda_bin",
+        "qed-leaf",
+        "qed-leaf-exec-boundary"
       ],
       "kernels_skipped": [
         "lean4lean:incompatible_olean_header_v4.37.0",
         "lean4lean:incompatible_olean_header_v4.37.1"
       ],
       "paranoid_checked_files": 2,
-      "paranoid_theorems_checked": 849,
+      "paranoid_theorems_checked": 1984,
+      "qed_leaf_status": "PASS_QED_LEAF",
+      "qed_leaf_modules_checked": 39,
       "palomar_ready": true,
+      "qed_leaf": {
+        "schema_version": "palomar.kernel7.qed_leaf.dual_ledger.v1",
+        "passed": true,
+        "verdict": "PASS_KERNEL7_QED_LEAF",
+        "outcome": "passed",
+        "pre_import_blocked": false,
+        "pre_import_initialize_clean": true,
+        "lean_env_inspected": true,
+        "lake_dirs_checked": [
+          "lean"
+        ],
+        "modules_scanned_count": 87,
+        "inspected_const_count": 9750,
+        "inspected_theorem_count": 2922,
+        "comparator_target_theorems": 386,
+        "comparator_found_theorems": 386,
+        "trust_critical_count": 0,
+        "cli_driver_only_count": 0,
+        "readonly_verified": true,
+        "duration_ms": 21540
+      },
+      "trust_profile": {
+        "checking_class": "C3",
+        "artifact_boundary": "A",
+        "profile": "C3/A"
+      },
       "tex_files": 0,
       "tex_thm_envs": 0,
-      "version": "2.4.0",
+      "version": "4.0.0",
       "version_doi": "10.5281/zenodo.25448872",
       "violations": []
     }

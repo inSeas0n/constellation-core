@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
-    <img alt="ConstellationCore v2.10.0: 28-Pillar Pure-Init Lean 4.37.0 Six-Mission Shared Proof Canon, Offline Amalgamation & Proof Hypergraph" src="assets/hero-light.svg" width="100%">
+    <img alt="ConstellationCore v4.0.0: 47-Pillar True Grand Convergence Pure-Init Lean 4.37.0 Shared Proof Canon" src="assets/hero-light.svg" width="100%">
   </picture>
 </p>
 
@@ -10,55 +10,39 @@
 > **[@inSeas0n Research Constellation](https://github.com/inSeas0n)** · [Pillar III · Formal Verification & Silicon](https://jordanendres.com/systems) · Related: [`camelcert-frontier`](https://doi.org/10.5281/zenodo.25647833) · [`purplecontrolcert-frontier`](https://doi.org/10.5281/zenodo.25647839) · [`libcrux-codecert`](https://github.com/inSeas0n/libcrux-codecert) · [`systems`](https://jordanendres.com/systems) · [Agent Index](llms.txt)
 <!-- fleet:constellation:end -->
 
-# ConstellationCore (`v2.10.0`)
+# ConstellationCore (`v4.0.0`)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25448872.svg)](https://doi.org/10.5281/zenodo.25448872) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**28-Pillar Pure-`Init` Lean 4.37.0 Six-Mission Shared Proof Canon (`RatQ`..`VeriStepFabric`, `ProofChainRSI`), Offline Amalgamation, C3/A Diffo Parity, SQLite FTS5 Graph & Proof Hypergraph.** Concept DOI [`10.5281/zenodo.25448872`](https://doi.org/10.5281/zenodo.25448872) (`v2.10.0` ProofChainRSI branch; `v2.9.0` `bac55cb`; `v2.8.0` `dadb4f7`; `v2.7.0` `045d251`; `v2.6.0` `04d6733`; `main@d5a0b71`; minted `v2.0.0`: [`25647524`](https://doi.org/10.5281/zenodo.25647524)).
+**47-Pillar Pure-`Init` Lean 4.37.0 True Grand Convergence Shared Proof Canon (`RatQ`..`ProofChainRSI`, `Wave87Canon`..`GrandUnification`, `VeriWorldControl`), Offline Amalgamation, C3/A Diffo Parity (405 Vectors), SQLite FTS5 Graph & Palomar 7/7 Seal.** Concept DOI [`10.5281/zenodo.25448872`](https://doi.org/10.5281/zenodo.25448872) (`v4.0.0` local convergence branch; `main@22b9658`; minted `v2.0.0`: [`25647524`](https://doi.org/10.5281/zenodo.25647524)).
 
-## Architecture & Trust Boundary
+## Architecture & 47-Pillar Canon (`0` Mathlib, `0` `Classical.choice`, `0` `Quot.sound`)
 
-`ConstellationCore` consolidates Pure-`Init` proof infrastructure mined across 111 `SHIPPED_ZENODO` repos (`109` Lean-bearing, `2,328` `.lean` files, `211,511` decls) into one zero-Mathlib, zero-`Classical.choice` Lean `4.37.0` package (`"lake_dir": "lean"`):
+`ConstellationCore v4.0.0` converges all **28** `main` pillars, all **18** Wave 87–91 synthesis pillars, and **Pillar 47 (`VeriWorldControl`)** into one zero-Mathlib, zero-`Classical.choice` Lean `4.37.0` library (`"lake_dir": "lean"`):
 
-| Pillar | Module | Certified Results (Pure-`Init` Lean 4.37.0) | Axioms |
+| # | Pillar Module | Scope & Highlight Certified Results (Pure-`Init` Lean 4.37.0) | Thms (`[]`) |
 | :--- | :--- | :--- | :--- |
-| **1. Ordered Rationals** | `RatQ` | `RatQ` ring-hom, `mkNorm`/`reduce`/`half`/`clip`/`divPos`, `[]` `isqrtNat`, `eValue_convex_avg_le`, `cbf_discrete_margin_preserve` (`110` thms) | `<= {propext}` (`13` `[]`) |
-| **2. Finite Linear Algebra** | `LinAlg` | `sumFin`, `sumFinRatQ`, `vecAdd`/`vecScale`/`dotInt`/`normSqInt`/`matMul`, Lagrange identity, `cauchy_schwarz_int` (`20` thms) | `<= {propext}` (`1` `[]`) |
-| **3. Cert Combinators** | `CertComb` | `checkAll`/`Pairs`/`DistinctPairs`/`Zip`, `containsNat`, `witnessAllNonzero`, `checkMargin` (`22` thms) | `<= {propext}` (`21` `[]`) |
-| **4. Protocol & Info** | `Protocol` | `TransSys`, `Reachable`, `EpochMono`, `quorum_intersection`, `log_tangent_sandwich`, `chiSqFin_nonneg` (`10` thms) | `<= {propext}` (`7` `[]`) |
-| **5. Crypto Primitives** | `CryptoPrim` | `addNoOverflowU32/64`, `limbVal2_add`, NIST FIPS 180-4 SHA-256 & `nist448States0/1` 58-repo debt cure (`21` thms) | `<= {propext}` (`13` `[]`) |
-| **6. Byte-Slice Security** | `ByteSec` | `subwindow_safe`, CRLF `headerSanitized_rejects_smuggling`, `confinedUnderRoot_sound`, `clTeExclusive`, `asciiLowerByte` (`29` thms) | `<= {propext}` (`25` `[]`) |
-| **7. Abstract EqSat** | `AbstractEqSat` | `Sign` lattice (`2612.00698`), `intAbs_triangle`, `weighted_young_cleared`, `schur_2x2_psd_cleared`, `checkLeChain_sound` (`28` thms) | `<= {propext}` (`5` `[]`) |
-| **8. Memory & Layout** | `MemLayout` | `isPow2Nat_sound`, `alignPad`, `shape4dFitsBound_sound`, `blockDivisible_reconstruct`, `mmapSubrangeSafe_sound` (`24` thms) | `<= {propext}` (`6` `[]`) |
-| **9. Consensus** | `Consensus` | Raft `election_safety`/`log_matching_prefix`/`commit_mono_no_rollback`, MVCC `compaction_rejects_stale`, `LeaseState`, RBAC (`30` thms) | `[]` (`30/30`) |
-| **10. Wire & JSON** | `WireJson` | `write/readBE16/32/64`, `sha256Hex`, `escapeJsonChars_noRawCrLf`, `WireJson.Golden` (`jRat`/`renderGoldenJson`/`buildJson`) (`107` thms) | `<= {propext}` (`72` `[]`) |
-| **11. Pairwise Witness** | `PairwiseWitness` | `checkAllNatPairs`, `witness_cert_valid_and_pairs_lift`, `ShiftedProj`, `normSq` nonneg & zero iff (`59` thms) | `<= {propext}` (`42` `[]`) |
-| **12. BugCert & Parity** | `BugCert` | `disproof`/`buggy_not_safe`/`nonvacuous`, `ObsState` latches, `ParityRow`, `AntiGoodhartDualTcbSpec` (`43` thms) | `[]` (`43/43`) |
-| **13. Rational Intervals** | `RatInterval` | Exact `QInterval`, `width`, `checkContains`/`checkSubset`, sound outward `neg`/`add`/`sub`/`widenPad`/`hull` (`24` thms) | `<= {propext}` (`0` choice) |
-| **14. Finite & List Sums** | `FinSum` | `finSum`, `sumRange`, `listSum`, 4-case `listLe`, `finSum_le_mul_card`, `listSum_le_mul_len` (`23` thms) | `<= {propext}` (`8` `[]`) |
-| **15. Capability Flow** | `CapFlow` | `Taint` × `ReaderMask` join-semilattice (`2503.18813`), `PcMode`, `policyAllows_monotone_join`, `StrictPcTraceInv` (`30` thms) | `[]` (`30/30`) |
-| **16. Pinned Registry** | `PinnedRegistry` | Domain-general `PinnedEntry` (`2503.23278`), `checkEntryPin_certifies_hex`, `dispatchPinned` anti-shadowing (`17` thms) | `<= {propext}` (`8` `[]`) |
-| **17. Galois & E-Process** | `GaloisControl` | `Fin n` `galois_adjunction`, `surface_partition_eq`, `ville_threshold_sound`, `ppvDen_strict_decrease_of_tnr_lift` (`24` thms) | `<= {propext}` (`7` `[]`) |
-| **18. Fenchel Dual** | `FenchelDual` | Integer `fenchel_sq_ineq`, `fenchel_dual_list_cert_sound`, `cauchy_schwarz_sq`, `UInt16` XOR/bitplane, `step8_improvement_of_mod8_eq` (`33` thms) | `<= {propext}` (`8` `[]`) |
-| **19. Biome Calculus** | `BiomeCalculus` | Decision Spine v12 `BM-1..10`: Janzen–Connell, elite clamp, detritivore quarantine, canopy cascade, `4E(1-E)<=1`, Panarchy (`19` thms) | `<= {propext}` (`2` `[]`) |
-| **20. Pedagogy DSR** | `PedagogyDSR` | FSRS-5/6/7 decay, recall spacing, post-lapse clamp `min(S,S_raw)<=S`, BKT strict lift, prerequisite unlock & CLT (`18` thms) | `<= {propext}` (`1` `[]`) |
-| **21. OS Kernel** | `OSKernel` | Linux EEVDF weighted-lag conservation `sum w_i(M-W v_i)=0`, starvation-freedom, deadline optimality & Landlock LSM (`20` thms) | `<= {propext}` (`4` `[]`) |
-| **22. Decentralized CRDT** | `DecentralizedCRDT` | `GCounter`/`LWWReg` SEC convergence, Fugue non-interleaving (`1608.03960`), Bullshark `3f+1` honest quorum (`2201.05677`) (`20` thms) | `<= {propext}` (`8` `[]`) |
-| **23. PQ Threshold** | `PQThreshold` | Integer `vecInfNorm`, `T`-of-`N` linearity, active commit/abort (`2608.26792`), FSwA `2B` rewinding (`2607.05831`) (`15` thms) | `<= {propext}` (`3` `[]`) |
-| **24. Trusted Closure** | `TrustedClosure` | Palomar Kernel #6: `stmtClosure_ignores_proof_body`, `countSmuggled_zero_iff_all_trusted`, `hoistDeclToTier1`, `evalQedLeafGate` (`22` thms) | `<= {propext}` (`12` `[]`) |
-| **25. ProofMesh** | `ProofMesh` | Six-pillar synthesis: `sandboxAdmit_sound`, `verifyPqCredential_sound`, `mergeIds_comm_mem`, `admitCrdtBlock_sound`, end-to-end (`23` thms) | `<= {propext}` (`16` `[]`) |
-| **26. VeriTapFabric** | `VeriTapFabric` | Six-Pillar Synthesis: seL4 caps (`2611.38113`), TAP/KiroLean (`2612.19882`), RFC 10024/10042 KEM, Mysticeti-C (`2310.14821`), Socratic (`30` thms) | `<= {propext}` (`25` `[]`) |
-| **27. VeriStepFabric** | `VeriStepFabric` | Six-Pillar Synthesis: eBPF `tnum_step` (`2611.23584`), LaTSEC (`2611.30063`), FROST (`RFC 9591`), TreeKEM (`RFC 9420`), MerLean (`36` thms) | `<= {propext}` (`26` `[]`) |
-| **28. ProofChainRSI** | `ProofChainRSI` | Constitutional RSI: TideSand (`2611.31118`), KoalaBear GKR (`2610.05335`), Signal PCS (`2612.26424`), Rekor, PESCO (`2612.11856`), SLSA (`38` thms) | `<= {propext}` (`36` `[]`) |
+| 1–6 | `RatQ`, `LinAlg`, `FinSum`, `CertComb`, `Protocol`, `CryptoPrim` | Ordered rationals (`isqrtNat`, `eValue`, CBF), Lagrange/Cauchy-Schwarz, `finSum`/`listSum`, cert combinators, `TransSys`/quorum/Padé log, FIPS 180-4 SHA-256 & NIST-448 debt cure | `206` (`63`) |
+| 7–14 | `ByteSec`, `AbstractEqSat`, `MemLayout`, `Consensus`, `WireJson`, `PairwiseWitness`, `BugCert`, `RatInterval` | CRLF/path confinement, `Sign` EqSat (`2612.00698`), `alignPad`/mmap, Raft/MVCC (`30/30 []`), BE/hex/`WireJson.Golden`, `ShiftedProj`, `BugCert` (`43/43 []`), `QInterval` | `344` (`223`) |
+| 15–18 | `CapFlow`, `PinnedRegistry`, `GaloisControl`, `FenchelDual` | CaMeL capability lattice (`30/30 []`, `2503.18813`), SHA-256 scoped MCP pinning (`2503.23278`), `Fin n` Galois/e-process, integer Fenchel dual & `UInt16` bitplanes | `104` (`53`) |
+| 19–24 | `BiomeCalculus`, `PedagogyDSR`, `OSKernel`, `DecentralizedCRDT`, `PQThreshold`, `TrustedClosure` | Decision Spine `BM-1..10`, FSRS/BKT/CLT, Linux EEVDF & Landlock, CRDT/Fugue/Bullshark (`1608.03960`, `2201.05677`), PQ threshold/FSwA, Palomar Kernel `#6` (`#trusted_closure`) | `114` (`30`) |
+| 25–28 | `ProofMesh`, `VeriTapFabric`, `VeriStepFabric`, `ProofChainRSI` | Six-pillar meshes: seL4 caps, TAP/KiroLean, RFC 10024/10042 KEM, Mysticeti-C, eBPF `tnum_step`, LaTSEC, FROST, TreeKEM, TideSand, KoalaBear GKR, Signal PCS, Rekor, PESCO-RSI | `127` (`103`) |
+| 29–35 | `Wave87Canon`, `VeriStack`, `VeriEpoch`, `ProofLedger`, `CertiTreeOS`, `CoopProof`, `KeyTileFabric` | VeriFence, ARM CCA/TDX realms, WASI caps, `QED_LEAF` Eq. (1) (`2612.17783`), SPQR PQ-KEM, eBPF `tnum`+MLS TreeKEM, cooperative VRF audit market, Keyhive/Rekor v2 tiles | `282` (`171`) |
+| 36–42 | `PeerLeadFabric`, `PeerLeadV2`, `WasmQuorumCert`, `VeriContinuum`, `VeriRefine`, `FoldWasmProof`, `ResiliCompress` | Dynamic peer leadership & CA-3 surplus, Wasm 2.0 bounds & SLH-DSA quorum, Continual-MCTS & GRS codes, Alive2/CHERI/ML-DSA refinement, Nova Relaxed-R1CS & Simplex, NTT/ABFT | `262` (`193`) |
+| 43–46 | `DecompVault`, `CrossPillarFibration`, `GrandSynthesis`, `GrandUnification` | ABI/Path-ORAM/TUF/KST outer fringe (`DecompVault`), cross-pillar fibration composition, 36-pillar grand synthesis (`21/21 []`) & six-mission grand unification | `112` (`77`) |
+| **47** | **`VeriWorldControl`** | **OS cap attenuation & rollback, PQ-PCS chunked ML-KEM healing, PQC C2SP TLog & `2f+1` BFT quorum, CLS-RSI wake/sleep MDL, Lean world-model tutor ZPD, OSS C3/A, 6 ablations, 10 mutant disproofs & `TrustedClosure` cross-canon composition** | **`49` (`31`)** |
 
-## Verification Receipts
+> *(Exact verified total across all 47 modules = **1,600** public theorems: **944** `[]` zero-axiom + **656** `[propext]`.)*
 
-- **Axiom Ceiling (`lean/VerifyAxioms.lean`):** All **895/895** public theorems <= `{propext}` (`472 []`, `423 [propext]`, **0 `Classical.choice`**, **0 `Quot.sound`**, **0 `sorryAx`**, **0 `native_decide`**, **0 `grind`**; `Consensus` `30/30`, `BugCert` `43/43`, `CapFlow` `30/30` `[]`).
-- **Palomar 5/5 + Kernel #6 (`lean/Challenge.lean`):** **252** flagship pins (`107 []`, `145 [propext]`) pass `5/5` Palomar kernels + `#trusted_closure` (`0` smuggled).
-- **28-Module Amalgamation (`dist/ConstellationCoreSingle.lean`):** Standalone verified via `build_amalgamation.py --check --verify-compile`.
-- **Diffo C3/A Parity & ReplayBench:** `179` golden vectors (`r = 1.0`, `0` mismatches, `28` pillars); `18` ReplayBench tasks achieve **`87.99%`** LOC cut (`359` vs. `2,989` LOC).
-- **Negative Controls & Suite:** `79/79` kernel refutations (`lean/neg/neg_01..79_*.lean`, `rc = 1`), `C3/A` (`0/0` `ESC-01..13`), `beta_audit = 0.0000%`, offline `pytest`.
-- **111-Repo Hypergraph (`scripts/mine_constellation_canon.py`):** Law C4 (`>= 62` `SHIPPED_ZENODO`; `111` admitted / `109` Lean, `2,328` files, `211,511` decls, `144,821` edges, `1,325` eq classes, `938` canon maps, `0` taint), out-of-repo SQLite FTS5.
+## Palomar 7/7 Seal & Verification Receipts
+
+- **Axiom Ceiling (`lean/VerifyAxioms.lean`):** All **1,600/1,600** public theorems `<= {propext}` (**944 `[]`**, **656 `[propext]`**, **0 `Classical.choice`**, **0 `Quot.sound`**, **0 `sorryAx`**, **0 `native_decide`**, **0 `grind`**).
+- **Palomar 5/5 External Kernels (`lean/Challenge.lean`):** **386** curated flagship pins (**175 `[]`**, **211 `[propext]`**) pass all 5 independent kernels (`lean-kernel-challenge`, `leanchecker-paranoid`, `nanoda_bin`, `con-leche`, `con-ron`).
+- **Palomar Kernel `#6` (`#trusted_closure`):** `PASS_TRUSTED_CLOSURE` across all 386 target theorems (`0` smuggled constants outside Tier-1 `Spec`).
+- **Palomar Kernel `#7` (`QED_LEAF`, `arXiv:2612.17783`):** `PASS_KERNEL7_QED_LEAF` (`0` pre-import initializers, `0` `@[implemented_by]`/`@[extern]`/`unsafe`/`partial` trust-critical boundaries).
+- **47-Module Amalgamation (`dist/ConstellationCoreSingle.lean`):** `1,601,137` B (SHA-256 `a728b7a9d6c11a4cea2bce2dbc2f31f2ea8c9d4fd6ead59ac18886a584d79ae9`), standalone-compiled with `-DwarningAsError=true -Dwarn.sorry=true`.
+- **Diffo C3/A Parity & ReplayBench:** **405** live Lean-emitted golden vectors verified bit-for-bit against independent Python oracles (`r = 1.0`, `0` mismatches, all 47 pillars covered); `18` ReplayBench tasks achieve **`87.99%`** LOC cut (`359` vs. `2,989` LOC).
+- **Negative Controls & Suite:** **122/122** failing kernel refutations (`lean/neg/neg_01..122_*.lean`, `rc = 1`, including 2 new `VeriWorldControl` controls), offline `pytest` & `ruff` clean, `0 B` GPU VRAM.
 
 ## Quickstart
 
@@ -72,23 +56,23 @@ cd ..
 uv sync --extra dev
 uv run python scripts/verify_golden_vectors.py
 uv run python scripts/build_amalgamation.py --check --verify-compile
-uv run python -m pytest tests/test_constellation_core.py -v
+uv run python -m pytest -v
 uv run ruff check scripts tests
 ```
 
 ## References
 
-1. Leonardo de Moura and Sebastian Ullrich. *The Lean 4 Theorem Prover and Programming Language*. CADE 28, Lecture Notes in Computer Science, vol. 12699, pp. 625–635, 2021. DOI: `10.1007/978-3-030-79876-5_37`.
-2. National Institute of Standards and Technology (NIST). *Secure Hash Standard (SHS)*. Federal Information Processing Standards Publication FIPS 180-4, August 2015. DOI: `10.6028/NIST.FIPS.180-4`.
-3. Samuel Leßmann, Simon Henniger, Gabriel Poesia, and Nada Amin. *Hashing Theorems Modulo Rewrites and Binder Permutation Enables Equivalence Search over 200k Mathlib Theorems*. arXiv preprint arXiv:2611.29603, 2026. https://arxiv.org/abs/2611.29603.
-4. Russel Arbore, Alvin Cheung, and Max Willsey. *Equality Saturation as an Abstract Interpretation*. arXiv preprint arXiv:2612.00698, 2026. https://arxiv.org/abs/2612.00698.
-5. Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, Jamie Hayes, Nicholas Carlini, Daniel Fabian, Christoph Kern, Chongyang Shi, Andreas Terzis, and Florian Tramèr. *Defeating Prompt Injections by Design*. 2026 IEEE Conference on Secure and Trustworthy Machine Learning (SaTML), pp. 587–618, 2026. DOI: `10.1109/satml68715.2026.00040` (preprint `arXiv:2503.18813`).
-6. Xinyi Hou, Yanjie Zhao, Shenao Wang, and Haoyu Wang. *Model Context Protocol (MCP): Landscape, Security Threats, and Future Research Directions*. ACM Transactions on Software Engineering and Methodology (TOSEM), pp. 1–37, 2026. DOI: `10.1145/3796519` (preprint `arXiv:2503.23278`).
+1. Leonardo de Moura and Sebastian Ullrich. *The Lean 4 Theorem Prover and Programming Language*. CADE 28, LNCS vol. 12699, pp. 625–635, 2021. DOI: `10.1007/978-3-030-79876-5_37`.
+2. NIST. *Secure Hash Standard (SHS)*. FIPS PUB 180-4, 2015. DOI: `10.6028/NIST.FIPS.180-4`.
+3. Samuel Leßmann et al. *Hashing Theorems Modulo Rewrites and Binder Permutation Enables Equivalence Search over 200k Mathlib Theorems*. arXiv:2611.29603, 2026.
+4. Russel Arbore, Alvin Cheung, and Max Willsey. *Equality Saturation as an Abstract Interpretation*. arXiv:2612.00698, 2026.
+5. Edoardo Debenedetti et al. *Defeating Prompt Injections by Design*. IEEE SaTML 2026, pp. 587–618. DOI: `10.1109/satml68715.2026.00040` (arXiv:2503.18813).
+6. Xinyi Hou et al. *Model Context Protocol (MCP): Landscape, Security Threats, and Future Research Directions*. ACM TOSEM 2026. DOI: `10.1145/3796519` (arXiv:2503.23278).
 
 ## Attribution, License & Affiliation Disclaimer
 
 - **Author:** Jordan D. Endres (`Independent Researcher`, Madison, WI; `company: null`; ORCID: [0009-0007-1081-324X](https://orcid.org/0009-0007-1081-324X); [jordanendres.com](https://jordanendres.com); GitHub: [@inSeas0n](https://github.com/inSeas0n); HuggingFace: [@jdendres93](https://huggingface.co/jdendres93)).
-- **AI Assistance Disclosure:** Research direction, architecture, and verification gates were directed and reviewed by Jordan D. Endres with AI assistance from **Gemini 4 Neon xHigh**; all Lean 4.37.0 theorems, negative controls, differential vectors, and independent multi-kernel replays were machine-checked.
+- **AI Assistance Disclosure:** Research direction, architecture, and verification gates were directed and reviewed by Jordan D. Endres with AI assistance from **Gemini 4 Neon xHigh**; all Lean 4.37.0 theorems, negative controls, differential vectors, and 7-kernel Palomar replays were machine-checked.
 - **License:** MIT (`LICENSE`).
 
 > **Affiliation Disclaimer:** This work is independent research by Jordan D. Endres and is not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio. Preprints are self-published independent technical reports; any references to Gemini or Google products denote third-party tools used or evaluated, and all trademarks belong to their respective owners.

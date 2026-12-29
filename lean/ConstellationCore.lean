@@ -1,6 +1,6 @@
 /-
-  ConstellationCore — Root Umbrella Module (28-Pillar Pure-Init Lean 4.37.0 Shared Proof Canon)
-  Zero Mathlib · Zero Classical.choice · Zero sorryAx · Axioms strictly <= {propext}.
+  ConstellationCore — Root Umbrella Module (47-Pillar Pure-Init Lean 4.37.0 True Grand Convergence Canon)
+  Zero Mathlib · Zero Classical.choice · Zero Quot.sound · Zero sorryAx · Axioms strictly <= {propext}.
 -/
 import ConstellationCore.RatQ
 import ConstellationCore.RatInterval
@@ -30,3 +30,22 @@ import ConstellationCore.ProofMesh
 import ConstellationCore.VeriTapFabric
 import ConstellationCore.VeriStepFabric
 import ConstellationCore.ProofChainRSI
+import ConstellationCore.Wave87Canon
+import ConstellationCore.VeriStack
+import ConstellationCore.VeriEpoch
+import ConstellationCore.ProofLedger
+import ConstellationCore.CertiTreeOS
+import ConstellationCore.CoopProof
+import ConstellationCore.KeyTileFabric
+import ConstellationCore.PeerLeadFabric
+import ConstellationCore.PeerLeadV2
+import ConstellationCore.WasmQuorumCert
+import ConstellationCore.VeriContinuum
+import ConstellationCore.VeriRefine
+import ConstellationCore.FoldWasmProof
+import ConstellationCore.ResiliCompress
+import ConstellationCore.DecompVault
+import ConstellationCore.CrossPillarFibration
+import ConstellationCore.GrandSynthesis
+import ConstellationCore.GrandUnification
+import ConstellationCore.VeriWorldControl
