@@ -804,6 +804,113 @@ private def emitPcekV41 : String :=
       baseB { cleanK6 with smuggledCount := 1 }
   ]
 
+private def pcekBytesToHex (bs : List Nat) : String :=
+  String.ofList (bs.flatMap fun b => [CryptoPrim.hexNibble (b / 16), CryptoPrim.hexNibble b])
+
+private def pcekVmResToTag (r : ProofCarryingExecKernel.PcekVmResult) : String :=
+  match r with
+  | .ok _ _ => "ok"
+  | .outOfFuel => "outOfFuel"
+  | .stackUnderflow => "stackUnderflow"
+  | .stackOverflow => "stackOverflow"
+  | .invalidPc => "invalidPc"
+
+private def pcekVmResVal (r : ProofCarryingExecKernel.PcekVmResult) : Nat :=
+  match r with
+  | .ok v _ => v
+  | _ => 0
+
+private def pcekVmResSteps (r : ProofCarryingExecKernel.PcekVmResult) : Nat :=
+  match r with
+  | .ok _ s => s
+  | _ => 0
+
+private def emitPcekV41CryptoVm : String :=
+  -- Wave 94 Palomar 8/8 Pillar 53 additions (4 deterministic cases: Ed25519 curve, RFC 6962 Merkle, 8-op VM, Triple-Jail + Palomar 8/8)
+  let dEqZero := Nat.beq ((121666 * ProofCarryingExecKernel.ED25519_D + 121665) % ProofCarryingExecKernel.P25519) 0
+  let baseOnCurve := ProofCarryingExecKernel.onEd25519Curve ProofCarryingExecKernel.ED25519_BX ProofCarryingExecKernel.ED25519_BY
+  let idOnCurve := ProofCarryingExecKernel.onEd25519Curve 0 1
+  let badOnCurve := ProofCarryingExecKernel.onEd25519Curve ProofCarryingExecKernel.ED25519_BX (ProofCarryingExecKernel.ED25519_BY + 1)
+  let strictCanon := ProofCarryingExecKernel.ed25519StrictAdmit ProofCarryingExecKernel.ED25519_BY 42
+  let strictMallS := ProofCarryingExecKernel.ed25519StrictAdmit ProofCarryingExecKernel.ED25519_BY ProofCarryingExecKernel.ED25519_L
+  let strictNonCanY := ProofCarryingExecKernel.ed25519StrictAdmit ProofCarryingExecKernel.P25519 42
+  let tags4 : List Nat := [
+    ProofCarryingExecKernel.pcekDomainTagOf ⟨0, by decide⟩,
+    ProofCarryingExecKernel.pcekDomainTagOf ⟨1, by decide⟩,
+    ProofCarryingExecKernel.pcekDomainTagOf ⟨2, by decide⟩,
+    ProofCarryingExecKernel.pcekDomainTagOf ⟨3, by decide⟩
+  ]
+  let c1 :=
+    "    {\n" ++
+    "      \"name\": \"pcek_v41_ed25519_basepoint_strict_admit\",\n" ++
+    "      \"p25519_str\": \"" ++ toString ProofCarryingExecKernel.P25519 ++ "\",\n" ++
+    "      \"ed25519_l_str\": \"" ++ toString ProofCarryingExecKernel.ED25519_L ++ "\",\n" ++
+    "      \"ed25519_d_str\": \"" ++ toString ProofCarryingExecKernel.ED25519_D ++ "\",\n" ++
+    "      \"ed25519_bx_str\": \"" ++ toString ProofCarryingExecKernel.ED25519_BX ++ "\",\n" ++
+    "      \"ed25519_by_str\": \"" ++ toString ProofCarryingExecKernel.ED25519_BY ++ "\",\n" ++
+    "      \"d_defining_eq_zero\": " ++ jsonBool dEqZero ++ ",\n" ++
+    "      \"basepoint_on_curve\": " ++ jsonBool baseOnCurve ++ ",\n" ++
+    "      \"identity_on_curve\": " ++ jsonBool idOnCurve ++ ",\n" ++
+    "      \"perturbed_on_curve\": " ++ jsonBool badOnCurve ++ ",\n" ++
+    "      \"strict_admit_canonical\": " ++ jsonBool strictCanon ++ ",\n" ++
+    "      \"strict_admit_malleable_s\": " ++ jsonBool strictMallS ++ ",\n" ++
+    "      \"strict_admit_noncanon_y\": " ++ jsonBool strictNonCanY ++ ",\n" ++
+    "      \"domain_tags_4\": " ++ jsonNatList tags4 ++ "\n" ++
+    "    }"
+  let leaf0 : List Nat := [97, 98, 99]
+  let leaf1 : List Nat := [100, 101, 102]
+  let leafTamper : List Nat := [97, 98, 100]
+  let h0 := ProofCarryingExecKernel.merkleLeafHash leaf0
+  let h1 := ProofCarryingExecKernel.merkleLeafHash leaf1
+  let root := ProofCarryingExecKernel.merkleNodeHash h0 h1
+  let inc0 := ProofCarryingExecKernel.verifyMerkleInclusion leaf0 [(false, h1)] root
+  let inc1 := ProofCarryingExecKernel.verifyMerkleInclusion leaf1 [(true, h0)] root
+  let incTamper := ProofCarryingExecKernel.verifyMerkleInclusion leafTamper [(false, h1)] root
+  let c2 :=
+    "    {\n" ++
+    "      \"name\": \"pcek_v41_rfc6962_merkle_inclusion_and_tamper\",\n" ++
+    "      \"leaf0\": " ++ jsonNatList leaf0 ++ ",\n" ++
+    "      \"leaf1\": " ++ jsonNatList leaf1 ++ ",\n" ++
+    "      \"leaf_tamper\": " ++ jsonNatList leafTamper ++ ",\n" ++
+    "      \"leaf0_hash_len\": " ++ toString h0.length ++ ",\n" ++
+    "      \"root_hash_len\": " ++ toString root.length ++ ",\n" ++
+    "      \"leaf0_hash_hex\": \"" ++ pcekBytesToHex h0 ++ "\",\n" ++
+    "      \"leaf1_hash_hex\": \"" ++ pcekBytesToHex h1 ++ "\",\n" ++
+    "      \"root_hash_hex\": \"" ++ pcekBytesToHex root ++ "\",\n" ++
+    "      \"verify_leaf0_ok\": " ++ jsonBool inc0 ++ ",\n" ++
+    "      \"verify_leaf1_ok\": " ++ jsonBool inc1 ++ ",\n" ++
+    "      \"verify_tamper_ok\": " ++ jsonBool incTamper ++ "\n" ++
+    "    }"
+  let r1 := ProofCarryingExecKernel.pcekVmExec ProofCarryingExecKernel.pcekCanonicalProg1 32
+  let r2 := ProofCarryingExecKernel.pcekVmExec ProofCarryingExecKernel.pcekCanonicalProg2 32
+  let r0 := ProofCarryingExecKernel.pcekVmExec ProofCarryingExecKernel.pcekCanonicalProg1 0
+  let c3 :=
+    "    {\n" ++
+    "      \"name\": \"pcek_v41_vm_prog1_prog2_and_zero_fuel\",\n" ++
+    "      \"prog1_tag\": \"" ++ pcekVmResToTag r1 ++ "\",\n" ++
+    "      \"prog1_val\": " ++ toString (pcekVmResVal r1) ++ ",\n" ++
+    "      \"prog1_steps\": " ++ toString (pcekVmResSteps r1) ++ ",\n" ++
+    "      \"prog2_tag\": \"" ++ pcekVmResToTag r2 ++ "\",\n" ++
+    "      \"prog2_val\": " ++ toString (pcekVmResVal r2) ++ ",\n" ++
+    "      \"prog2_steps\": " ++ toString (pcekVmResSteps r2) ++ ",\n" ++
+    "      \"zero_fuel_tag\": \"" ++ pcekVmResToTag r0 ++ "\"\n" ++
+    "    }"
+  let mCanon := ProofCarryingExecKernel.canonicalPcekMaster
+  let mNoLandlock := { mCanon with os := { mCanon.os with landlockFsRestricted := false } }
+  let mK8Vac := { mCanon with oss := { mCanon.oss with k8RefutoVacuityCount := 1 } }
+  let c4 :=
+    "    {\n" ++
+    "      \"name\": \"pcek_v41_triple_jail_and_palomar8_master\",\n" ++
+    "      \"triple_jail_canon_ok\": " ++ jsonBool (ProofCarryingExecKernel.osTripleJailAdmit mCanon.os) ++ ",\n" ++
+    "      \"triple_jail_no_landlock_ok\": " ++ jsonBool (ProofCarryingExecKernel.osTripleJailAdmit mNoLandlock.os) ++ ",\n" ++
+    "      \"palomar8_canon_ok\": " ++ jsonBool (ProofCarryingExecKernel.ossPalomar8Admit mCanon.oss) ++ ",\n" ++
+    "      \"palomar8_k8_vacuity_ok\": " ++ jsonBool (ProofCarryingExecKernel.ossPalomar8Admit mK8Vac.oss) ++ ",\n" ++
+    "      \"master_canon_ok\": " ++ jsonBool (ProofCarryingExecKernel.pcekMasterAdmit mCanon) ++ ",\n" ++
+    "      \"master_no_landlock_ok\": " ++ jsonBool (ProofCarryingExecKernel.pcekMasterAdmit mNoLandlock) ++ ",\n" ++
+    "      \"master_k8_vacuity_ok\": " ++ jsonBool (ProofCarryingExecKernel.pcekMasterAdmit mK8Vac) ++ "\n" ++
+    "    }"
+  String.intercalate ",\n" [c1, c2, c3, c4]
+
 private def buildPayload : String :=
   let r1 : RatQ := ⟨3, 7, by decide⟩
   let r2 : RatQ := ⟨-5, 11, by decide⟩
@@ -3595,7 +3702,8 @@ private def buildPayload : String :=
   "  \"cooppool_v400_cases\": [\n" ++ emitCoopPoolV400 ++ "\n  ],\n" ++
   "  \"universal_bridge_v40_cases\": [\n" ++ emitUniversalBridgeV40 ++ "\n  ],\n" ++
   "  \"realcode_cve_v40_cases\": [\n" ++ emitRealCodeCveV40 ++ "\n  ],\n" ++
-  "  \"pcek_v41_cases\": [\n" ++ emitPcekV41 ++ "\n  ]\n" ++
+  "  \"pcek_v41_cases\": [\n" ++ emitPcekV41 ++ "\n  ],\n" ++
+  "  \"pcek_v41_crypto_vm_cases\": [\n" ++ emitPcekV41CryptoVm ++ "\n  ]\n" ++
   "}\n"
 
 def main (args : List String) : IO Unit := do

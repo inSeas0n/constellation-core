@@ -5753,7 +5753,7 @@ example :
 #guard_msgs (whitespace := lax) in
 #print axioms ConstellationCore.RealCodeCvePedagogy.nonvac_lab10_real_code_cve_session
 
-/-! ## Pillar 53: `ConstellationCore.ProofCarryingExecKernel` (`v4.1.0`, 12 Flagship Theorems) -/
+/-! ## Pillar 53: `ConstellationCore.ProofCarryingExecKernel` (`v4.1.0`, 26 Flagship Theorems) -/
 
 example (parent child : Nat) :
     ProofCarryingExecKernel.effectiveCapMask parent child =
@@ -5956,5 +5956,221 @@ example :
 /-- info: 'ConstellationCore.ProofCarryingExecKernel.ablation_disproof_6_oss_k6_smuggle' does not depend on any axioms -/
 #guard_msgs (whitespace := lax) in
 #print axioms ConstellationCore.ProofCarryingExecKernel.ablation_disproof_6_oss_k6_smuggle
+
+example (a b : Nat) :
+    ProofCarryingExecKernel.feAdd a b = (a + b) % ProofCarryingExecKernel.P25519 := rfl
+
+example (y s : Nat) :
+    ProofCarryingExecKernel.ed25519StrictAdmit y s =
+      (Nat.blt y ProofCarryingExecKernel.P25519 && Nat.blt s ProofCarryingExecKernel.ED25519_L) := rfl
+
+example (payload : List Nat) :
+    ProofCarryingExecKernel.merkleLeafHash payload =
+      ProofCarryingExecKernel.digestToBytes (CryptoPrim.sha256Bytes (0 :: payload)) := rfl
+
+example (s : ProofCarryingExecKernel.OsTripleJailState) :
+    ProofCarryingExecKernel.osTripleJailAdmit s =
+      (ProofCarryingExecKernel.osSandboxAdmit s.base && s.landlockFsRestricted && s.sealedCodeMmapReadOnly) := rfl
+
+example (o : ProofCarryingExecKernel.OssPalomar8State) :
+    ProofCarryingExecKernel.ossPalomar8Admit o =
+      (ProofCarryingExecKernel.ossPalomar7Admit o.base && Nat.beq o.k8RefutoVacuityCount 0) := rfl
+
+example :
+    (121666 * ProofCarryingExecKernel.ED25519_D + 121665) % ProofCarryingExecKernel.P25519 = 0 :=
+  ProofCarryingExecKernel.ed25519_d_defining_eq
+
+example :
+    ProofCarryingExecKernel.onEd25519Curve
+      ProofCarryingExecKernel.ED25519_BX ProofCarryingExecKernel.ED25519_BY = true :=
+  ProofCarryingExecKernel.ed25519_basepoint_on_curve
+
+example (y s : Nat) (h : ProofCarryingExecKernel.ED25519_L ≤ s) :
+    ProofCarryingExecKernel.ed25519StrictAdmit y s = false :=
+  ProofCarryingExecKernel.ed25519StrictAdmit_rejects_malleable_s y s h
+
+example (y s : Nat) (h : ProofCarryingExecKernel.P25519 ≤ y) :
+    ProofCarryingExecKernel.ed25519StrictAdmit y s = false :=
+  ProofCarryingExecKernel.ed25519StrictAdmit_rejects_noncanon_y y s h
+
+example (i j : Fin 4) (h : i ≠ j) :
+    ProofCarryingExecKernel.pcekDomainTagOf i ≠ ProofCarryingExecKernel.pcekDomainTagOf j :=
+  ProofCarryingExecKernel.pcek_four_domain_tags_disjoint i j h
+
+example :
+    let leaf0 : List Nat := [97, 98, 99]
+    let leaf1 : List Nat := [100, 101, 102]
+    let root := ProofCarryingExecKernel.merkleNodeHash
+      (ProofCarryingExecKernel.merkleLeafHash leaf0)
+      (ProofCarryingExecKernel.merkleLeafHash leaf1)
+    ProofCarryingExecKernel.verifyMerkleInclusion leaf0
+      [(false, ProofCarryingExecKernel.merkleLeafHash leaf1)] root = true ∧
+    ProofCarryingExecKernel.verifyMerkleInclusion leaf1
+      [(true, ProofCarryingExecKernel.merkleLeafHash leaf0)] root = true :=
+  ProofCarryingExecKernel.pcek_rfc6962_merkle_inclusion_verified
+
+example :
+    let leaf0 : List Nat := [97, 98, 99]
+    let leaf1 : List Nat := [100, 101, 102]
+    let root := ProofCarryingExecKernel.merkleNodeHash
+      (ProofCarryingExecKernel.merkleLeafHash leaf0)
+      (ProofCarryingExecKernel.merkleLeafHash leaf1)
+    ProofCarryingExecKernel.verifyMerkleInclusion [97, 98, 100]
+      [(false, ProofCarryingExecKernel.merkleLeafHash leaf1)] root = false :=
+  ProofCarryingExecKernel.pcek_rfc6962_merkle_tamper_rejected
+
+example (prog : List ProofCarryingExecKernel.PcekOp) (fuel val steps : Nat)
+    (h : ProofCarryingExecKernel.pcekVmExec prog fuel = .ok val steps) :
+    steps ≤ fuel ∧ val < 2^64 :=
+  ProofCarryingExecKernel.pcek_vm_terminates_within_fuel prog fuel val steps h
+
+example :
+    ProofCarryingExecKernel.pcekVmExec
+      [.push 7, .push 6, .mul, .push 11, .add, .dup, .xor, .push 42, .add, .halt] 32 =
+      .ok 42 10 :=
+  ProofCarryingExecKernel.pcek_vm_canonical_prog1
+
+example :
+    ProofCarryingExecKernel.pcekVmExec
+      [.push 100, .push 37, .sub, .push 3, .mul, .push 5, .xor, .halt] 32 =
+      .ok 184 8 :=
+  ProofCarryingExecKernel.pcek_vm_canonical_prog2
+
+example (s : ProofCarryingExecKernel.OsTripleJailState)
+    (h : ProofCarryingExecKernel.osTripleJailAdmit s = true) :
+    RealCodeCvePedagogy.andBits 4 s.base.seals ProofCarryingExecKernel.REQUIRED_SEALS =
+      ProofCarryingExecKernel.REQUIRED_SEALS ∧
+    RealCodeCvePedagogy.andNotBits 8 s.base.requestedCapMask
+      (ProofCarryingExecKernel.effectiveCapMask s.base.parentCapMask s.base.childCapMask) = 0 ∧
+    RealCodeCvePedagogy.andNotBits 8
+      (ProofCarryingExecKernel.effectiveCapMask s.base.parentCapMask s.base.childCapMask)
+      s.base.parentCapMask = 0 ∧
+    RealCodeCvePedagogy.andNotBits 8
+      (ProofCarryingExecKernel.effectiveCapMask s.base.parentCapMask s.base.childCapMask)
+      s.base.childCapMask = 0 ∧
+    s.base.noNewPrivs = true ∧
+    s.base.seccompEnabled = true ∧
+    s.base.deniedSyscallsBlocked = true ∧
+    s.base.sealedWriteDenied = true ∧
+    s.landlockFsRestricted = true ∧
+    s.sealedCodeMmapReadOnly = true :=
+  ProofCarryingExecKernel.pcek_os_triple_jail_sound s h
+
+example (o : ProofCarryingExecKernel.OssPalomar8State)
+    (h : ProofCarryingExecKernel.ossPalomar8Admit o = true) :
+    o.base.k1To5Passed = 5 ∧
+    o.base.k6SmuggledCount = 0 ∧
+    o.base.k7InitHits = 0 ∧
+    o.base.k7TrustCriticalViolations = 0 ∧
+    o.base.dualTcbBps ≤ 500 ∧
+    0 < o.base.mutantsTotal ∧
+    o.base.mutantsCaught = o.base.mutantsTotal ∧
+    o.base.externalDeps = 0 ∧
+    o.k8RefutoVacuityCount = 0 :=
+  ProofCarryingExecKernel.ossPalomar8Admit_sound o h
+
+example (m : ProofCarryingExecKernel.PcekMasterState) (payload leftHash rightHash : List Nat)
+    (h : ProofCarryingExecKernel.pcekMasterAdmit m = true) :
+    (RealCodeCvePedagogy.andBits 4 m.os.base.seals ProofCarryingExecKernel.REQUIRED_SEALS =
+       ProofCarryingExecKernel.REQUIRED_SEALS ∧
+     RealCodeCvePedagogy.andNotBits 8 m.os.base.requestedCapMask
+       (ProofCarryingExecKernel.effectiveCapMask m.os.base.parentCapMask m.os.base.childCapMask) = 0 ∧
+     m.os.base.noNewPrivs = true ∧ m.os.base.seccompEnabled = true ∧
+     m.os.landlockFsRestricted = true ∧ m.os.sealedCodeMmapReadOnly = true) ∧
+    (m.crypto.sigLen = 64 ∧ m.crypto.pubKeyLen = 32 ∧
+     m.crypto.domainTagOk = true ∧ m.crypto.sCanonical = true ∧
+     m.crypto.ed25519Verified = true ∧ m.crypto.digestMatches = true ∧
+     m.edY < ProofCarryingExecKernel.P25519 ∧ m.edS < ProofCarryingExecKernel.ED25519_L ∧
+     ProofCarryingExecKernel.onEd25519Curve m.curveX m.curveY = true) ∧
+    (m.tlog.oldTreeSize ≤ m.tlog.newTreeSize ∧
+     3 * m.tlog.maxByzantine + 1 ≤ m.tlog.totalWitnesses ∧
+     2 * m.tlog.maxByzantine + 1 ≤ m.tlog.signedDistinctWitnesses ∧
+     m.tlog.duplicateWitnessCount = 0 ∧
+     UniversalSixPillarBridge.merkleLeafPreimage payload ≠
+       UniversalSixPillarBridge.merkleInnerPreimage leftHash rightHash) ∧
+    (RealCodeCvePedagogy.andNotBits 16 m.learning.prereqMask m.learning.masteredMask = 0 ∧
+     m.learning.recalled = true ∧
+     m.learning.stabBeforeBps ≤ m.learning.stabAfterBps ∧
+     m.learning.stabAfterBps ≤ ProofCarryingExecKernel.fsrsMaxStabilityBps) ∧
+    (m.teaching.counterexampleTriggered = true ∧
+     m.teaching.counterexampleRound < m.teaching.proofCreditRound ∧
+     m.teaching.solutionLeaked = false ∧
+     ProofCarryingExecKernel.pcekTeachingCredit m.teaching ≤ m.teaching.maxCredit) ∧
+    (m.oss.base.k1To5Passed = 5 ∧ m.oss.base.k6SmuggledCount = 0 ∧
+     m.oss.base.k7InitHits = 0 ∧ m.oss.base.k7TrustCriticalViolations = 0 ∧
+     m.oss.base.dualTcbBps ≤ 500 ∧ m.oss.base.mutantsCaught = m.oss.base.mutantsTotal ∧
+     m.oss.base.externalDeps = 0 ∧ m.oss.k8RefutoVacuityCount = 0) ∧
+    (∃ steps, ProofCarryingExecKernel.pcekVmExec m.vmProg m.vmFuel = .ok m.vmExpectedVal steps ∧
+     steps ≤ m.vmFuel ∧ m.vmExpectedVal < 2^64) :=
+  ProofCarryingExecKernel.pcek_six_pillar_master_sound m payload leftHash rightHash h
+
+example :
+    ProofCarryingExecKernel.pcekMasterAdmit ProofCarryingExecKernel.canonicalPcekMaster = true ∧
+    ProofCarryingExecKernel.osTripleJailAdmit ProofCarryingExecKernel.canonicalPcekMaster.os = true ∧
+    ProofCarryingExecKernel.ed25519StrictAdmit
+      ProofCarryingExecKernel.canonicalPcekMaster.edY ProofCarryingExecKernel.canonicalPcekMaster.edS = true ∧
+    ProofCarryingExecKernel.onEd25519Curve
+      ProofCarryingExecKernel.canonicalPcekMaster.curveX ProofCarryingExecKernel.canonicalPcekMaster.curveY = true ∧
+    ProofCarryingExecKernel.ossPalomar8Admit ProofCarryingExecKernel.canonicalPcekMaster.oss = true ∧
+    ProofCarryingExecKernel.pcekVmExec
+      ProofCarryingExecKernel.canonicalPcekMaster.vmProg ProofCarryingExecKernel.canonicalPcekMaster.vmFuel =
+      .ok 42 10 :=
+  ProofCarryingExecKernel.pcek_nonvacuous_canonical
+
+/-- info: 'ConstellationCore.ProofCarryingExecKernel.ed25519_d_defining_eq' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingExecKernel.ed25519_d_defining_eq
+
+/-- info: 'ConstellationCore.ProofCarryingExecKernel.ed25519_basepoint_on_curve' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingExecKernel.ed25519_basepoint_on_curve
+
+/-- info: 'ConstellationCore.ProofCarryingExecKernel.ed25519StrictAdmit_rejects_malleable_s' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingExecKernel.ed25519StrictAdmit_rejects_malleable_s
+
+/-- info: 'ConstellationCore.ProofCarryingExecKernel.ed25519StrictAdmit_rejects_noncanon_y' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingExecKernel.ed25519StrictAdmit_rejects_noncanon_y
+
+/-- info: 'ConstellationCore.ProofCarryingExecKernel.pcek_four_domain_tags_disjoint' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingExecKernel.pcek_four_domain_tags_disjoint
+
+/-- info: 'ConstellationCore.ProofCarryingExecKernel.pcek_rfc6962_merkle_inclusion_verified' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingExecKernel.pcek_rfc6962_merkle_inclusion_verified
+
+/-- info: 'ConstellationCore.ProofCarryingExecKernel.pcek_rfc6962_merkle_tamper_rejected' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingExecKernel.pcek_rfc6962_merkle_tamper_rejected
+
+/-- info: 'ConstellationCore.ProofCarryingExecKernel.pcek_vm_terminates_within_fuel' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingExecKernel.pcek_vm_terminates_within_fuel
+
+/-- info: 'ConstellationCore.ProofCarryingExecKernel.pcek_vm_canonical_prog1' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingExecKernel.pcek_vm_canonical_prog1
+
+/-- info: 'ConstellationCore.ProofCarryingExecKernel.pcek_vm_canonical_prog2' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingExecKernel.pcek_vm_canonical_prog2
+
+/-- info: 'ConstellationCore.ProofCarryingExecKernel.pcek_os_triple_jail_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingExecKernel.pcek_os_triple_jail_sound
+
+/-- info: 'ConstellationCore.ProofCarryingExecKernel.ossPalomar8Admit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingExecKernel.ossPalomar8Admit_sound
+
+/-- info: 'ConstellationCore.ProofCarryingExecKernel.pcek_six_pillar_master_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingExecKernel.pcek_six_pillar_master_sound
+
+/-- info: 'ConstellationCore.ProofCarryingExecKernel.pcek_nonvacuous_canonical' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingExecKernel.pcek_nonvacuous_canonical
 
 end ConstellationCore.Challenge

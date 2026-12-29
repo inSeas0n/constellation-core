@@ -7913,5 +7913,57 @@
       "qed_leaf_ok": false,
       "trusted_release_ok": false
     }
+  ],
+  "pcek_v41_crypto_vm_cases": [
+    {
+      "name": "pcek_v41_ed25519_basepoint_strict_admit",
+      "p25519_str": "57896044618658097711785492504343953926634992332820282019728792003956564819949",
+      "ed25519_l_str": "7237005577332262213973186563042994240857116359379907606001950938285454250989",
+      "ed25519_d_str": "37095705934669439343138083508754565189542113879843219016388785533085940283555",
+      "ed25519_bx_str": "15112221349535400772501151409588531511454012693041857206046113283949847762202",
+      "ed25519_by_str": "46316835694926478169428394003475163141307993866256225615783033603165251855960",
+      "d_defining_eq_zero": true,
+      "basepoint_on_curve": true,
+      "identity_on_curve": true,
+      "perturbed_on_curve": false,
+      "strict_admit_canonical": true,
+      "strict_admit_malleable_s": false,
+      "strict_admit_noncanon_y": false,
+      "domain_tags_4": [0, 1, 2, 3]
+    },
+    {
+      "name": "pcek_v41_rfc6962_merkle_inclusion_and_tamper",
+      "leaf0": [97, 98, 99],
+      "leaf1": [100, 101, 102],
+      "leaf_tamper": [97, 98, 100],
+      "leaf0_hash_len": 32,
+      "root_hash_len": 32,
+      "leaf0_hash_hex": "609f6e36d2405585188d5cfd761f407c7cc46a7d3f314c88270469dde315fcd1",
+      "leaf1_hash_hex": "3758d1b11bc4df3bcaafaaf33a080844ae205b13e530e1a07e80585b5251e498",
+      "root_hash_hex": "75c0b5328c14ebdab04b24f779011d375a1b54e89a3fd0f842d7ef449735c92f",
+      "verify_leaf0_ok": true,
+      "verify_leaf1_ok": true,
+      "verify_tamper_ok": false
+    },
+    {
+      "name": "pcek_v41_vm_prog1_prog2_and_zero_fuel",
+      "prog1_tag": "ok",
+      "prog1_val": 42,
+      "prog1_steps": 10,
+      "prog2_tag": "ok",
+      "prog2_val": 184,
+      "prog2_steps": 8,
+      "zero_fuel_tag": "outOfFuel"
+    },
+    {
+      "name": "pcek_v41_triple_jail_and_palomar8_master",
+      "triple_jail_canon_ok": true,
+      "triple_jail_no_landlock_ok": false,
+      "palomar8_canon_ok": true,
+      "palomar8_k8_vacuity_ok": false,
+      "master_canon_ok": true,
+      "master_no_landlock_ok": false,
+      "master_k8_vacuity_ok": false
+    }
   ]
 }

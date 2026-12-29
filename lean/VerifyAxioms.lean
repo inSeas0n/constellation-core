@@ -1,6 +1,6 @@
 /-
-  VerifyAxioms.lean — Complete Axiom Audit for ALL 1812 Public Theorems Across All 52 Pillars
-  ConstellationCore v4.0.0 (Pure-Init Lean 4.37.0; strictly <= {propext}, 0 Classical.choice, 0 Quot.sound, 0 sorryAx)
+  VerifyAxioms.lean — Complete Axiom Audit for ALL 1879 Public Theorems Across All 53 Pillars
+  ConstellationCore v4.1.0 (Pure-Init Lean 4.37.0; strictly <= {propext}, 0 Classical.choice, 0 Quot.sound, 0 sorryAx)
 -/
 import ConstellationCore
 
@@ -1868,7 +1868,7 @@ import ConstellationCore
 #print axioms ConstellationCore.RealCodeCvePedagogy.realCodeCve_rejects_unverified_mutant
 #print axioms ConstellationCore.RealCodeCvePedagogy.realCodeCve_trusted_release_sound
 #print axioms ConstellationCore.RealCodeCvePedagogy.nonvac_lab10_real_code_cve_session
--- === Pillar: ConstellationCore.ProofCarryingExecKernel (43 thms) ===
+-- === Pillar: ConstellationCore.ProofCarryingExecKernel (67 thms) ===
 #print axioms ConstellationCore.ProofCarryingExecKernel.osCapAttenuation_non_amplifying
 #print axioms ConstellationCore.ProofCarryingExecKernel.osSandboxAdmit_sound
 #print axioms ConstellationCore.ProofCarryingExecKernel.osSandbox_rejects_unsealed
@@ -1912,3 +1912,27 @@ import ConstellationCore
 #print axioms ConstellationCore.ProofCarryingExecKernel.ablation_disproof_4_learning_missing_prereq
 #print axioms ConstellationCore.ProofCarryingExecKernel.ablation_disproof_5_teaching_skip_counterexample
 #print axioms ConstellationCore.ProofCarryingExecKernel.ablation_disproof_6_oss_k6_smuggle
+#print axioms ConstellationCore.ProofCarryingExecKernel.feAdd_comm
+#print axioms ConstellationCore.ProofCarryingExecKernel.feMul_comm
+#print axioms ConstellationCore.ProofCarryingExecKernel.feAdd_lt_p
+#print axioms ConstellationCore.ProofCarryingExecKernel.feMul_lt_p
+#print axioms ConstellationCore.ProofCarryingExecKernel.ed25519_d_defining_eq
+#print axioms ConstellationCore.ProofCarryingExecKernel.ed25519_basepoint_on_curve
+#print axioms ConstellationCore.ProofCarryingExecKernel.ed25519_identity_on_curve
+#print axioms ConstellationCore.ProofCarryingExecKernel.ed25519StrictAdmit_rejects_malleable_s
+#print axioms ConstellationCore.ProofCarryingExecKernel.ed25519StrictAdmit_rejects_noncanon_y
+#print axioms ConstellationCore.ProofCarryingExecKernel.pcek_four_domain_tags_disjoint
+#print axioms ConstellationCore.ProofCarryingExecKernel.merkleLeafHash_length
+#print axioms ConstellationCore.ProofCarryingExecKernel.merkleNodeHash_length
+#print axioms ConstellationCore.ProofCarryingExecKernel.pcek_rfc6962_merkle_inclusion_verified
+#print axioms ConstellationCore.ProofCarryingExecKernel.pcek_rfc6962_merkle_tamper_rejected
+#print axioms ConstellationCore.ProofCarryingExecKernel.pcek_vm_terminates_within_fuel
+#print axioms ConstellationCore.ProofCarryingExecKernel.pcek_vm_zero_fuel_out_of_fuel
+#print axioms ConstellationCore.ProofCarryingExecKernel.pcek_vm_canonical_prog1
+#print axioms ConstellationCore.ProofCarryingExecKernel.pcek_vm_canonical_prog2
+#print axioms ConstellationCore.ProofCarryingExecKernel.pcek_os_triple_jail_sound
+#print axioms ConstellationCore.ProofCarryingExecKernel.osTripleJail_rejects_no_landlock
+#print axioms ConstellationCore.ProofCarryingExecKernel.ossPalomar8Admit_sound
+#print axioms ConstellationCore.ProofCarryingExecKernel.ossPalomar8_rejects_k8_vacuity
+#print axioms ConstellationCore.ProofCarryingExecKernel.pcek_six_pillar_master_sound
+#print axioms ConstellationCore.ProofCarryingExecKernel.pcek_nonvacuous_canonical

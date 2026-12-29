@@ -29,15 +29,15 @@
     <g transform="translate(34,116)">
       <rect width="406" height="120" rx="14" fill="#182233" stroke="#2B394F" stroke-width="1.2"/>
       <text x="20" y="32" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="700" fill="#8AB4F8">PALOMAR 7-KERNEL LEAN 4.37.0</text>
-      <text x="20" y="72" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="28" font-weight="700" fill="#F8FAFC">7 / 7 Kernels · 1,855 Thms</text>
-      <text x="20" y="100" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="500" fill="#C2C9D6">0 Mathlib · 0 Choice · 142/142 neg fail</text>
+      <text x="20" y="72" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="28" font-weight="700" fill="#F8FAFC">7 / 7 Kernels · 1,879 Thms</text>
+      <text x="20" y="100" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="500" fill="#C2C9D6">0 Mathlib · 0 Choice · 146/146 neg fail</text>
     </g>
 
     <g transform="translate(460,116)">
       <rect width="406" height="120" rx="14" fill="#182233" stroke="#2B394F" stroke-width="1.2"/>
       <text x="20" y="32" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="700" fill="#6EE7B7">OFFLINE AMALGAMATION</text>
-      <text x="20" y="72" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="28" font-weight="700" fill="#F8FAFC">1.86 MB · Single File</text>
-      <text x="20" y="100" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="500" fill="#C2C9D6">C3/A Diffo parity · 453 golden vectors</text>
+      <text x="20" y="72" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="28" font-weight="700" fill="#F8FAFC">1.96 MB · Single File</text>
+      <text x="20" y="100" font-family="'Google Sans Flex','Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif" font-size="14" font-weight="500" fill="#C2C9D6">C3/A Diffo parity · 457 golden vectors</text>
     </g>
 
     <g transform="translate(34,254)">

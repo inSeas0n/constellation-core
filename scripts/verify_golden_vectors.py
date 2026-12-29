@@ -2706,6 +2706,101 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
     if seen_pcek != set(exp_pcek):
         raise ValueError(f"V41_PCEK_MISSING_CASES: {sorted(set(exp_pcek) - seen_pcek)}")
 
+    # Pillar 53 Wave 94 Palomar 8/8 additions: Ed25519 curve, RFC 6962 SHA-256 Merkle, 8-opcode VM, Triple-Jail + Palomar 8/8
+    pcek_v41_crypto_vm_cases = data.get("pcek_v41_crypto_vm_cases", [])
+    if len(pcek_v41_crypto_vm_cases) != 4:
+        raise ValueError(
+            f"Expected 4 pcek_v41_crypto_vm_cases, got {len(pcek_v41_crypto_vm_cases)}"
+        )
+    seen_pcek_cvm: set[str] = set()
+    p25519 = (1 << 255) - 19
+    ed25519_l = (1 << 252) + 27742317777372353535851937790883648493
+    ed25519_d = 37095705934669439343138083508754565189542113879843219016388785533085940283555
+    ed25519_bx = 15112221349535400772501151409588531511454012693041857206046113283949847762202
+    ed25519_by = 46316835694926478169428394003475163141307993866256225615783033603165251855960
+    for case in pcek_v41_crypto_vm_cases:
+        name = str(case["name"])
+        seen_pcek_cvm.add(name)
+        if name == "pcek_v41_ed25519_basepoint_strict_admit":
+            if (
+                int(case["p25519_str"]) != p25519
+                or int(case["ed25519_l_str"]) != ed25519_l
+                or int(case["ed25519_d_str"]) != ed25519_d
+                or int(case["ed25519_bx_str"]) != ed25519_bx
+                or int(case["ed25519_by_str"]) != ed25519_by
+            ):
+                raise ValueError(f"V41_PCEK_ED25519_CONST_MISMATCH[{name}]")
+            exp_d_eq = ((121666 * ed25519_d + 121665) % p25519) == 0
+            def _on_curve(x: int, y: int) -> bool:
+                lhs = (pow(y, 2, p25519) - pow(x, 2, p25519)) % p25519
+                rhs = (1 + ed25519_d * pow(x, 2, p25519) * pow(y, 2, p25519)) % p25519
+                return lhs == rhs
+            if (
+                case.get("d_defining_eq_zero") is not exp_d_eq
+                or case.get("basepoint_on_curve") is not _on_curve(ed25519_bx, ed25519_by)
+                or case.get("identity_on_curve") is not _on_curve(0, 1)
+                or case.get("perturbed_on_curve") is not _on_curve(ed25519_bx, ed25519_by + 1)
+                or case.get("strict_admit_canonical") is not True
+                or case.get("strict_admit_malleable_s") is not False
+                or case.get("strict_admit_noncanon_y") is not False
+                or case.get("domain_tags_4") != [0, 1, 2, 3]
+            ):
+                raise ValueError(f"V41_PCEK_ED25519_MISMATCH[{name}]")
+        elif name == "pcek_v41_rfc6962_merkle_inclusion_and_tamper":
+            l0 = bytes([int(b) for b in case["leaf0"]])
+            l1 = bytes([int(b) for b in case["leaf1"]])
+            lt = bytes([int(b) for b in case["leaf_tamper"]])
+            exp_h0 = hashlib.sha256(b"\x00" + l0).digest()
+            exp_h1 = hashlib.sha256(b"\x00" + l1).digest()
+            exp_ht = hashlib.sha256(b"\x00" + lt).digest()
+            exp_root = hashlib.sha256(b"\x01" + exp_h0 + exp_h1).digest()
+            exp_troot = hashlib.sha256(b"\x01" + exp_ht + exp_h1).digest()
+            if (
+                int(case["leaf0_hash_len"]) != 32
+                or int(case["root_hash_len"]) != 32
+                or case.get("leaf0_hash_hex") != exp_h0.hex()
+                or case.get("leaf1_hash_hex") != exp_h1.hex()
+                or case.get("root_hash_hex") != exp_root.hex()
+                or case.get("verify_leaf0_ok") is not True
+                or case.get("verify_leaf1_ok") is not True
+                or case.get("verify_tamper_ok") is not (exp_troot == exp_root)
+            ):
+                raise ValueError(f"V41_PCEK_MERKLE_MISMATCH[{name}]")
+        elif name == "pcek_v41_vm_prog1_prog2_and_zero_fuel":
+            exp_p1 = ((7 * 6 + 11) ^ (7 * 6 + 11)) + 42
+            exp_p2 = ((100 - 37) * 3) ^ 5
+            if (
+                case.get("prog1_tag") != "ok"
+                or int(case["prog1_val"]) != exp_p1
+                or int(case["prog1_steps"]) != 10
+                or case.get("prog2_tag") != "ok"
+                or int(case["prog2_val"]) != exp_p2
+                or int(case["prog2_steps"]) != 8
+                or case.get("zero_fuel_tag") != "outOfFuel"
+            ):
+                raise ValueError(f"V41_PCEK_VM_MISMATCH[{name}]")
+        elif name == "pcek_v41_triple_jail_and_palomar8_master":
+            if (
+                case.get("triple_jail_canon_ok") is not True
+                or case.get("triple_jail_no_landlock_ok") is not False
+                or case.get("palomar8_canon_ok") is not True
+                or case.get("palomar8_k8_vacuity_ok") is not False
+                or case.get("master_canon_ok") is not True
+                or case.get("master_no_landlock_ok") is not False
+                or case.get("master_k8_vacuity_ok") is not False
+            ):
+                raise ValueError(f"V41_PCEK_PALOMAR8_MISMATCH[{name}]")
+        else:
+            raise ValueError(f"V41_PCEK_CRYPTO_VM_UNKNOWN_CASE[{name}]")
+    exp_cvm_names = {
+        "pcek_v41_ed25519_basepoint_strict_admit",
+        "pcek_v41_rfc6962_merkle_inclusion_and_tamper",
+        "pcek_v41_vm_prog1_prog2_and_zero_fuel",
+        "pcek_v41_triple_jail_and_palomar8_master",
+    }
+    if seen_pcek_cvm != exp_cvm_names:
+        raise ValueError(f"V41_PCEK_CRYPTO_VM_MISSING_CASES: {sorted(exp_cvm_names - seen_pcek_cvm)}")
+
     return {
         "ratq_cases": len(ratq_cases),
         "linalg_cases": len(linalg_cases),
@@ -2767,6 +2862,7 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         "universal_bridge_v40_cases": len(ub_v40_cases),
         "realcode_cve_v40_cases": len(rcve_v40_cases),
         "pcek_v41_cases": len(pcek_v41_cases),
+        "pcek_v41_crypto_vm_cases": len(pcek_v41_crypto_vm_cases),
     }
 
 

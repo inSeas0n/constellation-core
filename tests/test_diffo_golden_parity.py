@@ -29,9 +29,9 @@ LEAN_DIR = REPO_ROOT / "lean"
 ARTIFACTS_DIR = REPO_ROOT / "artifacts"
 _LEAN_BLOCK_COMMENT_RE = re.compile(r"/-.*?-/", re.DOTALL)
 _LEAN_LINE_COMMENT_RE = re.compile(r"--[^\n]*")
-_EXPECTED_TOTAL_VECTORS = 453
-_EXPECTED_PUBLIC_THEOREMS = 1855
-_EXPECTED_ZERO_AXIOM_THEOREMS = 1090
+_EXPECTED_TOTAL_VECTORS = 457
+_EXPECTED_PUBLIC_THEOREMS = 1879
+_EXPECTED_ZERO_AXIOM_THEOREMS = 1110
 
 
 def _lf_sha256(path: Path) -> str:
@@ -729,6 +729,31 @@ def _extract_polarity_pairs(lean_doc: dict[str, Any]) -> list[tuple[str, bool, b
         pairs.append((f"pcek:{cname}:bundle", bool(c["bundle_ok"]), exp_bun))
         pairs.append((f"pcek:{cname}:release", bool(c["trusted_release_ok"]), exp_rel))
 
+    # Pillar 53 Wave 94 Palomar 8/8 crypto/Merkle/VM/Triple-Jail polarity coverage
+    for c in lean_doc.get("pcek_v41_crypto_vm_cases", []):
+        cname = str(c["name"])
+        if cname == "pcek_v41_ed25519_basepoint_strict_admit":
+            pairs.append((f"pcek_cvm:{cname}:basepoint", bool(c["basepoint_on_curve"]), True))
+            pairs.append((f"pcek_cvm:{cname}:perturbed", bool(c["perturbed_on_curve"]), False))
+            pairs.append((f"pcek_cvm:{cname}:strict_canon", bool(c["strict_admit_canonical"]), True))
+            pairs.append((f"pcek_cvm:{cname}:strict_mall_s", bool(c["strict_admit_malleable_s"]), False))
+            pairs.append((f"pcek_cvm:{cname}:strict_noncan_y", bool(c["strict_admit_noncanon_y"]), False))
+        elif cname == "pcek_v41_rfc6962_merkle_inclusion_and_tamper":
+            pairs.append((f"pcek_cvm:{cname}:leaf0", bool(c["verify_leaf0_ok"]), True))
+            pairs.append((f"pcek_cvm:{cname}:leaf1", bool(c["verify_leaf1_ok"]), True))
+            pairs.append((f"pcek_cvm:{cname}:tamper", bool(c["verify_tamper_ok"]), False))
+        elif cname == "pcek_v41_vm_prog1_prog2_and_zero_fuel":
+            pairs.append((f"pcek_cvm:{cname}:prog1", c["prog1_tag"] == "ok" and int(c["prog1_val"]) == 42, True))
+            pairs.append((f"pcek_cvm:{cname}:prog2", c["prog2_tag"] == "ok" and int(c["prog2_val"]) == 184, True))
+            pairs.append((f"pcek_cvm:{cname}:zero_fuel_ok", c["zero_fuel_tag"] == "ok", False))
+        elif cname == "pcek_v41_triple_jail_and_palomar8_master":
+            pairs.append((f"pcek_cvm:{cname}:triple_canon", bool(c["triple_jail_canon_ok"]), True))
+            pairs.append((f"pcek_cvm:{cname}:triple_noll", bool(c["triple_jail_no_landlock_ok"]), False))
+            pairs.append((f"pcek_cvm:{cname}:pal8_canon", bool(c["palomar8_canon_ok"]), True))
+            pairs.append((f"pcek_cvm:{cname}:pal8_k8vac", bool(c["palomar8_k8_vacuity_ok"]), False))
+            pairs.append((f"pcek_cvm:{cname}:master_canon", bool(c["master_canon_ok"]), True))
+            pairs.append((f"pcek_cvm:{cname}:master_k8vac", bool(c["master_k8_vacuity_ok"]), False))
+
     return pairs
 
 
@@ -937,3 +962,25 @@ def test_diffo_planted_semantic_mutants_must_fail(tmp_path: Path) -> None:
         check=False,
     )
     assert p_proc.returncode != 0, "Live Lean kernel unexpectedly accepted planted Pillar 53 PCEK mutant"
+
+    # Planted Mutant 5 (live Lean 4.37.0 kernel semantic mutant — Wave 94 Ed25519 + Palomar 8/8):
+    # Claim malleable scalar s = ED25519_L or nonzero K8 vacuity passes -> MUST fail rc != 0.
+    mutant_pcek_w94 = tmp_path / "planted_mutant_pcek_w94.lean"
+    mutant_pcek_w94.write_text(
+        "import ConstellationCore.ProofCarryingExecKernel\n"
+        "open ConstellationCore.ProofCarryingExecKernel\n"
+        "example : ed25519StrictAdmit ED25519_BY ED25519_L = true := by decide\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    p2_proc = subprocess.run(
+        ["lake", "env", "lean", "-D", "warningAsError=true", "-D", "warn.sorry=true", str(mutant_pcek_w94)],
+        cwd=str(LEAN_DIR),
+        env=_base_env(),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=60,
+        check=False,
+    )
+    assert p2_proc.returncode != 0, "Live Lean kernel unexpectedly accepted planted Wave 94 Ed25519 mutant"

@@ -238,8 +238,9 @@ def test_hn6_golden_vector_corruption_rejection(tmp_path: Path) -> None:
     assert counts["universal_bridge_v40_cases"] == 8
     assert counts["realcode_cve_v40_cases"] == 8
     assert counts["pcek_v41_cases"] == 8
+    assert counts["pcek_v41_crypto_vm_cases"] == 4
     assert counts["certcomb_checks"] == 6
-    assert sum(counts.values()) == 453
+    assert sum(counts.values()) == 457
     assert verify_golden_vectors.main(["--input", str(golden_src)]) == 0
 
     # Case A: flip 1 hex digit in NIST SHA-256 "abc"
@@ -444,6 +445,19 @@ def test_hn6_golden_vector_corruption_rejection(tmp_path: Path) -> None:
         bad_pcek_path = tmp_path / f"bad_pcek_{key}.json"
         bad_pcek_path.write_text(json.dumps(bad_pcek), encoding="utf-8")
         assert verify_golden_vectors.main(["--input", str(bad_pcek_path)]) == 1
+
+    # Case U: corrupt Pillar 53 Wave 94 Ed25519 curve, RFC 6962 Merkle, 8-op VM, and Palomar 8/8 vectors
+    for idx, key, mut in (
+        (0, "basepoint_on_curve", lambda d: d.__setitem__("basepoint_on_curve", False)),
+        (1, "root_hash_hex", lambda d: d.__setitem__("root_hash_hex", "0" * 64)),
+        (2, "prog2_val", lambda d: d.__setitem__("prog2_val", 186)),
+        (3, "master_k8_vacuity_ok", lambda d: d.__setitem__("master_k8_vacuity_ok", True)),
+    ):
+        bad_cvm = json.loads(json.dumps(payload))
+        mut(bad_cvm["pcek_v41_crypto_vm_cases"][idx])
+        bad_cvm_path = tmp_path / f"bad_pcek_cvm_{key}.json"
+        bad_cvm_path.write_text(json.dumps(bad_cvm), encoding="utf-8")
+        assert verify_golden_vectors.main(["--input", str(bad_cvm_path)]) == 1
 
 
 def test_hn7_parquet_roundtrip_and_hygiene(tmp_path: Path) -> None:
@@ -836,7 +850,7 @@ def test_tc12_layout_toolchain_amalgamation_and_axioms() -> None:
                 or f"#print axioms {fqn_pedq}" in verify_text
             ), f"Missing from VerifyAxioms.lean: {fqn}"
             core_theorems += 1
-    assert core_theorems == 1855
+    assert core_theorems == 1879
 
 
 def test_miner_stop_file_fail_closed_rc3(tmp_path: Path) -> None:
@@ -874,7 +888,7 @@ def test_lean_verify_axioms_zero_classical_choice() -> None:
     assert proc.returncode == 0, f"VerifyAxioms failed:\n{proc.stdout}\n{proc.stderr}"
     norm = re.sub(r"\r?\n\s+", " ", proc.stdout)
     lines = [ln for ln in norm.splitlines() if "ConstellationCore." in ln]
-    assert len(lines) == 1855
+    assert len(lines) == 1879
     ratq_lines = [ln for ln in lines if "ConstellationCore.RatQ." in ln]
     linalg_lines = [ln for ln in lines if "ConstellationCore.LinAlg." in ln]
     finsum_lines = [ln for ln in lines if "ConstellationCore.FinSum." in ln]
@@ -942,8 +956,8 @@ def test_lean_verify_axioms_zero_classical_choice() -> None:
     assert len(cp_lines) == 38
     assert len(ub_lines) == 35
     assert len(rcve_lines) == 26
-    assert len(pcek_lines) == 43
-    assert len(lines) == 1855
+    assert len(pcek_lines) == 67
+    assert len(lines) == 1879
     for ln in lines:
         assert "Classical.choice" not in ln, f"Forbidden Classical.choice leak: {ln}"
         assert "Quot.sound" not in ln, f"Forbidden Quot.sound leak: {ln}"
@@ -959,13 +973,13 @@ def test_lean_verify_axioms_zero_classical_choice() -> None:
     cf_zero = [ln for ln in capflow_lines if "does not depend on any axioms" in ln]
     assert len(cf_zero) == 30
     all_zero = [ln for ln in lines if "does not depend on any axioms" in ln]
-    assert len(all_zero) == 1090
+    assert len(all_zero) == 1110
 
 
 def test_lean_neg_controls_genuine_kernel_refutations(tmp_path: Path) -> None:
     """All 79 lean/neg/neg_01..79_*.lean + dynamic tmp_path sorry probe must exit rc=1 on genuine kernel refutation."""
     neg_files = sorted((LEAN_DIR / "neg").glob("neg_*.lean"))
-    assert len(neg_files) == 142
+    assert len(neg_files) == 146
     for neg_path in neg_files:
         proc = subprocess.run(
             ["lake", "env", "lean", "-D", "warningAsError=true", "-D", "warn.sorry=true", str(neg_path)],
@@ -1902,13 +1916,13 @@ def test_tc24_v21_capflow_pinnedregistry_galoiscontrol_and_ascii_lower() -> None
         r'- declaration: "([^"]+)"\n\s+file: "([^"]+)"\n\s+sorry_count: 0\n\s+axioms: \[([^\]]*)\]',
         fy_text,
     )
-    assert len(fy_entries) == 455, f"Expected 455 formalization.yaml main_results, got {len(fy_entries)}"
+    assert len(fy_entries) == 469, f"Expected 469 formalization.yaml main_results, got {len(fy_entries)}"
     ch_text = (LEAN_DIR / "Challenge.lean").read_text("utf-8")
     ch_guards = re.findall(
         r"/-- info: '([^']+)' (does not depend on any axioms|depends on axioms: \[[^\]]+\]) -/",
         ch_text,
     )
-    assert len(ch_guards) == 455, f"Expected 455 Challenge.lean #guard_msgs, got {len(ch_guards)}"
+    assert len(ch_guards) == 469, f"Expected 469 Challenge.lean #guard_msgs, got {len(ch_guards)}"
     zero_count = 0
     for (fy_decl, _fy_file, fy_ax_raw), (ch_decl, ch_ax_msg) in zip(fy_entries, ch_guards, strict=True):
         assert fy_decl == ch_decl, f"Order mismatch: {fy_decl} != {ch_decl}"
@@ -1920,7 +1934,7 @@ def test_tc24_v21_capflow_pinnedregistry_galoiscontrol_and_ascii_lower() -> None
             assert ch_ax_msg == f"depends on axioms: [{', '.join(fy_ax)}]", (
                 f"Axiom mismatch on {fy_decl}: yaml={fy_ax} vs challenge={ch_ax_msg}"
             )
-    assert zero_count == 211, f"Expected 211 zero-axiom flagship theorems, got {zero_count}"
+    assert zero_count == 221, f"Expected 221 zero-axiom flagship theorems, got {zero_count}"
 
     # 5-repo TempDir downstream drop-in compatibility receipt check
     compat = json.loads((ARTIFACTS_DIR / "downstream_compat_receipt.json").read_text("utf-8"))
@@ -2165,6 +2179,40 @@ def test_tc28_v41_pcek_exports_and_nonseparability() -> None:
         "theorem ablation_disproof_4_learning_missing_prereq",
         "theorem ablation_disproof_5_teaching_skip_counterexample",
         "theorem ablation_disproof_6_oss_k6_smuggle",
+        "def P25519",
+        "def ED25519_L",
+        "def ED25519_D",
+        "def ED25519_BX",
+        "def ED25519_BY",
+        "def onEd25519Curve",
+        "def ed25519StrictAdmit",
+        "theorem ed25519_d_defining_eq",
+        "theorem ed25519_basepoint_on_curve",
+        "theorem ed25519_identity_on_curve",
+        "theorem pcek_four_domain_tags_disjoint",
+        "def digestToBytes",
+        "def merkleLeafHash",
+        "def merkleNodeHash",
+        "def verifyMerkleInclusion",
+        "theorem pcek_rfc6962_merkle_inclusion_verified",
+        "theorem pcek_rfc6962_merkle_tamper_rejected",
+        "inductive PcekOp",
+        "inductive PcekVmResult",
+        "def pcekVmExec",
+        "theorem pcek_vm_terminates_within_fuel",
+        "theorem pcek_vm_zero_fuel_out_of_fuel",
+        "theorem pcek_vm_canonical_prog1",
+        "theorem pcek_vm_canonical_prog2",
+        "structure OsTripleJailState",
+        "def osTripleJailAdmit",
+        "theorem pcek_os_triple_jail_sound",
+        "structure OssPalomar8State",
+        "def ossPalomar8Admit",
+        "theorem ossPalomar8Admit_sound",
+        "structure PcekMasterState",
+        "def pcekMasterAdmit",
+        "theorem pcek_six_pillar_master_sound",
+        "theorem pcek_nonvacuous_canonical",
     ):
         assert decl in pcek_src, f"Missing Pillar 53 export in ProofCarryingExecKernel.lean: {decl}"
         assert decl in single_src, f"Missing Pillar 53 export in ConstellationCoreSingle.lean: {decl}"
