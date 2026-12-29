@@ -1,11 +1,11 @@
 {
-  "title": "ConstellationCore: Pure-Init Lean 4.37.0 52-Pillar Single-Canon Convergence Shared Proof Canon (RatQ..RealCodeCvePedagogy), Offline Amalgamation & Binder-Modulo Proof Hypergraph",
+  "title": "ConstellationCore: Pure-Init Lean 4.37.0 53-Pillar Single-Canon Convergence Shared Proof Canon (RatQ..ProofCarryingExecKernel), Offline Amalgamation & Binder-Modulo Proof Hypergraph",
   "upload_type": "software",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "publication_date": "2026-12-29",
   "license": "MIT",
   "access_right": "open",
-  "description": "ConstellationCore v4.0.0 Single-Canon Convergence unifies all 52 Pure-Init Lean 4.37.0 proof pillars (28 core pillars RatQ..ProofChainRSI + 18 Wave 87-91 pillars Wave87Canon..GrandUnification + Pillars 47-52 VeriWorldControl, ByteProofVM, CertKernelMPC, CoopPoolReciprocity, UniversalSixPillarBridge, and RealCodeCvePedagogy): 1,812 audited public theorems (1,057 zero-axiom, 755 [propext], 0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx), 443 Challenge.lean flagship pins (204 [], 239 [propext]), 445 C3/A Diffo golden vectors (r = 1.0), 136 failing kernel negative controls, deterministic 52-module single-file amalgamation (dist/ConstellationCoreSingle.lean, 1,815,370 B), 18 ReplayBench tasks (87.99% LOC cut), and full Palomar 7/7 Seal (5/5 external kernels + Kernel #6 #trusted_closure + Kernel #7 QED_LEAF). Local single-canon main convergence (Concept DOI: 10.5281/zenodo.25448872). Independent research by Jordan D. Endres; not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.",
+  "description": "ConstellationCore v4.1.0 Single-Canon Convergence unifies all 53 Pure-Init Lean 4.37.0 proof pillars (28 core pillars RatQ..ProofChainRSI + 18 Wave 87-91 pillars Wave87Canon..GrandUnification + Pillars 47-53 VeriWorldControl, ByteProofVM, CertKernelMPC, CoopPoolReciprocity, UniversalSixPillarBridge, RealCodeCvePedagogy, and ProofCarryingExecKernel): 1,855 audited public theorems (1,090 zero-axiom, 765 [propext], 0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx), 455 Challenge.lean flagship pins (211 [], 244 [propext]), 453 C3/A Diffo golden vectors (r = 1.0), 142 failing kernel negative controls, deterministic 53-module single-file amalgamation (dist/ConstellationCoreSingle.lean, 1,862,491 B), 18 ReplayBench tasks (87.99% LOC cut), and full Palomar 7/7 Seal (5/5 external kernels + Kernel #6 #trusted_closure + Kernel #7 QED_LEAF). Local single-canon main convergence (Concept DOI: 10.5281/zenodo.25448872). Independent research by Jordan D. Endres; not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.",
   "creators": [
     {
       "name": "Endres, Jordan D.",

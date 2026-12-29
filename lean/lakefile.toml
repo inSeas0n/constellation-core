@@ -1,5 +1,5 @@
 name = "ConstellationCore"
-version = "4.0.0"
+version = "4.1.0"
 moreLeanArgs = ["-DwarningAsError=true", "-Dwarn.sorry=true"]
 defaultTargets = [
   "ConstellationCore",

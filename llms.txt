@@ -1,16 +1,16 @@
-# ConstellationCore v4.0.0 — 52-Pillar Single-Canon Pure-Init Lean 4.37.0 Canon
-> Zero-Mathlib, zero-Classical.choice Lean 4.37.0 shared proof canon unifying all 52 pillars (RatQ..ProofChainRSI, Wave87Canon..GrandUnification, VeriWorldControl, ByteProofVM, CertKernelMPC, CoopPoolReciprocity, UniversalSixPillarBridge, RealCodeCvePedagogy), 52-module offline amalgamation, C3/A Diffo parity (445 golden vectors), SQLite FTS5 graph, binder-modulo proof hypergraph (arXiv:2611.29603), and Palomar 7/7 Seal. Concept DOI: 10.5281/zenodo.25448872.
+# ConstellationCore v4.1.0 — 53-Pillar Single-Canon Pure-Init Lean 4.37.0 Canon
+> Zero-Mathlib, zero-Classical.choice Lean 4.37.0 shared proof canon unifying all 53 pillars (RatQ..ProofChainRSI, Wave87Canon..GrandUnification, VeriWorldControl..ProofCarryingExecKernel), 53-module offline amalgamation, C3/A Diffo parity (453 golden vectors), SQLite FTS5 graph, binder-modulo proof hypergraph (arXiv:2611.29603), and Palomar 7/7 Seal. Concept DOI: 10.5281/zenodo.25448872.
 > Author: Jordan D. Endres (Independent Researcher, ORCID 0009-0007-1081-324X, https://jordanendres.com). AI assistance: Gemini 4 Neon xHigh. Independent research; not affiliated with Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.
 
 ## Verified Metrics
-- Lean 4.37.0 (`lake_dir = "lean"`): 52 pillars, 1,812 public thms <= `{propext}` (1,057 `[]`, 755 `[propext]`, 0 Choice/Quot/sorry/native_decide/grind)
-- Palomar 7/7 Seal (`Challenge.lean` + `Single`): 443 flagship pins (204 `[]`, 239 `[propext]`) across `lean-kernel-challenge`, `leanchecker-paranoid`, `nanoda_bin`, `con-leche`, `con-ron` + Kernel `#6` (`#trusted_closure`, 0 smuggled) + Kernel `#7` (`QED_LEAF`, 0 violations)
-- Amalgamation (`dist/ConstellationCoreSingle.lean`): 52-module drop-in (1,815,370 B, SHA-256 `254d4dced65b...`), drift-guarded & standalone verified
-- ReplayBench & Diffo C3/A: 87.99% LOC cut across 18 tasks (359 vs 2,989 LOC); 445 bit-exact golden vectors (`r = 1.0`, `0` mismatches)
-- Controls & gates: 136/136 `lean/neg/` refutations (`rc = 1`), `beta_audit = 0.0000%`, offline `pytest` + `ruff` clean
+- Lean 4.37.0 (`lake_dir = "lean"`): 53 pillars, 1,855 public thms <= `{propext}` (1,090 `[]`, 765 `[propext]`, 0 Choice/Quot/sorry/native_decide/grind)
+- Palomar 7/7 Seal (`Challenge.lean` + `Single`): 455 flagship pins (211 `[]`, 244 `[propext]`) across `lean-kernel-challenge`, `leanchecker-paranoid`, `nanoda_bin`, `con-leche`, `con-ron` + Kernel `#6` (`#trusted_closure`, 0 smuggled) + Kernel `#7` (`QED_LEAF`, 0 violations)
+- Amalgamation (`dist/ConstellationCoreSingle.lean`): 53-module drop-in (1,862,491 B, SHA-256 `fb5c407b738a...`), drift-guarded & standalone verified
+- ReplayBench & Diffo C3/A: 87.99% LOC cut across 18 tasks (359 vs 2,989 LOC); 453 bit-exact golden vectors (`r = 1.0`, `0` mismatches)
+- Controls & gates: 142/142 `lean/neg/` refutations (`rc = 1`), `beta_audit = 0.0000%`, offline `pytest` + `ruff` clean
 
 ## Key Files
-- `lean/ConstellationCore/*.lean`, `lean/Challenge.lean`, `lean/VerifyAxioms.lean`: 52-pillar canon, Palomar restatements & full axiom audit
-- `dist/ConstellationCoreSingle.lean`: Air-gapped 52-module amalgamation
+- `lean/ConstellationCore/*.lean`, `lean/Challenge.lean`, `lean/VerifyAxioms.lean`: 53-pillar canon, Palomar restatements & full axiom audit
+- `dist/ConstellationCoreSingle.lean`: Air-gapped 53-module amalgamation
 - `scripts/{mine_constellation_canon,build_amalgamation,verify_golden_vectors,compression_debt_audit}.py`: Miner, drift guard, Diffo verifier & MDL auditor
 - `tests/{test_constellation_core,test_diffo_golden_parity,test_wave71_*,test_wave72_*}.py`: Offline hard-negative & Diffo C3/A suites

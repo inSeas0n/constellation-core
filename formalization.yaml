@@ -2,20 +2,21 @@
 version: "v0.4"
 
 project:
-  name: "ConstellationCore v4.0.0: Pure-Init Lean 4.37.0 52-Pillar Single-Canon Convergence Shared Proof Canon, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
+  name: "ConstellationCore v4.1.0: Pure-Init Lean 4.37.0 53-Pillar Single-Canon Convergence Shared Proof Canon, Offline Amalgamation & Binder-Modulo Proof Hypergraph"
   description: >-
     Pure Init-only Lean 4 (v4.37.0, 0 Mathlib, 0 Classical.choice, 0 Quot.sound) shared proof
-    library across fifty-two unified pillars (ConstellationCore v4.0.0 Single-Canon Convergence:
+    library across fifty-three unified pillars (ConstellationCore v4.1.0 Single-Canon Convergence:
     all 28 core pillars RatQ..ProofChainRSI + all 18 converged Wave 87-91 pillars Wave87Canon..
-    GrandUnification + Pillars 47-52 VeriWorldControl, ByteProofVM, CertKernelMPC,
-    CoopPoolReciprocity, UniversalSixPillarBridge, and RealCodeCvePedagogy). All 1,812 audited
-    public theorems in lean/VerifyAxioms.lean (1,057 zero-axiom, 755 [propext]) and 443 flagship
-    theorems pinned in lean/Challenge.lean satisfy strict axiom ceiling <= {propext} (0
-    Classical.choice, 0 Quot.sound, 0 sorryAx, 0 native_decide, 0 grind). Paired with deterministic
-    52-module single-file amalgamation (dist/ConstellationCoreSingle.lean, 1,815,370 B), C3/A
-    Diffo parity across 445 differential golden vectors, 18 ReplayBench tasks (87.99% LOC cut),
-    136 failing kernel negative controls (lean/neg/), and full Palomar 7/7 Seal (5/5 external
-    kernels + Kernel #6 #trusted_closure + Kernel #7 QED_LEAF).
+    GrandUnification + Pillars 47-53 VeriWorldControl, ByteProofVM, CertKernelMPC,
+    CoopPoolReciprocity, UniversalSixPillarBridge, RealCodeCvePedagogy, and
+    ProofCarryingExecKernel). All 1,855 audited public theorems in lean/VerifyAxioms.lean
+    (1,090 zero-axiom, 765 [propext]) and 455 flagship theorems pinned in lean/Challenge.lean
+    satisfy strict axiom ceiling <= {propext} (0 Classical.choice, 0 Quot.sound, 0 sorryAx,
+    0 native_decide, 0 grind). Paired with deterministic 53-module single-file amalgamation
+    (dist/ConstellationCoreSingle.lean, 1,862,491 B), C3/A Diffo parity across 453 differential
+    golden vectors, 18 ReplayBench tasks (87.99% LOC cut), 142 failing kernel negative controls
+    (lean/neg/), and full Palomar 7/7 Seal (5/5 external kernels + Kernel #6 #trusted_closure
+    + Kernel #7 QED_LEAF).
   authors:
     - "Jordan D. Endres"
   responsible_maintainers:
@@ -159,14 +160,14 @@ automation:
 
 status:
   scope: >-
-    Covers all 52 core Pure-Init Lean 4.37.0 modules (RatQ..ProofChainRSI, Wave87Canon..GrandUnification,
+    Covers all 53 core Pure-Init Lean 4.37.0 modules (RatQ..ProofChainRSI, Wave87Canon..GrandUnification,
     VeriWorldControl, ByteProofVM, CertKernelMPC, CoopPoolReciprocity, UniversalSixPillarBridge,
-    RealCodeCvePedagogy), umbrella ConstellationCore.lean, Challenge.lean (443 curated flagship theorems
-    with exact #guard_msgs axiom pinning strictly <= {propext}: 204 [], 239 [propext]),
-    VerifyAxioms.lean (all 1,812 public theorems: 1,057 [], 755 [propext]), EmitGoldenVectors.lean
-    (445 golden vectors verified with C3/A Diffo parity), 18 ReplayBench proofs (87.99% LOC cut),
-    standalone dist/ConstellationCoreSingle.lean v4.0.0 (1,815,370 B), and 136 failing kernel
-    negative controls (lean/neg/).
+    RealCodeCvePedagogy, ProofCarryingExecKernel), umbrella ConstellationCore.lean, Challenge.lean
+    (455 curated flagship theorems with exact #guard_msgs axiom pinning strictly <= {propext}:
+    211 [], 244 [propext]), VerifyAxioms.lean (all 1,855 public theorems: 1,090 [], 765 [propext]),
+    EmitGoldenVectors.lean (453 golden vectors verified with C3/A Diffo parity), 18 ReplayBench
+    proofs (87.99% LOC cut), standalone dist/ConstellationCoreSingle.lean v4.1.0 (1,862,491 B),
+    and 142 failing kernel negative controls (lean/neg/).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -2387,6 +2388,66 @@ status:
       comparator_config: "comparator.json"
     - declaration: "ConstellationCore.RealCodeCvePedagogy.nonvac_lab10_real_code_cve_session"
       file: "lean/ConstellationCore/RealCodeCvePedagogy.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofCarryingExecKernel.osCapAttenuation_non_amplifying"
+      file: "lean/ConstellationCore/ProofCarryingExecKernel.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofCarryingExecKernel.domain_separated_preimage_disjoint"
+      file: "lean/ConstellationCore/ProofCarryingExecKernel.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofCarryingExecKernel.tlog_witness_quorum_honest_overlap"
+      file: "lean/ConstellationCore/ProofCarryingExecKernel.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofCarryingExecKernel.fsrsNextStabilityBps_desirable_difficulty"
+      file: "lean/ConstellationCore/ProofCarryingExecKernel.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofCarryingExecKernel.pcekBundleAdmit_sound"
+      file: "lean/ConstellationCore/ProofCarryingExecKernel.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofCarryingExecKernel.pcekTrustedReleaseAdmit_sound"
+      file: "lean/ConstellationCore/ProofCarryingExecKernel.lean"
+      sorry_count: 0
+      axioms: ["propext"]
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofCarryingExecKernel.ablation_disproof_1_os_unsealed"
+      file: "lean/ConstellationCore/ProofCarryingExecKernel.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofCarryingExecKernel.ablation_disproof_2_crypto_malleable"
+      file: "lean/ConstellationCore/ProofCarryingExecKernel.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofCarryingExecKernel.ablation_disproof_3_decent_dup_witness"
+      file: "lean/ConstellationCore/ProofCarryingExecKernel.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofCarryingExecKernel.ablation_disproof_4_learning_missing_prereq"
+      file: "lean/ConstellationCore/ProofCarryingExecKernel.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofCarryingExecKernel.ablation_disproof_5_teaching_skip_counterexample"
+      file: "lean/ConstellationCore/ProofCarryingExecKernel.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "ConstellationCore.ProofCarryingExecKernel.ablation_disproof_6_oss_k6_smuggle"
+      file: "lean/ConstellationCore/ProofCarryingExecKernel.lean"
       sorry_count: 0
       axioms: []
       comparator_config: "comparator.json"

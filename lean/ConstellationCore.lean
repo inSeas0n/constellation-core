@@ -1,5 +1,5 @@
 /-
-  ConstellationCore — Root Umbrella Module (52-Pillar Pure-Init Lean 4.37.0 Single-Canon `main` Convergence)
+  ConstellationCore — Root Umbrella Module (53-Pillar Pure-Init Lean 4.37.0 Single-Canon `main` Convergence)
   Zero Mathlib · Zero Classical.choice · Zero Quot.sound · Zero sorryAx · Axioms strictly <= {propext}.
 -/
 import ConstellationCore.RatQ
@@ -54,3 +54,4 @@ import ConstellationCore.CertKernelMPC
 import ConstellationCore.CoopPoolReciprocity
 import ConstellationCore.UniversalSixPillarBridge
 import ConstellationCore.RealCodeCvePedagogy
+import ConstellationCore.ProofCarryingExecKernel

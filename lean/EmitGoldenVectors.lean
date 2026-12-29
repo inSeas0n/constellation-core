@@ -729,6 +729,81 @@ private def emitRealCodeCveV40 : String :=
       baseAtt baseSch { cleanK6 with smuggledCount := 1 }
   ]
 
+private def emitPcekV41 : String :=
+  -- v4.1.0: Pillar 53 ProofCarryingExecKernel (8 cases: 1 accept + 6 single-pillar ablations + 1 K6 smuggle)
+  let baseB := ProofCarryingExecKernel.canonicalPcekBundle
+  let cleanK6 : TrustedClosure.QedLeafInputs := ⟨53, 53, 0, 0, 0, 0, 0, 1, 10, 1, 1⟩
+  let payload : List Nat := [97, 98, 99]
+  let domDig := ProofCarryingExecKernel.pcekDomainDigest payload
+  let domWords := ProofCarryingExecKernel.pcekDomainHash payload
+  let domHex := CryptoPrim.digestToHex domDig
+  let mkPcekCase := fun (name : String)
+      (b : ProofCarryingExecKernel.PcekBundle)
+      (k6 : TrustedClosure.QedLeafInputs) =>
+    let osOk := ProofCarryingExecKernel.osSandboxAdmit b.os
+    let cryOk := ProofCarryingExecKernel.cryptoReceiptAdmit b.crypto
+    let tlogOk := ProofCarryingExecKernel.tlogQuorumAdmit b.tlog
+    let lrnOk := ProofCarryingExecKernel.learningMasteryAdmit b.learning
+    let tchOk := ProofCarryingExecKernel.teachingGateAdmit b.teaching
+    let ossOk := ProofCarryingExecKernel.ossPalomar7Admit b.oss
+    let bunOk := ProofCarryingExecKernel.pcekBundleAdmit b
+    let k6Ok := TrustedClosure.evalQedLeafGate k6
+    let relOk := ProofCarryingExecKernel.pcekTrustedReleaseAdmit b k6
+    let cred := ProofCarryingExecKernel.pcekTeachingCredit b.teaching
+    let lapse50 := ProofCarryingExecKernel.fsrsLapseStabilityBps b.learning.stabBeforeBps 5000
+    let effCap := ProofCarryingExecKernel.effectiveCapMask b.os.parentCapMask b.os.childCapMask
+    "    {\n" ++
+    "      \"name\": \"" ++ name ++ "\",\n" ++
+    "      \"os_seals\": " ++ toString b.os.seals ++ ",\n" ++
+    "      \"os_parent_cap\": " ++ toString b.os.parentCapMask ++ ",\n" ++
+    "      \"os_child_cap\": " ++ toString b.os.childCapMask ++ ",\n" ++
+    "      \"os_req_cap\": " ++ toString b.os.requestedCapMask ++ ",\n" ++
+    "      \"os_effective_cap\": " ++ toString effCap ++ ",\n" ++
+    "      \"os_ok\": " ++ jsonBool osOk ++ ",\n" ++
+    "      \"crypto_sig_len\": " ++ toString b.crypto.sigLen ++ ",\n" ++
+    "      \"crypto_s_canonical\": " ++ jsonBool b.crypto.sCanonical ++ ",\n" ++
+    "      \"crypto_ok\": " ++ jsonBool cryOk ++ ",\n" ++
+    "      \"domain_payload\": " ++ jsonNatList payload ++ ",\n" ++
+    "      \"domain_hash_hex\": \"" ++ domHex ++ "\",\n" ++
+    "      \"domain_hash_words\": " ++ jsonNatList domWords ++ ",\n" ++
+    "      \"tlog_dup_witness\": " ++ toString b.tlog.duplicateWitnessCount ++ ",\n" ++
+    "      \"tlog_ok\": " ++ jsonBool tlogOk ++ ",\n" ++
+    "      \"learning_prereq_mask\": " ++ toString b.learning.prereqMask ++ ",\n" ++
+    "      \"learning_mastered_mask\": " ++ toString b.learning.masteredMask ++ ",\n" ++
+    "      \"learning_target_bit\": " ++ toString b.learning.targetBit ++ ",\n" ++
+    "      \"learning_stab_before\": " ++ toString b.learning.stabBeforeBps ++ ",\n" ++
+    "      \"learning_stab_after\": " ++ toString b.learning.stabAfterBps ++ ",\n" ++
+    "      \"learning_ret_bps\": " ++ toString b.learning.retBps ++ ",\n" ++
+    "      \"learning_gain_bps\": " ++ toString b.learning.gainBps ++ ",\n" ++
+    "      \"learning_lapse_50pct\": " ++ toString lapse50 ++ ",\n" ++
+    "      \"learning_ok\": " ++ jsonBool lrnOk ++ ",\n" ++
+    "      \"teaching_cex_triggered\": " ++ jsonBool b.teaching.counterexampleTriggered ++ ",\n" ++
+    "      \"teaching_credit\": " ++ toString cred ++ ",\n" ++
+    "      \"teaching_ok\": " ++ jsonBool tchOk ++ ",\n" ++
+    "      \"oss_k6_smuggled\": " ++ toString b.oss.k6SmuggledCount ++ ",\n" ++
+    "      \"oss_ok\": " ++ jsonBool ossOk ++ ",\n" ++
+    "      \"bundle_ok\": " ++ jsonBool bunOk ++ ",\n" ++
+    "      \"qed_leaf_ok\": " ++ jsonBool k6Ok ++ ",\n" ++
+    "      \"trusted_release_ok\": " ++ jsonBool relOk ++ "\n" ++
+    "    }"
+  String.intercalate ",\n" [
+    mkPcekCase "pcek_accept_canonical_bundle" baseB cleanK6,
+    mkPcekCase "pcek_reject_ablation_1_os_unsealed"
+      { baseB with os := { baseB.os with seals := 7 } } cleanK6,
+    mkPcekCase "pcek_reject_ablation_2_crypto_malleable"
+      { baseB with crypto := { baseB.crypto with sCanonical := false } } cleanK6,
+    mkPcekCase "pcek_reject_ablation_3_decent_dup_witness"
+      { baseB with tlog := { baseB.tlog with duplicateWitnessCount := 1 } } cleanK6,
+    mkPcekCase "pcek_reject_ablation_4_learning_missing_prereq"
+      { baseB with learning := { baseB.learning with masteredMask := 3 } } cleanK6,
+    mkPcekCase "pcek_reject_ablation_5_teaching_skip_cex"
+      { baseB with teaching := { baseB.teaching with counterexampleTriggered := false } } cleanK6,
+    mkPcekCase "pcek_reject_ablation_6_oss_k6_smuggle"
+      { baseB with oss := { baseB.oss with k6SmuggledCount := 1 } } cleanK6,
+    mkPcekCase "pcek_reject_trusted_closure_smuggle"
+      baseB { cleanK6 with smuggledCount := 1 }
+  ]
+
 private def buildPayload : String :=
   let r1 : RatQ := ⟨3, 7, by decide⟩
   let r2 : RatQ := ⟨-5, 11, by decide⟩
@@ -3519,7 +3594,8 @@ private def buildPayload : String :=
   "  \"certkernel_mpc_v320_cases\": [\n" ++ emitCertKernelMpcV320 ++ "\n  ],\n" ++
   "  \"cooppool_v400_cases\": [\n" ++ emitCoopPoolV400 ++ "\n  ],\n" ++
   "  \"universal_bridge_v40_cases\": [\n" ++ emitUniversalBridgeV40 ++ "\n  ],\n" ++
-  "  \"realcode_cve_v40_cases\": [\n" ++ emitRealCodeCveV40 ++ "\n  ]\n" ++
+  "  \"realcode_cve_v40_cases\": [\n" ++ emitRealCodeCveV40 ++ "\n  ],\n" ++
+  "  \"pcek_v41_cases\": [\n" ++ emitPcekV41 ++ "\n  ]\n" ++
   "}\n"
 
 def main (args : List String) : IO Unit := do

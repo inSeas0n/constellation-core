@@ -2647,6 +2647,65 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
     if seen_rcve != set(exp_rcve):
         raise ValueError(f"V40_REALCODE_CVE_MISSING_CASES: {sorted(set(exp_rcve) - seen_rcve)}")
 
+    # Pillar 53 (v4.1.0): ProofCarryingExecKernel 6-pillar coupled bundle + domain-separated SHA-256 + FSRS + K6
+    pcek_v41_cases = data.get("pcek_v41_cases", [])
+    if len(pcek_v41_cases) != 8:
+        raise ValueError(f"Expected 8 pcek_v41_cases, got {len(pcek_v41_cases)}")
+    exp_pcek = {
+        "pcek_accept_canonical_bundle": (True, True, True, True, True, True, True, True, True, 15),
+        "pcek_reject_ablation_1_os_unsealed": (False, True, True, True, True, True, False, True, False, 15),
+        "pcek_reject_ablation_2_crypto_malleable": (True, False, True, True, True, True, False, True, False, 15),
+        "pcek_reject_ablation_3_decent_dup_witness": (True, True, False, True, True, True, False, True, False, 15),
+        "pcek_reject_ablation_4_learning_missing_prereq": (True, True, True, False, True, True, False, True, False, 15),
+        "pcek_reject_ablation_5_teaching_skip_cex": (True, True, True, True, False, True, False, True, False, 0),
+        "pcek_reject_ablation_6_oss_k6_smuggle": (True, True, True, True, True, False, False, True, False, 15),
+        "pcek_reject_trusted_closure_smuggle": (True, True, True, True, True, True, True, False, False, 15),
+    }
+    seen_pcek: set[str] = set()
+    for case in pcek_v41_cases:
+        name = str(case["name"])
+        seen_pcek.add(name)
+        if name not in exp_pcek:
+            raise ValueError(f"V41_PCEK_UNKNOWN_CASE[{name}]")
+        # Independent Python oracle recomputation of bitmasks, domain-separated SHA-256 & FSRS stability
+        exp_eff_cap = (int(case["os_parent_cap"]) & 0xFF) & (int(case["os_child_cap"]) & 0xFF)
+        if int(case["os_effective_cap"]) != exp_eff_cap:
+            raise ValueError(f"V41_PCEK_EFFCAP_MISMATCH[{name}]: {case['os_effective_cap']} != {exp_eff_cap}")
+        dom_payload = bytes([80, 67, 69, 75, 95, 86, 49, 0] + [int(b) for b in case["domain_payload"]])
+        dom_dig = hashlib.sha256(dom_payload).digest()
+        exp_dom_hex = dom_dig.hex()
+        exp_dom_words = list(struct.unpack(">8I", dom_dig))
+        if case.get("domain_hash_hex") != exp_dom_hex:
+            raise ValueError(f"V41_PCEK_SHA256_HEX_MISMATCH[{name}]: {case.get('domain_hash_hex')} != {exp_dom_hex}")
+        if case.get("domain_hash_words") != exp_dom_words:
+            raise ValueError(f"V41_PCEK_SHA256_WORDS_MISMATCH[{name}]")
+        s_bef = int(case["learning_stab_before"])
+        r_bps = int(case["learning_ret_bps"])
+        g_bps = int(case["learning_gain_bps"])
+        raw_next = s_bef + (s_bef * (10000 - r_bps) * g_bps) // 100000000 + 1
+        exp_next = min(raw_next, 365000)
+        exp_lapse = max((s_bef * 5000) // 10000, 100)
+        if int(case["learning_stab_after"]) != exp_next:
+            raise ValueError(f"V41_PCEK_FSRS_NEXT_MISMATCH[{name}]: {case['learning_stab_after']} != {exp_next}")
+        if int(case["learning_lapse_50pct"]) != exp_lapse:
+            raise ValueError(f"V41_PCEK_FSRS_LAPSE_MISMATCH[{name}]: {case['learning_lapse_50pct']} != {exp_lapse}")
+        got = (
+            bool(case["os_ok"]),
+            bool(case["crypto_ok"]),
+            bool(case["tlog_ok"]),
+            bool(case["learning_ok"]),
+            bool(case["teaching_ok"]),
+            bool(case["oss_ok"]),
+            bool(case["bundle_ok"]),
+            bool(case["qed_leaf_ok"]),
+            bool(case["trusted_release_ok"]),
+            int(case["teaching_credit"]),
+        )
+        if got != exp_pcek[name]:
+            raise ValueError(f"V41_PCEK_MISMATCH[{name}]: got {got} != expected {exp_pcek[name]}")
+    if seen_pcek != set(exp_pcek):
+        raise ValueError(f"V41_PCEK_MISSING_CASES: {sorted(set(exp_pcek) - seen_pcek)}")
+
     return {
         "ratq_cases": len(ratq_cases),
         "linalg_cases": len(linalg_cases),
@@ -2707,7 +2766,19 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         "cooppool_v400_cases": len(cp_v400_cases),
         "universal_bridge_v40_cases": len(ub_v40_cases),
         "realcode_cve_v40_cases": len(rcve_v40_cases),
+        "pcek_v41_cases": len(pcek_v41_cases),
     }
+
+
+def _check_inline_negative_control(payload: dict[str, Any]) -> None:
+    """Diffo Check #7 inline negative control: mutating 1 verdict MUST fail closed."""
+    mutated = json.loads(json.dumps(payload))
+    mutated["pcek_v41_cases"][0]["bundle_ok"] = not bool(mutated["pcek_v41_cases"][0]["bundle_ok"])
+    try:
+        verify_payload(mutated)
+    except ValueError:
+        return
+    raise RuntimeError("INLINE_NEGATIVE_CONTROL_FAILED: mutated pcek_v41_cases[0] was not rejected")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -2725,6 +2796,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         payload = json.loads(args.input.read_text(encoding="utf-8"))
         counts = verify_payload(payload)
+        _check_inline_negative_control(payload)
     except Exception as exc:  # noqa: BLE001
         print(f"GOLDEN_VECTOR_VERIFY_FAILED: {exc}", file=sys.stderr)
         return 1

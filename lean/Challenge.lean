@@ -5753,4 +5753,208 @@ example :
 #guard_msgs (whitespace := lax) in
 #print axioms ConstellationCore.RealCodeCvePedagogy.nonvac_lab10_real_code_cve_session
 
+/-! ## Pillar 53: `ConstellationCore.ProofCarryingExecKernel` (`v4.1.0`, 12 Flagship Theorems) -/
+
+example (parent child : Nat) :
+    ProofCarryingExecKernel.effectiveCapMask parent child =
+      RealCodeCvePedagogy.andBits 8 parent child := rfl
+
+example (tag payload : List Nat) :
+    ProofCarryingExecKernel.domainSeparatedPayload tag payload = tag ++ payload := rfl
+
+example (b : ProofCarryingExecKernel.PcekBundle) :
+    ProofCarryingExecKernel.pcekBundleAdmit b =
+      (ProofCarryingExecKernel.osSandboxAdmit b.os &&
+       ProofCarryingExecKernel.cryptoReceiptAdmit b.crypto &&
+       ProofCarryingExecKernel.tlogQuorumAdmit b.tlog &&
+       ProofCarryingExecKernel.learningMasteryAdmit b.learning &&
+       ProofCarryingExecKernel.teachingGateAdmit b.teaching &&
+       ProofCarryingExecKernel.ossPalomar7Admit b.oss) := rfl
+
+example (parent child : Nat) :
+    RealCodeCvePedagogy.andNotBits 8 (ProofCarryingExecKernel.effectiveCapMask parent child) parent = 0 ∧
+    RealCodeCvePedagogy.andNotBits 8 (ProofCarryingExecKernel.effectiveCapMask parent child) child = 0 :=
+  ProofCarryingExecKernel.osCapAttenuation_non_amplifying parent child
+
+example {t1 t2 m1 m2 : List Nat} (hlen : t1.length = t2.length) (hne : t1 ≠ t2) :
+    ProofCarryingExecKernel.domainSeparatedPayload t1 m1 ≠
+      ProofCarryingExecKernel.domainSeparatedPayload t2 m2 :=
+  ProofCarryingExecKernel.domain_separated_preimage_disjoint hlen hne
+
+example (n f q1 q2 overlap : Nat)
+    (hn : n = 3 * f + 1)
+    (hq1 : 2 * f + 1 ≤ q1)
+    (hq2 : 2 * f + 1 ≤ q2)
+    (hinc : q1 + q2 ≤ n + overlap) :
+    f + 1 ≤ overlap :=
+  ProofCarryingExecKernel.tlog_witness_quorum_honest_overlap n f q1 q2 overlap hn hq1 hq2 hinc
+
+example (s r1 r2 g : Nat) (h12 : r1 ≤ r2) (h2 : r2 ≤ 10000) :
+    ProofCarryingExecKernel.fsrsNextStabilityBps s r2 g ≤
+      ProofCarryingExecKernel.fsrsNextStabilityBps s r1 g :=
+  ProofCarryingExecKernel.fsrsNextStabilityBps_desirable_difficulty s r1 r2 g h12 h2
+
+example (b : ProofCarryingExecKernel.PcekBundle) (payload leftHash rightHash : List Nat)
+    (h : ProofCarryingExecKernel.pcekBundleAdmit b = true) :
+    (RealCodeCvePedagogy.andBits 4 b.os.seals ProofCarryingExecKernel.REQUIRED_SEALS =
+       ProofCarryingExecKernel.REQUIRED_SEALS ∧
+     RealCodeCvePedagogy.andNotBits 8 b.os.requestedCapMask
+       (ProofCarryingExecKernel.effectiveCapMask b.os.parentCapMask b.os.childCapMask) = 0 ∧
+     b.os.noNewPrivs = true ∧ b.os.seccompEnabled = true) ∧
+    (b.crypto.sigLen = 64 ∧ b.crypto.pubKeyLen = 32 ∧
+     b.crypto.domainTagOk = true ∧ b.crypto.sCanonical = true ∧
+     b.crypto.ed25519Verified = true ∧ b.crypto.digestMatches = true) ∧
+    (b.tlog.oldTreeSize ≤ b.tlog.newTreeSize ∧
+     3 * b.tlog.maxByzantine + 1 ≤ b.tlog.totalWitnesses ∧
+     2 * b.tlog.maxByzantine + 1 ≤ b.tlog.signedDistinctWitnesses ∧
+     b.tlog.duplicateWitnessCount = 0 ∧
+     UniversalSixPillarBridge.merkleLeafPreimage payload ≠
+       UniversalSixPillarBridge.merkleInnerPreimage leftHash rightHash) ∧
+    (RealCodeCvePedagogy.andNotBits 16 b.learning.prereqMask b.learning.masteredMask = 0 ∧
+     b.learning.recalled = true ∧
+     b.learning.stabBeforeBps ≤ b.learning.stabAfterBps ∧
+     b.learning.stabAfterBps ≤ ProofCarryingExecKernel.fsrsMaxStabilityBps) ∧
+    (b.teaching.counterexampleTriggered = true ∧
+     b.teaching.counterexampleRound < b.teaching.proofCreditRound ∧
+     b.teaching.solutionLeaked = false ∧
+     ProofCarryingExecKernel.pcekTeachingCredit b.teaching ≤ b.teaching.maxCredit) ∧
+    (b.oss.k1To5Passed = 5 ∧ b.oss.k6SmuggledCount = 0 ∧
+     b.oss.k7InitHits = 0 ∧ b.oss.k7TrustCriticalViolations = 0 ∧
+     b.oss.dualTcbBps ≤ 500 ∧ b.oss.mutantsCaught = b.oss.mutantsTotal ∧
+     b.oss.externalDeps = 0) :=
+  ProofCarryingExecKernel.pcekBundleAdmit_sound b payload leftHash rightHash h
+
+example (b : ProofCarryingExecKernel.PcekBundle) (inp : TrustedClosure.QedLeafInputs)
+    (h : ProofCarryingExecKernel.pcekTrustedReleaseAdmit b inp = true) :
+    ProofCarryingExecKernel.pcekBundleAdmit b = true ∧
+    1 ≤ inp.targetThms ∧
+    inp.checkedThms = inp.targetThms ∧
+    inp.missingThms = 0 ∧
+    inp.axiomStubs = 0 ∧
+    inp.incompleteCount = 0 ∧
+    inp.forbiddenAxioms = 0 ∧
+    inp.smuggledCount = 0 :=
+  ProofCarryingExecKernel.pcekTrustedReleaseAdmit_sound b inp h
+
+example :
+    let b := { ProofCarryingExecKernel.canonicalPcekBundle with
+               os := { ProofCarryingExecKernel.canonicalPcekBundle.os with seals := 7 } }
+    ProofCarryingExecKernel.pcekBundleAdmit b = false ∧
+    ProofCarryingExecKernel.osSandboxAdmit b.os = false ∧
+    ProofCarryingExecKernel.cryptoReceiptAdmit b.crypto = true ∧
+    ProofCarryingExecKernel.tlogQuorumAdmit b.tlog = true ∧
+    ProofCarryingExecKernel.learningMasteryAdmit b.learning = true ∧
+    ProofCarryingExecKernel.teachingGateAdmit b.teaching = true ∧
+    ProofCarryingExecKernel.ossPalomar7Admit b.oss = true :=
+  ProofCarryingExecKernel.ablation_disproof_1_os_unsealed
+
+example :
+    let b := { ProofCarryingExecKernel.canonicalPcekBundle with
+               crypto := { ProofCarryingExecKernel.canonicalPcekBundle.crypto with sCanonical := false } }
+    ProofCarryingExecKernel.pcekBundleAdmit b = false ∧
+    ProofCarryingExecKernel.osSandboxAdmit b.os = true ∧
+    ProofCarryingExecKernel.cryptoReceiptAdmit b.crypto = false ∧
+    ProofCarryingExecKernel.tlogQuorumAdmit b.tlog = true ∧
+    ProofCarryingExecKernel.learningMasteryAdmit b.learning = true ∧
+    ProofCarryingExecKernel.teachingGateAdmit b.teaching = true ∧
+    ProofCarryingExecKernel.ossPalomar7Admit b.oss = true :=
+  ProofCarryingExecKernel.ablation_disproof_2_crypto_malleable
+
+example :
+    let b := { ProofCarryingExecKernel.canonicalPcekBundle with
+               tlog := { ProofCarryingExecKernel.canonicalPcekBundle.tlog with duplicateWitnessCount := 1 } }
+    ProofCarryingExecKernel.pcekBundleAdmit b = false ∧
+    ProofCarryingExecKernel.osSandboxAdmit b.os = true ∧
+    ProofCarryingExecKernel.cryptoReceiptAdmit b.crypto = true ∧
+    ProofCarryingExecKernel.tlogQuorumAdmit b.tlog = false ∧
+    ProofCarryingExecKernel.learningMasteryAdmit b.learning = true ∧
+    ProofCarryingExecKernel.teachingGateAdmit b.teaching = true ∧
+    ProofCarryingExecKernel.ossPalomar7Admit b.oss = true :=
+  ProofCarryingExecKernel.ablation_disproof_3_decent_dup_witness
+
+example :
+    let b := { ProofCarryingExecKernel.canonicalPcekBundle with
+               learning := { ProofCarryingExecKernel.canonicalPcekBundle.learning with masteredMask := 3 } }
+    ProofCarryingExecKernel.pcekBundleAdmit b = false ∧
+    ProofCarryingExecKernel.osSandboxAdmit b.os = true ∧
+    ProofCarryingExecKernel.cryptoReceiptAdmit b.crypto = true ∧
+    ProofCarryingExecKernel.tlogQuorumAdmit b.tlog = true ∧
+    ProofCarryingExecKernel.learningMasteryAdmit b.learning = false ∧
+    ProofCarryingExecKernel.teachingGateAdmit b.teaching = true ∧
+    ProofCarryingExecKernel.ossPalomar7Admit b.oss = true :=
+  ProofCarryingExecKernel.ablation_disproof_4_learning_missing_prereq
+
+example :
+    let b := { ProofCarryingExecKernel.canonicalPcekBundle with
+               teaching := { ProofCarryingExecKernel.canonicalPcekBundle.teaching with counterexampleTriggered := false } }
+    ProofCarryingExecKernel.pcekBundleAdmit b = false ∧
+    ProofCarryingExecKernel.osSandboxAdmit b.os = true ∧
+    ProofCarryingExecKernel.cryptoReceiptAdmit b.crypto = true ∧
+    ProofCarryingExecKernel.tlogQuorumAdmit b.tlog = true ∧
+    ProofCarryingExecKernel.learningMasteryAdmit b.learning = true ∧
+    ProofCarryingExecKernel.teachingGateAdmit b.teaching = false ∧
+    ProofCarryingExecKernel.pcekTeachingCredit b.teaching = 0 ∧
+    ProofCarryingExecKernel.ossPalomar7Admit b.oss = true :=
+  ProofCarryingExecKernel.ablation_disproof_5_teaching_skip_counterexample
+
+example :
+    let b := { ProofCarryingExecKernel.canonicalPcekBundle with
+               oss := { ProofCarryingExecKernel.canonicalPcekBundle.oss with k6SmuggledCount := 1 } }
+    ProofCarryingExecKernel.pcekBundleAdmit b = false ∧
+    ProofCarryingExecKernel.osSandboxAdmit b.os = true ∧
+    ProofCarryingExecKernel.cryptoReceiptAdmit b.crypto = true ∧
+    ProofCarryingExecKernel.tlogQuorumAdmit b.tlog = true ∧
+    ProofCarryingExecKernel.learningMasteryAdmit b.learning = true ∧
+    ProofCarryingExecKernel.teachingGateAdmit b.teaching = true ∧
+    ProofCarryingExecKernel.ossPalomar7Admit b.oss = false :=
+  ProofCarryingExecKernel.ablation_disproof_6_oss_k6_smuggle
+
+/-- info: 'ConstellationCore.ProofCarryingExecKernel.osCapAttenuation_non_amplifying' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingExecKernel.osCapAttenuation_non_amplifying
+
+/-- info: 'ConstellationCore.ProofCarryingExecKernel.domain_separated_preimage_disjoint' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingExecKernel.domain_separated_preimage_disjoint
+
+/-- info: 'ConstellationCore.ProofCarryingExecKernel.tlog_witness_quorum_honest_overlap' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingExecKernel.tlog_witness_quorum_honest_overlap
+
+/-- info: 'ConstellationCore.ProofCarryingExecKernel.fsrsNextStabilityBps_desirable_difficulty' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingExecKernel.fsrsNextStabilityBps_desirable_difficulty
+
+/-- info: 'ConstellationCore.ProofCarryingExecKernel.pcekBundleAdmit_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingExecKernel.pcekBundleAdmit_sound
+
+/-- info: 'ConstellationCore.ProofCarryingExecKernel.pcekTrustedReleaseAdmit_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingExecKernel.pcekTrustedReleaseAdmit_sound
+
+/-- info: 'ConstellationCore.ProofCarryingExecKernel.ablation_disproof_1_os_unsealed' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingExecKernel.ablation_disproof_1_os_unsealed
+
+/-- info: 'ConstellationCore.ProofCarryingExecKernel.ablation_disproof_2_crypto_malleable' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingExecKernel.ablation_disproof_2_crypto_malleable
+
+/-- info: 'ConstellationCore.ProofCarryingExecKernel.ablation_disproof_3_decent_dup_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingExecKernel.ablation_disproof_3_decent_dup_witness
+
+/-- info: 'ConstellationCore.ProofCarryingExecKernel.ablation_disproof_4_learning_missing_prereq' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingExecKernel.ablation_disproof_4_learning_missing_prereq
+
+/-- info: 'ConstellationCore.ProofCarryingExecKernel.ablation_disproof_5_teaching_skip_counterexample' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingExecKernel.ablation_disproof_5_teaching_skip_counterexample
+
+/-- info: 'ConstellationCore.ProofCarryingExecKernel.ablation_disproof_6_oss_k6_smuggle' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingExecKernel.ablation_disproof_6_oss_k6_smuggle
+
 end ConstellationCore.Challenge

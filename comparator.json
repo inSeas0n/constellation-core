@@ -445,7 +445,19 @@
     "ConstellationCore.RealCodeCvePedagogy.cometBft_quorum_merkle_sound",
     "ConstellationCore.RealCodeCvePedagogy.realCodeCveLab_full_admit_sound",
     "ConstellationCore.RealCodeCvePedagogy.realCodeCve_trusted_release_sound",
-    "ConstellationCore.RealCodeCvePedagogy.nonvac_lab10_real_code_cve_session"
+    "ConstellationCore.RealCodeCvePedagogy.nonvac_lab10_real_code_cve_session",
+    "ConstellationCore.ProofCarryingExecKernel.osCapAttenuation_non_amplifying",
+    "ConstellationCore.ProofCarryingExecKernel.domain_separated_preimage_disjoint",
+    "ConstellationCore.ProofCarryingExecKernel.tlog_witness_quorum_honest_overlap",
+    "ConstellationCore.ProofCarryingExecKernel.fsrsNextStabilityBps_desirable_difficulty",
+    "ConstellationCore.ProofCarryingExecKernel.pcekBundleAdmit_sound",
+    "ConstellationCore.ProofCarryingExecKernel.pcekTrustedReleaseAdmit_sound",
+    "ConstellationCore.ProofCarryingExecKernel.ablation_disproof_1_os_unsealed",
+    "ConstellationCore.ProofCarryingExecKernel.ablation_disproof_2_crypto_malleable",
+    "ConstellationCore.ProofCarryingExecKernel.ablation_disproof_3_decent_dup_witness",
+    "ConstellationCore.ProofCarryingExecKernel.ablation_disproof_4_learning_missing_prereq",
+    "ConstellationCore.ProofCarryingExecKernel.ablation_disproof_5_teaching_skip_counterexample",
+    "ConstellationCore.ProofCarryingExecKernel.ablation_disproof_6_oss_k6_smuggle"
   ],
   "permitted_axioms": [
     "propext"
@@ -454,10 +466,10 @@
   "lake_dir": "lean",
   "lean_toolchain": "leanprover/lean4:v4.37.0",
   "challenge_file": "lean/Challenge.lean",
-  "comparator_hash": "547c4e3dc150d906abe7000c9ac7551ab56b8bac52eb89175fbcb636f3b0ef0d",
+  "comparator_hash": "d074bed57dc8c70ade4a532f8a2a99128080cc63ffb8504b09688c02e558ad37",
   "file_sha256": {
-    "lean/Challenge.lean": "e2c743e752763a9bb233f7aea5f4a8a5200bab218f1241ab438a56f0de009b86",
-    "lean/ConstellationCore.lean": "b3710c73454f5072b839e48c87740823963edc6c4c14191a7bfabb2f19ca4d92",
+    "lean/Challenge.lean": "7c5ed406fcffe1154e9ef6f4851303772c78389d597511f1887c297a85744371",
+    "lean/ConstellationCore.lean": "eda20260d22d67cd267fc759e66fbfd450065b16d4091a310fa3a465b9340613",
     "lean/ConstellationCore/RatQ.lean": "24ebf90805d4a3cf8be79a3c7db68b6dcbafa186ecfb1000f06ff1b4f9c8735f",
     "lean/ConstellationCore/LinAlg.lean": "9fcaa2c431582d98bafe61732dbf78eb2d0ffdbcb170cdcd456a292d7e4d136d",
     "lean/ConstellationCore/FinSum.lean": "11f788991af73a9efda51ce78794cd50fef9f6a815629567c3ad22a1b50fe3f2",
@@ -510,8 +522,9 @@
     "lean/ConstellationCore/CoopPoolReciprocity.lean": "2554ad9cbb4a824a24cfc196aa244a22e77814bf85286056556cbc7d4f92fe9d",
     "lean/ConstellationCore/UniversalSixPillarBridge.lean": "9708eb14d54b1721c36f046040c29cff094c90f48405ea86b9f4eaf5fdd4576a",
     "lean/ConstellationCore/RealCodeCvePedagogy.lean": "2f28d47861ed34d00390671cd3dd919d058dacf879bb522589c10006d7e9d3b9",
+    "lean/ConstellationCore/ProofCarryingExecKernel.lean": "7755255b0461171788e2c6acf9ab44611a25038e5e67468ed61bda5aec3907f0",
     "lean/lean-toolchain": "32041a819f6cae66777e74d0192fe085aca70cf6933c88130ce8a5a15166341e",
-    "lean/lakefile.toml": "a20144e0d73b546350048c8e623c5a5dddd0af5eb5dc389cbe7793df3dec882b",
+    "lean/lakefile.toml": "2faffd53f4146546929cf22fe755d7655718b31351a0bddd17d3f8d2e7152fc8",
     "lean/lake-manifest.json": "17ac5b36d208dc3fbe4cbd7f605af67439c9669c61a7740b679c622460d5fce8"
   },
   "paranoid_kernel_receipt": {
@@ -527,8 +540,8 @@
       "lean4lean:incompatible_olean_header_v4.37.0",
       "lean4lean:incompatible_olean_header_v4.37.1"
     ],
-    "paranoid_theorems_checked": 2253,
-    "note": "100% Pure-Init Lean 4.37.0 across all 52 unified pillars (ConstellationCore v4.0.0 Single-Canon Convergence: RatQ..ProofChainRSI, Wave87Canon..GrandUnification, VeriWorldControl, ByteProofVM, CertKernelMPC, CoopPoolReciprocity, UniversalSixPillarBridge, RealCodeCvePedagogy; 0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx, 0 native_decide; 204 zero-axiom + 239 [propext] across 443 Challenge.lean flagship pins, 1,057 zero-axiom + 755 [propext] across 1,812 public theorems; Diffo C3/A parity r=1.0 across 445 golden vectors, 136/136 failing kernel negative controls, and Palomar 7/7 Seal).",
+    "paranoid_theorems_checked": 2308,
+    "note": "100% Pure-Init Lean 4.37.0 across all 53 unified pillars (ConstellationCore v4.1.0 Single-Canon Convergence: RatQ..ProofChainRSI, Wave87Canon..GrandUnification, VeriWorldControl, ByteProofVM, CertKernelMPC, CoopPoolReciprocity, UniversalSixPillarBridge, RealCodeCvePedagogy, ProofCarryingExecKernel; 0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx, 0 native_decide; 211 zero-axiom + 244 [propext] across 455 Challenge.lean flagship pins, 1,090 zero-axiom + 765 [propext] across 1,855 public theorems; Diffo C3/A parity r=1.0 across 453 golden vectors, 142/142 failing kernel negative controls, and Palomar 7/7 Seal).",
     "verify_command": "agy-verify publish-audit --repo constellation-core --site-root \"\" --paranoid --palomar-ready --kernel67 --pretty"
   }
 }

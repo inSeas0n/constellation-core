@@ -29,9 +29,9 @@ LEAN_DIR = REPO_ROOT / "lean"
 ARTIFACTS_DIR = REPO_ROOT / "artifacts"
 _LEAN_BLOCK_COMMENT_RE = re.compile(r"/-.*?-/", re.DOTALL)
 _LEAN_LINE_COMMENT_RE = re.compile(r"--[^\n]*")
-_EXPECTED_TOTAL_VECTORS = 445
-_EXPECTED_PUBLIC_THEOREMS = 1812
-_EXPECTED_ZERO_AXIOM_THEOREMS = 1057
+_EXPECTED_TOTAL_VECTORS = 453
+_EXPECTED_PUBLIC_THEOREMS = 1855
+_EXPECTED_ZERO_AXIOM_THEOREMS = 1090
 
 
 def _lf_sha256(path: Path) -> str:
@@ -715,6 +715,20 @@ def _extract_polarity_pairs(lean_doc: dict[str, Any]) -> list[tuple[str, bool, b
         pairs.append((f"realcode_cve:{cname}:session", bool(c["session_ok"]), exp_sess))
         pairs.append((f"realcode_cve:{cname}:release", bool(c["trusted_release_ok"]), exp_rel))
 
+    # Pillar 53 (ProofCarryingExecKernel): accept & 6 single-pillar ablations + K6 smuggle polarity coverage
+    for c in lean_doc.get("pcek_v41_cases", []):
+        cname = str(c["name"])
+        exp_rel = cname == "pcek_accept_canonical_bundle"
+        exp_bun = exp_rel or cname == "pcek_reject_trusted_closure_smuggle"
+        pairs.append((f"pcek:{cname}:os", bool(c["os_ok"]), cname != "pcek_reject_ablation_1_os_unsealed"))
+        pairs.append((f"pcek:{cname}:crypto", bool(c["crypto_ok"]), cname != "pcek_reject_ablation_2_crypto_malleable"))
+        pairs.append((f"pcek:{cname}:tlog", bool(c["tlog_ok"]), cname != "pcek_reject_ablation_3_decent_dup_witness"))
+        pairs.append((f"pcek:{cname}:learning", bool(c["learning_ok"]), cname != "pcek_reject_ablation_4_learning_missing_prereq"))
+        pairs.append((f"pcek:{cname}:teaching", bool(c["teaching_ok"]), cname != "pcek_reject_ablation_5_teaching_skip_cex"))
+        pairs.append((f"pcek:{cname}:oss", bool(c["oss_ok"]), cname != "pcek_reject_ablation_6_oss_k6_smuggle"))
+        pairs.append((f"pcek:{cname}:bundle", bool(c["bundle_ok"]), exp_bun))
+        pairs.append((f"pcek:{cname}:release", bool(c["trusted_release_ok"]), exp_rel))
+
     return pairs
 
 
@@ -901,3 +915,25 @@ def test_diffo_planted_semantic_mutants_must_fail(tmp_path: Path) -> None:
         check=False,
     )
     assert n_proc.returncode != 0, "Live Lean kernel unexpectedly accepted planted nist448/WireJson mutant"
+
+    # Planted Mutant 4 (live Lean 4.37.0 kernel semantic mutant — Pillar 53 ProofCarryingExecKernel):
+    # Claim unsealed OS sandbox passes pcekBundleAdmit -> MUST fail rc != 0.
+    mutant_pcek = tmp_path / "planted_mutant_pcek.lean"
+    mutant_pcek.write_text(
+        "import ConstellationCore.ProofCarryingExecKernel\n"
+        "open ConstellationCore.ProofCarryingExecKernel\n"
+        "example : pcekBundleAdmit { canonicalPcekBundle with os := { canonicalPcekBundle.os with seals := 7 } } = true := by decide\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    p_proc = subprocess.run(
+        ["lake", "env", "lean", "-D", "warningAsError=true", "-D", "warn.sorry=true", str(mutant_pcek)],
+        cwd=str(LEAN_DIR),
+        env=_base_env(),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=60,
+        check=False,
+    )
+    assert p_proc.returncode != 0, "Live Lean kernel unexpectedly accepted planted Pillar 53 PCEK mutant"

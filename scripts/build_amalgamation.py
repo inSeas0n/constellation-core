@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Deterministic zero-network single-file amalgamator for ConstellationCore v4.0.0.
+"""Deterministic zero-network single-file amalgamator for ConstellationCore v4.1.0.
 
-Topologically merges all 52 Pure-Init Lean 4.37.0 modules (28 main pillars + 18 converged
-Wave 87-91 pillars + Pillars 47-52 VeriWorldControl..RealCodeCvePedagogy) into `dist/ConstellationCoreSingle.lean`
+Topologically merges all 53 Pure-Init Lean 4.37.0 modules (28 main pillars + 18 converged
+Wave 87-91 pillars + Pillars 47-53 VeriWorldControl..ProofCarryingExecKernel) into `dist/ConstellationCoreSingle.lean`
 with a SHA-256 manifest header, drift checking (`--check`), standalone compilation check
 (`--verify-compile`), and ReplayBench LOC compression receipt emission (`--write-replay-receipt`).
 """
@@ -71,6 +71,7 @@ TOPO_MODULES: tuple[str, ...] = (
     "CoopPoolReciprocity.lean",
     "UniversalSixPillarBridge.lean",
     "RealCodeCvePedagogy.lean",
+    "ProofCarryingExecKernel.lean",
 )
 
 REPLAY_PAIRS: tuple[tuple[str, str, str], ...] = (
@@ -128,7 +129,7 @@ def render_amalgamation(repo_root: Path) -> tuple[str, str, dict[str, str]]:
     header_lines = [
         "/-",
         "  ConstellationCoreSingle.lean — Deterministic Zero-Network Single-File Amalgamation",
-        "  Version: 4.0.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)",
+        "  Version: 4.1.0 · Lean Toolchain: leanprover/lean4:v4.37.0 (Pure-Init, 0 Mathlib)",
         "  Axiom Ceiling: strictly <= {propext} (ZERO Classical.choice, ZERO Quot.sound, ZERO sorryAx)",
         "  Author: Jordan D. Endres (Independent Researcher, Madison, WI; ORCID 0009-0007-1081-324X)",
         "  License: MIT",
