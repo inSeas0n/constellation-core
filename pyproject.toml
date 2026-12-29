@@ -1,7 +1,7 @@
 [project]
 name = "constellation-core"
-version = "3.2.0"
-description = "ConstellationCore v3.2.0: 48-pillar Pure-Init Lean 4.37.0 Total Super-Unification shared proof canon (28 main pillars + 18 Wave 87-91 stranded pillars + ByteProofVM + Pillar 48 CertKernelMPC), 48-module offline amalgamation, C3/A Diffo differential verifier (411 vectors), SQLite FTS5 proof graph, and binder-modulo proof hypergraph."
+version = "4.0.0"
+description = "ConstellationCore v4.0.0: 47-pillar Pure-Init Lean 4.37.0 True Grand Convergence shared proof canon (RatQ..ProofChainRSI, Wave87Canon..GrandUnification, VeriWorldControl), offline amalgamation, C3/A Diffo differential verifier (405 vectors), SQLite FTS5 proof graph, binder-modulo proof hypergraph, and Palomar 7/7 Seal."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [

@@ -1,9 +1,9 @@
--- Negative Control 94: CoopProof Sybil split MUST NOT amplify net credit under positive stake fee.
+-- Negative Control 77: CoopProof Sybil split MUST NOT amplify net credit under positive stake fee.
 import ConstellationCore.CoopProof
 
 open ConstellationCore.CoopProof
 
-theorem neg_94_coopproof_sybil_amplify :
+theorem neg_77_coopproof_sybil_amplify_admitted :
     let p : PoolSchedule :=
       { nEff := 25
         tSerial := 3000

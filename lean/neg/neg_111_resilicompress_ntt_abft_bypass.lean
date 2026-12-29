@@ -3,6 +3,6 @@ import ConstellationCore.ResiliCompress
 
 open ConstellationCore.ResiliCompress
 
-theorem neg_111_resilicompress_ntt_abft_bypass :
+theorem neg_76_resilicompress_ntt_abft_bypass :
     nttAbftAdmit wM01 = true := by
   decide

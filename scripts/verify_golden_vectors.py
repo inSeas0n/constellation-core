@@ -1435,6 +1435,41 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
     if missing_vt:
         raise ValueError(f"V28_VERITAP_MISSING_CASES: {sorted(missing_vt)}")
 
+    # 34. Pillar 27 KeyTileFabric (v2.9.0 Six-Pillar "KeyTile" Synthesis) differential verification
+    kt_v29_cases = data.get("keytile_v29_cases", [])
+    if len(kt_v29_cases) < 8:
+        raise ValueError(f"Expected >= 8 keytile_v29_cases, got {len(kt_v29_cases)}")
+    exp_kt = {
+        "kt_accept_armv8_cswap_true": (True, True, True, True, True, 110, True),
+        "kt_accept_tso_cswap_false": (True, True, True, True, True, 110, True),
+        "kt_accept_riscv_amo_exact_bound": (True, True, True, True, True, 200, True),
+        "kt_reject_os_missing_ppo_barrier": (False, True, True, True, True, 110, False),
+        "kt_reject_crypto_rs_err_above_radius": (True, False, True, True, True, 110, False),
+        "kt_reject_keyhive_transitive_revoked": (True, True, False, True, True, 110, False),
+        "kt_reject_rekor_split_view_equivocation": (True, True, True, False, True, 110, False),
+        "kt_reject_learning_equity_breach": (True, True, True, True, False, 620, False),
+    }
+    seen_kt: set[str] = set()
+    for case in kt_v29_cases:
+        name = str(case["name"])
+        seen_kt.add(name)
+        if name not in exp_kt:
+            raise ValueError(f"V29_KEYTILE_UNKNOWN_CASE[{name}]")
+        eos, ecr, edec, eoss, elrn, egap, ebok = exp_kt[name]
+        if (
+            case.get("os_ok") is not eos
+            or case.get("crypto_ok") is not ecr
+            or case.get("decent_ok") is not edec
+            or case.get("oss_ok") is not eoss
+            or case.get("learn_ok") is not elrn
+            or int(case["equity_gap_bps"]) != egap
+            or case.get("bundle_ok") is not ebok
+        ):
+            raise ValueError(f"V29_KEYTILE_MISMATCH[{name}]")
+    missing_kt = set(exp_kt) - seen_kt
+    if missing_kt:
+        raise ValueError(f"V29_KEYTILE_MISSING_CASES: {sorted(missing_kt)}")
+
     # 34. Pillar 27 VeriStepFabric (v2.9.0 Six-Pillar Synthesis) differential verification
     vs_v29_cases = data.get("veristep_v29_cases", [])
     if len(vs_v29_cases) < 8:
@@ -1473,310 +1508,53 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
     if missing_vs:
         raise ValueError(f"V29_VERISTEP_MISSING_CASES: {sorted(missing_vs)}")
 
-    # 35. Pillar 28 ProofChainRSI (v2.10.0 Six-Pillar Constitutional Synthesis) differential verification
-    pc_v210_cases = data.get("proofchain_v210_cases", [])
-    if len(pc_v210_cases) < 8:
-        raise ValueError(f"Expected >= 8 proofchain_v210_cases, got {len(pc_v210_cases)}")
-    exp_pc = {
-        "pc_accept_six_pillar_bundle": (True, True, True, True, True, True, True, 550, 50, True),
-        "pc_accept_clamped_mastery_bundle": (True, True, True, True, True, True, True, 550, 100, True),
-        "pc_reject_tidesand_overcommit": (False, True, True, True, True, True, True, 550, 50, False),
-        "pc_reject_gkr_drop_chain": (True, False, True, True, True, True, True, 550, 50, False),
-        "pc_reject_signal_stale_pcs": (True, True, False, True, True, True, True, 550, 50, False),
-        "pc_reject_rekor_self_witness": (True, True, True, False, True, True, True, 550, 50, False),
-        "pc_reject_pesco_truncation_illusion": (True, True, True, True, False, True, True, 550, 50, False),
-        "pc_reject_audit_vacuous_spec": (True, True, True, True, True, False, True, 550, 0, False),
+    # 34. Pillar 27 CoopProof (v2.9.0 Six-Pillar Cooperative Proof-Market Canon) differential verification
+    cp_v29_cases = data.get("coopproof_v29_cases", [])
+    if len(cp_v29_cases) < 8:
+        raise ValueError(f"Expected >= 8 coopproof_v29_cases, got {len(cp_v29_cases)}")
+    exp_cp = {
+        "cp_accept_six_pillar_base": (True, True, True, True, True, True, True, True, 6, 995, 990, 15075000, 1050000, True),
+        "cp_accept_stacked_audit_tag": (True, True, True, True, True, True, True, True, 10, 995, 990, 15075000, 1050000, True),
+        "cp_accept_tight_vrf_n2_pool": (True, True, True, True, True, True, True, True, 6, 995, 990, 200, 198, True),
+        "cp_accept_large_pool_zero_leach": (True, True, True, True, True, True, True, True, 6, 995, 990, 60300000, 5400000, True),
+        "cp_reject_os_socket_exfil": (False, True, True, True, True, True, True, True, 6, 995, 990, 15075000, 1050000, False),
+        "cp_reject_vrf_under_audit": (True, False, True, True, True, True, True, True, 6, 995, 990, 15075000, 1050000, False),
+        "cp_reject_pool_kill_regime": (True, True, False, True, True, False, True, True, 6, 995, 990, 22000, 69000, False),
+        "cp_reject_socratic_precommit_peek": (True, True, True, True, True, True, True, False, 0, 995, 990, 15075000, 1050000, False),
     }
-    seen_pc: set[str] = set()
-    for case in pc_v210_cases:
+    seen_cp: set[str] = set()
+    for case in cp_v29_cases:
         name = str(case["name"])
-        seen_pc.add(name)
-        if name not in exp_pc:
-            raise ValueError(f"V210_PROOFCHAIN_UNKNOWN_CASE[{name}]")
-        eos, egkr, esig, erek, epes, eaud, esls, esaf, egain, ebok = exp_pc[name]
-        if (
-            case.get("tidesand_ok") is not eos
-            or case.get("gkr_ok") is not egkr
-            or case.get("sig_ok") is not esig
-            or case.get("rekor_ok") is not erek
-            or case.get("pesco_ok") is not epes
-            or case.get("audit_ok") is not eaud
-            or case.get("slsa_ok") is not esls
-            or int(case["saffron_next"]) != esaf
-            or int(case["mastery_gain"]) != egain
-            or case.get("bundle_ok") is not ebok
-        ):
-            raise ValueError(f"V210_PROOFCHAIN_MISMATCH[{name}]")
-    missing_pc = set(exp_pc) - seen_pc
-    if missing_pc:
-        raise ValueError(f"V210_PROOFCHAIN_MISSING_CASES: {sorted(missing_pc)}")
-
-    # 36. Pillar 29 Wave87Canon differential verification (16 cases)
-    w87_v29_cases = data.get("wave87_v29_cases", [])
-    if len(w87_v29_cases) != 16:
-        raise ValueError(f"Expected 16 wave87_v29_cases, got {len(w87_v29_cases)}")
-    assert Fraction(5, 1) + Fraction(3, 2) == Fraction(13, 2)
-    assert Fraction(5, 1) * Fraction(2, 5) == Fraction(2, 1)
-    assert Fraction(3, 1) + Fraction(2, 1) == Fraction(5, 1)
-    assert Fraction(3, 2) >= Fraction(1, 1)
-    assert Fraction(4, 5) - Fraction(1, 5) == Fraction(3, 5) <= Fraction(7, 10)
-    assert 4 + (3 * (1 + (2 * 1))) == 13 and 1 + (2 * (4 + (3 * 1))) == 15
-    assert (2 * 3 * 1) + (3 * 1) + (2 * 4) == 17
-    exp_w87: dict[str, tuple[str, bool, bool, bool, bool, int, bool]] = {
-        "w87_os_accept_fig2": ("os_verifence", True, True, True, True, 1, True),
-        "w87_os_accept_mixed_pht_stl": ("os_verifence", True, True, True, True, 2, True),
-        "w87_os_reject_uninit_read": ("os_verifence", False, True, True, True, 0, False),
-        "w87_os_reject_unfenced_stl": ("os_verifence", False, True, True, True, 1, False),
-        "w87_crypto_accept_honest_3party": ("crypto_latsec_frost2", True, True, True, True, 0, True),
-        "w87_crypto_accept_two_party_sec": ("crypto_latsec_frost2", True, True, True, True, 0, True),
-        "w87_crypto_reject_niia_forged_residual": ("crypto_latsec_frost2", True, False, True, True, 1, False),
-        "w87_crypto_reject_frost2_omit_pk": ("crypto_latsec_frost2", True, False, True, True, 0, False),
-        "w87_learn_accept_sbd_pass_crm": ("learning_sbd_crm", True, True, True, True, 13, True),
-        "w87_learn_accept_sbd_lapse_contract": ("learning_sbd_crm", True, True, True, True, 5, True),
-        "w87_learn_reject_leitner_supercritical": ("learning_sbd_crm", True, True, False, True, 3, False),
-        "w87_learn_reject_crm_low_lcb": ("learning_sbd_crm", True, True, False, True, 15, False),
-        "w87_crdt_accept_addmult_17": ("decentralized_semidirect", True, True, True, True, 17, True),
-        "w87_crdt_accept_slack_homap_addwins": ("decentralized_semidirect", True, True, True, True, 1, True),
-        "w87_crdt_reject_unscaled_addmult": ("decentralized_semidirect", True, True, True, False, 13, False),
-        "w87_crdt_reject_homap_missing_backfill": ("decentralized_semidirect", True, True, True, False, 0, False),
-    }
-    seen_w87: set[str] = set()
-    for case in w87_v29_cases:
-        name = str(case["name"])
-        seen_w87.add(name)
-        if name not in exp_w87:
-            raise ValueError(f"V29_WAVE87_UNKNOWN_CASE[{name}]")
-        epillar, eos, ecry, elearn, ecrdt, emetric, ebok = exp_w87[name]
-        if (
-            str(case.get("pillar")) != epillar
-            or case.get("os_ok") is not eos
-            or case.get("crypto_ok") is not ecry
-            or case.get("learning_ok") is not elearn
-            or case.get("crdt_ok") is not ecrdt
-            or int(case["metric"]) != emetric
-            or case.get("bundle_ok") is not ebok
-        ):
-            raise ValueError(f"V29_WAVE87_MISMATCH[{name}]")
-    missing_w87 = set(exp_w87) - seen_w87
-    if missing_w87:
-        raise ValueError(f"V29_WAVE87_MISSING_CASES: {sorted(missing_w87)}")
-
-    # 37. Pillar 30 VeriEpoch differential verification (12 cases)
-    ve_v29_cases = data.get("veriepoch_v29_cases", [])
-    if len(ve_v29_cases) < 12:
-        raise ValueError(f"Expected >= 12 veriepoch_v29_cases, got {len(ve_v29_cases)}")
-    exp_ve = {
-        "ve_accept_nominal_six_pillar": (True, True, True, True, True, True, 0x000F, 3, 5000000, 50000000, 0, True),
-        "ve_accept_pcs_healed_and_32_das": (True, True, True, True, True, True, 0x000F, 3, 5000000, 50000000, 0, True),
-        "ve_reject_m01_realm_debug_enabled": (False, True, True, True, True, True, 0x000F, 3, 5000000, 50000000, 0, False),
-        "ve_reject_m02_wasi_cap_amplify": (False, True, True, True, True, True, 0x0003, 3, 5000000, 50000000, 0, False),
-        "ve_reject_m03_rlvr_unkilled_mutant": (True, True, True, True, False, True, 0x000F, 3, 0, 0, 0, False),
-        "ve_reject_m04_mls_stale_epoch": (True, False, True, True, True, True, 0x000F, 3, 5000000, 50000000, 0, False),
-        "ve_reject_m05_mls_unrotated_pcs": (True, False, True, True, True, True, 0x000F, 3, 5000000, 50000000, 0, False),
-        "ve_reject_m06_rfc6962_prefix_collision": (True, True, False, True, True, True, 0x000F, 3, 5000000, 50000000, 0, False),
-        "ve_reject_m07_c2sp_underquorum": (True, True, False, True, True, True, 0x000F, 0, 5000000, 50000000, 0, False),
-        "ve_reject_m08_peerdas_undersampled": (True, True, False, True, True, True, 0x000F, 3, 5000000, 50000000, 0, False),
-        "ve_reject_m09_slsa_smuggled_k6": (True, True, True, False, True, True, 0x000F, 3, 5000000, 50000000, 0, False),
-        "ve_reject_m10_teaching_missing_prereq": (True, True, True, True, True, False, 0x000F, 3, 5000000, 50000000, 4, False),
-    }
-    seen_ve: set[str] = set()
-    for case in ve_v29_cases:
-        name = str(case["name"])
-        seen_ve.add(name)
-        if name not in exp_ve:
-            raise ValueError(f"V29_VERIEPOCH_UNKNOWN_CASE[{name}]")
-        eos, ecry, edec, eoss, elrn, etea, ewatt, eqov, eeff, ewn, emiss, ebok = exp_ve[name]
+        seen_cp.add(name)
+        if name not in exp_cp:
+            raise ValueError(f"V29_COOPPROOF_UNKNOWN_CASE[{name}]")
+        (
+            eos, evrf, efast, ecred, efed, edec, ehand, esoc,
+            egain, esybs, esybp, esolo, epool, ebok,
+        ) = exp_cp[name]
         if (
             case.get("os_ok") is not eos
-            or case.get("crypto_ok") is not ecry
-            or case.get("dec_ok") is not edec
-            or case.get("oss_ok") is not eoss
-            or case.get("learn_ok") is not elrn
-            or case.get("teach_ok") is not etea
-            or int(case["wasi_attenuated"]) != ewatt
-            or int(case["quorum_overlap"]) != eqov
-            or int(case["effective_e"]) != eeff
-            or int(case["wealth_next"]) != ewn
-            or int(case["missing_prereq"]) != emiss
+            or case.get("vrf_ok") is not evrf
+            or case.get("faster_ok") is not efast
+            or case.get("credit_ok") is not ecred
+            or case.get("fed_ok") is not efed
+            or case.get("decent_ok") is not edec
+            or case.get("handoff_ok") is not ehand
+            or case.get("socratic_ok") is not esoc
+            or int(case["mastery_gain"]) != egain
+            or int(case["sybil_single"]) != esybs
+            or int(case["sybil_split"]) != esybp
+            or int(case["solo_scaled"]) != esolo
+            or int(case["pool_scaled"]) != epool
             or case.get("bundle_ok") is not ebok
+            or int(case["sybil_split"]) > int(case["sybil_single"])
         ):
-            raise ValueError(f"V29_VERIEPOCH_MISMATCH[{name}]")
-    missing_ve = set(exp_ve) - seen_ve
-    if missing_ve:
-        raise ValueError(f"V29_VERIEPOCH_MISSING_CASES: {sorted(missing_ve)}")
+            raise ValueError(f"V29_COOPPROOF_MISMATCH[{name}]")
+    missing_cp = set(exp_cp) - seen_cp
+    if missing_cp:
+        raise ValueError(f"V29_COOPPROOF_MISSING_CASES: {sorted(missing_cp)}")
 
-    # 38. Pillar 31 VeriStack differential verification (9 cases)
-    vst_v29_cases = data.get("veristack_v29_cases", [])
-    if len(vst_v29_cases) < 9:
-        raise ValueError(f"Expected >= 9 veristack_v29_cases, got {len(vst_v29_cases)}")
-    exp_vst = {
-        "vs_accept_full_bundle": (True, True, True, True, True, True, True, 18, True),
-        "vs_accept_stl_clean_relu_neg": (True, True, True, True, True, True, True, 25, True),
-        "vs_reject_verifence_skip_stl": (False, True, True, True, True, True, True, 18, False),
-        "vs_reject_latsec_l1_exceeded": (True, False, True, True, True, True, True, 18, False),
-        "vs_reject_spqr_unhealed_compromise": (True, True, False, True, True, True, True, 18, False),
-        "vs_reject_jolt_sumcheck_mismatch": (True, True, True, False, True, True, True, 18, False),
-        "vs_reject_crdt_state_tamper": (True, True, True, True, False, True, True, 18, False),
-        "vs_reject_teaching_peek_credit_zero": (True, True, True, True, True, False, True, 0, False),
-        "vs_reject_qedleaf_tcb_over_500bps": (True, True, True, True, True, True, False, 18, False),
-    }
-    seen_vst: set[str] = set()
-    for case in vst_v29_cases:
-        name = str(case["name"])
-        seen_vst.add(name)
-        if name not in exp_vst:
-            raise ValueError(f"V29_VERISTACK_UNKNOWN_CASE[{name}]")
-        evf, ela, esp, ejo, ecr, ete, ere, ecred, ebok = exp_vst[name]
-        if (
-            case.get("verifence_ok") is not evf
-            or case.get("latsec_ok") is not ela
-            or case.get("spqr_ok") is not esp
-            or case.get("jolt_ok") is not ejo
-            or case.get("crdt_ok") is not ecr
-            or case.get("teaching_ok") is not ete
-            or case.get("release_ok") is not ere
-            or int(case["alf_credit"]) != ecred
-            or case.get("bundle_ok") is not ebok
-        ):
-            raise ValueError(f"V29_VERISTACK_MISMATCH[{name}]")
-    missing_vst = set(exp_vst) - seen_vst
-    if missing_vst:
-        raise ValueError(f"V29_VERISTACK_MISSING_CASES: {sorted(missing_vst)}")
-
-    # 39. Pillar 32 ProofLedger differential oracle (32 cases)
-    pl_v29_cases = data.get("proofledger_v29_cases", [])
-    if len(pl_v29_cases) != 32:
-        raise ValueError(f"Expected 32 proofledger_v29_cases, got {len(pl_v29_cases)}")
-    seen_pl: set[str] = set()
-    pl_accept_n = 0
-    pl_reject_n = 0
-    for case in pl_v29_cases:
-        name = str(case["name"])
-        if name in seen_pl:
-            raise ValueError(f"V29_PROOFLEDGER_DUP_CASE[{name}]")
-        seen_pl.add(name)
-        env_ok = bool(case["env_ok"])
-        all_req = bool(case["all_req_acc"])
-        log_ok = bool(case["logical_axioms_ok"])
-        exec_v = [int(x) for x in case["exec_violations"]]
-        exec_ok = len(exec_v) == 5 and all(x == 0 for x in exec_v)
-        ledgers_ok = log_ok and exec_ok
-        attr_rej = bool(case["attr_reject"])
-        disagree = bool(case["disagree"])
-        if env_ok and all_req and ledgers_ok and not disagree:
-            exp_gate = "passed"
-        elif env_ok and attr_rej:
-            exp_gate = "failed"
-        else:
-            exp_gate = "inconclusive"
-        exp_qed_pass = exp_gate == "passed"
-        exp_scoped = (int(case["axiom_owner_id"]) == int(case["target_id"])) and bool(case["permitted_suffix"])
-        api_mode = str(case["api_mode"])
-        alg = str(case["alg"])
-        mode_alg_ok = (
-            (api_mode == "classicalOnly" and alg == "ecdsaP256")
-            or (api_mode == "pqcOnly" and alg in ("mlDsa65", "slhDsaShake128s"))
-        )
-        exp_sig_ok = (
-            mode_alg_ok
-            and int(case["hash_digest_bytes"]) == 32
-            and int(case["raw_pii_bytes"]) == 0
-            and not bool(case["external_mu_used"])
-        )
-        spqr_ready = (
-            int(case["spqr_chunks_req"]) >= 1
-            and int(case["spqr_chunks_ver"]) >= int(case["spqr_chunks_req"])
-            and bool(case["spqr_transcript_bound"])
-            and bool(case["spqr_fresh_kdf"])
-        )
-        exp_spqr_ok = (
-            spqr_ready
-            and int(case["spqr_stolen_epoch"]) < int(case["spqr_epoch"])
-            and int(case["spqr_active_key"]) != int(case["spqr_stolen_key"])
-        )
-        f1, g1, f2, g2 = [int(x) for x in case["jolt_factors"]]
-        sc_g0, sc_g1, sc_claim = [int(x) for x in case["jolt_sumcheck"]]
-        w_ts, r_ts = [int(x) for x in case["jolt_ts"]]
-        w_val, r_val = [int(x) for x in case["jolt_vals"]]
-        exp_jolt_ok = (
-            int(case["jolt_table_val"]) == f1 * g1 + f2 * g2
-            and int(case["jolt_chunk_k"]) >= 4
-            and (sc_g0 + sc_g1 == sc_claim)
-            and (w_ts < r_ts)
-            and bool(case["jolt_no_intervening"])
-            and (r_val == w_val)
-            and bool(case["jolt_blindfold_mask"])
-            and int(case["jolt_exposed_bytes"]) == 0
-        )
-        os_flags = [bool(x) for x in case["os_flags"]]
-        exp_os_ok = (
-            int(case["os_pre_digest"]) > 0
-            and int(case["os_pre_digest"]) == int(case["os_post_digest"])
-            and len(os_flags) == 4
-            and all(os_flags)
-        )
-        prev_sz, curr_sz = [int(x) for x in case["merkle_sizes"]]
-        w_n, q_k, b_byz, sigs_a = [int(x) for x in case["merkle_quorum"]]
-        exp_merkle_ok = (
-            prev_sz <= curr_sz
-            and bool(case["merkle_prefix_valid"])
-            and w_n < 2 * q_k
-            and q_k <= w_n
-            and (b_byz + 1 + w_n) <= 2 * q_k
-            and q_k <= sigs_a
-        )
-        c_r, rev_r = [int(x) for x in case["drill_rounds"]]
-        m_kill = bool(case["drill_mutant_killed"])
-        raw_g, max_g = [int(x) for x in case["drill_gains"]]
-        exp_teach_ok = (c_r < rev_r) and m_kill and raw_g > 0 and max_g > 0
-        exp_gain = min(raw_g, max_g) if ((c_r < rev_r) and m_kill) else 0
-        k6 = [int(x) for x in case["k6_inputs"]]
-        exp_k6_ok = (
-            len(k6) == 11
-            and k6[0] >= 1
-            and k6[1] == k6[0]
-            and k6[2] == 0
-            and k6[3] == 0
-            and k6[4] == 0
-            and k6[5] == 0
-            and k6[6] == 0
-            and k6[8] >= 1
-            and k6[10] >= 1
-            and (k6[7] * k6[10] <= k6[9] * k6[8])
-        )
-        exp_bundle = (
-            exp_qed_pass
-            and exp_sig_ok
-            and exp_spqr_ok
-            and exp_jolt_ok
-            and exp_os_ok
-            and exp_merkle_ok
-            and exp_teach_ok
-            and exp_k6_ok
-        )
-        if (
-            case.get("gate_outcome") != exp_gate
-            or case.get("qedleaf_passed") is not exp_qed_pass
-            or case.get("scoped_match") is not exp_scoped
-            or case.get("sigstore_ok") is not exp_sig_ok
-            or case.get("spqr_ok") is not exp_spqr_ok
-            or case.get("jolt_ok") is not exp_jolt_ok
-            or case.get("os_ok") is not exp_os_ok
-            or case.get("merkle_ok") is not exp_merkle_ok
-            or case.get("teaching_ok") is not exp_teach_ok
-            or case.get("kernel6_ok") is not exp_k6_ok
-            or int(case["mastery_gain"]) != exp_gain
-            or case.get("bundle_ok") is not exp_bundle
-        ):
-            raise ValueError(f"V29_PROOFLEDGER_MISMATCH[{name}]")
-        if exp_bundle:
-            pl_accept_n += 1
-        else:
-            pl_reject_n += 1
-    if pl_accept_n != 16 or pl_reject_n != 16:
-        raise ValueError(f"V29_PROOFLEDGER_POLARITY_DRIFT: accept={pl_accept_n} reject={pl_reject_n}")
-
-    # 40. Pillar 33 CertiTreeOS differential verification (12 cases)
+    # 34. Pillar 27 CertiTreeOS (v2.9.0 Six-Pillar Synthesis) differential verification (12 cases)
     ct_v29_cases = data.get("certitree_v29_cases", [])
     if len(ct_v29_cases) < 12:
         raise ValueError(f"Expected >= 12 certitree_v29_cases, got {len(ct_v29_cases)}")
@@ -1832,86 +1610,358 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
     if missing_ct:
         raise ValueError(f"V29_CERTITREE_MISSING_CASES: {sorted(missing_ct)}")
 
-    # 41. Pillar 34 CoopProof differential verification (8 cases)
-    cp_v29_cases = data.get("coopproof_v29_cases", [])
-    if len(cp_v29_cases) < 8:
-        raise ValueError(f"Expected >= 8 coopproof_v29_cases, got {len(cp_v29_cases)}")
-    exp_cp = {
-        "cp_accept_six_pillar_base": (True, True, True, True, True, True, True, True, 6, 995, 990, 15075000, 1050000, True),
-        "cp_accept_stacked_audit_tag": (True, True, True, True, True, True, True, True, 10, 995, 990, 15075000, 1050000, True),
-        "cp_accept_tight_vrf_n2_pool": (True, True, True, True, True, True, True, True, 6, 995, 990, 200, 198, True),
-        "cp_accept_large_pool_zero_leach": (True, True, True, True, True, True, True, True, 6, 995, 990, 60300000, 5400000, True),
-        "cp_reject_os_socket_exfil": (False, True, True, True, True, True, True, True, 6, 995, 990, 15075000, 1050000, False),
-        "cp_reject_vrf_under_audit": (True, False, True, True, True, True, True, True, 6, 995, 990, 15075000, 1050000, False),
-        "cp_reject_pool_kill_regime": (True, True, False, True, True, False, True, True, 6, 995, 990, 22000, 69000, False),
-        "cp_reject_socratic_precommit_peek": (True, True, True, True, True, True, True, False, 0, 995, 990, 15075000, 1050000, False),
-    }
-    seen_cp: set[str] = set()
-    for case in cp_v29_cases:
+    # 34. Pillar 27 ProofLedger (v2.9.0 Six-Pillar Verifiable Proof-Carrying Ledger) differential oracle
+    pl_v29_cases = data.get("proofledger_v29_cases", [])
+    if len(pl_v29_cases) != 32:
+        raise ValueError(f"Expected 32 proofledger_v29_cases, got {len(pl_v29_cases)}")
+    seen_pl: set[str] = set()
+    pl_accept_n = 0
+    pl_reject_n = 0
+    for case in pl_v29_cases:
         name = str(case["name"])
-        seen_cp.add(name)
-        if name not in exp_cp:
-            raise ValueError(f"V29_COOPPROOF_UNKNOWN_CASE[{name}]")
-        (
-            eos, evrf, efast, ecred, efed, edec, ehand, esoc,
-            egain, esybs, esybp, esolo, epool, ebok,
-        ) = exp_cp[name]
-        if (
-            case.get("os_ok") is not eos
-            or case.get("vrf_ok") is not evrf
-            or case.get("faster_ok") is not efast
-            or case.get("credit_ok") is not ecred
-            or case.get("fed_ok") is not efed
-            or case.get("decent_ok") is not edec
-            or case.get("handoff_ok") is not ehand
-            or case.get("socratic_ok") is not esoc
-            or int(case["mastery_gain"]) != egain
-            or int(case["sybil_single"]) != esybs
-            or int(case["sybil_split"]) != esybp
-            or int(case["solo_scaled"]) != esolo
-            or int(case["pool_scaled"]) != epool
-            or case.get("bundle_ok") is not ebok
-            or int(case["sybil_split"]) > int(case["sybil_single"])
-        ):
-            raise ValueError(f"V29_COOPPROOF_MISMATCH[{name}]")
-    missing_cp = set(exp_cp) - seen_cp
-    if missing_cp:
-        raise ValueError(f"V29_COOPPROOF_MISSING_CASES: {sorted(missing_cp)}")
+        if name in seen_pl:
+            raise ValueError(f"V29_PROOFLEDGER_DUP_CASE[{name}]")
+        seen_pl.add(name)
 
-    # 42. Pillar 35 KeyTileFabric differential verification (8 cases)
-    kt_v29_cases = data.get("keytile_v29_cases", [])
-    if len(kt_v29_cases) < 8:
-        raise ValueError(f"Expected >= 8 keytile_v29_cases, got {len(kt_v29_cases)}")
-    exp_kt = {
-        "kt_accept_armv8_cswap_true": (True, True, True, True, True, 110, True),
-        "kt_accept_tso_cswap_false": (True, True, True, True, True, 110, True),
-        "kt_accept_riscv_amo_exact_bound": (True, True, True, True, True, 200, True),
-        "kt_reject_os_missing_ppo_barrier": (False, True, True, True, True, 110, False),
-        "kt_reject_crypto_rs_err_above_radius": (True, False, True, True, True, 110, False),
-        "kt_reject_keyhive_transitive_revoked": (True, True, False, True, True, 110, False),
-        "kt_reject_rekor_split_view_equivocation": (True, True, True, False, True, 110, False),
-        "kt_reject_learning_equity_breach": (True, True, True, True, False, 620, False),
+        # Independent Python reference oracle recomputed purely from inputs
+        env_ok = bool(case["env_ok"])
+        all_req = bool(case["all_req_acc"])
+        log_ok = bool(case["logical_axioms_ok"])
+        exec_v = [int(x) for x in case["exec_violations"]]
+        exec_ok = len(exec_v) == 5 and all(x == 0 for x in exec_v)
+        ledgers_ok = log_ok and exec_ok
+        attr_rej = bool(case["attr_reject"])
+        disagree = bool(case["disagree"])
+        if env_ok and all_req and ledgers_ok and not disagree:
+            exp_gate = "passed"
+        elif env_ok and attr_rej:
+            exp_gate = "failed"
+        else:
+            exp_gate = "inconclusive"
+        exp_qed_pass = exp_gate == "passed"
+        exp_scoped = (int(case["axiom_owner_id"]) == int(case["target_id"])) and bool(case["permitted_suffix"])
+
+        api_mode = str(case["api_mode"])
+        alg = str(case["alg"])
+        mode_alg_ok = (
+            (api_mode == "classicalOnly" and alg == "ecdsaP256")
+            or (api_mode == "pqcOnly" and alg in ("mlDsa65", "slhDsaShake128s"))
+        )
+        exp_sig_ok = (
+            mode_alg_ok
+            and int(case["hash_digest_bytes"]) == 32
+            and int(case["raw_pii_bytes"]) == 0
+            and not bool(case["external_mu_used"])
+        )
+
+        spqr_ready = (
+            int(case["spqr_chunks_req"]) >= 1
+            and int(case["spqr_chunks_ver"]) >= int(case["spqr_chunks_req"])
+            and bool(case["spqr_transcript_bound"])
+            and bool(case["spqr_fresh_kdf"])
+        )
+        exp_spqr_ok = (
+            spqr_ready
+            and int(case["spqr_stolen_epoch"]) < int(case["spqr_epoch"])
+            and int(case["spqr_active_key"]) != int(case["spqr_stolen_key"])
+        )
+
+        f1, g1, f2, g2 = [int(x) for x in case["jolt_factors"]]
+        sc_g0, sc_g1, sc_claim = [int(x) for x in case["jolt_sumcheck"]]
+        w_ts, r_ts = [int(x) for x in case["jolt_ts"]]
+        w_val, r_val = [int(x) for x in case["jolt_vals"]]
+        exp_jolt_ok = (
+            int(case["jolt_table_val"]) == f1 * g1 + f2 * g2
+            and int(case["jolt_chunk_k"]) >= 4
+            and (sc_g0 + sc_g1 == sc_claim)
+            and (w_ts < r_ts)
+            and bool(case["jolt_no_intervening"])
+            and (r_val == w_val)
+            and bool(case["jolt_blindfold_mask"])
+            and int(case["jolt_exposed_bytes"]) == 0
+        )
+
+        os_flags = [bool(x) for x in case["os_flags"]]
+        exp_os_ok = (
+            int(case["os_pre_digest"]) > 0
+            and int(case["os_pre_digest"]) == int(case["os_post_digest"])
+            and len(os_flags) == 4
+            and all(os_flags)
+        )
+
+        prev_sz, curr_sz = [int(x) for x in case["merkle_sizes"]]
+        w_n, q_k, b_byz, sigs_a = [int(x) for x in case["merkle_quorum"]]
+        exp_merkle_ok = (
+            prev_sz <= curr_sz
+            and bool(case["merkle_prefix_valid"])
+            and w_n < 2 * q_k
+            and q_k <= w_n
+            and (b_byz + 1 + w_n) <= 2 * q_k
+            and q_k <= sigs_a
+        )
+
+        c_r, rev_r = [int(x) for x in case["drill_rounds"]]
+        m_kill = bool(case["drill_mutant_killed"])
+        raw_g, max_g = [int(x) for x in case["drill_gains"]]
+        exp_teach_ok = (c_r < rev_r) and m_kill and raw_g > 0 and max_g > 0
+        exp_gain = min(raw_g, max_g) if ((c_r < rev_r) and m_kill) else 0
+
+        k6 = [int(x) for x in case["k6_inputs"]]
+        exp_k6_ok = (
+            len(k6) == 11
+            and k6[0] >= 1
+            and k6[1] == k6[0]
+            and k6[2] == 0
+            and k6[3] == 0
+            and k6[4] == 0
+            and k6[5] == 0
+            and k6[6] == 0
+            and k6[8] >= 1
+            and k6[10] >= 1
+            and (k6[7] * k6[10] <= k6[9] * k6[8])
+        )
+        exp_bundle = (
+            exp_qed_pass
+            and exp_sig_ok
+            and exp_spqr_ok
+            and exp_jolt_ok
+            and exp_os_ok
+            and exp_merkle_ok
+            and exp_teach_ok
+            and exp_k6_ok
+        )
+
+        if (
+            case.get("gate_outcome") != exp_gate
+            or case.get("qedleaf_passed") is not exp_qed_pass
+            or case.get("scoped_match") is not exp_scoped
+            or case.get("sigstore_ok") is not exp_sig_ok
+            or case.get("spqr_ok") is not exp_spqr_ok
+            or case.get("jolt_ok") is not exp_jolt_ok
+            or case.get("os_ok") is not exp_os_ok
+            or case.get("merkle_ok") is not exp_merkle_ok
+            or case.get("teaching_ok") is not exp_teach_ok
+            or case.get("kernel6_ok") is not exp_k6_ok
+            or int(case["mastery_gain"]) != exp_gain
+            or case.get("bundle_ok") is not exp_bundle
+        ):
+            raise ValueError(f"V29_PROOFLEDGER_MISMATCH[{name}]")
+        if exp_bundle:
+            pl_accept_n += 1
+        else:
+            pl_reject_n += 1
+    if pl_accept_n != 16 or pl_reject_n != 16:
+        raise ValueError(f"V29_PROOFLEDGER_POLARITY_DRIFT: accept={pl_accept_n} reject={pl_reject_n}")
+
+    # 34. Pillar 27 VeriStack (v2.9.0 VeriStack-2026 Six-Pillar Synthesis) differential verification
+    vsk_v29_cases = data.get("veristack_v29_cases", [])
+    if len(vsk_v29_cases) < 9:
+        raise ValueError(f"Expected >= 9 veristack_v29_cases, got {len(vsk_v29_cases)}")
+    exp_vsk = {
+        "vs_accept_full_bundle": (True, True, True, True, True, True, True, 18, True),
+        "vs_accept_stl_clean_relu_neg": (True, True, True, True, True, True, True, 25, True),
+        "vs_reject_verifence_skip_stl": (False, True, True, True, True, True, True, 18, False),
+        "vs_reject_latsec_l1_exceeded": (True, False, True, True, True, True, True, 18, False),
+        "vs_reject_spqr_unhealed_compromise": (True, True, False, True, True, True, True, 18, False),
+        "vs_reject_jolt_sumcheck_mismatch": (True, True, True, False, True, True, True, 18, False),
+        "vs_reject_crdt_state_tamper": (True, True, True, True, False, True, True, 18, False),
+        "vs_reject_teaching_peek_credit_zero": (True, True, True, True, True, False, True, 0, False),
+        "vs_reject_qedleaf_tcb_over_500bps": (True, True, True, True, True, True, False, 18, False),
     }
-    seen_kt: set[str] = set()
-    for case in kt_v29_cases:
+    seen_vsk: set[str] = set()
+    for case in vsk_v29_cases:
         name = str(case["name"])
-        seen_kt.add(name)
-        if name not in exp_kt:
-            raise ValueError(f"V29_KEYTILE_UNKNOWN_CASE[{name}]")
-        eos, ecr, edec, eoss, elrn, egap, ebok = exp_kt[name]
+        seen_vsk.add(name)
+        if name not in exp_vsk:
+            raise ValueError(f"V29_VERISTACK_UNKNOWN_CASE[{name}]")
+        evf, ela, esp, ejo, ecr, ete, ere, ecred, ebok = exp_vsk[name]
+        if (
+            case.get("verifence_ok") is not evf
+            or case.get("latsec_ok") is not ela
+            or case.get("spqr_ok") is not esp
+            or case.get("jolt_ok") is not ejo
+            or case.get("crdt_ok") is not ecr
+            or case.get("teaching_ok") is not ete
+            or case.get("release_ok") is not ere
+            or int(case["alf_credit"]) != ecred
+            or case.get("bundle_ok") is not ebok
+        ):
+            raise ValueError(f"V29_VERISTACK_MISMATCH[{name}]")
+    missing_vsk = set(exp_vsk) - seen_vsk
+    if missing_vsk:
+        raise ValueError(f"V29_VERISTACK_MISSING_CASES: {sorted(missing_vsk)}")
+
+    # 34. Pillar 27 VeriEpoch (v2.9.0 Six-Pillar "Beyond" Synthesis) differential verification
+    ve_v29_cases = data.get("veriepoch_v29_cases", [])
+    if len(ve_v29_cases) < 12:
+        raise ValueError(f"Expected >= 12 veriepoch_v29_cases, got {len(ve_v29_cases)}")
+    exp_ve = {
+        "ve_accept_nominal_six_pillar": (True, True, True, True, True, True, 0x000F, 3, 5000000, 50000000, 0, True),
+        "ve_accept_pcs_healed_and_32_das": (True, True, True, True, True, True, 0x000F, 3, 5000000, 50000000, 0, True),
+        "ve_reject_m01_realm_debug_enabled": (False, True, True, True, True, True, 0x000F, 3, 5000000, 50000000, 0, False),
+        "ve_reject_m02_wasi_cap_amplify": (False, True, True, True, True, True, 0x0003, 3, 5000000, 50000000, 0, False),
+        "ve_reject_m03_rlvr_unkilled_mutant": (True, True, True, True, False, True, 0x000F, 3, 0, 0, 0, False),
+        "ve_reject_m04_mls_stale_epoch": (True, False, True, True, True, True, 0x000F, 3, 5000000, 50000000, 0, False),
+        "ve_reject_m05_mls_unrotated_pcs": (True, False, True, True, True, True, 0x000F, 3, 5000000, 50000000, 0, False),
+        "ve_reject_m06_rfc6962_prefix_collision": (True, True, False, True, True, True, 0x000F, 3, 5000000, 50000000, 0, False),
+        "ve_reject_m07_c2sp_underquorum": (True, True, False, True, True, True, 0x000F, 0, 5000000, 50000000, 0, False),
+        "ve_reject_m08_peerdas_undersampled": (True, True, False, True, True, True, 0x000F, 3, 5000000, 50000000, 0, False),
+        "ve_reject_m09_slsa_smuggled_k6": (True, True, True, False, True, True, 0x000F, 3, 5000000, 50000000, 0, False),
+        "ve_reject_m10_teaching_missing_prereq": (True, True, True, True, True, False, 0x000F, 3, 5000000, 50000000, 4, False),
+    }
+    seen_ve: set[str] = set()
+    for case in ve_v29_cases:
+        name = str(case["name"])
+        seen_ve.add(name)
+        if name not in exp_ve:
+            raise ValueError(f"V29_VERIEPOCH_UNKNOWN_CASE[{name}]")
+        eos, ecry, edec, eoss, elrn, etea, ewatt, eqov, eeff, ewn, emiss, ebok = exp_ve[name]
         if (
             case.get("os_ok") is not eos
-            or case.get("crypto_ok") is not ecr
-            or case.get("decent_ok") is not edec
+            or case.get("crypto_ok") is not ecry
+            or case.get("dec_ok") is not edec
             or case.get("oss_ok") is not eoss
             or case.get("learn_ok") is not elrn
-            or int(case["equity_gap_bps"]) != egap
+            or case.get("teach_ok") is not etea
+            or int(case["wasi_attenuated"]) != ewatt
+            or int(case["quorum_overlap"]) != eqov
+            or int(case["effective_e"]) != eeff
+            or int(case["wealth_next"]) != ewn
+            or int(case["missing_prereq"]) != emiss
             or case.get("bundle_ok") is not ebok
         ):
-            raise ValueError(f"V29_KEYTILE_MISMATCH[{name}]")
-    missing_kt = set(exp_kt) - seen_kt
-    if missing_kt:
-        raise ValueError(f"V29_KEYTILE_MISSING_CASES: {sorted(missing_kt)}")
+            raise ValueError(f"V29_VERIEPOCH_MISMATCH[{name}]")
+    missing_ve = set(exp_ve) - seen_ve
+    if missing_ve:
+        raise ValueError(f"V29_VERIEPOCH_MISSING_CASES: {sorted(missing_ve)}")
+
+    # 34. Pillar 27 Wave87Canon (v2.9.0 Four-Pillar Synthesis) differential verification
+    w87_v29_cases = data.get("wave87_v29_cases", [])
+    if len(w87_v29_cases) != 16:
+        raise ValueError(f"Expected 16 wave87_v29_cases, got {len(w87_v29_cases)}")
+    # Independent Python arithmetic checks for key Wave 87 metrics
+    assert Fraction(5, 1) + Fraction(3, 2) == Fraction(13, 2)
+    assert Fraction(5, 1) * Fraction(2, 5) == Fraction(2, 1)
+    assert Fraction(3, 1) + Fraction(2, 1) == Fraction(5, 1)
+    assert Fraction(3, 2) >= Fraction(1, 1)
+    assert Fraction(4, 5) - Fraction(1, 5) == Fraction(3, 5) <= Fraction(7, 10)
+    assert 4 + (3 * (1 + (2 * 1))) == 13 and 1 + (2 * (4 + (3 * 1))) == 15
+    assert (2 * 3 * 1) + (3 * 1) + (2 * 4) == 17
+    exp_w87: dict[str, tuple[str, bool, bool, bool, bool, int, bool]] = {
+        "w87_os_accept_fig2": ("os_verifence", True, True, True, True, 1, True),
+        "w87_os_accept_mixed_pht_stl": ("os_verifence", True, True, True, True, 2, True),
+        "w87_os_reject_uninit_read": ("os_verifence", False, True, True, True, 0, False),
+        "w87_os_reject_unfenced_stl": ("os_verifence", False, True, True, True, 1, False),
+        "w87_crypto_accept_honest_3party": ("crypto_latsec_frost2", True, True, True, True, 0, True),
+        "w87_crypto_accept_two_party_sec": ("crypto_latsec_frost2", True, True, True, True, 0, True),
+        "w87_crypto_reject_niia_forged_residual": ("crypto_latsec_frost2", True, False, True, True, 1, False),
+        "w87_crypto_reject_frost2_omit_pk": ("crypto_latsec_frost2", True, False, True, True, 0, False),
+        "w87_learn_accept_sbd_pass_crm": ("learning_sbd_crm", True, True, True, True, 13, True),
+        "w87_learn_accept_sbd_lapse_contract": ("learning_sbd_crm", True, True, True, True, 5, True),
+        "w87_learn_reject_leitner_supercritical": ("learning_sbd_crm", True, True, False, True, 3, False),
+        "w87_learn_reject_crm_low_lcb": ("learning_sbd_crm", True, True, False, True, 15, False),
+        "w87_crdt_accept_addmult_17": ("decentralized_semidirect", True, True, True, True, 17, True),
+        "w87_crdt_accept_slack_homap_addwins": ("decentralized_semidirect", True, True, True, True, 1, True),
+        "w87_crdt_reject_unscaled_addmult": ("decentralized_semidirect", True, True, True, False, 13, False),
+        "w87_crdt_reject_homap_missing_backfill": ("decentralized_semidirect", True, True, True, False, 0, False),
+    }
+    seen_w87: set[str] = set()
+    for case in w87_v29_cases:
+        name = str(case["name"])
+        seen_w87.add(name)
+        if name not in exp_w87:
+            raise ValueError(f"V29_WAVE87_UNKNOWN_CASE[{name}]")
+        epillar, eos, ecry, elearn, ecrdt, emetric, ebok = exp_w87[name]
+        if (
+            str(case.get("pillar")) != epillar
+            or case.get("os_ok") is not eos
+            or case.get("crypto_ok") is not ecry
+            or case.get("learning_ok") is not elearn
+            or case.get("crdt_ok") is not ecrdt
+            or int(case["metric"]) != emetric
+            or case.get("bundle_ok") is not ebok
+        ):
+            raise ValueError(f"V29_WAVE87_MISMATCH[{name}]")
+    missing_w87 = set(exp_w87) - seen_w87
+    if missing_w87:
+        raise ValueError(f"V29_WAVE87_MISSING_CASES: {sorted(missing_w87)}")
+
+    # 35. Pillar 28 ProofChainRSI (v2.10.0 Six-Pillar Constitutional Synthesis) differential verification
+    pc_v210_cases = data.get("proofchain_v210_cases", [])
+    if len(pc_v210_cases) < 8:
+        raise ValueError(f"Expected >= 8 proofchain_v210_cases, got {len(pc_v210_cases)}")
+    exp_pc = {
+        "pc_accept_six_pillar_bundle": (True, True, True, True, True, True, True, 550, 50, True),
+        "pc_accept_clamped_mastery_bundle": (True, True, True, True, True, True, True, 550, 100, True),
+        "pc_reject_tidesand_overcommit": (False, True, True, True, True, True, True, 550, 50, False),
+        "pc_reject_gkr_drop_chain": (True, False, True, True, True, True, True, 550, 50, False),
+        "pc_reject_signal_stale_pcs": (True, True, False, True, True, True, True, 550, 50, False),
+        "pc_reject_rekor_self_witness": (True, True, True, False, True, True, True, 550, 50, False),
+        "pc_reject_pesco_truncation_illusion": (True, True, True, True, False, True, True, 550, 50, False),
+        "pc_reject_audit_vacuous_spec": (True, True, True, True, True, False, True, 550, 0, False),
+    }
+    seen_pc: set[str] = set()
+    for case in pc_v210_cases:
+        name = str(case["name"])
+        seen_pc.add(name)
+        if name not in exp_pc:
+            raise ValueError(f"V210_PROOFCHAIN_UNKNOWN_CASE[{name}]")
+        eos, egkr, esig, erek, epes, eaud, esls, esaf, egain, ebok = exp_pc[name]
+        if (
+            case.get("tidesand_ok") is not eos
+            or case.get("gkr_ok") is not egkr
+            or case.get("sig_ok") is not esig
+            or case.get("rekor_ok") is not erek
+            or case.get("pesco_ok") is not epes
+            or case.get("audit_ok") is not eaud
+            or case.get("slsa_ok") is not esls
+            or int(case["saffron_next"]) != esaf
+            or int(case["mastery_gain"]) != egain
+            or case.get("bundle_ok") is not ebok
+        ):
+            raise ValueError(f"V210_PROOFCHAIN_MISMATCH[{name}]")
+    missing_pc = set(exp_pc) - seen_pc
+    if missing_pc:
+        raise ValueError(f"V210_PROOFCHAIN_MISSING_CASES: {sorted(missing_pc)}")
+
+    # Pillar 36 DecompVault (v3.0.0 Grand Unification Six-Pillar Canon) differential verification
+    dv_v30_cases = data.get("decompvault_v30_cases", [])
+    if len(dv_v30_cases) < 8:
+        raise ValueError(f"Expected >= 8 decompvault_v30_cases, got {len(dv_v30_cases)}")
+    exp_dv = {
+        "dv_accept_full_bundle": (True, True, 317, 44, True, 512, True, True, True, True),
+        "dv_accept_oram_payload_oblivious": (True, True, 317, 44, True, 512, True, True, True, True),
+        "dv_accept_pollack_low_confidence": (True, True, 317, 44, True, 512, True, True, True, True),
+        "dv_accept_tuf_strict_fresh": (True, True, 317, 44, True, 512, True, True, True, True),
+        "dv_reject_abi_oob": (False, True, 317, 44, True, 512, True, True, True, False),
+        "dv_reject_oram_stale_leaf": (True, False, 317, 44, True, 512, True, True, True, False),
+        "dv_reject_tuf_mix_and_match": (True, True, 317, 44, True, 512, False, True, True, False),
+        "dv_reject_kst_fringe_skip": (True, True, 317, 44, True, 512, True, False, True, False),
+    }
+    seen_dv: set[str] = set()
+    for case in dv_v30_cases:
+        name = str(case["name"])
+        seen_dv.add(name)
+        if name not in exp_dv:
+            raise ValueError(f"V30_DECOMPVAULT_UNKNOWN_CASE[{name}]")
+        eabi, eoram, eleaf, ecap, edisp, emid, etuf, elrn, ek6, ebok = exp_dv[name]
+        if (
+            case.get("abi_ok") is not eabi
+            or case.get("oram_ok") is not eoram
+            or int(case["observable_leaf"]) != eleaf
+            or int(case["path_capacity"]) != ecap
+            or case.get("dispute_ok") is not edisp
+            or int(case["bisect_mid_0_1024"]) != emid
+            or case.get("tuf_ok") is not etuf
+            or case.get("learning_ok") is not elrn
+            or case.get("kernel6_ok") is not ek6
+            or case.get("bundle_ok") is not ebok
+        ):
+            raise ValueError(f"V30_DECOMPVAULT_MISMATCH[{name}]")
+    missing_dv = set(exp_dv) - seen_dv
+    if missing_dv:
+        raise ValueError(f"V30_DECOMPVAULT_MISSING_CASES: {sorted(missing_dv)}")
+
 
     # 43. Pillar 36 PeerLeadFabric independent arithmetic oracle (6 cases)
     plf_v30_cases = data.get("peerlead_v30_cases", [])
@@ -1984,7 +2034,155 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
     missing_gu = set(exp_gu) - seen_gu
     if missing_gu:
         raise ValueError(f"V30_GRAND_UNIFICATION_MISSING_CASES: {sorted(missing_gu)}")
-
+    # 36. Pillar 29 PeerLeadV2 (v2.11.0 Dynamic Peer Leadership Six-Pillar Canon)
+    pl_v211_cases = data.get("peerlead_v211_cases", [])
+    if len(pl_v211_cases) < 8:
+        raise ValueError(f"Expected >= 8 peerlead_v211_cases, got {len(pl_v211_cases)}")
+    exp_pl = {
+        "pl_accept_ic_bundle": (True, True, True, True, True, True, 240, True),
+        "pl_accept_nonic_quorum_bundle": (True, True, True, True, True, True, 240, True),
+        "pl_reject_os_rank_cycle": (False, True, True, True, True, True, 240, False),
+        "pl_reject_dpss_d0_mismatch": (True, False, True, True, True, True, 240, False),
+        "pl_reject_liquid_superdelegate": (True, True, False, True, True, True, 240, False),
+        "pl_reject_ca3_echo_zero": (True, True, True, False, True, True, 0, False),
+        "pl_reject_cclt_expertise_reversal": (True, True, True, True, False, True, 240, False),
+        "pl_reject_oss_shadow_bdfl": (True, True, True, True, True, False, 240, False),
+    }
+    seen_pl: set[str] = set()
+    for case in pl_v211_cases:
+        name = str(case["name"])
+        seen_pl.add(name)
+        if name not in exp_pl:
+            raise ValueError(f"V211_PEERLEAD_UNKNOWN_CASE[{name}]")
+        eos, edp, edc, elr, etc, eoss, eca3, ebok = exp_pl[name]
+        if (
+            case.get("os_ok") is not eos
+            or case.get("dpss_ok") is not edp
+            or case.get("decen_ok") is not edc
+            or case.get("learn_ok") is not elr
+            or case.get("teach_ok") is not etc
+            or case.get("oss_ok") is not eoss
+            or int(case["ca3_surplus"]) != eca3
+            or case.get("bundle_ok") is not ebok
+        ):
+            raise ValueError(f"V211_PEERLEAD_MISMATCH[{name}]")
+    missing_pl = set(exp_pl) - seen_pl
+    if missing_pl:
+        raise ValueError(f"V211_PEERLEAD_MISSING_CASES: {sorted(missing_pl)}")
+    # 36. Pillar 29 WasmQuorumCert (v2.11.0 Six-Pillar Wasm/SLH-DSA/Sync/SPDX/KST Synthesis) differential verification
+    wq_v211_cases = data.get("wasmquorum_v211_cases", [])
+    if len(wq_v211_cases) < 10:
+        raise ValueError(f"Expected >= 10 wasmquorum_v211_cases, got {len(wq_v211_cases)}")
+    exp_wq = {
+        "wq_accept_six_pillar_bundle": (True, True, True, True, True, True, True, 24, 40, True),
+        "wq_accept_clamped_kst_bundle": (True, True, True, True, True, True, True, 24, 100, True),
+        "wq_reject_wasm_mem_wrap": (False, True, True, True, True, True, True, 24, 40, False),
+        "wq_reject_wasi_dangling_borrow": (False, True, True, True, True, True, True, 24, 40, False),
+        "wq_reject_slhdsa_adrs_confusion": (True, False, True, True, True, True, True, 24, 40, False),
+        "wq_reject_sync_underquorum": (True, True, False, True, True, True, True, 24, 40, False),
+        "wq_reject_eip3076_surround_vote": (True, True, True, False, True, True, True, 24, 40, False),
+        "wq_reject_spdx_gpl2_apache2": (True, True, True, True, False, True, True, 24, 40, False),
+        "wq_reject_kst_out_of_fringe": (True, True, True, True, True, False, True, 24, 0, False),
+        "wq_reject_kst_peek_cheat": (True, True, True, True, True, False, True, 24, 0, False),
+    }
+    seen_wq: set[str] = set()
+    for case in wq_v211_cases:
+        name = str(case["name"])
+        seen_wq.add(name)
+        if name not in exp_wq:
+            raise ValueError(f"V211_WASMQUORUM_UNKNOWN_CASE[{name}]")
+        eos, eslh, esync, esl, esbom, ekst, ek6, ecsum, ecred, ebok = exp_wq[name]
+        if (
+            case.get("os_ok") is not eos
+            or case.get("slh_ok") is not eslh
+            or case.get("sync_ok") is not esync
+            or case.get("slash_ok") is not esl
+            or case.get("sbom_ok") is not esbom
+            or case.get("kst_ok") is not ekst
+            or case.get("kernel6_ok") is not ek6
+            or int(case["wots_checksum"]) != ecsum
+            or int(case["kst_credit"]) != ecred
+            or case.get("bundle_ok") is not ebok
+        ):
+            raise ValueError(f"V211_WASMQUORUM_MISMATCH[{name}]")
+    missing_wq = set(exp_wq) - seen_wq
+    if missing_wq:
+        raise ValueError(f"V211_WASMQUORUM_MISSING_CASES: {sorted(missing_wq)}")
+    # 40. Pillar 33 VeriContinuum (v3.1.0 Six-Pillar Grand Canon) differential verification
+    vc_v31_cases = data.get("vericontinuum_cases", [])
+    if len(vc_v31_cases) < 8:
+        raise ValueError(f"Expected >= 8 vericontinuum_cases, got {len(vc_v31_cases)}")
+    exp_vc = {
+        "vc_accept_six_pillar_base": (True, True, True, True, True, True, 2, True, True),
+        "vc_accept_u64_sub1_step1_cap22k": (True, True, True, True, True, True, 0, True, True),
+        "vc_reject_napi_exceed_budget": (False, True, True, True, True, True, 2, True, False),
+        "vc_reject_grs_zero_divisor": (True, False, True, True, True, True, 2, True, False),
+        "vc_reject_noise_max_nonce": (True, True, False, True, True, True, 2, True, False),
+        "vc_reject_r1cs_unconstrained": (True, True, True, False, True, True, 2, True, False),
+        "vc_reject_mcts_sorryax_exploit": (True, True, True, True, False, True, 2, True, False),
+        "vc_reject_fading_forget_and_oss_chunk": (True, True, True, True, True, False, 3, False, False),
+    }
+    seen_vc: set[str] = set()
+    for case in vc_v31_cases:
+        name = str(case["name"])
+        seen_vc.add(name)
+        if name not in exp_vc:
+            raise ValueError(f"V31_VERICONTINUUM_UNKNOWN_CASE[{name}]")
+        enapi, egrs, enoise, er1cs, emcts, efad, efnext, eoss, ebok = exp_vc[name]
+        if (
+            case.get("napi_ok") is not enapi
+            or case.get("grs_ok") is not egrs
+            or case.get("noise_ok") is not enoise
+            or case.get("r1cs_shard_ok") is not er1cs
+            or case.get("mcts_ok") is not emcts
+            or case.get("fading_ok") is not efad
+            or int(case["fading_next"]) != efnext
+            or case.get("oss_ok") is not eoss
+            or case.get("bundle_ok") is not ebok
+        ):
+            raise ValueError(f"V31_VERICONTINUUM_MISMATCH[{name}]")
+    missing_vc = set(exp_vc) - seen_vc
+    if missing_vc:
+        raise ValueError(f"V31_VERICONTINUUM_MISSING_CASES: {sorted(missing_vc)}")
+    # 43. Pillar 36 VeriRefine (v3.0.0 Wave 91 Six-Pillar Synthesis) differential verification
+    vr_v30_cases = data.get("verirefine_v30_cases", [])
+    if len(vr_v30_cases) < 8:
+        raise ValueError(f"Expected >= 8 verirefine_v30_cases, got {len(vr_v30_cases)}")
+    exp_vr = {
+        "vr_accept_six_pillar_bundle": (True, True, True, True, True, True, True, True, 18, 8199, 8967, True),
+        "vr_accept_clamped_mastery_and_neg_x": (True, True, True, True, True, True, True, True, 25, 8199, 8967, True),
+        "vr_reject_alive2_int_max_wrap": (False, True, True, True, True, True, True, True, 18, 8199, 8967, False),
+        "vr_reject_cheri_perm_amplify": (True, False, True, True, True, True, True, True, 18, 8199, 8967, False),
+        "vr_reject_mldsa_z_exceeds_bound": (True, True, False, True, True, True, True, True, 18, 8199, 8967, False),
+        "vr_reject_hotstuff_lock_regression": (True, True, True, True, False, True, True, True, 18, 8199, 8967, False),
+        "vr_reject_learning_hole_ax": (True, True, True, True, True, True, False, True, 18, 8199, 8967, False),
+        "vr_reject_teaching_peek_attempt": (True, True, True, True, True, True, True, False, 0, 8199, 8967, False),
+    }
+    seen_vr: set[str] = set()
+    for case in vr_v30_cases:
+        name = str(case["name"])
+        seen_vr.add(name)
+        if name not in exp_vr:
+            raise ValueError(f"V30_VERIREFINE_UNKNOWN_CASE[{name}]")
+        ea2, ech, emd, eslh, ehs, eos, elrn, etch, egain, ep1, ep2, ebok = exp_vr[name]
+        if (
+            case.get("alive2_ok") is not ea2
+            or case.get("cheri_ok") is not ech
+            or case.get("mldsa_ok") is not emd
+            or case.get("slh_ok") is not eslh
+            or case.get("hotstuff_ok") is not ehs
+            or case.get("opensource_ok") is not eos
+            or case.get("learning_ok") is not elrn
+            or case.get("teaching_ok") is not etch
+            or int(case["mastery_gain"]) != egain
+            or int(case["adrs_pack1"]) != ep1
+            or int(case["adrs_pack2"]) != ep2
+            or case.get("bundle_ok") is not ebok
+        ):
+            raise ValueError(f"V30_VERIREFINE_MISMATCH[{name}]")
+    missing_vr = set(exp_vr) - seen_vr
+    if missing_vr:
+        raise ValueError(f"V30_VERIREFINE_MISSING_CASES: {sorted(missing_vr)}")
     # 43. Pillar 36 FoldWasmProof (v3.0.0 Grand Canon 5-Domain + Kernel #6 Synthesis, 16 cases)
     fw_v300_cases = data.get("foldwasm_v300_cases", [])
     if len(fw_v300_cases) != 16:
@@ -2030,121 +2228,6 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
     missing_fw = set(exp_fw) - seen_fw
     if missing_fw:
         raise ValueError(f"V300_FOLDWASM_MISSING_CASES: {sorted(missing_fw)}")
-
-    # 36. Pillar 29 PeerLeadV2 (v2.11.0 Dynamic Peer Leadership Six-Pillar Canon)
-    pl_v211_cases = data.get("peerlead_v211_cases", [])
-    if len(pl_v211_cases) < 8:
-        raise ValueError(f"Expected >= 8 peerlead_v211_cases, got {len(pl_v211_cases)}")
-    exp_pl = {
-        "pl_accept_ic_bundle": (True, True, True, True, True, True, 240, True),
-        "pl_accept_nonic_quorum_bundle": (True, True, True, True, True, True, 240, True),
-        "pl_reject_os_rank_cycle": (False, True, True, True, True, True, 240, False),
-        "pl_reject_dpss_d0_mismatch": (True, False, True, True, True, True, 240, False),
-        "pl_reject_liquid_superdelegate": (True, True, False, True, True, True, 240, False),
-        "pl_reject_ca3_echo_zero": (True, True, True, False, True, True, 0, False),
-        "pl_reject_cclt_expertise_reversal": (True, True, True, True, False, True, 240, False),
-        "pl_reject_oss_shadow_bdfl": (True, True, True, True, True, False, 240, False),
-    }
-    seen_pl: set[str] = set()
-    for case in pl_v211_cases:
-        name = str(case["name"])
-        seen_pl.add(name)
-        if name not in exp_pl:
-            raise ValueError(f"V211_PEERLEAD_UNKNOWN_CASE[{name}]")
-        eos, edp, edc, elr, etc, eoss, eca3, ebok = exp_pl[name]
-        if (
-            case.get("os_ok") is not eos
-            or case.get("dpss_ok") is not edp
-            or case.get("decen_ok") is not edc
-            or case.get("learn_ok") is not elr
-            or case.get("teach_ok") is not etc
-            or case.get("oss_ok") is not eoss
-            or int(case["ca3_surplus"]) != eca3
-            or case.get("bundle_ok") is not ebok
-        ):
-            raise ValueError(f"V211_PEERLEAD_MISMATCH[{name}]")
-    missing_pl = set(exp_pl) - seen_pl
-    if missing_pl:
-        raise ValueError(f"V211_PEERLEAD_MISSING_CASES: {sorted(missing_pl)}")
-
-    # 36. Pillar 29 WasmQuorumCert (v2.11.0 Six-Pillar Wasm/SLH-DSA/Sync/SPDX/KST Synthesis) differential verification
-    wq_v211_cases = data.get("wasmquorum_v211_cases", [])
-    if len(wq_v211_cases) < 10:
-        raise ValueError(f"Expected >= 10 wasmquorum_v211_cases, got {len(wq_v211_cases)}")
-    exp_wq = {
-        "wq_accept_six_pillar_bundle": (True, True, True, True, True, True, True, 24, 40, True),
-        "wq_accept_clamped_kst_bundle": (True, True, True, True, True, True, True, 24, 100, True),
-        "wq_reject_wasm_mem_wrap": (False, True, True, True, True, True, True, 24, 40, False),
-        "wq_reject_wasi_dangling_borrow": (False, True, True, True, True, True, True, 24, 40, False),
-        "wq_reject_slhdsa_adrs_confusion": (True, False, True, True, True, True, True, 24, 40, False),
-        "wq_reject_sync_underquorum": (True, True, False, True, True, True, True, 24, 40, False),
-        "wq_reject_eip3076_surround_vote": (True, True, True, False, True, True, True, 24, 40, False),
-        "wq_reject_spdx_gpl2_apache2": (True, True, True, True, False, True, True, 24, 40, False),
-        "wq_reject_kst_out_of_fringe": (True, True, True, True, True, False, True, 24, 0, False),
-        "wq_reject_kst_peek_cheat": (True, True, True, True, True, False, True, 24, 0, False),
-    }
-    seen_wq: set[str] = set()
-    for case in wq_v211_cases:
-        name = str(case["name"])
-        seen_wq.add(name)
-        if name not in exp_wq:
-            raise ValueError(f"V211_WASMQUORUM_UNKNOWN_CASE[{name}]")
-        eos, eslh, esync, esl, esbom, ekst, ek6, ecsum, ecred, ebok = exp_wq[name]
-        if (
-            case.get("os_ok") is not eos
-            or case.get("slh_ok") is not eslh
-            or case.get("sync_ok") is not esync
-            or case.get("slash_ok") is not esl
-            or case.get("sbom_ok") is not esbom
-            or case.get("kst_ok") is not ekst
-            or case.get("kernel6_ok") is not ek6
-            or int(case["wots_checksum"]) != ecsum
-            or int(case["kst_credit"]) != ecred
-            or case.get("bundle_ok") is not ebok
-        ):
-            raise ValueError(f"V211_WASMQUORUM_MISMATCH[{name}]")
-    missing_wq = set(exp_wq) - seen_wq
-    if missing_wq:
-        raise ValueError(f"V211_WASMQUORUM_MISSING_CASES: {sorted(missing_wq)}")
-
-    # Pillar 36 DecompVault (v3.0.0 Grand Unification Six-Pillar Canon) differential verification
-    dv_v30_cases = data.get("decompvault_v30_cases", [])
-    if len(dv_v30_cases) < 8:
-        raise ValueError(f"Expected >= 8 decompvault_v30_cases, got {len(dv_v30_cases)}")
-    exp_dv = {
-        "dv_accept_full_bundle": (True, True, 317, 44, True, 512, True, True, True, True),
-        "dv_accept_oram_payload_oblivious": (True, True, 317, 44, True, 512, True, True, True, True),
-        "dv_accept_pollack_low_confidence": (True, True, 317, 44, True, 512, True, True, True, True),
-        "dv_accept_tuf_strict_fresh": (True, True, 317, 44, True, 512, True, True, True, True),
-        "dv_reject_abi_oob": (False, True, 317, 44, True, 512, True, True, True, False),
-        "dv_reject_oram_stale_leaf": (True, False, 317, 44, True, 512, True, True, True, False),
-        "dv_reject_tuf_mix_and_match": (True, True, 317, 44, True, 512, False, True, True, False),
-        "dv_reject_kst_fringe_skip": (True, True, 317, 44, True, 512, True, False, True, False),
-    }
-    seen_dv: set[str] = set()
-    for case in dv_v30_cases:
-        name = str(case["name"])
-        seen_dv.add(name)
-        if name not in exp_dv:
-            raise ValueError(f"V30_DECOMPVAULT_UNKNOWN_CASE[{name}]")
-        eabi, eoram, eleaf, ecap, edisp, emid, etuf, elrn, ek6, ebok = exp_dv[name]
-        if (
-            case.get("abi_ok") is not eabi
-            or case.get("oram_ok") is not eoram
-            or int(case["observable_leaf"]) != eleaf
-            or int(case["path_capacity"]) != ecap
-            or case.get("dispute_ok") is not edisp
-            or int(case["bisect_mid_0_1024"]) != emid
-            or case.get("tuf_ok") is not etuf
-            or case.get("learning_ok") is not elrn
-            or case.get("kernel6_ok") is not ek6
-            or case.get("bundle_ok") is not ebok
-        ):
-            raise ValueError(f"V30_DECOMPVAULT_MISMATCH[{name}]")
-    missing_dv = set(exp_dv) - seen_dv
-    if missing_dv:
-        raise ValueError(f"V30_DECOMPVAULT_MISSING_CASES: {sorted(missing_dv)}")
-
     # 34. Pillar 36 ResiliCompress (v3.0.0 Sovereign Convergence, 32 cases across 7 domains + bundle)
     rc_v30_cases = data.get("resilicompress_v30_cases", [])
     if len(rc_v30_cases) != 32:
@@ -2259,84 +2342,6 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
             rc_reject += 1
     if rc_accept != 16 or rc_reject != 16:
         raise ValueError(f"V30_RESILICOMPRESS_POLARITY_IMBALANCE: accept={rc_accept}, reject={rc_reject}")
-
-    # 43. Pillar 36 VeriRefine (v3.0.0 Wave 91 Six-Pillar Synthesis) differential verification
-    vr_v30_cases = data.get("verirefine_v30_cases", [])
-    if len(vr_v30_cases) < 8:
-        raise ValueError(f"Expected >= 8 verirefine_v30_cases, got {len(vr_v30_cases)}")
-    exp_vr = {
-        "vr_accept_six_pillar_bundle": (True, True, True, True, True, True, True, True, 18, 8199, 8967, True),
-        "vr_accept_clamped_mastery_and_neg_x": (True, True, True, True, True, True, True, True, 25, 8199, 8967, True),
-        "vr_reject_alive2_int_max_wrap": (False, True, True, True, True, True, True, True, 18, 8199, 8967, False),
-        "vr_reject_cheri_perm_amplify": (True, False, True, True, True, True, True, True, 18, 8199, 8967, False),
-        "vr_reject_mldsa_z_exceeds_bound": (True, True, False, True, True, True, True, True, 18, 8199, 8967, False),
-        "vr_reject_hotstuff_lock_regression": (True, True, True, True, False, True, True, True, 18, 8199, 8967, False),
-        "vr_reject_learning_hole_ax": (True, True, True, True, True, True, False, True, 18, 8199, 8967, False),
-        "vr_reject_teaching_peek_attempt": (True, True, True, True, True, True, True, False, 0, 8199, 8967, False),
-    }
-    seen_vr: set[str] = set()
-    for case in vr_v30_cases:
-        name = str(case["name"])
-        seen_vr.add(name)
-        if name not in exp_vr:
-            raise ValueError(f"V30_VERIREFINE_UNKNOWN_CASE[{name}]")
-        ea2, ech, emd, eslh, ehs, eos, elrn, etch, egain, ep1, ep2, ebok = exp_vr[name]
-        if (
-            case.get("alive2_ok") is not ea2
-            or case.get("cheri_ok") is not ech
-            or case.get("mldsa_ok") is not emd
-            or case.get("slh_ok") is not eslh
-            or case.get("hotstuff_ok") is not ehs
-            or case.get("opensource_ok") is not eos
-            or case.get("learning_ok") is not elrn
-            or case.get("teaching_ok") is not etch
-            or int(case["mastery_gain"]) != egain
-            or int(case["adrs_pack1"]) != ep1
-            or int(case["adrs_pack2"]) != ep2
-            or case.get("bundle_ok") is not ebok
-        ):
-            raise ValueError(f"V30_VERIREFINE_MISMATCH[{name}]")
-    missing_vr = set(exp_vr) - seen_vr
-    if missing_vr:
-        raise ValueError(f"V30_VERIREFINE_MISSING_CASES: {sorted(missing_vr)}")
-
-    # 40. Pillar 33 VeriContinuum (v3.1.0 Six-Pillar Grand Canon) differential verification
-    vc_v31_cases = data.get("vericontinuum_cases", [])
-    if len(vc_v31_cases) < 8:
-        raise ValueError(f"Expected >= 8 vericontinuum_cases, got {len(vc_v31_cases)}")
-    exp_vc = {
-        "vc_accept_six_pillar_base": (True, True, True, True, True, True, 2, True, True),
-        "vc_accept_u64_sub1_step1_cap22k": (True, True, True, True, True, True, 0, True, True),
-        "vc_reject_napi_exceed_budget": (False, True, True, True, True, True, 2, True, False),
-        "vc_reject_grs_zero_divisor": (True, False, True, True, True, True, 2, True, False),
-        "vc_reject_noise_max_nonce": (True, True, False, True, True, True, 2, True, False),
-        "vc_reject_r1cs_unconstrained": (True, True, True, False, True, True, 2, True, False),
-        "vc_reject_mcts_sorryax_exploit": (True, True, True, True, False, True, 2, True, False),
-        "vc_reject_fading_forget_and_oss_chunk": (True, True, True, True, True, False, 3, False, False),
-    }
-    seen_vc: set[str] = set()
-    for case in vc_v31_cases:
-        name = str(case["name"])
-        seen_vc.add(name)
-        if name not in exp_vc:
-            raise ValueError(f"V31_VERICONTINUUM_UNKNOWN_CASE[{name}]")
-        enapi, egrs, enoise, er1cs, emcts, efad, efnext, eoss, ebok = exp_vc[name]
-        if (
-            case.get("napi_ok") is not enapi
-            or case.get("grs_ok") is not egrs
-            or case.get("noise_ok") is not enoise
-            or case.get("r1cs_shard_ok") is not er1cs
-            or case.get("mcts_ok") is not emcts
-            or case.get("fading_ok") is not efad
-            or int(case["fading_next"]) != efnext
-            or case.get("oss_ok") is not eoss
-            or case.get("bundle_ok") is not ebok
-        ):
-            raise ValueError(f"V31_VERICONTINUUM_MISMATCH[{name}]")
-    missing_vc = set(exp_vc) - seen_vc
-    if missing_vc:
-        raise ValueError(f"V31_VERICONTINUUM_MISSING_CASES: {sorted(missing_vc)}")
-
     # 43. Pillar 36 CrossPillarFibration (v3.0.0 Compositional Meta-Canon) differential verification
     cp36_v30_cases = data.get("cross_pillar_v30_cases", [])
     if len(cp36_v30_cases) < 8:
@@ -2372,7 +2377,6 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
     missing_cp36 = set(exp_cp36) - seen_cp36
     if missing_cp36:
         raise ValueError(f"V30_CROSS_PILLAR_MISSING_CASES: {sorted(missing_cp36)}")
-
     # Pillar 36 GrandSynthesis (v3.0.0 Six-Mission Grand Unification) differential verification
     gs_v300_cases = data.get("grand_synthesis_v300_cases", [])
     if len(gs_v300_cases) < 7:
@@ -2407,6 +2411,45 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
     missing_gs = set(exp_gs) - seen_gs
     if missing_gs:
         raise ValueError(f"V300_GRAND_SYNTHESIS_MISSING_CASES: {sorted(missing_gs)}")
+
+    # Pillar 47 (v4.0.0): VeriWorldControl Six-Pillar + Kernel #6 Cross-Canon verification
+    vw_v40_cases = data.get("veriworld_v40_cases", [])
+    if len(vw_v40_cases) != 10:
+        raise ValueError(f"Expected 10 veriworld_v40_cases, got {len(vw_v40_cases)}")
+    exp_vw = {
+        "vw_accept_canonical_bundle": (True, True, False, True, True, True, True, True, True, True),
+        "vw_accept_alt_high_quorum": (True, True, False, True, True, True, True, True, True, True),
+        "vw_reject_os_dirty_caps": (False, True, False, True, True, True, True, False, True, False),
+        "vw_reject_os_cap_escalation": (False, True, False, True, True, True, True, False, True, False),
+        "vw_reject_crypto_incomplete_chunks": (True, False, True, True, True, True, True, False, True, False),
+        "vw_reject_decent_dup_witness": (True, True, False, False, True, True, True, False, True, False),
+        "vw_reject_learning_anchor_reg": (True, True, False, True, False, True, True, False, True, False),
+        "vw_reject_teaching_proof_leak": (True, True, False, True, True, False, True, False, True, False),
+        "vw_reject_oss_sorry_nonzero": (True, True, False, True, True, True, False, False, True, False),
+        "vw_reject_trusted_closure_smuggle": (True, True, False, True, True, True, True, True, False, False),
+    }
+    seen_vw: set[str] = set()
+    for case in vw_v40_cases:
+        name = str(case["name"])
+        seen_vw.add(name)
+        if name not in exp_vw:
+            raise ValueError(f"VERIWORLD_UNKNOWN_CASE[{name}]")
+        got = (
+            bool(case["os_ok"]),
+            bool(case["crypto_ok"]),
+            bool(case["adv_knows_after"]),
+            bool(case["decent_ok"]),
+            bool(case["learning_ok"]),
+            bool(case["teaching_ok"]),
+            bool(case["oss_ok"]),
+            bool(case["bundle_ok"]),
+            bool(case["qed_leaf_ok"]),
+            bool(case["joint_ok"]),
+        )
+        if got != exp_vw[name]:
+            raise ValueError(f"VERIWORLD_MISMATCH[{name}]: got {got} != expected {exp_vw[name]}")
+    if seen_vw != set(exp_vw):
+        raise ValueError(f"VERIWORLD_MISSING_CASES: {sorted(set(exp_vw) - seen_vw)}")
 
     # 44. Pillar 37 ByteProofVM (v3.0.0 Grand Unification) differential verification
     bp_v30_cases = data.get("byteproofvm_v30_cases", [])
@@ -2484,6 +2527,126 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
     if missing_ck:
         raise ValueError(f"V320_CERTKERNEL_MPC_MISSING_CASES: {sorted(missing_ck)}")
 
+    # 36. Pillar 47 CoopPoolReciprocity (v4.0.0 47-Pillar Super-Convergence) differential verification
+    cp_v400_cases = data.get("cooppool_v400_cases", [])
+    if len(cp_v400_cases) < 8:
+        raise ValueError(f"Expected >= 8 cooppool_v400_cases, got {len(cp_v400_cases)}")
+    exp_cp = {
+        "cp47_accept_clean_v400_bundle": (True, True, 120, True, "passed", True),
+        "cp47_accept_advisor_flip_invariant": (True, True, 120, True, "passed", True),
+        "cp47_reject_breakeven_overhead_75": (False, True, 120, True, "passed", False),
+        "cp47_reject_single_worker_pool": (False, True, 120, True, "passed", False),
+        "cp47_reject_unverified_receipt_advisor_true": (True, False, 0, True, "passed", False),
+        "cp47_reject_digest_mismatch": (True, False, 0, True, "passed", False),
+        "cp47_reject_k7_preimport_init_breach": (True, True, 120, True, "failed", False),
+        "cp47_reject_k7_exec_violation": (True, True, 120, True, "failed", False),
+    }
+    seen_cp: set[str] = set()
+    for case in cp_v400_cases:
+        name = str(case["name"])
+        seen_cp.add(name)
+        if name not in exp_cp:
+            raise ValueError(f"V400_COOPPOOL_UNKNOWN_CASE[{name}]")
+        w = int(case["workers"])
+        work = int(case["work"])
+        ovh = int(case["overhead"])
+        rpool = int(case["reward_pool"])
+        pden = int(case["pool_denom"])
+        ws = [int(x) for x in case["sybil_weights"]]
+        exp_beats_calc = (w >= 1) and ((work + w * ovh) < (w * work))
+        exp_sum_w = sum(ws)
+        exp_syb_cred = sum((rpool * x) // pden for x in ws) if pden > 0 else 0
+        exp_sgl_cred = (rpool * exp_sum_w) // pden if pden > 0 else 0
+        ebeats, ercpt_ok, ercpt_cred, ek6, ek7, ebok = exp_cp[name]
+        if (
+            exp_beats_calc is not ebeats
+            or case.get("beats_solo") is not ebeats
+            or int(case["sybil_sum_weights"]) != exp_sum_w
+            or int(case["sybil_credit"]) != exp_syb_cred
+            or int(case["single_credit"]) != exp_sgl_cred
+            or exp_syb_cred > exp_sgl_cred
+            or case.get("receipt_admitted") is not ercpt_ok
+            or int(case["receipt_credit"]) != ercpt_cred
+            or case.get("k6_ok") is not ek6
+            or case.get("k7_outcome") != ek7
+            or case.get("bundle_ok") is not ebok
+        ):
+            raise ValueError(f"V400_COOPPOOL_MISMATCH[{name}]")
+    missing_cp = set(exp_cp) - seen_cp
+    if missing_cp:
+        raise ValueError(f"V400_COOPPOOL_MISSING_CASES: {sorted(missing_cp)}")
+
+    # 54. Pillar 47 UniversalSixPillarBridge (v4.0.0 Universal 47-Pillar Convergence) differential verification
+    ub_v40_cases = data.get("universal_bridge_v40_cases", [])
+    if len(ub_v40_cases) < 8:
+        raise ValueError(f"Expected >= 8 universal_bridge_v40_cases, got {len(ub_v40_cases)}")
+    exp_ub = {
+        "ub_accept_canonical_six_pillar": (True, True, True, True, True, True, True, 15, True),
+        "ub_accept_clamped_mastery_cap": (True, True, True, True, True, True, True, 20, True),
+        "ub_reject_os_tnum_overlap": (False, True, True, True, True, True, True, 15, False),
+        "ub_reject_crypto_merkle_tag_swap": (True, False, True, True, True, True, True, 15, False),
+        "ub_reject_decentralized_bft_expired": (True, True, False, True, True, True, False, 15, False),
+        "ub_reject_pedagogy_peek_before_commit": (True, True, True, False, True, True, True, 0, False),
+        "ub_reject_oss_abi_oob": (True, True, True, True, False, True, True, 15, False),
+        "ub_reject_kernel6_smuggled_decl": (True, True, True, True, True, False, True, 15, False),
+    }
+    seen_ub: set[str] = set()
+    for case in ub_v40_cases:
+        name = str(case["name"])
+        seen_ub.add(name)
+        if name not in exp_ub:
+            raise ValueError(f"V40_UNIVERSAL_BRIDGE_UNKNOWN_CASE[{name}]")
+        eos, ecr, ede, epe, eoss, ek6, ebft, emast, ebok = exp_ub[name]
+        if (
+            case.get("os_ok") is not eos
+            or case.get("crypto_ok") is not ecr
+            or case.get("decentralized_ok") is not ede
+            or case.get("pedagogy_ok") is not epe
+            or case.get("open_source_ok") is not eoss
+            or case.get("kernel6_ok") is not ek6
+            or case.get("bft_ok") is not ebft
+            or int(case["awarded_mastery"]) != emast
+            or case.get("bundle_ok") is not ebok
+        ):
+            raise ValueError(f"V40_UNIVERSAL_BRIDGE_MISMATCH[{name}]")
+    missing_ub = set(exp_ub) - seen_ub
+    if missing_ub:
+        raise ValueError(f"V40_UNIVERSAL_BRIDGE_MISSING_CASES: {sorted(missing_ub)}")
+
+    # Pillar 52 (v4.0.0): RealCodeCvePedagogy anti-peek + outer-fringe + conformal + Kernel #6 verification
+    rcve_v40_cases = data.get("realcode_cve_v40_cases", [])
+    if len(rcve_v40_cases) != 8:
+        raise ValueError(f"Expected 8 realcode_cve_v40_cases, got {len(rcve_v40_cases)}")
+    exp_rcve = {
+        "rcve_accept_canonical_session": (True, 15, 18, True, True, True, True),
+        "rcve_accept_clamped_mastery_cap": (True, 20, 18, True, True, True, True),
+        "rcve_reject_precommit_peek": (False, 0, 18, True, False, True, False),
+        "rcve_reject_nonzero_sorry": (False, 0, 18, True, False, True, False),
+        "rcve_reject_unkilled_mutant": (True, 0, 18, True, False, True, False),
+        "rcve_reject_missing_outer_fringe_prereq": (True, 15, 18, False, False, True, False),
+        "rcve_reject_already_mastered_target": (True, 15, 18, False, False, True, False),
+        "rcve_reject_kernel6_smuggle": (True, 15, 18, True, True, False, False),
+    }
+    seen_rcve: set[str] = set()
+    for case in rcve_v40_cases:
+        name = str(case["name"])
+        seen_rcve.add(name)
+        if name not in exp_rcve:
+            raise ValueError(f"V40_REALCODE_CVE_UNKNOWN_CASE[{name}]")
+        got = (
+            bool(case["anti_peek_ok"]),
+            int(case["awarded_mastery"]),
+            int(case["conformal_min_covered"]),
+            bool(case["outer_fringe_ok"]),
+            bool(case["session_ok"]),
+            bool(case["kernel6_ok"]),
+            bool(case["trusted_release_ok"]),
+        )
+        if got != exp_rcve[name]:
+            raise ValueError(f"V40_REALCODE_CVE_MISMATCH[{name}]: got {got} != expected {exp_rcve[name]}")
+    if seen_rcve != set(exp_rcve):
+        raise ValueError(f"V40_REALCODE_CVE_MISSING_CASES: {sorted(set(exp_rcve) - seen_rcve)}")
+
     return {
         "ratq_cases": len(ratq_cases),
         "linalg_cases": len(linalg_cases),
@@ -2518,28 +2681,32 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         "trusted_closure_v26_cases": len(tc_v26_cases),
         "proofmesh_v27_cases": len(pm_v27_cases),
         "veritap_v28_cases": len(vt_v28_cases),
-        "veristep_v29_cases": len(vs_v29_cases),
-        "proofchain_v210_cases": len(pc_v210_cases),
-        "wave87_v29_cases": len(w87_v29_cases),
-        "veriepoch_v29_cases": len(ve_v29_cases),
-        "veristack_v29_cases": len(vst_v29_cases),
-        "proofledger_v29_cases": len(pl_v29_cases),
-        "certitree_v29_cases": len(ct_v29_cases),
-        "coopproof_v29_cases": len(cp_v29_cases),
         "keytile_v29_cases": len(kt_v29_cases),
+        "veristep_v29_cases": len(vs_v29_cases),
+        "coopproof_v29_cases": len(cp_v29_cases),
+        "certitree_v29_cases": len(ct_v29_cases),
+        "proofledger_v29_cases": len(pl_v29_cases),
+        "veristack_v29_cases": len(vsk_v29_cases),
+        "veriepoch_v29_cases": len(ve_v29_cases),
+        "wave87_v29_cases": len(w87_v29_cases),
+        "proofchain_v210_cases": len(pc_v210_cases),
+        "decompvault_v30_cases": len(dv_v30_cases),
         "peerlead_v30_cases": len(plf_v30_cases),
         "grand_unification_v30_cases": len(gu_v30_cases),
-        "foldwasm_v300_cases": len(fw_v300_cases),
         "peerlead_v211_cases": len(pl_v211_cases),
         "wasmquorum_v211_cases": len(wq_v211_cases),
-        "decompvault_v30_cases": len(dv_v30_cases),
-        "resilicompress_v30_cases": len(rc_v30_cases),
-        "verirefine_v30_cases": len(vr_v30_cases),
         "vericontinuum_cases": len(vc_v31_cases),
+        "verirefine_v30_cases": len(vr_v30_cases),
+        "foldwasm_v300_cases": len(fw_v300_cases),
+        "resilicompress_v30_cases": len(rc_v30_cases),
         "cross_pillar_v30_cases": len(cp36_v30_cases),
         "grand_synthesis_v300_cases": len(gs_v300_cases),
+        "veriworld_v40_cases": len(vw_v40_cases),
         "byteproofvm_v30_cases": len(bp_v30_cases),
         "certkernel_mpc_v320_cases": len(ck_v320_cases),
+        "cooppool_v400_cases": len(cp_v400_cases),
+        "universal_bridge_v40_cases": len(ub_v40_cases),
+        "realcode_cve_v40_cases": len(rcve_v40_cases),
     }
 
 

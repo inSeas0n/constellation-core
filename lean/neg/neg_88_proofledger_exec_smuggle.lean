@@ -1,9 +1,9 @@
--- Negative Control 88: QED_LEAF Dual-Ledger Gate MUST reject unpermitted @[implemented_by] even when advisor passes.
+-- Negative Control 76: QED_LEAF Dual-Ledger Gate MUST reject unpermitted @[implemented_by] even when advisor passes.
 import ConstellationCore.ProofLedger
 
 open ConstellationCore.ProofLedger
 
-theorem neg_88_proofledger_exec_smuggle :
+theorem neg_76_proofledger_exec_smuggle_admitted :
     evalReleaseGate
       { envOk := true
         allReqAcc := true

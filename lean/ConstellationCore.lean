@@ -1,8 +1,9 @@
 /-
-  ConstellationCore — Root Umbrella Module (48-Pillar Pure-Init Lean 4.37.0 Total Super-Unification Canon)
-  Version: 3.2.0 · Zero Mathlib · Zero Classical.choice · Zero Quot.sound · Zero sorryAx · Axioms strictly <= {propext}.
+  ConstellationCore — Root Umbrella Module (52-Pillar Pure-Init Lean 4.37.0 Single-Canon `main` Convergence)
+  Zero Mathlib · Zero Classical.choice · Zero Quot.sound · Zero sorryAx · Axioms strictly <= {propext}.
 -/
 import ConstellationCore.RatQ
+import ConstellationCore.RatInterval
 import ConstellationCore.LinAlg
 import ConstellationCore.FinSum
 import ConstellationCore.CertComb
@@ -15,7 +16,6 @@ import ConstellationCore.Consensus
 import ConstellationCore.WireJson
 import ConstellationCore.PairwiseWitness
 import ConstellationCore.BugCert
-import ConstellationCore.RatInterval
 import ConstellationCore.CapFlow
 import ConstellationCore.PinnedRegistry
 import ConstellationCore.GaloisControl
@@ -31,22 +31,26 @@ import ConstellationCore.VeriTapFabric
 import ConstellationCore.VeriStepFabric
 import ConstellationCore.ProofChainRSI
 import ConstellationCore.Wave87Canon
-import ConstellationCore.VeriEpoch
 import ConstellationCore.VeriStack
+import ConstellationCore.VeriEpoch
 import ConstellationCore.ProofLedger
 import ConstellationCore.CertiTreeOS
 import ConstellationCore.CoopProof
 import ConstellationCore.KeyTileFabric
-import ConstellationCore.FoldWasmProof
-import ConstellationCore.PeerLeadV2
 import ConstellationCore.PeerLeadFabric
-import ConstellationCore.GrandUnification
+import ConstellationCore.PeerLeadV2
 import ConstellationCore.WasmQuorumCert
-import ConstellationCore.DecompVault
-import ConstellationCore.ResiliCompress
-import ConstellationCore.VeriRefine
 import ConstellationCore.VeriContinuum
+import ConstellationCore.VeriRefine
+import ConstellationCore.FoldWasmProof
+import ConstellationCore.ResiliCompress
+import ConstellationCore.DecompVault
 import ConstellationCore.CrossPillarFibration
 import ConstellationCore.GrandSynthesis
+import ConstellationCore.GrandUnification
+import ConstellationCore.VeriWorldControl
 import ConstellationCore.ByteProofVM
 import ConstellationCore.CertKernelMPC
+import ConstellationCore.CoopPoolReciprocity
+import ConstellationCore.UniversalSixPillarBridge
+import ConstellationCore.RealCodeCvePedagogy

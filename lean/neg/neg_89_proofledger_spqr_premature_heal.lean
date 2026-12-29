@@ -1,9 +1,9 @@
--- Negative Control 89: SPQR PQ-PCS ratchet MUST reject premature healing when chunksVerified < chunksRequired.
+-- Negative Control 77: SPQR PQ-PCS ratchet MUST reject premature healing when chunksVerified < chunksRequired.
 import ConstellationCore.ProofLedger
 
 open ConstellationCore.ProofLedger
 
-theorem neg_89_proofledger_spqr_premature_heal :
+theorem neg_77_proofledger_spqr_premature_heal_admitted :
     spqrPqPcsAdmit
       { epoch := 5
         chunksRequired := 4

@@ -1,9 +1,9 @@
--- Negative Control 96: Sigstore Rekor v2 tiled transparency log MUST reject split-view equivocation (sizeA == sizeB && rootA != rootB).
+-- Negative Control 77: Sigstore Rekor v2 tiled transparency log MUST reject split-view equivocation (sizeA == sizeB && rootA != rootB).
 import ConstellationCore.KeyTileFabric
 
 open ConstellationCore.KeyTileFabric
 
-theorem neg_96_keytile_rekor_split_view :
+theorem neg_77_keytile_rekor_split_view_admitted :
     rekorTileAdmit
       { leafDomainTag := 0
         nodeDomainTag := 1

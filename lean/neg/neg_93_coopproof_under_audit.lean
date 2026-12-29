@@ -1,9 +1,9 @@
--- Negative Control 93: CoopProof rational VRF audit MUST reject under-audited cheater regime.
+-- Negative Control 76: CoopProof rational VRF audit MUST reject under-audited cheater regime.
 import ConstellationCore.CoopProof
 
 open ConstellationCore.CoopProof
 
-theorem neg_93_coopproof_under_audit :
+theorem neg_76_coopproof_under_audit_admitted :
     vrfAuditAdmit
       { pNum := 1
         pDen := 20

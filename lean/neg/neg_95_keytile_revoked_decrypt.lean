@@ -1,9 +1,9 @@
--- Negative Control 95: Keyhive/Beehive revoke-wins CRDT + CGKA MUST reject revoked peer & transitive delegatee decryption.
+-- Negative Control 76: Keyhive/Beehive revoke-wins CRDT + CGKA MUST reject revoked peer & transitive delegatee decryption.
 import ConstellationCore.KeyTileFabric
 
 open ConstellationCore.KeyTileFabric
 
-theorem neg_95_keytile_revoked_decrypt :
+theorem neg_76_keytile_revoked_decrypt_admitted :
     keyhiveCgkaAdmit
       { peerId := 9
         revokedPeers := [7]

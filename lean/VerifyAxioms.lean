@@ -1,12 +1,10 @@
 /-
-  ConstellationCore — Exhaustive `#print axioms` Audit Gate (100% of Public Theorems).
-  Verifies all 1,664 public theorems across all 48 core modules depend STRICTLY on
-  axioms <= {propext} (subset of {propext, Quot.sound}; ZERO Classical.choice, ZERO Quot.sound,
-  ZERO sorryAx, ZERO Lean.ofReduceBool, ZERO Lean.trustCompiler, ZERO Mathlib).
+  VerifyAxioms.lean — Complete Axiom Audit for ALL 1812 Public Theorems Across All 52 Pillars
+  ConstellationCore v4.0.0 (Pure-Init Lean 4.37.0; strictly <= {propext}, 0 Classical.choice, 0 Quot.sound, 0 sorryAx)
 -/
 import ConstellationCore
 
--- Pillar 1: ConstellationCore.RatQ (104 public theorems)
+-- === Pillar: ConstellationCore.RatQ (110 thms) ===
 #print axioms ConstellationCore.RatQ.int_mul4
 #print axioms ConstellationCore.RatQ.int_mul_mul_mul_comm
 #print axioms ConstellationCore.RatQ.int_sq_nonneg
@@ -117,8 +115,7 @@ import ConstellationCore
 #print axioms ConstellationCore.RatQ.ratq_le_of_eqv_right
 #print axioms ConstellationCore.RatQ.not_le_of_lt
 #print axioms ConstellationCore.RatQ.lt_of_not_le
-
--- Pillar 2: ConstellationCore.LinAlg (20 public theorems)
+-- === Pillar: ConstellationCore.LinAlg (20 thms) ===
 #print axioms ConstellationCore.LinAlg.sumInt_append
 #print axioms ConstellationCore.LinAlg.sumFin_congr
 #print axioms ConstellationCore.LinAlg.sumFin_add
@@ -139,8 +136,31 @@ import ConstellationCore
 #print axioms ConstellationCore.LinAlg.lagrange_identity
 #print axioms ConstellationCore.LinAlg.cauchy_schwarz_int
 #print axioms ConstellationCore.LinAlg.matMul_scale_left
-
--- Pillar 3: ConstellationCore.CertComb (22 public theorems)
+-- === Pillar: ConstellationCore.FinSum (23 thms) ===
+#print axioms ConstellationCore.FinSum.finSum_zero
+#print axioms ConstellationCore.FinSum.finSum_succ
+#print axioms ConstellationCore.FinSum.finSum_congr
+#print axioms ConstellationCore.FinSum.finSum_add
+#print axioms ConstellationCore.FinSum.finSum_sub
+#print axioms ConstellationCore.FinSum.finSum_scale
+#print axioms ConstellationCore.FinSum.finSum_nonneg
+#print axioms ConstellationCore.FinSum.finSum_le_of_pointwise
+#print axioms ConstellationCore.FinSum.finSum_le_mul_card
+#print axioms ConstellationCore.FinSum.sumRange_zero
+#print axioms ConstellationCore.FinSum.sumRange_succ
+#print axioms ConstellationCore.FinSum.sumRange_congr
+#print axioms ConstellationCore.FinSum.sumRange_add
+#print axioms ConstellationCore.FinSum.sumRange_scale
+#print axioms ConstellationCore.FinSum.sumRange_nonneg
+#print axioms ConstellationCore.FinSum.sumRange_le_of_pointwise
+#print axioms ConstellationCore.FinSum.listSum_nil
+#print axioms ConstellationCore.FinSum.listSum_cons
+#print axioms ConstellationCore.FinSum.listSum_append
+#print axioms ConstellationCore.FinSum.listSum_scale
+#print axioms ConstellationCore.FinSum.listSum_nonneg
+#print axioms ConstellationCore.FinSum.listSum_le_of_listLe
+#print axioms ConstellationCore.FinSum.listSum_le_mul_len
+-- === Pillar: ConstellationCore.CertComb (22 thms) ===
 #print axioms ConstellationCore.CertComb.bool_and_left
 #print axioms ConstellationCore.CertComb.bool_and_right
 #print axioms ConstellationCore.CertComb.bool_or_cases
@@ -163,8 +183,7 @@ import ConstellationCore
 #print axioms ConstellationCore.CertComb.containsNat_complete
 #print axioms ConstellationCore.CertComb.containsNat_iff
 #print axioms ConstellationCore.CertComb.containsNat_append
-
--- Pillar 4: ConstellationCore.Protocol (10 public theorems)
+-- === Pillar: ConstellationCore.Protocol (10 thms) ===
 #print axioms ConstellationCore.Protocol.inv_holds_all_reachable
 #print axioms ConstellationCore.Protocol.epoch_mono_reachable
 #print axioms ConstellationCore.Protocol.epoch_no_rollback
@@ -175,8 +194,7 @@ import ConstellationCore
 #print axioms ConstellationCore.Protocol.log_tangent_sandwich
 #print axioms ConstellationCore.Protocol.chiSqTerm_nonneg
 #print axioms ConstellationCore.Protocol.chiSqFin_nonneg
-
--- Pillar 5: ConstellationCore.CryptoPrim (21 public theorems)
+-- === Pillar: ConstellationCore.CryptoPrim (21 thms) ===
 #print axioms ConstellationCore.CryptoPrim.addNoOverflowU32_sound
 #print axioms ConstellationCore.CryptoPrim.addNoOverflowU64_sound
 #print axioms ConstellationCore.CryptoPrim.limbVal2_add
@@ -198,8 +216,7 @@ import ConstellationCore
 #print axioms ConstellationCore.CryptoPrim.nist256_empty_block_compress_exact
 #print axioms ConstellationCore.CryptoPrim.nist256_abc_block_compress_exact
 #print axioms ConstellationCore.CryptoPrim.nist448_golden_state_witness
-
--- Pillar 6: ConstellationCore.ByteSec (29 public theorems)
+-- === Pillar: ConstellationCore.ByteSec (29 thms) ===
 #print axioms ConstellationCore.ByteSec.sliceInBounds_sound
 #print axioms ConstellationCore.ByteSec.sliceInBounds_complete
 #print axioms ConstellationCore.ByteSec.sliceInBounds_iff
@@ -229,8 +246,7 @@ import ConstellationCore
 #print axioms ConstellationCore.ByteSec.asciiBytesEqIgnoreCase_iff
 #print axioms ConstellationCore.ByteSec.asciiBytesEqIgnoreCase_refl
 #print axioms ConstellationCore.ByteSec.asciiBytesEqIgnoreCase_symm
-
--- Pillar 7: ConstellationCore.AbstractEqSat (28 public theorems)
+-- === Pillar: ConstellationCore.AbstractEqSat (28 thms) ===
 #print axioms ConstellationCore.AbstractEqSat.sign_join_comm
 #print axioms ConstellationCore.AbstractEqSat.sign_join_idem
 #print axioms ConstellationCore.AbstractEqSat.sign_join_assoc
@@ -259,8 +275,7 @@ import ConstellationCore
 #print axioms ConstellationCore.AbstractEqSat.checkLeStep_sound
 #print axioms ConstellationCore.AbstractEqSat.checkLeChain_sound
 #print axioms ConstellationCore.AbstractEqSat.checkLeChain_append
-
--- Pillar 8: ConstellationCore.MemLayout (24 public theorems)
+-- === Pillar: ConstellationCore.MemLayout (24 thms) ===
 #print axioms ConstellationCore.MemLayout.isPow2Fuel_sound
 #print axioms ConstellationCore.MemLayout.isPow2Nat_sound
 #print axioms ConstellationCore.MemLayout.isPow2Nat_pos
@@ -285,8 +300,7 @@ import ConstellationCore
 #print axioms ConstellationCore.MemLayout.adjacent_aligned_spans_disjoint
 #print axioms ConstellationCore.MemLayout.mmapSubrangeSafe_sound
 #print axioms ConstellationCore.MemLayout.mmapSubrange_subwindow_safe
-
--- Pillar 9: ConstellationCore.Consensus (30 public theorems)
+-- === Pillar: ConstellationCore.Consensus (30 thms) ===
 #print axioms ConstellationCore.Consensus.votesFor_eq_true_iff
 #print axioms ConstellationCore.Consensus.quorumCheck_sound
 #print axioms ConstellationCore.Consensus.election_safety
@@ -317,8 +331,7 @@ import ConstellationCore
 #print axioms ConstellationCore.Consensus.rangeSubsumes_trans
 #print axioms ConstellationCore.Consensus.range_empty_reject
 #print axioms ConstellationCore.Consensus.keyInRangeBool_empty_false
-
--- Pillar 10: ConstellationCore.WireJson (107 public theorems)
+-- === Pillar: ConstellationCore.WireJson (107 thms) ===
 #print axioms ConstellationCore.WireJson.writeBE16_length
 #print axioms ConstellationCore.WireJson.writeBE32_length
 #print axioms ConstellationCore.WireJson.writeBE64_length
@@ -426,8 +439,7 @@ import ConstellationCore
 #print axioms ConstellationCore.WireJson.Golden.goldenVectorsNonEmpty_cons
 #print axioms ConstellationCore.WireJson.Golden.goldenVectorsNonEmpty_of_pos
 #print axioms ConstellationCore.WireJson.Golden.renderGoldenArrayChars_ne_empty_of_nonEmpty
-
--- Pillar 11: ConstellationCore.PairwiseWitness (59 public theorems)
+-- === Pillar: ConstellationCore.PairwiseWitness (59 thms) ===
 #print axioms ConstellationCore.PairwiseWitness.checkNatPairRow_sound
 #print axioms ConstellationCore.PairwiseWitness.checkNatPairRow_complete
 #print axioms ConstellationCore.PairwiseWitness.checkNatPairRow_iff
@@ -487,8 +499,7 @@ import ConstellationCore
 #print axioms ConstellationCore.PairwiseWitness.normSq_pos_of_nonzero_mem
 #print axioms ConstellationCore.PairwiseWitness.shiftedProjNormSq_eq_normSq
 #print axioms ConstellationCore.PairwiseWitness.shiftedProjNormSq_nonneg
-
--- Pillar 12: ConstellationCore.BugCert (38 public theorems)
+-- === Pillar: ConstellationCore.BugCert (43 thms) ===
 #print axioms ConstellationCore.BugCert.not_forall_of_counterexample
 #print axioms ConstellationCore.BugCert.buggy_not_safe_of_bool
 #print axioms ConstellationCore.BugCert.disproof_forall_bool
@@ -532,8 +543,7 @@ import ConstellationCore
 #print axioms ConstellationCore.BugCert.antiGoodhartDualTcbOk_iff
 #print axioms ConstellationCore.BugCert.antiGoodhartDualTcb_rejects_buggy_safe
 #print axioms ConstellationCore.BugCert.antiGoodhartDualTcb_rejects_missing_mutant
-
--- Pillar 13: ConstellationCore.RatInterval (24 public theorems)
+-- === Pillar: ConstellationCore.RatInterval (24 thms) ===
 #print axioms ConstellationCore.RatInterval.contains_lo
 #print axioms ConstellationCore.RatInterval.contains_hi
 #print axioms ConstellationCore.RatInterval.singleton_contains
@@ -558,33 +568,7 @@ import ConstellationCore
 #print axioms ConstellationCore.RatInterval.hull_contains_left
 #print axioms ConstellationCore.RatInterval.hull_contains_right
 #print axioms ConstellationCore.RatInterval.width_nonneg
-
--- Pillar 14: ConstellationCore.FinSum (23 public theorems)
-#print axioms ConstellationCore.FinSum.finSum_zero
-#print axioms ConstellationCore.FinSum.finSum_succ
-#print axioms ConstellationCore.FinSum.finSum_congr
-#print axioms ConstellationCore.FinSum.finSum_add
-#print axioms ConstellationCore.FinSum.finSum_sub
-#print axioms ConstellationCore.FinSum.finSum_scale
-#print axioms ConstellationCore.FinSum.finSum_nonneg
-#print axioms ConstellationCore.FinSum.finSum_le_of_pointwise
-#print axioms ConstellationCore.FinSum.finSum_le_mul_card
-#print axioms ConstellationCore.FinSum.sumRange_zero
-#print axioms ConstellationCore.FinSum.sumRange_succ
-#print axioms ConstellationCore.FinSum.sumRange_congr
-#print axioms ConstellationCore.FinSum.sumRange_add
-#print axioms ConstellationCore.FinSum.sumRange_scale
-#print axioms ConstellationCore.FinSum.sumRange_nonneg
-#print axioms ConstellationCore.FinSum.sumRange_le_of_pointwise
-#print axioms ConstellationCore.FinSum.listSum_nil
-#print axioms ConstellationCore.FinSum.listSum_cons
-#print axioms ConstellationCore.FinSum.listSum_append
-#print axioms ConstellationCore.FinSum.listSum_scale
-#print axioms ConstellationCore.FinSum.listSum_nonneg
-#print axioms ConstellationCore.FinSum.listSum_le_of_listLe
-#print axioms ConstellationCore.FinSum.listSum_le_mul_len
-
--- Pillar 15: ConstellationCore.CapFlow (30 public theorems)
+-- === Pillar: ConstellationCore.CapFlow (30 thms) ===
 #print axioms ConstellationCore.CapFlow.taintJoin_comm
 #print axioms ConstellationCore.CapFlow.taintJoin_assoc
 #print axioms ConstellationCore.CapFlow.taintJoin_idem
@@ -615,8 +599,7 @@ import ConstellationCore
 #print axioms ConstellationCore.CapFlow.filterTrustedEvents_cons_untrusted
 #print axioms ConstellationCore.CapFlow.strictPcTraceInv_emit_untrusted_left
 #print axioms ConstellationCore.CapFlow.strictPcTraceInv_implies_trusted_trace_eq
-
--- Pillar 16: ConstellationCore.PinnedRegistry (17 public theorems)
+-- === Pillar: ConstellationCore.PinnedRegistry (17 thms) ===
 #print axioms ConstellationCore.PinnedRegistry.digestEq_refl
 #print axioms ConstellationCore.PinnedRegistry.digestEq_iff
 #print axioms ConstellationCore.PinnedRegistry.entryHygieneOk_sound
@@ -634,8 +617,7 @@ import ConstellationCore
 #print axioms ConstellationCore.PinnedRegistry.dispatchPinned_sound
 #print axioms ConstellationCore.PinnedRegistry.dispatchPinned_immune_to_other_scope_shadowing
 #print axioms ConstellationCore.PinnedRegistry.dispatchPinned_complete_of_valid
-
--- Pillar 17: ConstellationCore.GaloisControl (24 public theorems)
+-- === Pillar: ConstellationCore.GaloisControl (24 thms) ===
 #print axioms ConstellationCore.GaloisControl.allFin_iff
 #print axioms ConstellationCore.GaloisControl.anyFin_iff
 #print axioms ConstellationCore.GaloisControl.maskLeBool_iff
@@ -660,8 +642,7 @@ import ConstellationCore
 #print axioms ConstellationCore.GaloisControl.eProcess_pos_of_pos
 #print axioms ConstellationCore.GaloisControl.ville_threshold_sound
 #print axioms ConstellationCore.GaloisControl.ppvDen_strict_decrease_of_tnr_lift
-
--- Pillar 18: ConstellationCore.FenchelDual (33 public theorems)
+-- === Pillar: ConstellationCore.FenchelDual (33 thms) ===
 #print axioms ConstellationCore.FenchelDual.intAbs_mul
 #print axioms ConstellationCore.FenchelDual.mul_le_intAbs_mul
 #print axioms ConstellationCore.FenchelDual.neg_intAbs_mul_le_mul
@@ -695,8 +676,7 @@ import ConstellationCore
 #print axioms ConstellationCore.FenchelDual.cauchy_schwarz_concrete_witness
 #print axioms ConstellationCore.FenchelDual.xor_residual_concrete_witness
 #print axioms ConstellationCore.FenchelDual.step8_mod8_concrete_witness
-
--- Pillar 19: ConstellationCore.BiomeCalculus (19 public theorems)
+-- === Pillar: ConstellationCore.BiomeCalculus (19 thms) ===
 #print axioms ConstellationCore.BiomeCalculus.bm1_jc_den_pos
 #print axioms ConstellationCore.BiomeCalculus.bm1_jc_weighted_survival_gt
 #print axioms ConstellationCore.BiomeCalculus.bm1_jc_dominant_share_contracts
@@ -716,8 +696,7 @@ import ConstellationCore
 #print axioms ConstellationCore.BiomeCalculus.bm10_ecotone_intra_biome_zero
 #print axioms ConstellationCore.BiomeCalculus.bm10_ecotone_nonneg
 #print axioms ConstellationCore.BiomeCalculus.biome_concrete_witness
-
--- Pillar 20: ConstellationCore.PedagogyDSR (18 public theorems)
+-- === Pillar: ConstellationCore.PedagogyDSR (18 thms) ===
 #print axioms ConstellationCore.PedagogyDSR.ratPow_pos
 #print axioms ConstellationCore.PedagogyDSR.ratPow_le_mono
 #print axioms ConstellationCore.PedagogyDSR.ratPow_lt_mono
@@ -736,8 +715,7 @@ import ConstellationCore
 #print axioms ConstellationCore.PedagogyDSR.clt_budget_sound
 #print axioms ConstellationCore.PedagogyDSR.clt_reducing_extraneous_increases_headroom
 #print axioms ConstellationCore.PedagogyDSR.pedagogy_concrete_witness
-
--- Pillar 21: ConstellationCore.OSKernel (20 public theorems)
+-- === Pillar: ConstellationCore.OSKernel (20 thms) ===
 #print axioms ConstellationCore.OSKernel.sumWeightedLag_formula
 #print axioms ConstellationCore.OSKernel.eevdf_weighted_lag_conservation
 #print axioms ConstellationCore.OSKernel.sumWeightedLag_neg_of_findFirstEligible_none
@@ -758,8 +736,7 @@ import ConstellationCore
 #print axioms ConstellationCore.OSKernel.landlock_restrict_monotone
 #print axioms ConstellationCore.OSKernel.landlock_child_access_implies_parent
 #print axioms ConstellationCore.OSKernel.oskernel_concrete_witness
-
--- Pillar 22: ConstellationCore.DecentralizedCRDT (20 public theorems)
+-- === Pillar: ConstellationCore.DecentralizedCRDT (20 thms) ===
 #print axioms ConstellationCore.DecentralizedCRDT.gcJoin_comm
 #print axioms ConstellationCore.DecentralizedCRDT.gcJoin_assoc
 #print axioms ConstellationCore.DecentralizedCRDT.gcJoin_idem
@@ -780,8 +757,7 @@ import ConstellationCore
 #print axioms ConstellationCore.DecentralizedCRDT.bullshark_quorum_honest_intersection
 #print axioms ConstellationCore.DecentralizedCRDT.bullshark_anchor_commit_causal_link
 #print axioms ConstellationCore.DecentralizedCRDT.decentralized_concrete_witness
-
--- Pillar 23: ConstellationCore.PQThreshold (15 public theorems)
+-- === Pillar: ConstellationCore.PQThreshold (15 thms) ===
 #print axioms ConstellationCore.PQThreshold.int_natAbs_add_le
 #print axioms ConstellationCore.PQThreshold.int_natAbs_sub_le
 #print axioms ConstellationCore.PQThreshold.vecInfNorm_le_iff
@@ -797,8 +773,7 @@ import ConstellationCore
 #print axioms ConstellationCore.PQThreshold.fswa_rewind_witness_bound
 #print axioms ConstellationCore.PQThreshold.fswa_distinct_challenge_nonzero_diff
 #print axioms ConstellationCore.PQThreshold.pqthreshold_concrete_witness
-
--- Pillar 24: ConstellationCore.TrustedClosure (22 public theorems)
+-- === Pillar: ConstellationCore.TrustedClosure (22 thms) ===
 #print axioms ConstellationCore.TrustedClosure.isTrustedStratum_smuggled_false
 #print axioms ConstellationCore.TrustedClosure.isTrustedStratum_bugInjection_eq
 #print axioms ConstellationCore.TrustedClosure.isSmuggledStratum_iff_not_trusted
@@ -821,8 +796,7 @@ import ConstellationCore
 #print axioms ConstellationCore.TrustedClosure.evalQedLeafGate_rejects_incomplete
 #print axioms ConstellationCore.TrustedClosure.evalQedLeafGate_rejects_forbidden_axiom
 #print axioms ConstellationCore.TrustedClosure.trustedClosure_concrete_witness
-
--- Pillar 25: ConstellationCore.ProofMesh (23 theorems: 16 [], 7 [propext])
+-- === Pillar: ConstellationCore.ProofMesh (23 thms) ===
 #print axioms ConstellationCore.ProofMesh.attenuateRights_comm
 #print axioms ConstellationCore.ProofMesh.attenuateRights_assoc
 #print axioms ConstellationCore.ProofMesh.attenuateRights_idem
@@ -846,8 +820,7 @@ import ConstellationCore
 #print axioms ConstellationCore.ProofMesh.detritivoreGate_sound
 #print axioms ConstellationCore.ProofMesh.proofMesh_end_to_end_verified_learning_sound
 #print axioms ConstellationCore.ProofMesh.proofMesh_concrete_witness
-
--- Pillar 26: ConstellationCore.VeriTapFabric (30 theorems: 25 [], 5 [propext])
+-- === Pillar: ConstellationCore.VeriTapFabric (30 thms) ===
 #print axioms ConstellationCore.VeriTapFabric.capAttenuate_comm
 #print axioms ConstellationCore.VeriTapFabric.capAttenuate_assoc
 #print axioms ConstellationCore.VeriTapFabric.capAttenuate_idem_mask
@@ -878,8 +851,7 @@ import ConstellationCore
 #print axioms ConstellationCore.VeriTapFabric.socraticRepairAdmit_rejects_precommit_peek
 #print axioms ConstellationCore.VeriTapFabric.veritapFabricAdmit_sound
 #print axioms ConstellationCore.VeriTapFabric.veritapFabric_concrete_witness
-
--- Pillar 27: ConstellationCore.VeriStepFabric (36 theorems: 26 [], 10 [propext])
+-- === Pillar: ConstellationCore.VeriStepFabric (36 thms) ===
 #print axioms ConstellationCore.VeriStepFabric.andBits_comm
 #print axioms ConstellationCore.VeriStepFabric.andBits_assoc
 #print axioms ConstellationCore.VeriStepFabric.andBits_idem
@@ -916,8 +888,7 @@ import ConstellationCore
 #print axioms ConstellationCore.VeriStepFabric.socraticStepAdmit_rejects_peek
 #print axioms ConstellationCore.VeriStepFabric.veristep_end_to_end_sound
 #print axioms ConstellationCore.VeriStepFabric.veristep_concrete_witness
-
--- Pillar 28: ConstellationCore.ProofChainRSI (38 theorems: 36 [], 2 [propext])
+-- === Pillar: ConstellationCore.ProofChainRSI (38 thms) ===
 #print axioms ConstellationCore.ProofChainRSI.tidesand_admit_within_capacity
 #print axioms ConstellationCore.ProofChainRSI.tidesand_zero_contention_fidelity
 #print axioms ConstellationCore.ProofChainRSI.tidesand_swap_digest_conserved
@@ -956,8 +927,7 @@ import ConstellationCore
 #print axioms ConstellationCore.ProofChainRSI.disproof_m06_rekor_same_domain_witness
 #print axioms ConstellationCore.ProofChainRSI.disproof_m07_pesco_admit_truncation_illusion
 #print axioms ConstellationCore.ProofChainRSI.disproof_m08_pedagogy_credit_vacuous_proof
-
--- Pillar 29: ConstellationCore.Wave87Canon (46 theorems)
+-- === Pillar: ConstellationCore.Wave87Canon (46 thms) ===
 #print axioms ConstellationCore.Wave87Canon.clampIdx_le_mask
 #print axioms ConstellationCore.Wave87Canon.clampIdx_lt_arrLen
 #print axioms ConstellationCore.Wave87Canon.clampIdx_pow2_lt
@@ -1004,8 +974,42 @@ import ConstellationCore
 #print axioms ConstellationCore.Wave87Canon.higherOrderMap_fig1_slack_converges
 #print axioms ConstellationCore.Wave87Canon.wave87BundleAdmit_sound
 #print axioms ConstellationCore.Wave87Canon.wave87_concrete_witness
-
--- Pillar 30: ConstellationCore.VeriEpoch (52 theorems)
+-- === Pillar: ConstellationCore.VeriStack (34 thms) ===
+#print axioms ConstellationCore.VeriStack.maskIndex_le_mask
+#print axioms ConstellationCore.VeriStack.maskIndex_lt_bound
+#print axioms ConstellationCore.VeriStack.verifenceAdmit_sound
+#print axioms ConstellationCore.VeriStack.verifenceAdmit_rejects_skip_stl
+#print axioms ConstellationCore.VeriStack.verifenceAdmit_rejects_unmasked_oob
+#print axioms ConstellationCore.VeriStack.latsec_mod_eq_add
+#print axioms ConstellationCore.VeriStack.latsec_agg_l1_bound
+#print axioms ConstellationCore.VeriStack.latsec_zero_false_blame
+#print axioms ConstellationCore.VeriStack.latsecAdmit_sound
+#print axioms ConstellationCore.VeriStack.spqrStep_fs_key_erasure
+#print axioms ConstellationCore.VeriStack.spqrStep_pcs_heal
+#print axioms ConstellationCore.VeriStack.spqrStep_malformed_frame_invariant
+#print axioms ConstellationCore.VeriStack.spqrAdmit_sound
+#print axioms ConstellationCore.VeriStack.sumcheckRoundOk_sound
+#print axioms ConstellationCore.VeriStack.qRelu_le_max
+#print axioms ConstellationCore.VeriStack.qRelu_mono
+#print axioms ConstellationCore.VeriStack.streamingSpace_le_full
+#print axioms ConstellationCore.VeriStack.joltAtlasAdmit_sound
+#print axioms ConstellationCore.VeriStack.addMultReg_merge_comm
+#print axioms ConstellationCore.VeriStack.addMultReg_semidirect_reorder_invariant
+#print axioms ConstellationCore.VeriStack.semidirectCrdtAdmit_sound
+#print axioms ConstellationCore.VeriStack.sbd_pass_decreases_forgetting_rate
+#print axioms ConstellationCore.VeriStack.sbd_lapse_increases_forgetting_rate
+#print axioms ConstellationCore.VeriStack.alfMasteryCredit_zero_on_peek
+#print axioms ConstellationCore.VeriStack.alfMasteryCredit_le_max
+#print axioms ConstellationCore.VeriStack.teachingSbdAlfAdmit_sound
+#print axioms ConstellationCore.VeriStack.qedLeafReleaseAdmit_sound
+#print axioms ConstellationCore.VeriStack.qedLeafReleaseAdmit_rejects_forbidden_axiom
+#print axioms ConstellationCore.VeriStack.qedLeafReleaseAdmit_rejects_smuggled_def
+#print axioms ConstellationCore.VeriStack.qedLeafReleaseAdmit_rejects_spec_drift
+#print axioms ConstellationCore.VeriStack.qedLeafReleaseAdmit_rejects_uncaught_mutant
+#print axioms ConstellationCore.VeriStack.qedLeafReleaseAdmit_rejects_tcb_over_500_bps
+#print axioms ConstellationCore.VeriStack.veristackAdmit_sound
+#print axioms ConstellationCore.VeriStack.veristack_concrete_witness
+-- === Pillar: ConstellationCore.VeriEpoch (52 thms) ===
 #print axioms ConstellationCore.VeriEpoch.andBits_comm
 #print axioms ConstellationCore.VeriEpoch.andBits_assoc
 #print axioms ConstellationCore.VeriEpoch.andBits_self
@@ -1058,44 +1062,7 @@ import ConstellationCore
 #print axioms ConstellationCore.VeriEpoch.disproof_m08_rust_peerdas_undersample_admit
 #print axioms ConstellationCore.VeriEpoch.disproof_m09_rust_slsa_admit_smuggled_k6
 #print axioms ConstellationCore.VeriEpoch.disproof_m10_rust_zpd_bypass_prereq_dag
-
--- Pillar 31: ConstellationCore.VeriStack (34 theorems)
-#print axioms ConstellationCore.VeriStack.maskIndex_le_mask
-#print axioms ConstellationCore.VeriStack.maskIndex_lt_bound
-#print axioms ConstellationCore.VeriStack.verifenceAdmit_sound
-#print axioms ConstellationCore.VeriStack.verifenceAdmit_rejects_skip_stl
-#print axioms ConstellationCore.VeriStack.verifenceAdmit_rejects_unmasked_oob
-#print axioms ConstellationCore.VeriStack.latsec_mod_eq_add
-#print axioms ConstellationCore.VeriStack.latsec_agg_l1_bound
-#print axioms ConstellationCore.VeriStack.latsec_zero_false_blame
-#print axioms ConstellationCore.VeriStack.latsecAdmit_sound
-#print axioms ConstellationCore.VeriStack.spqrStep_fs_key_erasure
-#print axioms ConstellationCore.VeriStack.spqrStep_pcs_heal
-#print axioms ConstellationCore.VeriStack.spqrStep_malformed_frame_invariant
-#print axioms ConstellationCore.VeriStack.spqrAdmit_sound
-#print axioms ConstellationCore.VeriStack.sumcheckRoundOk_sound
-#print axioms ConstellationCore.VeriStack.qRelu_le_max
-#print axioms ConstellationCore.VeriStack.qRelu_mono
-#print axioms ConstellationCore.VeriStack.streamingSpace_le_full
-#print axioms ConstellationCore.VeriStack.joltAtlasAdmit_sound
-#print axioms ConstellationCore.VeriStack.addMultReg_merge_comm
-#print axioms ConstellationCore.VeriStack.addMultReg_semidirect_reorder_invariant
-#print axioms ConstellationCore.VeriStack.semidirectCrdtAdmit_sound
-#print axioms ConstellationCore.VeriStack.sbd_pass_decreases_forgetting_rate
-#print axioms ConstellationCore.VeriStack.sbd_lapse_increases_forgetting_rate
-#print axioms ConstellationCore.VeriStack.alfMasteryCredit_zero_on_peek
-#print axioms ConstellationCore.VeriStack.alfMasteryCredit_le_max
-#print axioms ConstellationCore.VeriStack.teachingSbdAlfAdmit_sound
-#print axioms ConstellationCore.VeriStack.qedLeafReleaseAdmit_sound
-#print axioms ConstellationCore.VeriStack.qedLeafReleaseAdmit_rejects_forbidden_axiom
-#print axioms ConstellationCore.VeriStack.qedLeafReleaseAdmit_rejects_smuggled_def
-#print axioms ConstellationCore.VeriStack.qedLeafReleaseAdmit_rejects_spec_drift
-#print axioms ConstellationCore.VeriStack.qedLeafReleaseAdmit_rejects_uncaught_mutant
-#print axioms ConstellationCore.VeriStack.qedLeafReleaseAdmit_rejects_tcb_over_500_bps
-#print axioms ConstellationCore.VeriStack.veristackAdmit_sound
-#print axioms ConstellationCore.VeriStack.veristack_concrete_witness
-
--- Pillar 32: ConstellationCore.ProofLedger (38 theorems)
+-- === Pillar: ConstellationCore.ProofLedger (38 thms) ===
 #print axioms ConstellationCore.ProofLedger.decideGate_passed_iff
 #print axioms ConstellationCore.ProofLedger.decideGate_failed_iff
 #print axioms ConstellationCore.ProofLedger.decideGate_passed_ne_failed
@@ -1134,8 +1101,7 @@ import ConstellationCore
 #print axioms ConstellationCore.ProofLedger.proofLedgerEvalCase_bundleOk_eq
 #print axioms ConstellationCore.ProofLedger.proofLedgerAdmit_sound
 #print axioms ConstellationCore.ProofLedger.proofLedger_concrete_witness
-
--- Pillar 33: ConstellationCore.CertiTreeOS (39 theorems)
+-- === Pillar: ConstellationCore.CertiTreeOS (39 thms) ===
 #print axioms ConstellationCore.CertiTreeOS.andBits_notBits_self_zero
 #print axioms ConstellationCore.CertiTreeOS.tnum_add_disjoint
 #print axioms ConstellationCore.CertiTreeOS.tnum_valid_rejects_overlap
@@ -1175,8 +1141,7 @@ import ConstellationCore
 #print axioms ConstellationCore.CertiTreeOS.tufSlsaAdmit_rejects_smuggle_or_axiom
 #print axioms ConstellationCore.CertiTreeOS.certiTreeOS_end_to_end_verified_sound
 #print axioms ConstellationCore.CertiTreeOS.certiTreeOS_concrete_witness
-
--- Pillar 34: ConstellationCore.CoopProof (39 theorems)
+-- === Pillar: ConstellationCore.CoopProof (39 thms) ===
 #print axioms ConstellationCore.CoopProof.sandboxAdmit_sound
 #print axioms ConstellationCore.CoopProof.sandboxAdmit_rejects_zero_cpu
 #print axioms ConstellationCore.CoopProof.sandboxAdmit_rejects_socket_allowed
@@ -1216,8 +1181,7 @@ import ConstellationCore
 #print axioms ConstellationCore.CoopProof.disproof_m07_handoff_drop_lemmas
 #print axioms ConstellationCore.CoopProof.disproof_m08_socratic_peek_or_taint
 #print axioms ConstellationCore.CoopProof.coopProof_concrete_witness
-
--- Pillar 35: ConstellationCore.KeyTileFabric (34 theorems)
+-- === Pillar: ConstellationCore.KeyTileFabric (34 thms) ===
 #print axioms ConstellationCore.KeyTileFabric.ctCswap_false
 #print axioms ConstellationCore.KeyTileFabric.ctCswap_true
 #print axioms ConstellationCore.KeyTileFabric.ctCswap_involution
@@ -1252,50 +1216,25 @@ import ConstellationCore
 #print axioms ConstellationCore.KeyTileFabric.keyTileFabric_end_to_end_certified_sound
 #print axioms ConstellationCore.KeyTileFabric.keyTileFabricAdmit_rejects_any_pillar_breach
 #print axioms ConstellationCore.KeyTileFabric.keyTileFabric_concrete_witness
-
--- Pillar 36: ConstellationCore.FoldWasmProof (40 theorems)
-#print axioms ConstellationCore.FoldWasmProof.wasmMemInBounds_sound
-#print axioms ConstellationCore.FoldWasmProof.wasmMemInBounds_rejects_oob
-#print axioms ConstellationCore.FoldWasmProof.wasmMemInBounds_and_guardTrap_disjoint
-#print axioms ConstellationCore.FoldWasmProof.wasmGuardTrap_fires_on_guard_zone
-#print axioms ConstellationCore.FoldWasmProof.wasiPathConfined_rejects_dotDot
-#print axioms ConstellationCore.FoldWasmProof.wasiPathConfined_rejects_symlink
-#print axioms ConstellationCore.FoldWasmProof.wasiPathConfined_append
-#print axioms ConstellationCore.FoldWasmProof.wasmFuelStep_strict_decrease
-#print axioms ConstellationCore.FoldWasmProof.wasmSandboxAdmit_sound
-#print axioms ConstellationCore.FoldWasmProof.nova_scalar_folding_exact
-#print axioms ConstellationCore.FoldWasmProof.nova_scalar_folding_mod
-#print axioms ConstellationCore.FoldWasmProof.nova_list_folding_exact
-#print axioms ConstellationCore.FoldWasmProof.nova_crossterm_necessity
-#print axioms ConstellationCore.FoldWasmProof.nova_dropped_crossterm_fails_of_nonzero
-#print axioms ConstellationCore.FoldWasmProof.novaVerifyFold_sound
-#print axioms ConstellationCore.FoldWasmProof.novaVerifyFold_rejects_wrong_crossterm
-#print axioms ConstellationCore.FoldWasmProof.novaVerifyFold_rejects_transcript_tamper
-#print axioms ConstellationCore.FoldWasmProof.simplex_quorum_honest_intersection
-#print axioms ConstellationCore.FoldWasmProof.simplex_finalization_blocks_nullification
-#print axioms ConstellationCore.FoldWasmProof.simplex_conflicting_notarization_impossible
-#print axioms ConstellationCore.FoldWasmProof.simplex_view_advance_liveness
-#print axioms ConstellationCore.FoldWasmProof.simplexAdmit_sound
-#print axioms ConstellationCore.FoldWasmProof.simplexAdmit_rejects_underquorum
-#print axioms ConstellationCore.FoldWasmProof.simplexAdmit_rejects_dual_finalize_nullify
-#print axioms ConstellationCore.FoldWasmProof.splitConformalRank_coverage_lb
-#print axioms ConstellationCore.FoldWasmProof.splitConformalRank_coverage_ub
-#print axioms ConstellationCore.FoldWasmProof.splitConformalRank_le_nCal_succ
-#print axioms ConstellationCore.FoldWasmProof.zpdBracketOk_sound
-#print axioms ConstellationCore.FoldWasmProof.zpdBracketOk_implies_accuracy_bracket
-#print axioms ConstellationCore.FoldWasmProof.zpdMasteryGain_zero_without_mutant
-#print axioms ConstellationCore.FoldWasmProof.conformalZpdAdmit_sound
-#print axioms ConstellationCore.FoldWasmProof.conformalZpdAdmit_rejects_peek
-#print axioms ConstellationCore.FoldWasmProof.slsaL3Admit_sound
-#print axioms ConstellationCore.FoldWasmProof.slsaL3Admit_rejects_unverified_dep
-#print axioms ConstellationCore.FoldWasmProof.slsaL3Admit_rejects_builder_mismatch
-#print axioms ConstellationCore.FoldWasmProof.slsaL3Admit_rejects_unisolated_params
-#print axioms ConstellationCore.FoldWasmProof.slsaL3Admit_rejects_subject_mismatch
-#print axioms ConstellationCore.FoldWasmProof.foldWasmBundleAdmit_sound
-#print axioms ConstellationCore.FoldWasmProof.foldWasmBundleAdmit_rejects_wasm_oob
-#print axioms ConstellationCore.FoldWasmProof.foldWasmProof_concrete_witness
-
--- Pillar 37: ConstellationCore.PeerLeadV2 (35 theorems)
+-- === Pillar: ConstellationCore.PeerLeadFabric (17 thms) ===
+#print axioms ConstellationCore.PeerLeadFabric.peerCapEq_sound
+#print axioms ConstellationCore.PeerLeadFabric.intPosBool_sound
+#print axioms ConstellationCore.PeerLeadFabric.attenuateCap_comm
+#print axioms ConstellationCore.PeerLeadFabric.attenuateCap_assoc
+#print axioms ConstellationCore.PeerLeadFabric.attenuateCap_idem
+#print axioms ConstellationCore.PeerLeadFabric.attenuateCap_safe_of_right
+#print axioms ConstellationCore.PeerLeadFabric.caSurplus_eq_two_det
+#print axioms ConstellationCore.PeerLeadFabric.caSurplus_const_echo_zero
+#print axioms ConstellationCore.PeerLeadFabric.honestQuorumOverlap_ge_one
+#print axioms ConstellationCore.PeerLeadFabric.refreshSecretMod_zero_const
+#print axioms ConstellationCore.PeerLeadFabric.peerLeadFabricAdmit_sound
+#print axioms ConstellationCore.PeerLeadFabric.peerLeadFabricAdmit_rejects_host_write
+#print axioms ConstellationCore.PeerLeadFabric.peerLeadFabricAdmit_rejects_priv_esc
+#print axioms ConstellationCore.PeerLeadFabric.peerLeadFabricAdmit_rejects_const_echo
+#print axioms ConstellationCore.PeerLeadFabric.peerLeadFabricAdmit_rejects_underquorum
+#print axioms ConstellationCore.PeerLeadFabric.peerLeadFabricAdmit_rejects_zero_refresh
+#print axioms ConstellationCore.PeerLeadFabric.peerLeadFabric_concrete_witness
+-- === Pillar: ConstellationCore.PeerLeadV2 (35 thms) ===
 #print axioms ConstellationCore.PeerLeadV2.peerV2OsAdmit_sound
 #print axioms ConstellationCore.PeerLeadV2.peerV2OsAdmit_rejects_rank_cycle
 #print axioms ConstellationCore.PeerLeadV2.peerV2OsAdmit_rejects_ttl_extension
@@ -1331,50 +1270,7 @@ import ConstellationCore
 #print axioms ConstellationCore.PeerLeadV2.peerLeadV2_reject_superdelegate
 #print axioms ConstellationCore.PeerLeadV2.peerLeadV2_reject_ca3_echo
 #print axioms ConstellationCore.PeerLeadV2.peerLeadV2_reject_shadow_bdfl
-
--- Pillar 38: ConstellationCore.PeerLeadFabric (17 theorems)
-#print axioms ConstellationCore.PeerLeadFabric.peerCapEq_sound
-#print axioms ConstellationCore.PeerLeadFabric.intPosBool_sound
-#print axioms ConstellationCore.PeerLeadFabric.attenuateCap_comm
-#print axioms ConstellationCore.PeerLeadFabric.attenuateCap_assoc
-#print axioms ConstellationCore.PeerLeadFabric.attenuateCap_idem
-#print axioms ConstellationCore.PeerLeadFabric.attenuateCap_safe_of_right
-#print axioms ConstellationCore.PeerLeadFabric.caSurplus_eq_two_det
-#print axioms ConstellationCore.PeerLeadFabric.caSurplus_const_echo_zero
-#print axioms ConstellationCore.PeerLeadFabric.honestQuorumOverlap_ge_one
-#print axioms ConstellationCore.PeerLeadFabric.refreshSecretMod_zero_const
-#print axioms ConstellationCore.PeerLeadFabric.peerLeadFabricAdmit_sound
-#print axioms ConstellationCore.PeerLeadFabric.peerLeadFabricAdmit_rejects_host_write
-#print axioms ConstellationCore.PeerLeadFabric.peerLeadFabricAdmit_rejects_priv_esc
-#print axioms ConstellationCore.PeerLeadFabric.peerLeadFabricAdmit_rejects_const_echo
-#print axioms ConstellationCore.PeerLeadFabric.peerLeadFabricAdmit_rejects_underquorum
-#print axioms ConstellationCore.PeerLeadFabric.peerLeadFabricAdmit_rejects_zero_refresh
-#print axioms ConstellationCore.PeerLeadFabric.peerLeadFabric_concrete_witness
-
--- Pillar 39: ConstellationCore.GrandUnification (21 theorems)
-#print axioms ConstellationCore.GrandUnification.grand_os_safety
-#print axioms ConstellationCore.GrandUnification.grand_crypto_pcs_safety
-#print axioms ConstellationCore.GrandUnification.grand_decentralized_bft_anti_echo_safety
-#print axioms ConstellationCore.GrandUnification.grand_learning_eprocess_pesco_safety
-#print axioms ConstellationCore.GrandUnification.grand_teaching_sweller_pltl_safety
-#print axioms ConstellationCore.GrandUnification.grand_opensource_tuf_kernel6_safety
-#print axioms ConstellationCore.GrandUnification.grand_six_pillar_unified_admission_sound
-#print axioms ConstellationCore.GrandUnification.grand_rejects_os_breach
-#print axioms ConstellationCore.GrandUnification.grand_rejects_crypto_breach
-#print axioms ConstellationCore.GrandUnification.grand_rejects_decentralized_breach
-#print axioms ConstellationCore.GrandUnification.grand_rejects_learning_breach
-#print axioms ConstellationCore.GrandUnification.grand_rejects_teaching_breach
-#print axioms ConstellationCore.GrandUnification.grand_rejects_opensource_breach
-#print axioms ConstellationCore.GrandUnification.grand_rejects_host_write_escape
-#print axioms ConstellationCore.GrandUnification.grand_rejects_zombie_regrowth
-#print axioms ConstellationCore.GrandUnification.grand_rejects_const_echo_peer
-#print axioms ConstellationCore.GrandUnification.grand_rejects_rlvr_unkilled_mutant
-#print axioms ConstellationCore.GrandUnification.grand_rejects_static_teaching_policy
-#print axioms ConstellationCore.GrandUnification.grand_rejects_kernel6_smuggle
-#print axioms ConstellationCore.GrandUnification.grand_rejects_tuf_rollback
-#print axioms ConstellationCore.GrandUnification.grand_unification_concrete_witness
-
--- Pillar 40: ConstellationCore.WasmQuorumCert (50 theorems)
+-- === Pillar: ConstellationCore.WasmQuorumCert (50 thms) ===
 #print axioms ConstellationCore.WasmQuorumCert.wasmPageSize_exact
 #print axioms ConstellationCore.WasmQuorumCert.wasmMemBoundsOk_sound
 #print axioms ConstellationCore.WasmQuorumCert.wasmMemBoundsOk_rejects_overflow
@@ -1425,46 +1321,128 @@ import ConstellationCore
 #print axioms ConstellationCore.WasmQuorumCert.kstAdmit_rejects_uncaught_mutant
 #print axioms ConstellationCore.WasmQuorumCert.wasmQuorumCert_end_to_end_sound
 #print axioms ConstellationCore.WasmQuorumCert.wasmQuorumCert_concrete_witness
-
--- Pillar 41: ConstellationCore.DecompVault (36 theorems)
-#print axioms ConstellationCore.DecompVault.abi_aligned_sum_mod_zero
-#print axioms ConstellationCore.DecompVault.abiLayoutAdmit_sound
-#print axioms ConstellationCore.DecompVault.abiLayoutAdmit_rejects_oob
-#print axioms ConstellationCore.DecompVault.abiLayoutAdmit_rejects_callee_clobber
-#print axioms ConstellationCore.DecompVault.abiLayoutAdmit_rejects_sp_misalign
-#print axioms ConstellationCore.DecompVault.abi_lifter_bisim_compose
-#print axioms ConstellationCore.DecompVault.pathOramAdmit_sound
-#print axioms ConstellationCore.DecompVault.pathOram_access_pattern_oblivious_to_payload
-#print axioms ConstellationCore.DecompVault.pathOramAdmit_rejects_stash_overflow
-#print axioms ConstellationCore.DecompVault.pathOramAdmit_rejects_bucket_overflow
-#print axioms ConstellationCore.DecompVault.pathOramAdmit_rejects_stale_leaf_reuse
-#print axioms ConstellationCore.DecompVault.pathOram_path_slots_ge_bucket_fill
-#print axioms ConstellationCore.DecompVault.bisect_preserves_disagreement_invariant
-#print axioms ConstellationCore.DecompVault.bisect_strictly_halves_span
-#print axioms ConstellationCore.DecompVault.bisectionTerminalSlashAdmit_sound
-#print axioms ConstellationCore.DecompVault.bisectionTerminalSlashAdmit_rejects_unslashed_fraud
-#print axioms ConstellationCore.DecompVault.bisectionTerminalSlashAdmit_rejects_nonunit_span
-#print axioms ConstellationCore.DecompVault.bisectionTerminalSlashAdmit_rejects_excess_rounds
-#print axioms ConstellationCore.DecompVault.tufFourRoleAdmit_sound
-#print axioms ConstellationCore.DecompVault.tufFourRoleAdmit_blocks_freeze
-#print axioms ConstellationCore.DecompVault.tufFourRoleAdmit_blocks_rollback
-#print axioms ConstellationCore.DecompVault.tufFourRoleAdmit_blocks_mix_and_match
-#print axioms ConstellationCore.DecompVault.tufFourRoleAdmit_blocks_under_threshold
-#print axioms ConstellationCore.DecompVault.tufFourRoleAdmit_blocks_endless_data
-#print axioms ConstellationCore.DecompVault.pollackFidelityAdmit_sound
-#print axioms ConstellationCore.DecompVault.pollackFidelityAdmit_invariant_advisor_confidence
-#print axioms ConstellationCore.DecompVault.pollackFidelityAdmit_rejects_roundtrip_drift
-#print axioms ConstellationCore.DecompVault.kst_outer_fringe_preserves_downward_closure
-#print axioms ConstellationCore.DecompVault.inOuterFringe_rejects_missing_prereq
-#print axioms ConstellationCore.DecompVault.decompLearningAdmit_sound
-#print axioms ConstellationCore.DecompVault.decompVaultAdmit_sound
-#print axioms ConstellationCore.DecompVault.decompVaultAdmit_rejects_any_pillar_breach
-#print axioms ConstellationCore.DecompVault.v300_grand_six_pillar_composition_sound
-#print axioms ConstellationCore.DecompVault.v300_grand_unification_rejects_any_canon_breach
-#print axioms ConstellationCore.DecompVault.decompVault_concrete_witness
-#print axioms ConstellationCore.DecompVault.v300_grand_unification_concrete_witness
-
--- Pillar 42: ConstellationCore.ResiliCompress (42 theorems)
+-- === Pillar: ConstellationCore.VeriContinuum (38 thms) ===
+#print axioms ConstellationCore.VeriContinuum.napi_poll_admit_sound
+#print axioms ConstellationCore.VeriContinuum.napi_complete_done_strict_budget
+#print axioms ConstellationCore.VeriContinuum.napi_sched_irq_mutual_exclusion
+#print axioms ConstellationCore.VeriContinuum.napi_reject_exceed_budget
+#print axioms ConstellationCore.VeriContinuum.napi_reject_irq_race_while_sched
+#print axioms ConstellationCore.VeriContinuum.galois_ring_prime_exact
+#print axioms ConstellationCore.VeriContinuum.galois_ring_mod_exact
+#print axioms ConstellationCore.VeriContinuum.galois_folded_rs_admit_sound
+#print axioms ConstellationCore.VeriContinuum.galois_reject_zero_divisor
+#print axioms ConstellationCore.VeriContinuum.galois_reject_radius_exceeded
+#print axioms ConstellationCore.VeriContinuum.noise_u64_max_exact
+#print axioms ConstellationCore.VeriContinuum.noise_session_admit_sound
+#print axioms ConstellationCore.VeriContinuum.noise_reject_max_nonce
+#print axioms ConstellationCore.VeriContinuum.noise_reject_unbound_transcript
+#print axioms ConstellationCore.VeriContinuum.r1cs_norm_admit_sound
+#print axioms ConstellationCore.VeriContinuum.shard_fold_admit_sound
+#print axioms ConstellationCore.VeriContinuum.r1cs_shard_epoch_strict_increase
+#print axioms ConstellationCore.VeriContinuum.r1cs_shard_reject_unconstrained
+#print axioms ConstellationCore.VeriContinuum.r1cs_shard_reject_dup_nullifier
+#print axioms ConstellationCore.VeriContinuum.continual_mcts_admit_sound
+#print axioms ConstellationCore.VeriContinuum.continual_reject_workflow_collision
+#print axioms ConstellationCore.VeriContinuum.continual_reject_excess_forgetting
+#print axioms ConstellationCore.VeriContinuum.mcts_reject_sorry_ax_exploit
+#print axioms ConstellationCore.VeriContinuum.mcts_reject_pab_overflow
+#print axioms ConstellationCore.VeriContinuum.fading_step_admit_sound
+#print axioms ConstellationCore.VeriContinuum.fading_next_scaffold_strict_step_down
+#print axioms ConstellationCore.VeriContinuum.fading_no_step_under_forgetting
+#print axioms ConstellationCore.VeriContinuum.oss_chunk_gate_admit_sound
+#print axioms ConstellationCore.VeriContinuum.oss_reject_oversized_chunk
+#print axioms ConstellationCore.VeriContinuum.vericontinuum_six_pillar_soundness
+#print axioms ConstellationCore.VeriContinuum.disproof_m01_napi_exceed_budget
+#print axioms ConstellationCore.VeriContinuum.disproof_m02_napi_irq_race_while_sched
+#print axioms ConstellationCore.VeriContinuum.disproof_m03_grs_admit_zero_divisor
+#print axioms ConstellationCore.VeriContinuum.disproof_m04_noise_allow_max_nonce
+#print axioms ConstellationCore.VeriContinuum.disproof_m05_r1cs_admit_unconstrained
+#print axioms ConstellationCore.VeriContinuum.disproof_m06_shard_admit_dup_nullifier
+#print axioms ConstellationCore.VeriContinuum.disproof_m07_mcts_admit_sorryax_exploit
+#print axioms ConstellationCore.VeriContinuum.disproof_m08_pedagogy_fade_under_forgetting
+-- === Pillar: ConstellationCore.VeriRefine (40 thms) ===
+#print axioms ConstellationCore.VeriRefine.alive2_nsw_add1_gt_sound
+#print axioms ConstellationCore.VeriRefine.alive2_nsw_refines_true
+#print axioms ConstellationCore.VeriRefine.alive2_nsw_wrap_counterexample_int_max
+#print axioms ConstellationCore.VeriRefine.alive2_no_nsw_wrap_refinement_fails
+#print axioms ConstellationCore.VeriRefine.alive2NswAdmit_sound
+#print axioms ConstellationCore.VeriRefine.alive2NswAdmit_rejects_int_max
+#print axioms ConstellationCore.VeriRefine.andBits_notBits_attenuate_zero
+#print axioms ConstellationCore.VeriRefine.deriveCap_clears_tag_on_base_widen
+#print axioms ConstellationCore.VeriRefine.deriveCap_clears_tag_on_top_widen
+#print axioms ConstellationCore.VeriRefine.deriveCap_clears_tag_if_parent_untagged
+#print axioms ConstellationCore.VeriRefine.deriveCap_monotonic_bounds_and_perms
+#print axioms ConstellationCore.VeriRefine.cheriStepAdmit_sound
+#print axioms ConstellationCore.VeriRefine.cheriStepAdmit_rejects_untagged_parent
+#print axioms ConstellationCore.VeriRefine.mldsa_zero_leakage_y_bounds
+#print axioms ConstellationCore.VeriRefine.mldsaRejectAdmit_sound
+#print axioms ConstellationCore.VeriRefine.mldsaRejectAdmit_rejects_z_exceeds_bound
+#print axioms ConstellationCore.VeriRefine.mldsaRejectAdmit_rejects_hint_overflow
+#print axioms ConstellationCore.VeriRefine.packAdrs_unpack_kp
+#print axioms ConstellationCore.VeriRefine.packAdrs_unique_decomp
+#print axioms ConstellationCore.VeriRefine.packAdrs_injective
+#print axioms ConstellationCore.VeriRefine.slh_adrs_wots_fors_domain_separated
+#print axioms ConstellationCore.VeriRefine.slhAdrsAdmit_sound
+#print axioms ConstellationCore.VeriRefine.hotstuff2_quorum_honest_overlap
+#print axioms ConstellationCore.VeriRefine.pdr_frame_chain_safety
+#print axioms ConstellationCore.VeriRefine.hotstuffPdrAdmit_sound
+#print axioms ConstellationCore.VeriRefine.hotstuffPdrAdmit_rejects_lock_regression
+#print axioms ConstellationCore.VeriRefine.hotstuffPdrAdmit_rejects_pdr_breach
+#print axioms ConstellationCore.VeriRefine.openSourceAdmit_sound
+#print axioms ConstellationCore.VeriRefine.openSourceAdmit_rejects_unsafe
+#print axioms ConstellationCore.VeriRefine.openSourceAdmit_rejects_cr_bytes
+#print axioms ConstellationCore.VeriRefine.learningOracleAdmit_sound
+#print axioms ConstellationCore.VeriRefine.learningOracleAdmit_rejects_hole
+#print axioms ConstellationCore.VeriRefine.learningOracleAdmit_rejects_ctx_bloat
+#print axioms ConstellationCore.VeriRefine.learningOracleAdmit_rejects_premise_overflow
+#print axioms ConstellationCore.VeriRefine.teachingMasteryGain_zero_without_mutant
+#print axioms ConstellationCore.VeriRefine.teachingMasteryGain_zero_on_peek
+#print axioms ConstellationCore.VeriRefine.teachingMasteryGain_le_max
+#print axioms ConstellationCore.VeriRefine.teachingRepairAdmit_sound
+#print axioms ConstellationCore.VeriRefine.verirefine_end_to_end_sound
+#print axioms ConstellationCore.VeriRefine.verirefine_concrete_witness
+-- === Pillar: ConstellationCore.FoldWasmProof (40 thms) ===
+#print axioms ConstellationCore.FoldWasmProof.wasmMemInBounds_sound
+#print axioms ConstellationCore.FoldWasmProof.wasmMemInBounds_rejects_oob
+#print axioms ConstellationCore.FoldWasmProof.wasmMemInBounds_and_guardTrap_disjoint
+#print axioms ConstellationCore.FoldWasmProof.wasmGuardTrap_fires_on_guard_zone
+#print axioms ConstellationCore.FoldWasmProof.wasiPathConfined_rejects_dotDot
+#print axioms ConstellationCore.FoldWasmProof.wasiPathConfined_rejects_symlink
+#print axioms ConstellationCore.FoldWasmProof.wasiPathConfined_append
+#print axioms ConstellationCore.FoldWasmProof.wasmFuelStep_strict_decrease
+#print axioms ConstellationCore.FoldWasmProof.wasmSandboxAdmit_sound
+#print axioms ConstellationCore.FoldWasmProof.nova_scalar_folding_exact
+#print axioms ConstellationCore.FoldWasmProof.nova_scalar_folding_mod
+#print axioms ConstellationCore.FoldWasmProof.nova_list_folding_exact
+#print axioms ConstellationCore.FoldWasmProof.nova_crossterm_necessity
+#print axioms ConstellationCore.FoldWasmProof.nova_dropped_crossterm_fails_of_nonzero
+#print axioms ConstellationCore.FoldWasmProof.novaVerifyFold_sound
+#print axioms ConstellationCore.FoldWasmProof.novaVerifyFold_rejects_wrong_crossterm
+#print axioms ConstellationCore.FoldWasmProof.novaVerifyFold_rejects_transcript_tamper
+#print axioms ConstellationCore.FoldWasmProof.simplex_quorum_honest_intersection
+#print axioms ConstellationCore.FoldWasmProof.simplex_finalization_blocks_nullification
+#print axioms ConstellationCore.FoldWasmProof.simplex_conflicting_notarization_impossible
+#print axioms ConstellationCore.FoldWasmProof.simplex_view_advance_liveness
+#print axioms ConstellationCore.FoldWasmProof.simplexAdmit_sound
+#print axioms ConstellationCore.FoldWasmProof.simplexAdmit_rejects_underquorum
+#print axioms ConstellationCore.FoldWasmProof.simplexAdmit_rejects_dual_finalize_nullify
+#print axioms ConstellationCore.FoldWasmProof.splitConformalRank_coverage_lb
+#print axioms ConstellationCore.FoldWasmProof.splitConformalRank_coverage_ub
+#print axioms ConstellationCore.FoldWasmProof.splitConformalRank_le_nCal_succ
+#print axioms ConstellationCore.FoldWasmProof.zpdBracketOk_sound
+#print axioms ConstellationCore.FoldWasmProof.zpdBracketOk_implies_accuracy_bracket
+#print axioms ConstellationCore.FoldWasmProof.zpdMasteryGain_zero_without_mutant
+#print axioms ConstellationCore.FoldWasmProof.conformalZpdAdmit_sound
+#print axioms ConstellationCore.FoldWasmProof.conformalZpdAdmit_rejects_peek
+#print axioms ConstellationCore.FoldWasmProof.slsaL3Admit_sound
+#print axioms ConstellationCore.FoldWasmProof.slsaL3Admit_rejects_unverified_dep
+#print axioms ConstellationCore.FoldWasmProof.slsaL3Admit_rejects_builder_mismatch
+#print axioms ConstellationCore.FoldWasmProof.slsaL3Admit_rejects_unisolated_params
+#print axioms ConstellationCore.FoldWasmProof.slsaL3Admit_rejects_subject_mismatch
+#print axioms ConstellationCore.FoldWasmProof.foldWasmBundleAdmit_sound
+#print axioms ConstellationCore.FoldWasmProof.foldWasmBundleAdmit_rejects_wasm_oob
+#print axioms ConstellationCore.FoldWasmProof.foldWasmProof_concrete_witness
+-- === Pillar: ConstellationCore.ResiliCompress (42 thms) ===
 #print axioms ConstellationCore.ResiliCompress.ntt_abft_requires_valid_modulus
 #print axioms ConstellationCore.ResiliCompress.ntt_abft_checksum_congruence
 #print axioms ConstellationCore.ResiliCompress.ntt_abft_dmr_counters_equal
@@ -1507,90 +1485,44 @@ import ConstellationCore
 #print axioms ConstellationCore.ResiliCompress.disproof_m08_precommit_peek
 #print axioms ConstellationCore.ResiliCompress.resiliCompressBundleAdmit_sound
 #print axioms ConstellationCore.ResiliCompress.resiliCompress_concrete_witness
-
--- Pillar 43: ConstellationCore.VeriRefine (40 theorems)
-#print axioms ConstellationCore.VeriRefine.alive2_nsw_add1_gt_sound
-#print axioms ConstellationCore.VeriRefine.alive2_nsw_refines_true
-#print axioms ConstellationCore.VeriRefine.alive2_nsw_wrap_counterexample_int_max
-#print axioms ConstellationCore.VeriRefine.alive2_no_nsw_wrap_refinement_fails
-#print axioms ConstellationCore.VeriRefine.alive2NswAdmit_sound
-#print axioms ConstellationCore.VeriRefine.alive2NswAdmit_rejects_int_max
-#print axioms ConstellationCore.VeriRefine.andBits_notBits_attenuate_zero
-#print axioms ConstellationCore.VeriRefine.deriveCap_clears_tag_on_base_widen
-#print axioms ConstellationCore.VeriRefine.deriveCap_clears_tag_on_top_widen
-#print axioms ConstellationCore.VeriRefine.deriveCap_clears_tag_if_parent_untagged
-#print axioms ConstellationCore.VeriRefine.deriveCap_monotonic_bounds_and_perms
-#print axioms ConstellationCore.VeriRefine.cheriStepAdmit_sound
-#print axioms ConstellationCore.VeriRefine.cheriStepAdmit_rejects_untagged_parent
-#print axioms ConstellationCore.VeriRefine.mldsa_zero_leakage_y_bounds
-#print axioms ConstellationCore.VeriRefine.mldsaRejectAdmit_sound
-#print axioms ConstellationCore.VeriRefine.mldsaRejectAdmit_rejects_z_exceeds_bound
-#print axioms ConstellationCore.VeriRefine.mldsaRejectAdmit_rejects_hint_overflow
-#print axioms ConstellationCore.VeriRefine.packAdrs_unpack_kp
-#print axioms ConstellationCore.VeriRefine.packAdrs_unique_decomp
-#print axioms ConstellationCore.VeriRefine.packAdrs_injective
-#print axioms ConstellationCore.VeriRefine.slh_adrs_wots_fors_domain_separated
-#print axioms ConstellationCore.VeriRefine.slhAdrsAdmit_sound
-#print axioms ConstellationCore.VeriRefine.hotstuff2_quorum_honest_overlap
-#print axioms ConstellationCore.VeriRefine.pdr_frame_chain_safety
-#print axioms ConstellationCore.VeriRefine.hotstuffPdrAdmit_sound
-#print axioms ConstellationCore.VeriRefine.hotstuffPdrAdmit_rejects_lock_regression
-#print axioms ConstellationCore.VeriRefine.hotstuffPdrAdmit_rejects_pdr_breach
-#print axioms ConstellationCore.VeriRefine.openSourceAdmit_sound
-#print axioms ConstellationCore.VeriRefine.openSourceAdmit_rejects_unsafe
-#print axioms ConstellationCore.VeriRefine.openSourceAdmit_rejects_cr_bytes
-#print axioms ConstellationCore.VeriRefine.learningOracleAdmit_sound
-#print axioms ConstellationCore.VeriRefine.learningOracleAdmit_rejects_hole
-#print axioms ConstellationCore.VeriRefine.learningOracleAdmit_rejects_ctx_bloat
-#print axioms ConstellationCore.VeriRefine.learningOracleAdmit_rejects_premise_overflow
-#print axioms ConstellationCore.VeriRefine.teachingMasteryGain_zero_without_mutant
-#print axioms ConstellationCore.VeriRefine.teachingMasteryGain_zero_on_peek
-#print axioms ConstellationCore.VeriRefine.teachingMasteryGain_le_max
-#print axioms ConstellationCore.VeriRefine.teachingRepairAdmit_sound
-#print axioms ConstellationCore.VeriRefine.verirefine_end_to_end_sound
-#print axioms ConstellationCore.VeriRefine.verirefine_concrete_witness
-
--- Pillar 44: ConstellationCore.VeriContinuum (38 theorems)
-#print axioms ConstellationCore.VeriContinuum.napi_poll_admit_sound
-#print axioms ConstellationCore.VeriContinuum.napi_complete_done_strict_budget
-#print axioms ConstellationCore.VeriContinuum.napi_sched_irq_mutual_exclusion
-#print axioms ConstellationCore.VeriContinuum.napi_reject_exceed_budget
-#print axioms ConstellationCore.VeriContinuum.napi_reject_irq_race_while_sched
-#print axioms ConstellationCore.VeriContinuum.galois_ring_prime_exact
-#print axioms ConstellationCore.VeriContinuum.galois_ring_mod_exact
-#print axioms ConstellationCore.VeriContinuum.galois_folded_rs_admit_sound
-#print axioms ConstellationCore.VeriContinuum.galois_reject_zero_divisor
-#print axioms ConstellationCore.VeriContinuum.galois_reject_radius_exceeded
-#print axioms ConstellationCore.VeriContinuum.noise_u64_max_exact
-#print axioms ConstellationCore.VeriContinuum.noise_session_admit_sound
-#print axioms ConstellationCore.VeriContinuum.noise_reject_max_nonce
-#print axioms ConstellationCore.VeriContinuum.noise_reject_unbound_transcript
-#print axioms ConstellationCore.VeriContinuum.r1cs_norm_admit_sound
-#print axioms ConstellationCore.VeriContinuum.shard_fold_admit_sound
-#print axioms ConstellationCore.VeriContinuum.r1cs_shard_epoch_strict_increase
-#print axioms ConstellationCore.VeriContinuum.r1cs_shard_reject_unconstrained
-#print axioms ConstellationCore.VeriContinuum.r1cs_shard_reject_dup_nullifier
-#print axioms ConstellationCore.VeriContinuum.continual_mcts_admit_sound
-#print axioms ConstellationCore.VeriContinuum.continual_reject_workflow_collision
-#print axioms ConstellationCore.VeriContinuum.continual_reject_excess_forgetting
-#print axioms ConstellationCore.VeriContinuum.mcts_reject_sorry_ax_exploit
-#print axioms ConstellationCore.VeriContinuum.mcts_reject_pab_overflow
-#print axioms ConstellationCore.VeriContinuum.fading_step_admit_sound
-#print axioms ConstellationCore.VeriContinuum.fading_next_scaffold_strict_step_down
-#print axioms ConstellationCore.VeriContinuum.fading_no_step_under_forgetting
-#print axioms ConstellationCore.VeriContinuum.oss_chunk_gate_admit_sound
-#print axioms ConstellationCore.VeriContinuum.oss_reject_oversized_chunk
-#print axioms ConstellationCore.VeriContinuum.vericontinuum_six_pillar_soundness
-#print axioms ConstellationCore.VeriContinuum.disproof_m01_napi_exceed_budget
-#print axioms ConstellationCore.VeriContinuum.disproof_m02_napi_irq_race_while_sched
-#print axioms ConstellationCore.VeriContinuum.disproof_m03_grs_admit_zero_divisor
-#print axioms ConstellationCore.VeriContinuum.disproof_m04_noise_allow_max_nonce
-#print axioms ConstellationCore.VeriContinuum.disproof_m05_r1cs_admit_unconstrained
-#print axioms ConstellationCore.VeriContinuum.disproof_m06_shard_admit_dup_nullifier
-#print axioms ConstellationCore.VeriContinuum.disproof_m07_mcts_admit_sorryax_exploit
-#print axioms ConstellationCore.VeriContinuum.disproof_m08_pedagogy_fade_under_forgetting
-
--- Pillar 45: ConstellationCore.CrossPillarFibration (34 theorems)
+-- === Pillar: ConstellationCore.DecompVault (36 thms) ===
+#print axioms ConstellationCore.DecompVault.abi_aligned_sum_mod_zero
+#print axioms ConstellationCore.DecompVault.abiLayoutAdmit_sound
+#print axioms ConstellationCore.DecompVault.abiLayoutAdmit_rejects_oob
+#print axioms ConstellationCore.DecompVault.abiLayoutAdmit_rejects_callee_clobber
+#print axioms ConstellationCore.DecompVault.abiLayoutAdmit_rejects_sp_misalign
+#print axioms ConstellationCore.DecompVault.abi_lifter_bisim_compose
+#print axioms ConstellationCore.DecompVault.pathOramAdmit_sound
+#print axioms ConstellationCore.DecompVault.pathOram_access_pattern_oblivious_to_payload
+#print axioms ConstellationCore.DecompVault.pathOramAdmit_rejects_stash_overflow
+#print axioms ConstellationCore.DecompVault.pathOramAdmit_rejects_bucket_overflow
+#print axioms ConstellationCore.DecompVault.pathOramAdmit_rejects_stale_leaf_reuse
+#print axioms ConstellationCore.DecompVault.pathOram_path_slots_ge_bucket_fill
+#print axioms ConstellationCore.DecompVault.bisect_preserves_disagreement_invariant
+#print axioms ConstellationCore.DecompVault.bisect_strictly_halves_span
+#print axioms ConstellationCore.DecompVault.bisectionTerminalSlashAdmit_sound
+#print axioms ConstellationCore.DecompVault.bisectionTerminalSlashAdmit_rejects_unslashed_fraud
+#print axioms ConstellationCore.DecompVault.bisectionTerminalSlashAdmit_rejects_nonunit_span
+#print axioms ConstellationCore.DecompVault.bisectionTerminalSlashAdmit_rejects_excess_rounds
+#print axioms ConstellationCore.DecompVault.tufFourRoleAdmit_sound
+#print axioms ConstellationCore.DecompVault.tufFourRoleAdmit_blocks_freeze
+#print axioms ConstellationCore.DecompVault.tufFourRoleAdmit_blocks_rollback
+#print axioms ConstellationCore.DecompVault.tufFourRoleAdmit_blocks_mix_and_match
+#print axioms ConstellationCore.DecompVault.tufFourRoleAdmit_blocks_under_threshold
+#print axioms ConstellationCore.DecompVault.tufFourRoleAdmit_blocks_endless_data
+#print axioms ConstellationCore.DecompVault.pollackFidelityAdmit_sound
+#print axioms ConstellationCore.DecompVault.pollackFidelityAdmit_invariant_advisor_confidence
+#print axioms ConstellationCore.DecompVault.pollackFidelityAdmit_rejects_roundtrip_drift
+#print axioms ConstellationCore.DecompVault.kst_outer_fringe_preserves_downward_closure
+#print axioms ConstellationCore.DecompVault.inOuterFringe_rejects_missing_prereq
+#print axioms ConstellationCore.DecompVault.decompLearningAdmit_sound
+#print axioms ConstellationCore.DecompVault.decompVaultAdmit_sound
+#print axioms ConstellationCore.DecompVault.decompVaultAdmit_rejects_any_pillar_breach
+#print axioms ConstellationCore.DecompVault.v300_grand_six_pillar_composition_sound
+#print axioms ConstellationCore.DecompVault.v300_grand_unification_rejects_any_canon_breach
+#print axioms ConstellationCore.DecompVault.decompVault_concrete_witness
+#print axioms ConstellationCore.DecompVault.v300_grand_unification_concrete_witness
+-- === Pillar: ConstellationCore.CrossPillarFibration (34 thms) ===
 #print axioms ConstellationCore.CrossPillarFibration.composeSandbox_preserves_admit
 #print axioms ConstellationCore.CrossPillarFibration.composeSandbox_zero_host_write
 #print axioms ConstellationCore.CrossPillarFibration.composeSandbox_rejects_host_write_left
@@ -1625,8 +1557,7 @@ import ConstellationCore
 #print axioms ConstellationCore.CrossPillarFibration.disproof_fiber_breach_host_write
 #print axioms ConstellationCore.CrossPillarFibration.disproof_closure_smuggle_compose
 #print axioms ConstellationCore.CrossPillarFibration.v3_mega_canon_concrete_witness
-
--- Pillar 46: ConstellationCore.GrandSynthesis (21 theorems)
+-- === Pillar: ConstellationCore.GrandSynthesis (21 thms) ===
 #print axioms ConstellationCore.GrandSynthesis.meetVerdict_comm
 #print axioms ConstellationCore.GrandSynthesis.meetVerdict_assoc
 #print axioms ConstellationCore.GrandSynthesis.meetVerdict_idem
@@ -1648,8 +1579,79 @@ import ConstellationCore
 #print axioms ConstellationCore.GrandSynthesis.reject_decentralized_failure
 #print axioms ConstellationCore.GrandSynthesis.reject_openSource_failure
 #print axioms ConstellationCore.GrandSynthesis.grand_synthesis_non_vacuous
-
--- Pillar 47: ConstellationCore.ByteProofVM (47 theorems)
+-- === Pillar: ConstellationCore.GrandUnification (21 thms) ===
+#print axioms ConstellationCore.GrandUnification.grand_os_safety
+#print axioms ConstellationCore.GrandUnification.grand_crypto_pcs_safety
+#print axioms ConstellationCore.GrandUnification.grand_decentralized_bft_anti_echo_safety
+#print axioms ConstellationCore.GrandUnification.grand_learning_eprocess_pesco_safety
+#print axioms ConstellationCore.GrandUnification.grand_teaching_sweller_pltl_safety
+#print axioms ConstellationCore.GrandUnification.grand_opensource_tuf_kernel6_safety
+#print axioms ConstellationCore.GrandUnification.grand_six_pillar_unified_admission_sound
+#print axioms ConstellationCore.GrandUnification.grand_rejects_os_breach
+#print axioms ConstellationCore.GrandUnification.grand_rejects_crypto_breach
+#print axioms ConstellationCore.GrandUnification.grand_rejects_decentralized_breach
+#print axioms ConstellationCore.GrandUnification.grand_rejects_learning_breach
+#print axioms ConstellationCore.GrandUnification.grand_rejects_teaching_breach
+#print axioms ConstellationCore.GrandUnification.grand_rejects_opensource_breach
+#print axioms ConstellationCore.GrandUnification.grand_rejects_host_write_escape
+#print axioms ConstellationCore.GrandUnification.grand_rejects_zombie_regrowth
+#print axioms ConstellationCore.GrandUnification.grand_rejects_const_echo_peer
+#print axioms ConstellationCore.GrandUnification.grand_rejects_rlvr_unkilled_mutant
+#print axioms ConstellationCore.GrandUnification.grand_rejects_static_teaching_policy
+#print axioms ConstellationCore.GrandUnification.grand_rejects_kernel6_smuggle
+#print axioms ConstellationCore.GrandUnification.grand_rejects_tuf_rollback
+#print axioms ConstellationCore.GrandUnification.grand_unification_concrete_witness
+-- === Pillar: ConstellationCore.VeriWorldControl (49 thms) ===
+#print axioms ConstellationCore.VeriWorldControl.os_cap_attenuation_no_bit_escalation
+#print axioms ConstellationCore.VeriWorldControl.os_cap_attenuation_respects_allow_mask
+#print axioms ConstellationCore.VeriWorldControl.os_rewrite_exhaustion_halts
+#print axioms ConstellationCore.VeriWorldControl.os_halted_blocks_side_effect
+#print axioms ConstellationCore.VeriWorldControl.os_rewrite_exhaustion_blocks_side_effect
+#print axioms ConstellationCore.VeriWorldControl.os_rollback_restores_clean_root_and_zeros_dirty
+#print axioms ConstellationCore.VeriWorldControl.os_safe_admit_sound
+#print axioms ConstellationCore.VeriWorldControl.os_safe_admit_rejects_dirty_caps
+#print axioms ConstellationCore.VeriWorldControl.pq_pcs_transition_admit_sound
+#print axioms ConstellationCore.VeriWorldControl.pq_pcs_heals_after_quantum_compromise
+#print axioms ConstellationCore.VeriWorldControl.pq_pcs_incomplete_chunks_rejected
+#print axioms ConstellationCore.VeriWorldControl.pq_pcs_epoch_replay_rejected
+#print axioms ConstellationCore.VeriWorldControl.pq_pcs_unzeroized_slot_rejected
+#print axioms ConstellationCore.VeriWorldControl.pq_pcs_rejected_transition_preserves_state
+#print axioms ConstellationCore.VeriWorldControl.bft_witness_quorum_honest_intersection
+#print axioms ConstellationCore.VeriWorldControl.pqc_tlog_admit_sound
+#print axioms ConstellationCore.VeriWorldControl.pqc_tlog_leaf_strictly_compresses_pqc_sig
+#print axioms ConstellationCore.VeriWorldControl.pqc_tlog_two_quorums_share_honest_witness
+#print axioms ConstellationCore.VeriWorldControl.pqc_tlog_rejects_duplicate_witnesses
+#print axioms ConstellationCore.VeriWorldControl.pqc_tlog_rejects_prefix_equivocation
+#print axioms ConstellationCore.VeriWorldControl.cls_rsi_fast_wake_net_gain_pos
+#print axioms ConstellationCore.VeriWorldControl.cls_rsi_slow_sleep_mdl_contracts
+#print axioms ConstellationCore.VeriWorldControl.cls_rsi_dual_admit_sound
+#print axioms ConstellationCore.VeriWorldControl.cls_rsi_rejects_anchor_regression
+#print axioms ConstellationCore.VeriWorldControl.world_model_tutor_admit_sound
+#print axioms ConstellationCore.VeriWorldControl.world_model_tutor_strict_progress
+#print axioms ConstellationCore.VeriWorldControl.world_model_tutor_rejects_proof_leak
+#print axioms ConstellationCore.VeriWorldControl.oss_c3a_admit_sound
+#print axioms ConstellationCore.VeriWorldControl.oss_c3a_rejects_non_reproducible_build
+#print axioms ConstellationCore.VeriWorldControl.veriWorldControl_canonical_nonvacuous
+#print axioms ConstellationCore.VeriWorldControl.veriWorldControl_six_pillar_sound
+#print axioms ConstellationCore.VeriWorldControl.ablation_drop_os_breaks_safety
+#print axioms ConstellationCore.VeriWorldControl.ablation_drop_crypto_breaks_pq_pcs
+#print axioms ConstellationCore.VeriWorldControl.ablation_drop_decent_breaks_equivocation
+#print axioms ConstellationCore.VeriWorldControl.ablation_drop_learning_breaks_nonregression
+#print axioms ConstellationCore.VeriWorldControl.ablation_drop_teaching_breaks_diagnostic_repair
+#print axioms ConstellationCore.VeriWorldControl.ablation_drop_oss_breaks_c3a_binding
+#print axioms ConstellationCore.VeriWorldControl.disproof_m01_os_skip_cap_intersection
+#print axioms ConstellationCore.VeriWorldControl.disproof_m02_os_ignore_rewrite_limit
+#print axioms ConstellationCore.VeriWorldControl.disproof_m03_crypto_accept_incomplete_chunks
+#print axioms ConstellationCore.VeriWorldControl.disproof_m04_crypto_reuse_compromised_key
+#print axioms ConstellationCore.VeriWorldControl.disproof_m05_decent_allow_dup_witness
+#print axioms ConstellationCore.VeriWorldControl.disproof_m06_decent_skip_prefix_consistency
+#print axioms ConstellationCore.VeriWorldControl.disproof_m07_learning_admit_anchor_regression
+#print axioms ConstellationCore.VeriWorldControl.disproof_m08_learning_skip_sleep_mdl
+#print axioms ConstellationCore.VeriWorldControl.disproof_m09_teaching_leak_full_proof
+#print axioms ConstellationCore.VeriWorldControl.disproof_m10_oss_downgrade_c3a
+#print axioms ConstellationCore.VeriWorldControl.all_ten_mutants_disproved
+#print axioms ConstellationCore.VeriWorldControl.veriWorld_trustedClosure_composition_sound
+-- === Pillar: ConstellationCore.ByteProofVM (47 thms) ===
 #print axioms ConstellationCore.ByteProofVM.andBits_comm
 #print axioms ConstellationCore.ByteProofVM.andBits_zero_right
 #print axioms ConstellationCore.ByteProofVM.andBits_le_right
@@ -1697,8 +1699,7 @@ import ConstellationCore
 #print axioms ConstellationCore.ByteProofVM.masteryAdmit_rejects_illusion
 #print axioms ConstellationCore.ByteProofVM.byteProofVM_end_to_end_verified_sound
 #print axioms ConstellationCore.ByteProofVM.byteProofVM_concrete_witness
-
--- Pillar 48: ConstellationCore.CertKernelMPC (66 theorems)
+-- === Pillar: ConstellationCore.CertKernelMPC (66 thms) ===
 #print axioms ConstellationCore.CertKernelMPC.andBits_comm
 #print axioms ConstellationCore.CertKernelMPC.andBits_assoc
 #print axioms ConstellationCore.CertKernelMPC.rightsSubset_refl
@@ -1765,3 +1766,105 @@ import ConstellationCore
 #print axioms ConstellationCore.CertKernelMPC.disproof_m09_ville_skip_evalue_cap
 #print axioms ConstellationCore.CertKernelMPC.disproof_m10_theoremgraph_skip_cex
 #print axioms ConstellationCore.CertKernelMPC.certkernel_mpc_six_pillar_sound
+-- === Pillar: ConstellationCore.CoopPoolReciprocity (38 thms) ===
+#print axioms ConstellationCore.CoopPoolReciprocity.coopPool_solo_dominance_breakeven
+#print axioms ConstellationCore.CoopPoolReciprocity.coopPoolBeatsSolo_iff
+#print axioms ConstellationCore.CoopPoolReciprocity.coopPool_single_worker_never_beats_solo
+#print axioms ConstellationCore.CoopPoolReciprocity.coopPool_zero_workers_rejected
+#print axioms ConstellationCore.CoopPoolReciprocity.coopPool_zero_overhead_dominates_of_multiworker
+#print axioms ConstellationCore.CoopPoolReciprocity.coopPool_mono_overhead
+#print axioms ConstellationCore.CoopPoolReciprocity.coopPool_breakeven_exact_fails
+#print axioms ConstellationCore.CoopPoolReciprocity.coopPool_breakeven_failure_counterexample
+#print axioms ConstellationCore.CoopPoolReciprocity.nat_div_add_le
+#print axioms ConstellationCore.CoopPoolReciprocity.sybil_split_no_credit_amplification
+#print axioms ConstellationCore.CoopPoolReciprocity.sumWeights_cons
+#print axioms ConstellationCore.CoopPoolReciprocity.sybilSplitCredit_cons
+#print axioms ConstellationCore.CoopPoolReciprocity.sybil_split_nway_foldl_no_amplification
+#print axioms ConstellationCore.CoopPoolReciprocity.sybil_split_pool_conservation
+#print axioms ConstellationCore.CoopPoolReciprocity.sybil_split_zero_denom
+#print axioms ConstellationCore.CoopPoolReciprocity.sybil_split_strict_loss_witness
+#print axioms ConstellationCore.CoopPoolReciprocity.receiptAdmitted_sound
+#print axioms ConstellationCore.CoopPoolReciprocity.receiptCredit_advisor_non_interference
+#print axioms ConstellationCore.CoopPoolReciprocity.receiptCredit_zero_on_unverified
+#print axioms ConstellationCore.CoopPoolReciprocity.receiptCredit_zero_on_unclean_axioms
+#print axioms ConstellationCore.CoopPoolReciprocity.receiptCredit_zero_on_digest_mismatch
+#print axioms ConstellationCore.CoopPoolReciprocity.receiptCredit_le_baseCredit
+#print axioms ConstellationCore.CoopPoolReciprocity.receiptCredit_pos_iff_admitted
+#print axioms ConstellationCore.CoopPoolReciprocity.qedLeaf_eq1_advisor_non_interference
+#print axioms ConstellationCore.CoopPoolReciprocity.qedLeaf_eq1_fail_closed_init
+#print axioms ConstellationCore.CoopPoolReciprocity.qedLeaf_eq1_fail_closed_exec
+#print axioms ConstellationCore.CoopPoolReciprocity.qedLeaf_eq1_fail_closed_forbidden_axiom
+#print axioms ConstellationCore.CoopPoolReciprocity.qedLeaf_eq1_inconclusive_unscanned
+#print axioms ConstellationCore.CoopPoolReciprocity.qedLeaf_eq1_inconclusive_missing_target
+#print axioms ConstellationCore.CoopPoolReciprocity.qedLeaf_eq1_passed_iff
+#print axioms ConstellationCore.CoopPoolReciprocity.qedLeaf_eq1_passed_implies_clean
+#print axioms ConstellationCore.CoopPoolReciprocity.qedLeaf_eq1_concrete_witness
+#print axioms ConstellationCore.CoopPoolReciprocity.v400_all_six_pillars_super_convergence_sound
+#print axioms ConstellationCore.CoopPoolReciprocity.v400_super_convergence_rejects_os_host_write
+#print axioms ConstellationCore.CoopPoolReciprocity.v400_super_convergence_rejects_unverified_receipt
+#print axioms ConstellationCore.CoopPoolReciprocity.v400_super_convergence_rejects_k7_init_breach
+#print axioms ConstellationCore.CoopPoolReciprocity.v400_super_convergence_rejects_k6_smuggle
+#print axioms ConstellationCore.CoopPoolReciprocity.v400_super_convergence_nonvacuity_witness
+-- === Pillar: ConstellationCore.UniversalSixPillarBridge (35 thms) ===
+#print axioms ConstellationCore.UniversalSixPillarBridge.bft_two_thirds_quorum_intersection_honest
+#print axioms ConstellationCore.UniversalSixPillarBridge.bft_two_thirds_quorum_overlap_ge_succ_f
+#print axioms ConstellationCore.UniversalSixPillarBridge.bft_light_client_skipping_honest_overlap
+#print axioms ConstellationCore.UniversalSixPillarBridge.bft_light_client_skipping_unforgeable
+#print axioms ConstellationCore.UniversalSixPillarBridge.bft_quorum_and_trust_set_intersect
+#print axioms ConstellationCore.UniversalSixPillarBridge.bft_trust_period_non_expiry_sound
+#print axioms ConstellationCore.UniversalSixPillarBridge.bft_trust_period_rejects_expired
+#print axioms ConstellationCore.UniversalSixPillarBridge.bft_trust_period_rejects_future_header
+#print axioms ConstellationCore.UniversalSixPillarBridge.bft_light_client_admit_sound
+#print axioms ConstellationCore.UniversalSixPillarBridge.bft_light_client_admit_rejects_byz
+#print axioms ConstellationCore.UniversalSixPillarBridge.merkle_prefix_distinct
+#print axioms ConstellationCore.UniversalSixPillarBridge.merkle_leaf_inner_preimage_disjoint
+#print axioms ConstellationCore.UniversalSixPillarBridge.merkle_leaf_preimage_injective
+#print axioms ConstellationCore.UniversalSixPillarBridge.merkle_inner_preimage_injective
+#print axioms ConstellationCore.UniversalSixPillarBridge.merkle_domain_tag_rejects_swap
+#print axioms ConstellationCore.UniversalSixPillarBridge.merkle_leaf_inner_sha256_pad_distinct
+#print axioms ConstellationCore.UniversalSixPillarBridge.pedagogy_commit_before_reveal_sound
+#print axioms ConstellationCore.UniversalSixPillarBridge.pedagogy_rejects_peek_before_commit
+#print axioms ConstellationCore.UniversalSixPillarBridge.pedagogy_rejects_reveal_before_commit
+#print axioms ConstellationCore.UniversalSixPillarBridge.pedagogy_rejects_tampered_commit_digest
+#print axioms ConstellationCore.UniversalSixPillarBridge.pedagogy_awarded_mastery_zero_without_mutant
+#print axioms ConstellationCore.UniversalSixPillarBridge.pedagogy_awarded_mastery_le_cap
+#print axioms ConstellationCore.UniversalSixPillarBridge.universalOSAdmit_sound
+#print axioms ConstellationCore.UniversalSixPillarBridge.universalCryptoAdmit_sound
+#print axioms ConstellationCore.UniversalSixPillarBridge.universalDecentralizedAdmit_sound
+#print axioms ConstellationCore.UniversalSixPillarBridge.universalPedagogyAdmit_sound
+#print axioms ConstellationCore.UniversalSixPillarBridge.universalOpenSourceAdmit_sound
+#print axioms ConstellationCore.UniversalSixPillarBridge.universalSixPillarAdmit_sound
+#print axioms ConstellationCore.UniversalSixPillarBridge.universal_rejects_os_breach
+#print axioms ConstellationCore.UniversalSixPillarBridge.universal_rejects_crypto_breach
+#print axioms ConstellationCore.UniversalSixPillarBridge.universal_rejects_decentralized_breach
+#print axioms ConstellationCore.UniversalSixPillarBridge.universal_rejects_pedagogy_breach
+#print axioms ConstellationCore.UniversalSixPillarBridge.universal_rejects_oss_breach
+#print axioms ConstellationCore.UniversalSixPillarBridge.universal_rejects_kernel6_smuggle
+#print axioms ConstellationCore.UniversalSixPillarBridge.universalSixPillar_concrete_witness
+-- === Pillar: ConstellationCore.RealCodeCvePedagogy (26 thms) ===
+#print axioms ConstellationCore.RealCodeCvePedagogy.andBits_zero_right
+#print axioms ConstellationCore.RealCodeCvePedagogy.andNotBits_self_zero
+#print axioms ConstellationCore.RealCodeCvePedagogy.andNotBits_zero_left
+#print axioms ConstellationCore.RealCodeCvePedagogy.cvePillarCode_injective
+#print axioms ConstellationCore.RealCodeCvePedagogy.cve_anti_peek_commit_before_reveal_sound
+#print axioms ConstellationCore.RealCodeCvePedagogy.cve_anti_peek_rejects_hint_peek
+#print axioms ConstellationCore.RealCodeCvePedagogy.cve_anti_peek_rejects_sorry
+#print axioms ConstellationCore.RealCodeCvePedagogy.cve_anti_peek_rejects_wrong_bug_class
+#print axioms ConstellationCore.RealCodeCvePedagogy.cve_mastery_zero_without_mutant_kill
+#print axioms ConstellationCore.RealCodeCvePedagogy.cve_mastery_bounded_by_cap
+#print axioms ConstellationCore.RealCodeCvePedagogy.conformal_ceil_coverage_ge_target
+#print axioms ConstellationCore.RealCodeCvePedagogy.outer_fringe_schedule_sound
+#print axioms ConstellationCore.RealCodeCvePedagogy.outer_fringe_rejects_missing_prereq
+#print axioms ConstellationCore.RealCodeCvePedagogy.outer_fringe_rejects_already_mastered
+#print axioms ConstellationCore.RealCodeCvePedagogy.ioUring_cheri_admit_sound
+#print axioms ConstellationCore.RealCodeCvePedagogy.ioUring_cheri_rejects_bad_tag
+#print axioms ConstellationCore.RealCodeCvePedagogy.openMls_treekem_admit_sound
+#print axioms ConstellationCore.RealCodeCvePedagogy.openMls_treekem_rejects_zombie
+#print axioms ConstellationCore.RealCodeCvePedagogy.cometBft_quorum_merkle_sound
+#print axioms ConstellationCore.RealCodeCvePedagogy.fsrs_retrievability_mono_sound
+#print axioms ConstellationCore.RealCodeCvePedagogy.tuf_snapshot_pin_sound
+#print axioms ConstellationCore.RealCodeCvePedagogy.tuf_snapshot_rejects_rollback
+#print axioms ConstellationCore.RealCodeCvePedagogy.realCodeCveLab_full_admit_sound
+#print axioms ConstellationCore.RealCodeCvePedagogy.realCodeCve_rejects_unverified_mutant
+#print axioms ConstellationCore.RealCodeCvePedagogy.realCodeCve_trusted_release_sound
+#print axioms ConstellationCore.RealCodeCvePedagogy.nonvac_lab10_real_code_cve_session

@@ -3,6 +3,6 @@ import ConstellationCore.ResiliCompress
 
 open ConstellationCore.ResiliCompress
 
-theorem neg_112_resilicompress_scode_self_eval :
+theorem neg_77_resilicompress_scode_self_eval :
     scodeSkillAdmit wM05 = true := by
   decide

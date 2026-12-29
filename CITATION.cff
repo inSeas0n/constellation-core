@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use ConstellationCore or its Pure-Init Lean 4.37.0 proof canon, single-file amalgamation, or binder-modulo proof hypergraph, please cite this work."
-title: "ConstellationCore v3.2.0: Pure-Init Lean 4.37.0 48-Pillar Total Super-Unification Shared Proof Canon (RatQ through ProofChainRSI, Wave87Canon through GrandSynthesis, ByteProofVM & CertKernelMPC), Offline Amalgamation & Binder-Modulo Proof Hypergraph"
-version: "3.2.0"
+title: "ConstellationCore: Pure-Init Lean 4.37.0 52-Pillar Single-Canon Convergence Shared Proof Canon (RatQ..RealCodeCvePedagogy), Offline Amalgamation & Binder-Modulo Proof Hypergraph"
+version: "4.0.0"
 date-released: "2026-12-29"
 doi: "10.5281/zenodo.25448872"
 type: software
@@ -18,7 +18,7 @@ repository-code: "https://github.com/inSeas0n/constellation-core"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25448872"
-    description: "Zenodo concept DOI representing all versions (v3.2.0 Total Super-Unification pre-mint branch)"
+    description: "Zenodo concept DOI representing all versions (v2.5.0 pre-mint branch)"
   - type: doi
     value: "10.5281/zenodo.25647524"
     description: "Zenodo prior v2.0.0 version archive"
@@ -42,26 +42,7 @@ identifiers:
     description: "Zenodo prior v1.1.0 version archive"
 license: MIT
 abstract: >-
-  ConstellationCore v3.2.0 is a 48-pillar Pure-Init Lean 4.37.0 Total Super-Unification shared
-  proof canon unifying all 28 main pillars (RatQ through ProofChainRSI), all 18 Wave 87-91
-  stranded branch pillars (Wave87Canon, VeriEpoch, VeriStack, ProofLedger, CertiTreeOS,
-  CoopProof, KeyTileFabric, FoldWasmProof, PeerLeadV2, PeerLeadFabric, GrandUnification,
-  WasmQuorumCert, DecompVault, ResiliCompress, VeriRefine, VeriContinuum, CrossPillarFibration,
-  GrandSynthesis), ByteProofVM, and Pillar 48 CertKernelMPC (seL4 CDT + memfd_seal, M_61 Lucas
-  primality, SPDZ MPC, FormalEcon VCG + Escrow, Lean World Models + Ville E-value, TheoremGraph
-  CEX, QED_LEAF Advisor Non-Interference). Audits 1,664 public theorems (960 zero-axiom, 704
-  [propext]; 0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx, 0 native_decide) and 399
-  Challenge.lean flagship pins (179 zero-axiom, 220 [propext]) certified across all 7/7 Palomar
-  kernels including Kernel #6 #trusted_closure and QED_LEAF exec-boundary. Ships a deterministic
-  48-module zero-network amalgamation (dist/ConstellationCoreSingle.lean, 1,672,600 B), 411
-  bit-exact differential golden vectors (r = 1.0), 18 ReplayBench proofs (87.99% LOC cut),
-  124/124 failing kernel negative controls, and a 111-repo binder-modulo proof hypergraph.
-  Independent Researcher, Madison, WI (company: null). Affiliation Disclaimer: This work is
-  independent research by Jordan D. Endres and is not affiliated with, endorsed by, sponsored by,
-  or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature /
-  Nature Portfolio. Preprints are self-published independent technical reports; any references
-  to Gemini or Google products denote third-party tools used or evaluated, and all trademarks
-  belong to their respective owners.
+  ConstellationCore v4.0.0 Single-Canon Convergence unifies all 52 Pure-Init Lean 4.37.0 proof pillars (28 core pillars RatQ..ProofChainRSI + 18 Wave 87-91 pillars Wave87Canon..GrandUnification + Pillars 47-52 VeriWorldControl, ByteProofVM, CertKernelMPC, CoopPoolReciprocity, UniversalSixPillarBridge, and RealCodeCvePedagogy): 1,812 audited public theorems (1,057 zero-axiom, 755 [propext], 0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx), 443 Challenge.lean flagship pins (204 [], 239 [propext]), 445 C3/A Diffo golden vectors (r = 1.0), 136 failing kernel negative controls, deterministic 52-module single-file amalgamation (dist/ConstellationCoreSingle.lean, 1,815,370 B), 18 ReplayBench tasks (87.99% LOC cut), and full Palomar 7/7 Seal (5/5 external kernels + Kernel #6 #trusted_closure + Kernel #7 QED_LEAF). Local single-canon main convergence (Concept DOI: 10.5281/zenodo.25448872). Independent research by Jordan D. Endres; not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.
 keywords:
   - lean4
   - pure-init
@@ -73,7 +54,8 @@ keywords:
   - abstract-eqsat
   - memlayout
   - consensus
-  - mpc
-  - spdz
-  - sel4
+  - raft
+  - mvcc
+  - sha256
+  - rational-arithmetic
   - palomar
