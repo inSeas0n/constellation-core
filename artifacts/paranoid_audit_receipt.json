@@ -32,20 +32,20 @@
       "doi_synced": true,
       "sha256_policy": "full",
       "sha256_verified": true,
-      "sha256_count": 277,
+      "sha256_count": 284,
       "git_hygiene_checked": true,
       "git_hygiene_clean": true,
       "ux_checked": true,
       "ux_clean": true,
-      "readme_bytes": 9420,
+      "readme_bytes": 9800,
       "readme_badges": 2,
       "readme_max_para_words": 17,
-      "llms_txt_bytes": 2141,
+      "llms_txt_bytes": 2153,
       "lean_lexical_clean": true,
-      "lean_total_files": 241,
-      "lean_pos_files": 95,
-      "lean_neg_files": 146,
-      "lean_pos_theorems": 5624,
+      "lean_total_files": 248,
+      "lean_pos_files": 96,
+      "lean_neg_files": 152,
+      "lean_pos_theorems": 5704,
       "comparator_hash": "d074bed57dc8c70ade4a532f8a2a99128080cc63ffb8504b09688c02e558ad37",
       "kernels_passed": [
         "con-leche",
@@ -61,11 +61,11 @@
         "lean4lean:incompatible_olean_header_v4.37.1"
       ],
       "paranoid_checked_files": 2,
-      "paranoid_theorems_checked": 2346,
+      "paranoid_theorems_checked": 2380,
       "palomar_ready": true,
       "kernel6_trusted_closure": {
         "status": "PASS_TRUSTED_CLOSURE",
-        "checked_targets": 469,
+        "checked_targets": 479,
         "smuggled_count": 0,
         "zero_writes": true
       },
@@ -75,9 +75,9 @@
         "advisor_non_interference": true,
         "phase1_pre_import_passed": true,
         "phase2_compiled_scanned": true,
-        "modules_scanned": 98,
-        "decls_scanned": 11763,
-        "theorems_scanned": 3572
+        "modules_scanned": 99,
+        "decls_scanned": 11896,
+        "theorems_scanned": 3613
       },
       "palomar_7kernel_passed": true,
       "trust_profile": {
@@ -87,7 +87,7 @@
       },
       "tex_files": 0,
       "tex_thm_envs": 0,
-      "version": "4.1.0",
+      "version": "4.2.0",
       "version_doi": "10.5281/zenodo.25448872",
       "violations": []
     }
