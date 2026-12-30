@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
-    <img alt="ConstellationCore v4.2.0: 54-Pillar Single-Canon Pure-Init Lean 4.37.0 Shared Proof Canon" src="assets/hero-light.svg" width="100%">
+    <img alt="ConstellationCore v4.3.0: 55-Pillar Single-Canon Pure-Init Lean 4.37.0 Shared Proof Canon" src="assets/hero-light.svg" width="100%">
   </picture>
 </p>
 
@@ -10,15 +10,15 @@
 > **[@inSeas0n Research Constellation](https://github.com/inSeas0n)** · [Pillar III · Formal Verification & Silicon](https://jordanendres.com/systems) · Related: [`camelcert-frontier`](https://doi.org/10.5281/zenodo.25647833) · [`purplecontrolcert-frontier`](https://doi.org/10.5281/zenodo.25647839) · [`libcrux-codecert`](https://github.com/inSeas0n/libcrux-codecert) · [`systems`](https://jordanendres.com/systems) · [Agent Index](llms.txt)
 <!-- fleet:constellation:end -->
 
-# ConstellationCore (`v4.2.0`)
+# ConstellationCore (`v4.3.0`)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25448872.svg)](https://doi.org/10.5281/zenodo.25448872) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**54-Pillar Pure-`Init` Lean 4.37.0 Single-Canon `main` Shared Proof Canon (`RatQ`..`ProofCarryingPqcAttest`), Offline Amalgamation, C3/A Diffo Parity (463 Vectors), SQLite FTS5 Graph & Palomar 7/7+8/8 Seal.** Concept DOI [`10.5281/zenodo.25448872`](https://doi.org/10.5281/zenodo.25448872) (local `v4.2.0` single-canon `main`; minted `v2.0.0`: [`25647524`](https://doi.org/10.5281/zenodo.25647524)).
+**55-Pillar Pure-`Init` Lean 4.37.0 Single-Canon `main` Shared Proof Canon (`RatQ`..`CertifiedSparseKvSkip`), Offline Amalgamation, C3/A Diffo Parity (469 Vectors), SQLite FTS5 Graph & Palomar 7/7+8/8 Seal.** Concept DOI [`10.5281/zenodo.25448872`](https://doi.org/10.5281/zenodo.25448872) (local `v4.3.0` single-canon `main`; minted `v2.0.0`: [`25647524`](https://doi.org/10.5281/zenodo.25647524)).
 
-## Architecture & 54-Pillar Canon (`0` Mathlib, `0` `Classical.choice`, `0` `Quot.sound`)
+## Architecture & 55-Pillar Canon (`0` Mathlib, `0` `Classical.choice`, `0` `Quot.sound`)
 
-`ConstellationCore v4.2.0` converges all **54** Pure-`Init` Lean `4.37.0` proof pillars into one zero-Mathlib, zero-`Classical.choice` library (`"lake_dir": "lean"`):
+`ConstellationCore v4.3.0` converges all **55** Pure-`Init` Lean `4.37.0` proof pillars into one zero-Mathlib, zero-`Classical.choice` library (`"lake_dir": "lean"`):
 
 | # | Pillar Module | Scope & Highlight Certified Results (Pure-`Init` Lean 4.37.0) | Thms (`[]`) |
 | :--- | :--- | :--- | :--- |
@@ -33,19 +33,20 @@
 | **48–49** | **`ByteProofVM`, `CertKernelMPC`** | **Validated bytecode VM + FO-AEAD + Farkas certificates; seL4 CDT + Linux `memfd_seal` + SPDZ `M_61` Beaver/MAC + VCG Clarke-Pivot + `QED_LEAF` advisor non-interference** | **`113` (`47`)** |
 | 50–52 | `CoopPoolReciprocity`, `UniversalSixPillarBridge`, `RealCodeCvePedagogy` | Sybil-proof proof-pool reciprocity & Eq. (1) release gate; CometBFT `3f<n` quorum + RFC 6962 `0x00`/`0x01` Merkle + anti-peek pedagogy; promoted real-code CVE outer-fringe & split-conformal curriculum | `99` (`66`) |
 | 53 | `ProofCarryingExecKernel` | Coupled 6-pillar Proof-Carrying Execution Kernel: `memfd` `0xF` + Landlock Triple-Jail, executable `F_{2^255-19}` RFC 8032 Ed25519 base point `B`, real `CryptoPrim.sha256` RFC 6962 Merkle proofs, 8-opcode fuel-bounded bytecode VM, C2SP TLog, integer FSRS, ZPD teaching, Palomar `8/8` (`k8=0`) & 6/6 ablation disproofs | `67` (`53`) |
-| **54** | **`ProofCarryingPqcAttest`** | **NIST FIPS 203 (`ML-KEM`, `q=3329`) constant-time Barrett compression exactness (`d in {1,4,5,10,11}`), sharp decryption noise margin (`-832..831`), §7.2 canonical `ByteDecode_12`, §7.3 FO implicit rejection, DSSE PAE + RFC 6962 `0x00`/`0x01` + `n>=3f+1` BFT witness admission, anti-peek Socratic mastery & 4/4 ablations** | **`24` (`20`)** |
+| 54 | `ProofCarryingPqcAttest` | NIST FIPS 203 (`ML-KEM`, `q=3329`) constant-time Barrett compression exactness (`d in {1,4,5,10,11}`), sharp decryption noise margin (`-832..831`), §7.2 canonical `ByteDecode_12`, §7.3 FO implicit rejection, DSSE PAE + RFC 6962 `0x00`/`0x01` + `n>=3f+1` BFT witness admission, anti-peek Socratic mastery & 4/4 ablations | `24` (`20`) |
+| **55** | **`CertifiedSparseKvSkip`** | **Split-K Sink+Recency seed monotonicity, exact omitted-mass attention output perturbation with `N_skip` cardinality scaling, GQA-union & 32-lane CUDA `__ballot_sync` three-way partition (`0` skip / `0xFFFFFFFF` dense 4x-ILP / sparse `__ffs`), Lagrange Cauchy-Schwarz page envelope, executable admission gate & 6/6 ablations** | **`21` (`10`)** |
 
-> *(Exact verified total across all 54 modules = **1,903** public theorems: **1,130** `[]` zero-axiom + **773** `[propext]`.)*
+> *(Exact verified total across all 55 modules = **1,924** public theorems: **1,140** `[]` zero-axiom + **784** `[propext]`.)*
 
 ## Palomar 7/7 + 8/8 Seal & Verification Receipts
 
-- **Axiom Ceiling (`lean/VerifyAxioms.lean`):** All **1,903/1,903** public theorems `<= {propext}` (**1,130 `[]`**, **773 `[propext]`**, **0 `Classical.choice`**, **0 `Quot.sound`**, **0 `sorryAx`**, **0 `native_decide`**, **0 `grind`**).
-- **Palomar 5/5 External Kernels (`lean/Challenge.lean`):** **479** curated flagship pins (**228 `[]`**, **251 `[propext]`**) pass all 5 independent kernels (`lean-kernel-challenge`, `leanchecker-paranoid`, `nanoda_bin`, `con-leche`, `con-ron`).
-- **Palomar Kernel `#6` (`#trusted_closure`):** `PASS_TRUSTED_CLOSURE` across all 479 target theorems (`0` smuggled constants outside Tier-1 `Spec`).
+- **Axiom Ceiling (`lean/VerifyAxioms.lean`):** All **1,924/1,924** public theorems `<= {propext}` (**1,140 `[]`**, **784 `[propext]`**, **0 `Classical.choice`**, **0 `Quot.sound`**, **0 `sorryAx`**, **0 `native_decide`**, **0 `grind`**).
+- **Palomar 5/5 External Kernels (`lean/Challenge.lean`):** **489** curated flagship pins (**233 `[]`**, **256 `[propext]`**) pass all 5 independent kernels (`lean-kernel-challenge`, `leanchecker-paranoid`, `nanoda_bin`, `con-leche`, `con-ron`).
+- **Palomar Kernel `#6` (`#trusted_closure`):** `PASS_TRUSTED_CLOSURE` across all 489 target theorems (`0` smuggled constants outside Tier-1 `Spec`).
 - **Palomar Kernel `#7` (`QED_LEAF`, `arXiv:2612.17783`):** `PASS_KERNEL7_QED_LEAF` (`0` pre-import initializers, `0` `@[implemented_by]`/`@[extern]`/`unsafe`/`partial` trust-critical boundaries).
-- **54-Module Amalgamation (`dist/ConstellationCoreSingle.lean`):** `1,985,204` B (SHA-256 `bd528943bfc53cceade08f46ed575bdf885f15b60173f7324949ec6011d7aae0`), standalone-compiled with `-DwarningAsError=true -Dwarn.sorry=true`.
-- **Diffo C3/A Parity & ReplayBench:** **463** live Lean-emitted golden vectors verified bit-for-bit against independent Python oracles (`r = 1.0`, `0` mismatches, all 54 pillars covered); `18` ReplayBench tasks achieve **`87.99%`** LOC cut (`359` vs. `2,989` LOC).
-- **Negative Controls & Suite:** **152/152** failing kernel refutations (`lean/neg/neg_01..152_*.lean`, `rc = 1`, including 6 controls for Pillar 54), offline `pytest` & `ruff` clean, `0 B` GPU VRAM.
+- **55-Module Amalgamation (`dist/ConstellationCoreSingle.lean`):** `2,010,438` B (SHA-256 `f2bce6bdd1f01efb10ee2c08a92b444f7141b4f833da98420da5d5c67960a81f`), standalone-compiled with `-DwarningAsError=true -Dwarn.sorry=true`.
+- **Diffo C3/A Parity & ReplayBench:** **469** live Lean-emitted golden vectors verified bit-for-bit against independent Python oracles (`r = 1.0`, `0` mismatches, all 55 pillars covered); `18` ReplayBench tasks achieve **`87.99%`** LOC cut (`359` vs. `2,989` LOC).
+- **Negative Controls & Suite:** **158/158** failing kernel refutations (`lean/neg/neg_01..158_*.lean`, `rc = 1`, including 6 controls for Pillar 55), offline `pytest` & `ruff` clean, `0 B` GPU VRAM.
 
 ## Quickstart
 

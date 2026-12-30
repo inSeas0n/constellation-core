@@ -3674,6 +3674,70 @@ private def buildPayload : String :=
     "    }"
   ]
 
+  let skBase := CertifiedSparseKvSkip.canonicalSparseKvSkipState
+  let skDense := CertifiedSparseKvSkip.canonicalSparseKvDenseState
+  let skPart := CertifiedSparseKvSkip.canonicalSparseKvPartialState
+  let skKept : List (Int × Int) := [(1000, 5), (500, -3)]
+  let skOmit : List (Int × Int) := [(1, 8), (1, -6)]
+  let skNKeep := CertifiedSparseKvSkip.skWeightedSum skKept
+  let skNSkip := CertifiedSparseKvSkip.skWeightedSum skOmit
+  let skZKeep := CertifiedSparseKvSkip.skWeightTotal skKept
+  let skWSkip := CertifiedSparseKvSkip.skWeightTotal skOmit
+  let skDiffAbs := CertifiedSparseKvSkip.skAbsInt (skNKeep * (skZKeep + skWSkip) - (skNKeep + skNSkip) * skZKeep)
+  let skBound := 2 * ((skOmit.length : Int) * 1) * skZKeep * 10
+  let skSub := CertifiedSparseKvSkip.skVecSubList [7, -2, 5] [4, 2, 1]
+  let skQ : List Int := [3, -1, 2]
+  let skDot := LinAlg.dotIntList skQ skSub
+  let skQNorm := LinAlg.normSqIntList skQ
+  let skSubNorm := LinAlg.normSqIntList skSub
+  let emitSparseKvV43 := String.intercalate ",\n" [
+    "    {\n" ++
+    "      \"name\": \"sk_v43_seed_and_omitted_mass\",\n" ++
+    "      \"seed_max\": " ++ toString (CertifiedSparseKvSkip.skListMax (-100) [20, 18]) ++ ",\n" ++
+    "      \"global_max\": " ++ toString (CertifiedSparseKvSkip.skListMax (-100) [20, 18, 4, 2, 19]) ++ ",\n" ++
+    "      \"diff_abs\": " ++ toString skDiffAbs ++ ",\n" ++
+    "      \"bound\": " ++ toString skBound ++ ",\n" ++
+    "      \"bound_holds\": " ++ jsonBool (decide (skDiffAbs ≤ skBound)) ++ "\n" ++
+    "    }",
+    "    {\n" ++
+    "      \"name\": \"sk_v43_ballot_masks_and_warp_modes\",\n" ++
+    "      \"mask_zero\": " ++ toString (CertifiedSparseKvSkip.skBallotMask (List.replicate 32 false)) ++ ",\n" ++
+    "      \"mask_partial_4\": " ++ toString (CertifiedSparseKvSkip.skBallotMask [true, true, true, true, false]) ++ ",\n" ++
+    "      \"mask_dense_32\": " ++ toString (CertifiedSparseKvSkip.skBallotMask (List.replicate 32 true)) ++ ",\n" ++
+    "      \"mode_skip\": " ++ toString (CertifiedSparseKvSkip.skWarpExecMode 0) ++ ",\n" ++
+    "      \"mode_dense\": " ++ toString (CertifiedSparseKvSkip.skWarpExecMode CertifiedSparseKvSkip.SK_DENSE_WARP_MASK) ++ ",\n" ++
+    "      \"mode_sparse\": " ++ toString (CertifiedSparseKvSkip.skWarpExecMode 15) ++ "\n" ++
+    "    }",
+    "    {\n" ++
+    "      \"name\": \"sk_v43_cauchy_schwarz_page_envelope\",\n" ++
+    "      \"dot_val\": " ++ toString skDot ++ ",\n" ++
+    "      \"dot_sq\": " ++ toString (skDot * skDot) ++ ",\n" ++
+    "      \"q_norm_sq\": " ++ toString skQNorm ++ ",\n" ++
+    "      \"diff_norm_sq\": " ++ toString skSubNorm ++ ",\n" ++
+    "      \"cs_holds\": " ++ jsonBool (decide (skDot * skDot ≤ skQNorm * skSubNorm)) ++ "\n" ++
+    "    }",
+    "    {\n" ++
+    "      \"name\": \"sk_v43_gate_canonical_modes\",\n" ++
+    "      \"skip_admit\": " ++ jsonBool (CertifiedSparseKvSkip.sparseKvSkipAdmit skBase) ++ ",\n" ++
+    "      \"dense_skip_admit\": " ++ jsonBool (CertifiedSparseKvSkip.sparseKvSkipAdmit skDense) ++ ",\n" ++
+    "      \"dense_exec_admit\": " ++ jsonBool (CertifiedSparseKvSkip.sparseKvExecModeAdmit skDense) ++ ",\n" ++
+    "      \"partial_skip_admit\": " ++ jsonBool (CertifiedSparseKvSkip.sparseKvSkipAdmit skPart) ++ ",\n" ++
+    "      \"partial_exec_admit\": " ++ jsonBool (CertifiedSparseKvSkip.sparseKvExecModeAdmit skPart) ++ "\n" ++
+    "    }",
+    "    {\n" ++
+    "      \"name\": \"sk_v43_gate_ablations_unseeded_gqa_card\",\n" ++
+    "      \"ab1_unseeded\": " ++ jsonBool (CertifiedSparseKvSkip.sparseKvSkipAdmit { skBase with seedIsSubset := false }) ++ ",\n" ++
+    "      \"ab2_existential_gqa\": " ++ jsonBool (CertifiedSparseKvSkip.sparseKvSkipAdmit { skBase with gqaAllHeadsDominated := false }) ++ ",\n" ++
+    "      \"ab3_dropped_card\": " ++ jsonBool (CertifiedSparseKvSkip.sparseKvSkipAdmit { skBase with cardinalityCounted := false }) ++ "\n" ++
+    "    }",
+    "    {\n" ++
+    "      \"name\": \"sk_v43_gate_ablations_ballot_lanes_k8\",\n" ++
+    "      \"ab4_nonzero_ballot\": " ++ jsonBool (CertifiedSparseKvSkip.sparseKvSkipAdmit { skBase with warpMask := 1 }) ++ ",\n" ++
+    "      \"ab5_bad_lanes\": " ++ jsonBool (CertifiedSparseKvSkip.sparseKvSkipAdmit { skBase with warpLaneCount := 16 }) ++ ",\n" ++
+    "      \"ab6_k8_vacuity\": " ++ jsonBool (CertifiedSparseKvSkip.sparseKvSkipAdmit { skBase with k8RefutoVacuous := 1 }) ++ "\n" ++
+    "    }"
+  ]
+
   "{\n" ++
   "  \"schema\": \"constellation_core.golden_vectors.v1\",\n" ++
   "  \"lean_toolchain\": \"leanprover/lean4:v4.37.0\",\n" ++
@@ -3752,7 +3816,8 @@ private def buildPayload : String :=
   "  \"realcode_cve_v40_cases\": [\n" ++ emitRealCodeCveV40 ++ "\n  ],\n" ++
   "  \"pcek_v41_cases\": [\n" ++ emitPcekV41 ++ "\n  ],\n" ++
   "  \"pcek_v41_crypto_vm_cases\": [\n" ++ emitPcekV41CryptoVm ++ "\n  ],\n" ++
-  "  \"pqc_attest_v42_cases\": [\n" ++ emitPqcAttestV42 ++ "\n  ]\n" ++
+  "  \"pqc_attest_v42_cases\": [\n" ++ emitPqcAttestV42 ++ "\n  ],\n" ++
+  "  \"sparse_kv_v43_cases\": [\n" ++ emitSparseKvV43 ++ "\n  ]\n" ++
   "}\n"
 
 def main (args : List String) : IO Unit := do

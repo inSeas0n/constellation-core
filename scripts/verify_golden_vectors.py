@@ -2874,6 +2874,89 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
     if seen_pqc != exp_pqc_names:
         raise ValueError(f"V42_PQC_MISSING_CASES: {sorted(exp_pqc_names - seen_pqc)}")
 
+    # 55. v4.3.0 Pillar 55 CertifiedSparseKvSkip (6 cases: Split-K seed/mass, 32-lane ballot, CS envelope, canonical modes, 6 ablations)
+    sk_v43_cases = data.get("sparse_kv_v43_cases", [])
+    if len(sk_v43_cases) != 6:
+        raise ValueError(f"Expected 6 sparse_kv_v43_cases, got {len(sk_v43_cases)}")
+    seen_sk: set[str] = set()
+    for case in sk_v43_cases:
+        name = str(case["name"])
+        seen_sk.add(name)
+        if name == "sk_v43_seed_and_omitted_mass":
+            n_keep = 1000 * 5 + 500 * (-3)
+            n_skip = 1 * 8 + 1 * (-6)
+            z_keep = 1000 + 500
+            w_skip = 1 + 1
+            exp_diff = abs(n_keep * (z_keep + w_skip) - (n_keep + n_skip) * z_keep)
+            exp_bound = 2 * (2 * 1) * z_keep * 10
+            if (
+                case.get("seed_max") != 20
+                or case.get("global_max") != 20
+                or case.get("diff_abs") != exp_diff
+                or case.get("bound") != exp_bound
+                or case.get("bound_holds") is not (exp_diff <= exp_bound)
+            ):
+                raise ValueError(f"V43_SPARSE_KV_MASS_MISMATCH[{name}]")
+        elif name == "sk_v43_ballot_masks_and_warp_modes":
+            if (
+                case.get("mask_zero") != 0
+                or case.get("mask_partial_4") != 15
+                or case.get("mask_dense_32") != 0xFFFFFFFF
+                or case.get("mode_skip") != 0
+                or case.get("mode_dense") != 1
+                or case.get("mode_sparse") != 2
+            ):
+                raise ValueError(f"V43_SPARSE_KV_BALLOT_MISMATCH[{name}]")
+        elif name == "sk_v43_cauchy_schwarz_page_envelope":
+            sub = [7 - 4, -2 - 2, 5 - 1]
+            q = [3, -1, 2]
+            exp_dot = sum(a * b for a, b in zip(q, sub, strict=True))
+            exp_q2 = sum(a * a for a in q)
+            exp_s2 = sum(b * b for b in sub)
+            if (
+                case.get("dot_val") != exp_dot
+                or case.get("dot_sq") != exp_dot * exp_dot
+                or case.get("q_norm_sq") != exp_q2
+                or case.get("diff_norm_sq") != exp_s2
+                or case.get("cs_holds") is not (exp_dot * exp_dot <= exp_q2 * exp_s2)
+            ):
+                raise ValueError(f"V43_SPARSE_KV_CS_MISMATCH[{name}]")
+        elif name == "sk_v43_gate_canonical_modes":
+            if (
+                case.get("skip_admit") is not True
+                or case.get("dense_skip_admit") is not False
+                or case.get("dense_exec_admit") is not True
+                or case.get("partial_skip_admit") is not False
+                or case.get("partial_exec_admit") is not True
+            ):
+                raise ValueError(f"V43_SPARSE_KV_MODES_MISMATCH[{name}]")
+        elif name == "sk_v43_gate_ablations_unseeded_gqa_card":
+            if (
+                case.get("ab1_unseeded") is not False
+                or case.get("ab2_existential_gqa") is not False
+                or case.get("ab3_dropped_card") is not False
+            ):
+                raise ValueError(f"V43_SPARSE_KV_AB13_MISMATCH[{name}]")
+        elif name == "sk_v43_gate_ablations_ballot_lanes_k8":
+            if (
+                case.get("ab4_nonzero_ballot") is not False
+                or case.get("ab5_bad_lanes") is not False
+                or case.get("ab6_k8_vacuity") is not False
+            ):
+                raise ValueError(f"V43_SPARSE_KV_AB46_MISMATCH[{name}]")
+        else:
+            raise ValueError(f"V43_SPARSE_KV_UNKNOWN_CASE[{name}]")
+    exp_sk_names = {
+        "sk_v43_seed_and_omitted_mass",
+        "sk_v43_ballot_masks_and_warp_modes",
+        "sk_v43_cauchy_schwarz_page_envelope",
+        "sk_v43_gate_canonical_modes",
+        "sk_v43_gate_ablations_unseeded_gqa_card",
+        "sk_v43_gate_ablations_ballot_lanes_k8",
+    }
+    if seen_sk != exp_sk_names:
+        raise ValueError(f"V43_SPARSE_KV_MISSING_CASES: {sorted(exp_sk_names - seen_sk)}")
+
     return {
         "ratq_cases": len(ratq_cases),
         "linalg_cases": len(linalg_cases),
@@ -2937,6 +3020,7 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         "pcek_v41_cases": len(pcek_v41_cases),
         "pcek_v41_crypto_vm_cases": len(pcek_v41_crypto_vm_cases),
         "pqc_attest_v42_cases": len(pqc_v42_cases),
+        "sparse_kv_v43_cases": len(sk_v43_cases),
     }
 
 

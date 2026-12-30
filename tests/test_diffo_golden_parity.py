@@ -29,9 +29,9 @@ LEAN_DIR = REPO_ROOT / "lean"
 ARTIFACTS_DIR = REPO_ROOT / "artifacts"
 _LEAN_BLOCK_COMMENT_RE = re.compile(r"/-.*?-/", re.DOTALL)
 _LEAN_LINE_COMMENT_RE = re.compile(r"--[^\n]*")
-_EXPECTED_TOTAL_VECTORS = 463
-_EXPECTED_PUBLIC_THEOREMS = 1903
-_EXPECTED_ZERO_AXIOM_THEOREMS = 1130
+_EXPECTED_TOTAL_VECTORS = 469
+_EXPECTED_PUBLIC_THEOREMS = 1924
+_EXPECTED_ZERO_AXIOM_THEOREMS = 1140
 
 
 def _lf_sha256(path: Path) -> str:
@@ -754,6 +754,28 @@ def _extract_polarity_pairs(lean_doc: dict[str, Any]) -> list[tuple[str, bool, b
             pairs.append((f"pcek_cvm:{cname}:master_canon", bool(c["master_canon_ok"]), True))
             pairs.append((f"pcek_cvm:{cname}:master_k8vac", bool(c["master_k8_vacuity_ok"]), False))
 
+    # Pillar 55 (v4.3.0 CertifiedSparseKvSkip): accept & reject polarity coverage
+    for c in lean_doc.get("sparse_kv_v43_cases", []):
+        cname = str(c["name"])
+        if cname == "sk_v43_seed_and_omitted_mass":
+            pairs.append((f"sparse_kv:{cname}:bound", bool(c["bound_holds"]), True))
+        elif cname == "sk_v43_cauchy_schwarz_page_envelope":
+            pairs.append((f"sparse_kv:{cname}:cs", bool(c["cs_holds"]), True))
+        elif cname == "sk_v43_gate_canonical_modes":
+            pairs.append((f"sparse_kv:{cname}:skip_admit", bool(c["skip_admit"]), True))
+            pairs.append((f"sparse_kv:{cname}:dense_skip", bool(c["dense_skip_admit"]), False))
+            pairs.append((f"sparse_kv:{cname}:dense_exec", bool(c["dense_exec_admit"]), True))
+            pairs.append((f"sparse_kv:{cname}:part_skip", bool(c["partial_skip_admit"]), False))
+            pairs.append((f"sparse_kv:{cname}:part_exec", bool(c["partial_exec_admit"]), True))
+        elif cname == "sk_v43_gate_ablations_unseeded_gqa_card":
+            pairs.append((f"sparse_kv:{cname}:ab1", bool(c["ab1_unseeded"]), False))
+            pairs.append((f"sparse_kv:{cname}:ab2", bool(c["ab2_existential_gqa"]), False))
+            pairs.append((f"sparse_kv:{cname}:ab3", bool(c["ab3_dropped_card"]), False))
+        elif cname == "sk_v43_gate_ablations_ballot_lanes_k8":
+            pairs.append((f"sparse_kv:{cname}:ab4", bool(c["ab4_nonzero_ballot"]), False))
+            pairs.append((f"sparse_kv:{cname}:ab5", bool(c["ab5_bad_lanes"]), False))
+            pairs.append((f"sparse_kv:{cname}:ab6", bool(c["ab6_k8_vacuity"]), False))
+
     return pairs
 
 
@@ -984,3 +1006,25 @@ def test_diffo_planted_semantic_mutants_must_fail(tmp_path: Path) -> None:
         check=False,
     )
     assert p2_proc.returncode != 0, "Live Lean kernel unexpectedly accepted planted Wave 94 Ed25519 mutant"
+
+    # Planted Mutant 6 (live Lean 4.37.0 kernel semantic mutant — Pillar 55 CertifiedSparseKvSkip):
+    # Claim unseeded Split-K max passes sparseKvSkipAdmit -> MUST fail rc != 0.
+    mutant_sk = tmp_path / "planted_mutant_sparse_kv_p55.lean"
+    mutant_sk.write_text(
+        "import ConstellationCore.CertifiedSparseKvSkip\n"
+        "open ConstellationCore.CertifiedSparseKvSkip\n"
+        "example : sparseKvSkipAdmit { canonicalSparseKvSkipState with seedIsSubset := false } = true := by decide\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    sk_proc = subprocess.run(
+        ["lake", "env", "lean", "-D", "warningAsError=true", "-D", "warn.sorry=true", str(mutant_sk)],
+        cwd=str(LEAN_DIR),
+        env=_base_env(),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=60,
+        check=False,
+    )
+    assert sk_proc.returncode != 0, "Live Lean kernel unexpectedly accepted planted Pillar 55 CertifiedSparseKvSkip mutant"

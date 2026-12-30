@@ -8009,5 +8009,52 @@
       "ab3_bft": false,
       "ab4_peek": false
     }
+  ],
+  "sparse_kv_v43_cases": [
+    {
+      "name": "sk_v43_seed_and_omitted_mass",
+      "seed_max": 20,
+      "global_max": 20,
+      "diff_abs": 4000,
+      "bound": 60000,
+      "bound_holds": true
+    },
+    {
+      "name": "sk_v43_ballot_masks_and_warp_modes",
+      "mask_zero": 0,
+      "mask_partial_4": 15,
+      "mask_dense_32": 4294967295,
+      "mode_skip": 0,
+      "mode_dense": 1,
+      "mode_sparse": 2
+    },
+    {
+      "name": "sk_v43_cauchy_schwarz_page_envelope",
+      "dot_val": 21,
+      "dot_sq": 441,
+      "q_norm_sq": 14,
+      "diff_norm_sq": 41,
+      "cs_holds": true
+    },
+    {
+      "name": "sk_v43_gate_canonical_modes",
+      "skip_admit": true,
+      "dense_skip_admit": false,
+      "dense_exec_admit": true,
+      "partial_skip_admit": false,
+      "partial_exec_admit": true
+    },
+    {
+      "name": "sk_v43_gate_ablations_unseeded_gqa_card",
+      "ab1_unseeded": false,
+      "ab2_existential_gqa": false,
+      "ab3_dropped_card": false
+    },
+    {
+      "name": "sk_v43_gate_ablations_ballot_lanes_k8",
+      "ab4_nonzero_ballot": false,
+      "ab5_bad_lanes": false,
+      "ab6_k8_vacuity": false
+    }
   ]
 }

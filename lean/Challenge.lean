@@ -6265,4 +6265,119 @@ example :
 #guard_msgs (whitespace := lax) in
 #print axioms ConstellationCore.ProofCarryingPqcAttest.pqc_master_nonvacuous_canonical
 
+/-! ## Pillar 55 (`v4.3.0`): `ConstellationCore.CertifiedSparseKvSkip` (10 Flagship Theorems) -/
+
+example (init tau s : Int) (seedScores allScores : List Int)
+    (hsub : ∀ x, x ∈ seedScores → x ∈ allScores)
+    (hskip : s ≤ CertifiedSparseKvSkip.skListMax init seedScores - tau) :
+    CertifiedSparseKvSkip.skListMax init seedScores ≤ CertifiedSparseKvSkip.skListMax init allScores ∧
+    s ≤ CertifiedSparseKvSkip.skListMax init allScores - tau :=
+  CertifiedSparseKvSkip.sk_splitk_seed_monotonicity init tau s seedScores allScores hsub hskip
+
+example (epsW vMax : Int) (kept omitted : List (Int × Int))
+    (hv : 0 ≤ vMax)
+    (hkept_b : CertifiedSparseKvSkip.SkAllBounded vMax kept)
+    (homit_b : CertifiedSparseKvSkip.SkAllBounded vMax omitted)
+    (homit_c : CertifiedSparseKvSkip.SkAllWeightCapped epsW omitted)
+    (hz_pos : 0 < CertifiedSparseKvSkip.skWeightTotal kept) :
+    let nKeep := CertifiedSparseKvSkip.skWeightedSum kept
+    let nSkip := CertifiedSparseKvSkip.skWeightedSum omitted
+    let zKeep := CertifiedSparseKvSkip.skWeightTotal kept
+    let wSkip := CertifiedSparseKvSkip.skWeightTotal omitted
+    CertifiedSparseKvSkip.skAbsInt (nKeep * (zKeep + wSkip) - (nKeep + nSkip) * zKeep)
+      ≤ 2 * ((omitted.length : Int) * epsW) * zKeep * vMax :=
+  CertifiedSparseKvSkip.sk_omitted_mass_and_output_perturbation_exact epsW vMax kept omitted hv hkept_b homit_b homit_c hz_pos
+
+example (G : Nat) (tau : Int) (blockMax mSeed mTrue : Nat → Int)
+    (hseed : ∀ g, g < G → mSeed g ≤ mTrue g)
+    (hgate : ∀ g, g < G → blockMax g ≤ mSeed g - tau) :
+    ∀ g, g < G → ∀ s, s ≤ blockMax g → s ≤ mTrue g - tau :=
+  CertifiedSparseKvSkip.sk_gqa_union_page_skip_sound G tau blockMax mSeed mTrue hseed hgate
+
+example (bits : List Bool) :
+    CertifiedSparseKvSkip.skBallotMask bits = 0 ↔ ∀ b, b ∈ bits → b = false :=
+  CertifiedSparseKvSkip.sk_ballotMask_zero_iff_all_false bits
+
+example (bits : List Bool) :
+    CertifiedSparseKvSkip.skBallotMask bits < 2 ^ bits.length :=
+  CertifiedSparseKvSkip.sk_ballotMask_lt_pow2 bits
+
+example :
+    CertifiedSparseKvSkip.skBallotMask (List.replicate 32 true) = CertifiedSparseKvSkip.SK_DENSE_WARP_MASK :=
+  CertifiedSparseKvSkip.sk_ballotMask_replicate32_true
+
+example (mask : Nat) (h : mask ≤ CertifiedSparseKvSkip.SK_DENSE_WARP_MASK) :
+    (CertifiedSparseKvSkip.skWarpExecMode mask = 0 ∧ mask = 0) ∨
+    (CertifiedSparseKvSkip.skWarpExecMode mask = 1 ∧ mask = CertifiedSparseKvSkip.SK_DENSE_WARP_MASK) ∨
+    (CertifiedSparseKvSkip.skWarpExecMode mask = 2 ∧ 0 < mask ∧ mask < CertifiedSparseKvSkip.SK_DENSE_WARP_MASK) :=
+  CertifiedSparseKvSkip.sk_warp_three_way_partition mask h
+
+example (q k c : List Int) (rSq : Int)
+    (hr : LinAlg.normSqIntList (CertifiedSparseKvSkip.skVecSubList k c) ≤ rSq) :
+    LinAlg.dotIntList q (CertifiedSparseKvSkip.skVecSubList k c) *
+      LinAlg.dotIntList q (CertifiedSparseKvSkip.skVecSubList k c) ≤
+      LinAlg.normSqIntList q * rSq :=
+  CertifiedSparseKvSkip.sk_page_envelope_cs_sq_sound q k c rSq hr
+
+example (s : CertifiedSparseKvSkip.SparseKvSkipState)
+    (h : CertifiedSparseKvSkip.sparseKvSkipAdmit s = true) :
+    s.seedIsSubset = true ∧
+    s.gqaAllHeadsDominated = true ∧
+    s.cardinalityCounted = true ∧
+    s.tauPositive = true ∧
+    s.warpLaneCount = 32 ∧
+    s.warpMask = 0 ∧
+    s.k8RefutoVacuous = 0 :=
+  CertifiedSparseKvSkip.sk_sparseKvSkipAdmit_sound s h
+
+example :
+    CertifiedSparseKvSkip.sparseKvSkipAdmit CertifiedSparseKvSkip.canonicalSparseKvSkipState = true ∧
+    CertifiedSparseKvSkip.sparseKvSkipAdmit CertifiedSparseKvSkip.canonicalSparseKvDenseState = false ∧
+    CertifiedSparseKvSkip.sparseKvExecModeAdmit CertifiedSparseKvSkip.canonicalSparseKvDenseState = true ∧
+    CertifiedSparseKvSkip.skWarpExecMode CertifiedSparseKvSkip.canonicalSparseKvSkipState.warpMask = 0 ∧
+    CertifiedSparseKvSkip.skWarpExecMode CertifiedSparseKvSkip.canonicalSparseKvDenseState.warpMask = 1 ∧
+    CertifiedSparseKvSkip.skWarpExecMode CertifiedSparseKvSkip.canonicalSparseKvPartialState.warpMask = 2 ∧
+    CertifiedSparseKvSkip.skListMax (-100) [20, 18] ≤ CertifiedSparseKvSkip.skListMax (-100) [20, 18, 4, 2, 19] :=
+  CertifiedSparseKvSkip.sk_sparseKvSkip_nonvacuous_canonical
+
+/-- info: 'ConstellationCore.CertifiedSparseKvSkip.sk_splitk_seed_monotonicity' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertifiedSparseKvSkip.sk_splitk_seed_monotonicity
+
+/-- info: 'ConstellationCore.CertifiedSparseKvSkip.sk_omitted_mass_and_output_perturbation_exact' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertifiedSparseKvSkip.sk_omitted_mass_and_output_perturbation_exact
+
+/-- info: 'ConstellationCore.CertifiedSparseKvSkip.sk_gqa_union_page_skip_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertifiedSparseKvSkip.sk_gqa_union_page_skip_sound
+
+/-- info: 'ConstellationCore.CertifiedSparseKvSkip.sk_ballotMask_zero_iff_all_false' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertifiedSparseKvSkip.sk_ballotMask_zero_iff_all_false
+
+/-- info: 'ConstellationCore.CertifiedSparseKvSkip.sk_ballotMask_lt_pow2' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertifiedSparseKvSkip.sk_ballotMask_lt_pow2
+
+/-- info: 'ConstellationCore.CertifiedSparseKvSkip.sk_ballotMask_replicate32_true' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertifiedSparseKvSkip.sk_ballotMask_replicate32_true
+
+/-- info: 'ConstellationCore.CertifiedSparseKvSkip.sk_warp_three_way_partition' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertifiedSparseKvSkip.sk_warp_three_way_partition
+
+/-- info: 'ConstellationCore.CertifiedSparseKvSkip.sk_page_envelope_cs_sq_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertifiedSparseKvSkip.sk_page_envelope_cs_sq_sound
+
+/-- info: 'ConstellationCore.CertifiedSparseKvSkip.sk_sparseKvSkipAdmit_sound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertifiedSparseKvSkip.sk_sparseKvSkipAdmit_sound
+
+/-- info: 'ConstellationCore.CertifiedSparseKvSkip.sk_sparseKvSkip_nonvacuous_canonical' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.CertifiedSparseKvSkip.sk_sparseKvSkip_nonvacuous_canonical
+
 end ConstellationCore.Challenge
