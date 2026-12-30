@@ -471,7 +471,17 @@
     "ConstellationCore.ProofCarryingExecKernel.pcek_os_triple_jail_sound",
     "ConstellationCore.ProofCarryingExecKernel.ossPalomar8Admit_sound",
     "ConstellationCore.ProofCarryingExecKernel.pcek_six_pillar_master_sound",
-    "ConstellationCore.ProofCarryingExecKernel.pcek_nonvacuous_canonical"
+    "ConstellationCore.ProofCarryingExecKernel.pcek_nonvacuous_canonical",
+    "ConstellationCore.ProofCarryingPqcAttest.pqc_barrett_compress_exact_all_d",
+    "ConstellationCore.ProofCarryingPqcAttest.pqc_decompress_compress_distortion_bound",
+    "ConstellationCore.ProofCarryingPqcAttest.pqc_noise_margin_recovery",
+    "ConstellationCore.ProofCarryingPqcAttest.pqc_ek_canonical_iff_lt_3329",
+    "ConstellationCore.ProofCarryingPqcAttest.pqc_fo_select_tampered_returns_implicit_reject",
+    "ConstellationCore.ProofCarryingPqcAttest.pqc_rfc6962_leaf_node_disjoint",
+    "ConstellationCore.ProofCarryingPqcAttest.pqc_bft_distinct_witness_quorum_overlap",
+    "ConstellationCore.ProofCarryingPqcAttest.pqc_socratic_peek_forfeits_credit",
+    "ConstellationCore.ProofCarryingPqcAttest.pqc_master_bundle_sound",
+    "ConstellationCore.ProofCarryingPqcAttest.pqc_master_nonvacuous_canonical"
   ],
   "permitted_axioms": [
     "propext"
@@ -482,8 +492,8 @@
   "challenge_file": "lean/Challenge.lean",
   "comparator_hash": "d074bed57dc8c70ade4a532f8a2a99128080cc63ffb8504b09688c02e558ad37",
   "file_sha256": {
-    "lean/Challenge.lean": "0ef40179593c68f848bd0cc232cbf5771e986336893a6001ecb6d3f652f6dbd2",
-    "lean/ConstellationCore.lean": "eda20260d22d67cd267fc759e66fbfd450065b16d4091a310fa3a465b9340613",
+    "lean/Challenge.lean": "a96324f2b51014463bcc9d81a13ab39c20d0b418665df8a07c0e2cca0ac05baa",
+    "lean/ConstellationCore.lean": "1fb366520e41b7f97818f3ad749247bb57b11eb94e9acca3b93fa1e085681f66",
     "lean/ConstellationCore/RatQ.lean": "24ebf90805d4a3cf8be79a3c7db68b6dcbafa186ecfb1000f06ff1b4f9c8735f",
     "lean/ConstellationCore/LinAlg.lean": "9fcaa2c431582d98bafe61732dbf78eb2d0ffdbcb170cdcd456a292d7e4d136d",
     "lean/ConstellationCore/FinSum.lean": "11f788991af73a9efda51ce78794cd50fef9f6a815629567c3ad22a1b50fe3f2",
@@ -539,7 +549,8 @@
     "lean/ConstellationCore/ProofCarryingExecKernel.lean": "813cd82fe5b9988831ec24d62d12443962c8caae18946c0dbb2bdbe58862b615",
     "lean/lean-toolchain": "32041a819f6cae66777e74d0192fe085aca70cf6933c88130ce8a5a15166341e",
     "lean/lakefile.toml": "2faffd53f4146546929cf22fe755d7655718b31351a0bddd17d3f8d2e7152fc8",
-    "lean/lake-manifest.json": "17ac5b36d208dc3fbe4cbd7f605af67439c9669c61a7740b679c622460d5fce8"
+    "lean/lake-manifest.json": "17ac5b36d208dc3fbe4cbd7f605af67439c9669c61a7740b679c622460d5fce8",
+    "lean/ConstellationCore/ProofCarryingPqcAttest.lean": "704cdac5d600b573e886e2f09b5316a4e655b796c15152d22305d093c634f524"
   },
   "paranoid_kernel_receipt": {
     "lean_check_level": "KERNEL_PARANOID",
@@ -554,8 +565,8 @@
       "lean4lean:incompatible_olean_header_v4.37.0",
       "lean4lean:incompatible_olean_header_v4.37.1"
     ],
-    "paranoid_theorems_checked": 2346,
-    "note": "100% Pure-Init Lean 4.37.0 across all 53 unified pillars (ConstellationCore v4.1.0 Single-Canon Convergence: RatQ..ProofChainRSI, Wave87Canon..GrandUnification, VeriWorldControl, ByteProofVM, CertKernelMPC, CoopPoolReciprocity, UniversalSixPillarBridge, RealCodeCvePedagogy, ProofCarryingExecKernel; 0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx, 0 native_decide; 221 zero-axiom + 248 [propext] across 469 Challenge.lean flagship pins, 1,110 zero-axiom + 769 [propext] across 1,879 public theorems; Diffo C3/A parity r=1.0 across 457 golden vectors, 146/146 failing kernel negative controls, and Palomar 7/7 Seal + Palomar 8/8 K8 schema).",
+    "paranoid_theorems_checked": 2380,
+    "note": "100% Pure-Init Lean 4.37.0 across all 54 unified pillars (ConstellationCore v4.2.0 Single-Canon Convergence: RatQ..ProofChainRSI, Wave87Canon..GrandUnification, VeriWorldControl..ProofCarryingPqcAttest; 0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx, 0 native_decide; 228 zero-axiom + 251 [propext] across 479 Challenge.lean flagship pins, 1,130 zero-axiom + 773 [propext] across 1,903 public theorems; Diffo C3/A parity r=1.0 across 463 golden vectors, 152/152 failing kernel negative controls, and Palomar 7/7 + 8/8 Seal).",
     "verify_command": "agy-verify publish-audit --repo constellation-core --site-root \"\" --paranoid --palomar-ready --kernel67 --pretty"
   }
 }

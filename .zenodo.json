@@ -1,11 +1,11 @@
 {
-  "title": "ConstellationCore: Pure-Init Lean 4.37.0 53-Pillar Single-Canon Convergence Shared Proof Canon (RatQ..ProofCarryingExecKernel), Offline Amalgamation & Binder-Modulo Proof Hypergraph",
+  "title": "ConstellationCore: Pure-Init Lean 4.37.0 54-Pillar Single-Canon Convergence Shared Proof Canon (RatQ..ProofCarryingPqcAttest), Offline Amalgamation & Binder-Modulo Proof Hypergraph",
   "upload_type": "software",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "publication_date": "2026-12-29",
   "license": "MIT",
   "access_right": "open",
-  "description": "ConstellationCore v4.1.0 Single-Canon Convergence unifies all 53 Pure-Init Lean 4.37.0 proof pillars (28 core pillars RatQ..ProofChainRSI + 18 Wave 87-91 pillars Wave87Canon..GrandUnification + Pillars 47-53 VeriWorldControl, ByteProofVM, CertKernelMPC, CoopPoolReciprocity, UniversalSixPillarBridge, RealCodeCvePedagogy, and ProofCarryingExecKernel): 1,879 audited public theorems (1,110 zero-axiom, 769 [propext], 0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx), 469 Challenge.lean flagship pins (221 [], 248 [propext]), 457 C3/A Diffo golden vectors (r = 1.0), 146 failing kernel negative controls, deterministic 53-module single-file amalgamation (dist/ConstellationCoreSingle.lean, 1,961,002 B), 18 ReplayBench tasks (87.99% LOC cut), and full Palomar 7/7 Seal + Palomar 8/8 K8 schema (5/5 external kernels + Kernel #6 #trusted_closure + Kernel #7 QED_LEAF). Local single-canon main convergence (Concept DOI: 10.5281/zenodo.25448872). Independent research by Jordan D. Endres; not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.",
+  "description": "ConstellationCore v4.2.0 Single-Canon Convergence unifies all 54 Pure-Init Lean 4.37.0 proof pillars (28 core pillars RatQ..ProofChainRSI + 18 Wave 87-91 pillars Wave87Canon..GrandUnification + Pillars 47-54 VeriWorldControl, ByteProofVM, CertKernelMPC, CoopPoolReciprocity, UniversalSixPillarBridge, RealCodeCvePedagogy, ProofCarryingExecKernel, and ProofCarryingPqcAttest): 1,903 audited public theorems (1,130 zero-axiom, 773 [propext], 0 Mathlib, 0 Classical.choice, 0 Quot.sound, 0 sorryAx), 479 Challenge.lean flagship pins (228 [], 251 [propext]), 463 C3/A Diffo golden vectors (r = 1.0), 152 failing kernel negative controls, deterministic 54-module single-file amalgamation (dist/ConstellationCoreSingle.lean, 1,985,204 B), 18 ReplayBench tasks (87.99% LOC cut), and full Palomar 7/7 + 8/8 Seal (5/5 external kernels + Kernel #6 #trusted_closure + Kernel #7 QED_LEAF + Kernel #8 Refuto). Local single-canon main convergence (Concept DOI: 10.5281/zenodo.25448872). Independent research by Jordan D. Endres; not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.",
   "creators": [
     {
       "name": "Endres, Jordan D.",

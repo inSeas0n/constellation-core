@@ -3626,6 +3626,54 @@ private def buildPayload : String :=
     mkVeriWorldRow "vw_reject_trusted_closure_smuggle" vwCb vwSmugInp
   ]
 
+  -- Pillar 54 (v4.2.0): ProofCarryingPqcAttest (6 vectors: Barrett, Noise, EK/FO, Attest, Socratic, Master)
+  let pqcBase := ProofCarryingPqcAttest.canonicalPqcMasterBundle
+  let pqcAtt := ProofCarryingPqcAttest.canonicalPqcAttestState
+  let emitPqcAttestV42 := String.intercalate ",\n" [
+    "    {\n" ++
+    "      \"name\": \"pqc_v42_barrett_exact_and_m4_cliff\",\n" ++
+    "      \"d10_x2079_exact\": " ++ toString (ProofCarryingPqcAttest.pqcCompressExact .d10 2079) ++ ",\n" ++
+    "      \"d10_x2079_ct\": " ++ toString (ProofCarryingPqcAttest.pqcCompressBarrettCT .d10 2079) ++ ",\n" ++
+    "      \"d11_x3328_ct\": " ++ toString (ProofCarryingPqcAttest.pqcCompressBarrettCT .d11 3328) ++ ",\n" ++
+    "      \"d10_dist_2079\": " ++ toString (ProofCarryingPqcAttest.pqcCircDistModQ 2079 (ProofCarryingPqcAttest.pqcDecompress .d10 640)) ++ "\n" ++
+    "    }",
+    "    {\n" ++
+    "      \"name\": \"pqc_v42_noise_margin_and_sharp_flip\",\n" ++
+    "      \"bit0_e831\": " ++ toString (ProofCarryingPqcAttest.pqcCompressExact .d1 ((ProofCarryingPqcAttest.PQC_MLKEM_Q + 1663 - 832) % ProofCarryingPqcAttest.PQC_MLKEM_Q)) ++ ",\n" ++
+    "      \"bit1_e831\": " ++ toString (ProofCarryingPqcAttest.pqcCompressExact .d1 ((1665 + ProofCarryingPqcAttest.PQC_MLKEM_Q + 1663 - 832) % ProofCarryingPqcAttest.PQC_MLKEM_Q)) ++ ",\n" ++
+    "      \"bit1_e832_flip\": " ++ toString (ProofCarryingPqcAttest.pqcCompressExact .d1 ((1665 + 832) % ProofCarryingPqcAttest.PQC_MLKEM_Q)) ++ "\n" ++
+    "    }",
+    "    {\n" ++
+    "      \"name\": \"pqc_v42_ek_canonical_and_fo_select\",\n" ++
+    "      \"ek_canon_ok\": " ++ jsonBool (ProofCarryingPqcAttest.pqcEkAllCanonicalB [0, 17, 1664, 3328]) ++ ",\n" ++
+    "      \"ek_3329_reject\": " ++ jsonBool (ProofCarryingPqcAttest.pqcEkAllCanonicalB [3329, 0]) ++ ",\n" ++
+    "      \"fo_valid_out\": " ++ jsonNatList (ProofCarryingPqcAttest.pqcFoSelect [1, 2] [1, 2] [9, 9] [7, 7]) ++ ",\n" ++
+    "      \"fo_tamper_out\": " ++ jsonNatList (ProofCarryingPqcAttest.pqcFoSelect [1, 2] [1, 3] [9, 9] [7, 7]) ++ "\n" ++
+    "    }",
+    "    {\n" ++
+    "      \"name\": \"pqc_v42_attest_bft_quorum_and_ablations\",\n" ++
+    "      \"canon_ok\": " ++ jsonBool (ProofCarryingPqcAttest.pqcAttestAdmit pqcAtt) ++ ",\n" ++
+    "      \"div_leak_reject\": " ++ jsonBool (ProofCarryingPqcAttest.pqcAttestAdmit { pqcAtt with elfDivInstructions := 1 }) ++ ",\n" ++
+    "      \"underquorum_reject\": " ++ jsonBool (ProofCarryingPqcAttest.pqcAttestAdmit { pqcAtt with validDistinctSigners := 2 }) ++ ",\n" ++
+    "      \"k8_vacuity_reject\": " ++ jsonBool (ProofCarryingPqcAttest.pqcAttestAdmit { pqcAtt with k8RefutoVacuous := 1 }) ++ "\n" ++
+    "    }",
+    "    {\n" ++
+    "      \"name\": \"pqc_v42_socratic_antipeek_monotone\",\n" ++
+    "      \"valid_credit\": " ++ jsonBool (ProofCarryingPqcAttest.pqcSocraticCredit pqcBase.socratic) ++ ",\n" ++
+    "      \"valid_step\": " ++ toString (ProofCarryingPqcAttest.pqcSocraticMasteryStep 3 pqcBase.socratic) ++ ",\n" ++
+    "      \"peek_credit\": " ++ jsonBool (ProofCarryingPqcAttest.pqcSocraticCredit { pqcBase.socratic with peekedBeforeCommit := true }) ++ ",\n" ++
+    "      \"peek_step\": " ++ toString (ProofCarryingPqcAttest.pqcSocraticMasteryStep 3 { pqcBase.socratic with peekedBeforeCommit := true }) ++ "\n" ++
+    "    }",
+    "    {\n" ++
+    "      \"name\": \"pqc_v42_master_bundle_and_4_ablations\",\n" ++
+    "      \"master_ok\": " ++ jsonBool (ProofCarryingPqcAttest.pqcMasterBundleAdmit pqcBase) ++ ",\n" ++
+    "      \"ab1_div\": " ++ jsonBool (ProofCarryingPqcAttest.pqcMasterBundleAdmit { pqcBase with attest := { pqcAtt with elfDivInstructions := 1 } }) ++ ",\n" ++
+    "      \"ab2_ek\": " ++ jsonBool (ProofCarryingPqcAttest.pqcMasterBundleAdmit { pqcBase with ekCoeffs := [0, 3329] }) ++ ",\n" ++
+    "      \"ab3_bft\": " ++ jsonBool (ProofCarryingPqcAttest.pqcMasterBundleAdmit { pqcBase with attest := { pqcAtt with validDistinctSigners := 2 } }) ++ ",\n" ++
+    "      \"ab4_peek\": " ++ jsonBool (ProofCarryingPqcAttest.pqcMasterBundleAdmit { pqcBase with socratic := { pqcBase.socratic with peekedBeforeCommit := true } }) ++ "\n" ++
+    "    }"
+  ]
+
   "{\n" ++
   "  \"schema\": \"constellation_core.golden_vectors.v1\",\n" ++
   "  \"lean_toolchain\": \"leanprover/lean4:v4.37.0\",\n" ++
@@ -3703,7 +3751,8 @@ private def buildPayload : String :=
   "  \"universal_bridge_v40_cases\": [\n" ++ emitUniversalBridgeV40 ++ "\n  ],\n" ++
   "  \"realcode_cve_v40_cases\": [\n" ++ emitRealCodeCveV40 ++ "\n  ],\n" ++
   "  \"pcek_v41_cases\": [\n" ++ emitPcekV41 ++ "\n  ],\n" ++
-  "  \"pcek_v41_crypto_vm_cases\": [\n" ++ emitPcekV41CryptoVm ++ "\n  ]\n" ++
+  "  \"pcek_v41_crypto_vm_cases\": [\n" ++ emitPcekV41CryptoVm ++ "\n  ],\n" ++
+  "  \"pqc_attest_v42_cases\": [\n" ++ emitPqcAttestV42 ++ "\n  ]\n" ++
   "}\n"
 
 def main (args : List String) : IO Unit := do

@@ -7965,5 +7965,49 @@
       "master_no_landlock_ok": false,
       "master_k8_vacuity_ok": false
     }
+  ],
+  "pqc_attest_v42_cases": [
+    {
+      "name": "pqc_v42_barrett_exact_and_m4_cliff",
+      "d10_x2079_exact": 640,
+      "d10_x2079_ct": 640,
+      "d11_x3328_ct": 2047,
+      "d10_dist_2079": 2
+    },
+    {
+      "name": "pqc_v42_noise_margin_and_sharp_flip",
+      "bit0_e831": 0,
+      "bit1_e831": 1,
+      "bit1_e832_flip": 0
+    },
+    {
+      "name": "pqc_v42_ek_canonical_and_fo_select",
+      "ek_canon_ok": true,
+      "ek_3329_reject": false,
+      "fo_valid_out": [9, 9],
+      "fo_tamper_out": [7, 7]
+    },
+    {
+      "name": "pqc_v42_attest_bft_quorum_and_ablations",
+      "canon_ok": true,
+      "div_leak_reject": false,
+      "underquorum_reject": false,
+      "k8_vacuity_reject": false
+    },
+    {
+      "name": "pqc_v42_socratic_antipeek_monotone",
+      "valid_credit": true,
+      "valid_step": 4,
+      "peek_credit": false,
+      "peek_step": 3
+    },
+    {
+      "name": "pqc_v42_master_bundle_and_4_ablations",
+      "master_ok": true,
+      "ab1_div": false,
+      "ab2_ek": false,
+      "ab3_bft": false,
+      "ab4_peek": false
+    }
   ]
 }

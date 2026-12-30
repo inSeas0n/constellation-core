@@ -2801,6 +2801,79 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
     if seen_pcek_cvm != exp_cvm_names:
         raise ValueError(f"V41_PCEK_CRYPTO_VM_MISSING_CASES: {sorted(exp_cvm_names - seen_pcek_cvm)}")
 
+    # Pillar 54 (v4.2.0): ProofCarryingPqcAttest differential verification (6 vectors)
+    pqc_v42_cases = data.get("pqc_attest_v42_cases", [])
+    if len(pqc_v42_cases) != 6:
+        raise ValueError(f"Expected 6 pqc_attest_v42_cases, got {len(pqc_v42_cases)}")
+    seen_pqc: set[str] = set()
+    for case in pqc_v42_cases:
+        name = str(case["name"])
+        seen_pqc.add(name)
+        if name == "pqc_v42_barrett_exact_and_m4_cliff":
+            exp_2079 = ((2079 * (1 << 10) + 1664) // 3329) % (1 << 10)
+            exp_3328 = (((3328 * (1 << 11) + 1664) * 645084) >> 31) % (1 << 11)
+            decomp_640 = (640 * 3329 + 512) // 1024
+            dist = min(abs(2079 - decomp_640), 3329 - abs(2079 - decomp_640))
+            if (
+                case.get("d10_x2079_exact") != exp_2079
+                or case.get("d10_x2079_ct") != exp_2079
+                or case.get("d11_x3328_ct") != exp_3328
+                or case.get("d10_dist_2079") != dist
+            ):
+                raise ValueError(f"V42_PQC_BARRETT_MISMATCH[{name}]")
+        elif name == "pqc_v42_noise_margin_and_sharp_flip":
+            if (
+                case.get("bit0_e831") != 0
+                or case.get("bit1_e831") != 1
+                or case.get("bit1_e832_flip") != 0
+            ):
+                raise ValueError(f"V42_PQC_NOISE_MISMATCH[{name}]")
+        elif name == "pqc_v42_ek_canonical_and_fo_select":
+            if (
+                case.get("ek_canon_ok") is not True
+                or case.get("ek_3329_reject") is not False
+                or case.get("fo_valid_out") != [9, 9]
+                or case.get("fo_tamper_out") != [7, 7]
+            ):
+                raise ValueError(f"V42_PQC_EK_FO_MISMATCH[{name}]")
+        elif name == "pqc_v42_attest_bft_quorum_and_ablations":
+            if (
+                case.get("canon_ok") is not True
+                or case.get("div_leak_reject") is not False
+                or case.get("underquorum_reject") is not False
+                or case.get("k8_vacuity_reject") is not False
+            ):
+                raise ValueError(f"V42_PQC_ATTEST_MISMATCH[{name}]")
+        elif name == "pqc_v42_socratic_antipeek_monotone":
+            if (
+                case.get("valid_credit") is not True
+                or case.get("valid_step") != 4
+                or case.get("peek_credit") is not False
+                or case.get("peek_step") != 3
+            ):
+                raise ValueError(f"V42_PQC_SOCRATIC_MISMATCH[{name}]")
+        elif name == "pqc_v42_master_bundle_and_4_ablations":
+            if (
+                case.get("master_ok") is not True
+                or case.get("ab1_div") is not False
+                or case.get("ab2_ek") is not False
+                or case.get("ab3_bft") is not False
+                or case.get("ab4_peek") is not False
+            ):
+                raise ValueError(f"V42_PQC_MASTER_MISMATCH[{name}]")
+        else:
+            raise ValueError(f"V42_PQC_UNKNOWN_CASE[{name}]")
+    exp_pqc_names = {
+        "pqc_v42_barrett_exact_and_m4_cliff",
+        "pqc_v42_noise_margin_and_sharp_flip",
+        "pqc_v42_ek_canonical_and_fo_select",
+        "pqc_v42_attest_bft_quorum_and_ablations",
+        "pqc_v42_socratic_antipeek_monotone",
+        "pqc_v42_master_bundle_and_4_ablations",
+    }
+    if seen_pqc != exp_pqc_names:
+        raise ValueError(f"V42_PQC_MISSING_CASES: {sorted(exp_pqc_names - seen_pqc)}")
+
     return {
         "ratq_cases": len(ratq_cases),
         "linalg_cases": len(linalg_cases),
@@ -2863,6 +2936,7 @@ def verify_payload(data: dict[str, Any]) -> dict[str, int]:
         "realcode_cve_v40_cases": len(rcve_v40_cases),
         "pcek_v41_cases": len(pcek_v41_cases),
         "pcek_v41_crypto_vm_cases": len(pcek_v41_crypto_vm_cases),
+        "pqc_attest_v42_cases": len(pqc_v42_cases),
     }
 
 

@@ -6173,4 +6173,96 @@ example :
 #guard_msgs (whitespace := lax) in
 #print axioms ConstellationCore.ProofCarryingExecKernel.pcek_nonvacuous_canonical
 
+/-! ## Pillar 54 (`v4.2.0`): `ConstellationCore.ProofCarryingPqcAttest` (10 Flagship Theorems) -/
+
+example (w : ProofCarryingPqcAttest.PqcCompressWidth) (x : Nat) (hx : x < ProofCarryingPqcAttest.PQC_MLKEM_Q) :
+    ProofCarryingPqcAttest.pqcCompressBarrettCT w x = ProofCarryingPqcAttest.pqcCompressExact w x :=
+  ProofCarryingPqcAttest.pqc_barrett_compress_exact_all_d w x hx
+
+example (w : ProofCarryingPqcAttest.PqcCompressWidth) (x : Nat) (hx : x < ProofCarryingPqcAttest.PQC_MLKEM_Q) :
+    ProofCarryingPqcAttest.pqcCircDistModQ x
+      (ProofCarryingPqcAttest.pqcDecompress w (ProofCarryingPqcAttest.pqcCompressBarrettCT w x)) ≤
+      ProofCarryingPqcAttest.pqcDistortionCap w :=
+  ProofCarryingPqcAttest.pqc_decompress_compress_distortion_bound w x hx
+
+example (eShift : Nat) (he : eShift ≤ 1663) :
+    ProofCarryingPqcAttest.pqcCompressExact .d1 ((ProofCarryingPqcAttest.PQC_MLKEM_Q + eShift - 832) % ProofCarryingPqcAttest.PQC_MLKEM_Q) = 0 ∧
+    ProofCarryingPqcAttest.pqcCompressExact .d1 ((1665 + ProofCarryingPqcAttest.PQC_MLKEM_Q + eShift - 832) % ProofCarryingPqcAttest.PQC_MLKEM_Q) = 1 :=
+  ProofCarryingPqcAttest.pqc_noise_margin_recovery eShift he
+
+example (cs : List Nat) :
+    ProofCarryingPqcAttest.pqcEkAllCanonicalB cs = true ↔ ProofCarryingPqcAttest.PqcEkAllCanonical cs :=
+  ProofCarryingPqcAttest.pqc_ek_canonical_iff_lt_3329 cs
+
+example (ct ctPrime kBar kRej : List Nat) (hne : ct ≠ ctPrime) :
+    ProofCarryingPqcAttest.pqcFoSelect ct ctPrime kBar kRej = kRej :=
+  ProofCarryingPqcAttest.pqc_fo_select_tampered_returns_implicit_reject ct ctPrime kBar kRej hne
+
+example (leaf left right : List Nat) :
+    ProofCarryingPqcAttest.pqcRfc6962LeafPreimage leaf ≠ ProofCarryingPqcAttest.pqcRfc6962NodePreimage left right :=
+  ProofCarryingPqcAttest.pqc_rfc6962_leaf_node_disjoint leaf left right
+
+example (f n q1 q2 : Nat) (hn : 3 * f + 1 ≤ n) (hq1 : n ≤ q1 + f) (hq2 : n ≤ q2 + f) :
+    n + (f + 1) ≤ q1 + q2 :=
+  ProofCarryingPqcAttest.pqc_bft_distinct_witness_quorum_overlap f n q1 q2 hn hq1 hq2
+
+example (m : Nat) (att : ProofCarryingPqcAttest.PqcSocraticAttempt) (hpeek : att.peekedBeforeCommit = true) :
+    ProofCarryingPqcAttest.pqcSocraticCredit att = false ∧ ProofCarryingPqcAttest.pqcSocraticMasteryStep m att = m :=
+  ProofCarryingPqcAttest.pqc_socratic_peek_forfeits_credit m att hpeek
+
+example (b : ProofCarryingPqcAttest.PqcAttestMasterBundle) (leaf left right : List Nat)
+    (h : ProofCarryingPqcAttest.pqcMasterBundleAdmit b = true) :
+    (b.attest.elfDivInstructions = 0 ∧ b.attest.k8RefutoVacuous = 0 ∧ 1 ≤ b.attest.landlockAbi) ∧
+    (b.attest.totalWitnesses + (b.attest.maxByzantine + 1) ≤
+      b.attest.validDistinctSigners + b.attest.validDistinctSigners) ∧
+    ProofCarryingPqcAttest.pqcRfc6962LeafPreimage leaf ≠ ProofCarryingPqcAttest.pqcRfc6962NodePreimage left right ∧
+    ProofCarryingPqcAttest.PqcEkAllCanonical b.ekCoeffs ∧
+    ProofCarryingPqcAttest.pqcSocraticCredit b.socratic = true :=
+  ProofCarryingPqcAttest.pqc_master_bundle_sound b leaf left right h
+
+example :
+    ProofCarryingPqcAttest.pqcMasterBundleAdmit ProofCarryingPqcAttest.canonicalPqcMasterBundle = true ∧
+    ProofCarryingPqcAttest.pqcAttestAdmit ProofCarryingPqcAttest.canonicalPqcAttestState = true :=
+  ProofCarryingPqcAttest.pqc_master_nonvacuous_canonical
+
+/-- info: 'ConstellationCore.ProofCarryingPqcAttest.pqc_barrett_compress_exact_all_d' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingPqcAttest.pqc_barrett_compress_exact_all_d
+
+/-- info: 'ConstellationCore.ProofCarryingPqcAttest.pqc_decompress_compress_distortion_bound' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingPqcAttest.pqc_decompress_compress_distortion_bound
+
+/-- info: 'ConstellationCore.ProofCarryingPqcAttest.pqc_noise_margin_recovery' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingPqcAttest.pqc_noise_margin_recovery
+
+/-- info: 'ConstellationCore.ProofCarryingPqcAttest.pqc_ek_canonical_iff_lt_3329' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingPqcAttest.pqc_ek_canonical_iff_lt_3329
+
+/-- info: 'ConstellationCore.ProofCarryingPqcAttest.pqc_fo_select_tampered_returns_implicit_reject' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingPqcAttest.pqc_fo_select_tampered_returns_implicit_reject
+
+/-- info: 'ConstellationCore.ProofCarryingPqcAttest.pqc_rfc6962_leaf_node_disjoint' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingPqcAttest.pqc_rfc6962_leaf_node_disjoint
+
+/-- info: 'ConstellationCore.ProofCarryingPqcAttest.pqc_bft_distinct_witness_quorum_overlap' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingPqcAttest.pqc_bft_distinct_witness_quorum_overlap
+
+/-- info: 'ConstellationCore.ProofCarryingPqcAttest.pqc_socratic_peek_forfeits_credit' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingPqcAttest.pqc_socratic_peek_forfeits_credit
+
+/-- info: 'ConstellationCore.ProofCarryingPqcAttest.pqc_master_bundle_sound' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingPqcAttest.pqc_master_bundle_sound
+
+/-- info: 'ConstellationCore.ProofCarryingPqcAttest.pqc_master_nonvacuous_canonical' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in
+#print axioms ConstellationCore.ProofCarryingPqcAttest.pqc_master_nonvacuous_canonical
+
 end ConstellationCore.Challenge
