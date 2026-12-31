@@ -1,5 +1,5 @@
 # ConstellationCore v4.3.0 — 55-Pillar Single-Canon Pure-Init Lean 4.37.0 Canon
-> Zero-Mathlib, zero-Classical.choice Lean 4.37.0 shared proof canon unifying all 55 pillars (RatQ..ProofChainRSI, Wave87Canon..GrandUnification, VeriWorldControl..CertifiedSparseKvSkip), 55-module offline amalgamation, C3/A Diffo parity (469 golden vectors), SQLite FTS5 graph, binder-modulo proof hypergraph (arXiv:2611.29603), and Palomar 7/7 + 8/8 Seal. Concept DOI: 10.5281/zenodo.25448872.
+> Zero-Mathlib, zero-Classical.choice Lean 4.37.0 shared proof canon unifying all 55 pillars (RatQ..ProofChainRSI, Wave87Canon..GrandUnification, VeriWorldControl..CertifiedSparseKvSkip), 55-module offline amalgamation, C3/A Diffo parity (469 golden vectors), SQLite FTS5 graph, binder-modulo proof hypergraph (arXiv:2611.29603), and Palomar 7/7 + 8/8 Seal. DOI (v4.3.0): https://doi.org/10.5281/zenodo.25817801 | Concept: https://doi.org/10.5281/zenodo.25448872.
 > Author: Jordan D. Endres (Independent Researcher, ORCID 0009-0007-1081-324X, https://jordanendres.com). AI assistance: Gemini 4 Neon xHigh. Independent research; not affiliated with Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio.
 
 ## Verified Metrics

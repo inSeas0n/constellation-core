@@ -12,9 +12,9 @@
 
 # ConstellationCore (`v4.3.0`)
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25448872.svg)](https://doi.org/10.5281/zenodo.25448872) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25817801.svg)](https://doi.org/10.5281/zenodo.25817801) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**55-Pillar Pure-`Init` Lean 4.37.0 Single-Canon `main` Shared Proof Canon (`RatQ`..`CertifiedSparseKvSkip`), Offline Amalgamation, C3/A Diffo Parity (469 Vectors), SQLite FTS5 Graph & Palomar 7/7+8/8 Seal.** Concept DOI [`10.5281/zenodo.25448872`](https://doi.org/10.5281/zenodo.25448872) (local `v4.3.0` single-canon `main`; minted `v2.0.0`: [`25647524`](https://doi.org/10.5281/zenodo.25647524)).
+**55-Pillar Pure-`Init` Lean 4.37.0 Single-Canon `main` Shared Proof Canon (`RatQ`..`CertifiedSparseKvSkip`), Offline Amalgamation, C3/A Diffo Parity (469 Vectors), SQLite FTS5 Graph & Palomar 7/7+8/8 Seal.** Version `v4.3.0` DOI [`10.5281/zenodo.25817801`](https://doi.org/10.5281/zenodo.25817801) (Concept: [`10.5281/zenodo.25448872`](https://doi.org/10.5281/zenodo.25448872); prior `v2.0.0`: [`25647524`](https://doi.org/10.5281/zenodo.25647524)).
 
 ## Architecture & 55-Pillar Canon (`0` Mathlib, `0` `Classical.choice`, `0` `Quot.sound`)
 
